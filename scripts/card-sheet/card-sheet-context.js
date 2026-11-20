@@ -13,7 +13,7 @@ import { getActiveSystem } from "../constants.js";
 import {
   getThemesAndTags, getMysteryFromTheme, getThemeImprovements,
   getCrewThemes, getAllExtraThemes, getBuildUpImprovements,
-  getRelationshipTags, applyBurnState,
+  getRelationshipTags, applyBurnState, getEssence,
 } from "../getters.js";
 import { gameTerms, isTagSelectable } from "./system-adapter.js";
 import { getSelectionDirection } from "../hud-state.js";
@@ -28,6 +28,9 @@ const pips = track => (track ?? []).map(v => ({ filled: !!v }));
  * pips and its name, or null.
  */
 function milestoneTrack(theme) {
+  // Legend only: a Legend themebook used in another game (a Fellowship
+  // crew in Otherscape) still names the track, but the game has none.
+  if (getActiveSystem() !== "legend") return null;
   let label = "";
   try { label = theme?.getThemePropertyTerm?.("milestone") ?? ""; } catch { label = ""; }
   if (!label) return null;
@@ -308,8 +311,8 @@ function linkedThemeCard(t, flips, actor) {
  * name, player, the Fellowship relationships (companion | relationship
  * tag), Promise (the system's build-up track) and the Quintessences (the
  * improvements bought with it), all on the front; story tags only in the
- * deck. Otherscape gets its own in phase 7 (until then: name, player and
- * story tags).
+ * deck. Otherscape (phase 7.3): name, player, Essence and the Crew
+ * Relationships; Evolution and the Specials on the back.
  */
 const CHARACTER_CARD = {
   "city-of-mist": {
@@ -325,11 +328,150 @@ const CHARACTER_CARD = {
     label: "MistHUD.cardSheet.heroCard",
     fields: [],
     storyTags: false,
-    relationships: true,
+    relationships: "fellowship",
     // The build-up track on the front, as Promise and Quintessences.
     promise: true,
   },
+  // Phase 7.3 (docs/character_card-OTHERSCAPE.png): name, player, Essence,
+  // Crew Relationships on the front; Evolution (the checklist) and the
+  // Specials on the back, no short description or biography there (the
+  // biography is under the portrait).
+  otherscape: {
+    label: "MistHUD.cardSheet.characterCard",
+    fields: [],
+    storyTags: false,
+    relationships: "crew",
+    essence: true,
+    evolution: true,
+  },
 };
+
+/** The strings of the relationships table, per game (Legend: Fellowship). */
+const RELATIONSHIP_STRINGS = {
+  fellowship: "MistHUD.cardSheet.fellowship",
+  crew:       "MistHUD.cardSheet.crewRel",
+};
+
+// ── Otherscape: Essence and Evolution ───────────────────────────────────────
+
+/**
+ * The essences on the HUD's essence chart (ui/essences/*.svg, getEssence):
+ * a cube seen from a corner, Self the bottom face, Mythos the upper-left
+ * face, Noise the upper-right one. Each essence sits where its theme types
+ * meet: a single type at that face's outer corner, two types at the corner
+ * their faces share, all three in the centre. `at` = the CSS class that
+ * places its label. The HUD's description string (MistHUD.essence.<cls>).
+ */
+const ESSENCES = [
+  { key: "Transhuman",   at: "top",         cls: "transhuman" },
+  { key: "Singularity",  at: "upper-right", cls: "singularity" },
+  { key: "Cyborg",       at: "lower-right", cls: "cyborg" },
+  { key: "Real",         at: "bottom",      cls: "real" },
+  { key: "Spiritualist", at: "lower-left",  cls: "spiritualist" },
+  { key: "Avatar",       at: "upper-left",  cls: "avatar-conduit" },
+  { key: "Conduit",      at: "upper-left-2", cls: "avatar-conduit" },
+  { key: "Nexus",        at: "center",      cls: "nexus" },
+];
+
+/**
+ * The character card's Essence (Otherscape): the HUD's chart for the theme
+ * mix (getEssence), the eight essences around it with the actor's own
+ * marked, burned or not (system.essence). The owner burns / restores it
+ * (setEssenceBurn); in edit mode a click on an essence sets it (setEssence).
+ */
+function essenceView(actor, perms) {
+  const themes = actor.items.filter(i => i.type === "theme");
+  const { imageName, className } = getEssence(actor, themes);
+  const active = actor.essence?.system?.systemName ?? "";
+  const burned = !!actor.isEssenceBurned;
+  const db = globalThis.CityDB;
+  const nameOf = key => {
+    let item = null;
+    try { item = db?.getEssenceBySystemName?.(key) ?? null; } catch { item = null; }
+    return item?.localizedName ?? item?.name ?? key;
+  };
+  const hint = cls => htmlToText(game.i18n.localize(`MistHUD.essence.${cls}`));
+  return {
+    image:  `modules/mist-hud/ui/essences/${imageName}`,
+    name:   active && className !== "undefined" ? nameOf(active)
+      : game.i18n.localize("Otherscape.message.noEssenceSelected"),
+    burned,
+    canBurn: perms.own && !!active,
+    burnLabel: game.i18n.localize(burned ? "MistHUD.essence-burned" : "MistHUD.essence-burn"),
+    canChoose: perms.edit,
+    points: ESSENCES.map(e => ({
+      key:    e.key,
+      at:     e.at,
+      label:  nameOf(e.key),
+      active: e.key === active,
+      hint:   hint(e.cls),
+    })),
+  };
+}
+
+/**
+ * The Moments of Evolution printed on the back of the Otherscape character
+ * card, in its order. `match`: the system's improvement names (its lang
+ * key, and the compendium's English name) that tick the line; the three
+ * Veteran Special lines are ticked by the Specials taken (any other
+ * build-up improvement).
+ */
+const EVOLUTION = [
+  { key: "NewEssence",          match: ["Otherscape.improvement.NewEssence.name", "Create a new type of Essence"] },
+  { key: "ExtraBroadTag",       match: ["Otherscape.improvement.ExtraBroadTag.name", "Create Another Broad Power Tag"] },
+  { key: "veteran" },
+  { key: "veteran" },
+  { key: "veteran" },
+  { key: "RideOff",             match: ["Otherscape.improvement.RideOff.name", "Ride Off into the Sunset"] },
+  { key: "SunderTheCosmology",  match: ["Otherscape.improvement.SunderTheCosmology.name", "Sunder the Cosmology"] },
+  { key: "TotalReconstitution", match: ["Otherscape.improvement.TotalReconstitution.name", "Total Reconstitution"] },
+];
+
+const norm = s => String(s ?? "").trim().toLowerCase();
+
+/** The Moment of Evolution an improvement name is, or "" (a Special). */
+export function evolutionKeyOf(name) {
+  const n = norm(name);
+  const hit = EVOLUTION.find(e => e.match?.some(m => norm(game.i18n.localize(m)) === n));
+  return hit?.key ?? "";
+}
+
+/**
+ * The back of the Otherscape character card: the Evolution checklist (the
+ * build-up improvements the character took, ticked with the X mark), the
+ * Evolution Points (the build-up track) beside its heading, and the
+ * Specials (the Veteran Specials taken) on ruled lines.
+ */
+function evolutionView(actor, perms) {
+  const buildUp = buildUpView(actor, perms);
+  const owned = getBuildUpImprovements(actor);
+  const moments = new Map();
+  const specials = [];
+  for (const imp of owned) {
+    const key = evolutionKeyOf(imp.name);
+    if (key && !moments.has(key)) moments.set(key, imp);
+    else specials.push(imp);
+  }
+  let veteran = 0;
+  const lines = EVOLUTION.map(e => {
+    const imp = e.key === "veteran" ? specials[veteran++] ?? null : moments.get(e.key) ?? null;
+    return {
+      key:     e.key,
+      label:   game.i18n.localize(`MistHUD.cardSheet.evolution.${e.key}`),
+      done:    !!imp,
+      impId:   imp?.id ?? "",
+      impName: imp?.name ?? "",
+      // An open line is ticked by taking that improvement (unspent points).
+      canTake: !imp && buildUp.canAdd,
+      canDelete: !!imp && perms.edit,
+    };
+  });
+  return {
+    ...buildUp,
+    lines,
+    specials: specials.map(imp => improvementView(imp, perms)),
+  };
+}
 
 /** The players who own this character (non-GM owners). */
 const playerNames = actor => game.users
@@ -381,7 +523,7 @@ function buildUpView(actor, perms) {
  * flag RELATIONSHIP_TARGET, as in the HUD), then the other player
  * characters with no tag yet (an empty row; "+" makes their tag).
  */
-function relationshipsView(actor, perms, newTag) {
+function relationshipsView(actor, perms, newTag, kind = "fellowship") {
   const { tags, openSlots } = getRelationshipTags(actor);
   const rows = tags.map(t => ({
     id:         t.id,
@@ -404,7 +546,11 @@ function relationshipsView(actor, perms, newTag) {
   for (const row of rows) {
     row.companions = companions.map(c => ({ ...c, selected: c.id === row.targetId }));
   }
-  return { rows, open };
+  const base = RELATIONSHIP_STRINGS[kind] ?? RELATIONSHIP_STRINGS.fellowship;
+  const strings = Object.fromEntries(["title", "companion", "tag", "tagPlaceholder", "add", "none"]
+    .map(k => [k, game.i18n.localize(`${base}.${k}`)]));
+  strings.addFor = `${base}.addFor`;
+  return { kind, rows, open, strings };
 }
 
 async function characterCard(actor, flips, storyTags, newStoryTag) {
@@ -434,7 +580,13 @@ async function characterCard(actor, flips, storyTags, newStoryTag) {
     helpHurt:    !!config.helpHurt,
     crewmates:   config.helpHurt ? crewmates(actor) : [],
     showStoryTags: config.storyTags !== false,
-    relationships: config.relationships ? relationshipsView(actor, perms, newStoryTag) : null,
+    relationships: config.relationships ? relationshipsView(actor, perms, newStoryTag, config.relationships) : null,
+    essence:     config.essence ? essenceView(actor, perms) : null,
+    evolution:   config.evolution ? evolutionView(actor, perms) : null,
+    // The back's short description and biography (not on the Otherscape card).
+    showBackText: !config.evolution,
+    // The game's name at the foot of the front (Legend: in its CSS).
+    footer:      config.evolution ? "Otherscape" : "",
     // Story tags: "+" for the owner (both modes; the new tag's name is a
     // field here), edit and delete in edit mode, as on the theme cards.
     storyTags:   storyTags.map(t => ({

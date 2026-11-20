@@ -11,6 +11,11 @@
       (card.relationships: companion | relationship tag), Promise
       (card.promise: the build-up track) and the Quintessences (the
       improvements bought with it) on the front.
+      Otherscape (phase 7.3): Essence (card.essence) and the Crew
+      Relationships (the same table, card.relationships.strings) on the
+      front, ":OTHERSCAPE" at its foot; the back holds Evolution and the
+      Specials (card.evolution) instead of the short description and the
+      biography (card.showBackText false).
       Takes: card (characterCard), layer, back. --}}
 <article class="mh-cs-card mh-cs-character-card mh-cs-type-character{{#if card.flipped}} flipped{{/if}}{{#if card.edit}} mh-cs-editable{{/if}}" data-card-id="{{card.id}}" data-owner-id="{{card.ownerId}}">
   {{> "modules/mist-hud/templates/card-sheet/peek-tab.hbs" layer=layer title=card.title}}
@@ -43,6 +48,36 @@
           {{/each}}
         </dl>
         <div class="mh-cs-scroll">
+          {{#if card.essence}}
+          {{!-- Otherscape Essence (phase 7.3): the HUD's chart of the theme
+                mix, the eight essences at the corners where their theme
+                types meet (the centre: Nexus), the character's own marked.
+                The burn mark on the heading burns / restores it (owner);
+                edit mode: a click on an essence sets it. --}}
+          <div class="mh-cs-essence{{#if card.essence.burned}} burned{{/if}}">
+            <h4 class="mh-cs-section mh-cs-essence-head">
+              <span class="mh-cs-section-label">{{localize "Otherscape.terms.essence"}}</span>
+              {{#if card.essence.canBurn}}
+              <button type="button" class="mh-cs-burn mh-cs-essence-burn{{#if card.essence.burned}} burned{{/if}}" data-action="burnEssence" data-tooltip="{{card.essence.burnLabel}}" aria-label="{{card.essence.burnLabel}}" aria-pressed="{{#if card.essence.burned}}true{{else}}false{{/if}}"></button>
+              {{else if card.essence.burned}}
+              <span class="mh-cs-burn mh-cs-essence-burn burned" aria-hidden="true"></span>
+              {{/if}}
+            </h4>
+            <div class="mh-cs-essence-chart" role="group" aria-label="{{localize 'Otherscape.terms.essence'}}: {{card.essence.name}}">
+              <img class="mh-cs-essence-img" src="{{card.essence.image}}" alt="" draggable="false">
+              <span class="mh-cs-essence-type mh-cs-essence-self" aria-hidden="true">{{localize "Otherscape.terms.self"}}</span>
+              <span class="mh-cs-essence-type mh-cs-essence-mythos" aria-hidden="true">{{localize "CityOfMist.terms.mythos"}}</span>
+              <span class="mh-cs-essence-type mh-cs-essence-noise" aria-hidden="true">{{localize "Otherscape.terms.noise"}}</span>
+              {{#each card.essence.points}}
+              {{#if ../card.essence.canChoose}}
+              <button type="button" class="mh-cs-essence-point at-{{at}}{{#if active}} active{{/if}}" data-action="setEssence" data-essence="{{key}}" data-tooltip="{{hint}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>
+              {{else}}
+              <span class="mh-cs-essence-point at-{{at}}{{#if active}} active{{/if}}" data-tooltip="{{hint}}">{{label}}</span>
+              {{/if}}
+              {{/each}}
+            </div>
+          </div>
+          {{/if}}
           {{#if card.helpHurt}}
           {{!-- Help and Hurt are columns: named once in the heading, one line
                 per crewmate a Help / Hurt points at. The owner adds one with
@@ -81,22 +116,22 @@
                 companion is a pick list, the tag a field, a trash at the end.
                 A companion with no tag yet gets an empty row; its "+" (or the
                 heading's, for no companion) makes the tag, named in place. --}}
-          <h4 class="mh-cs-section mh-cs-fellowship-head">
-            <span class="mh-cs-section-label">{{localize "MistHUD.cardSheet.fellowship.title"}}</span>
+          <h4 class="mh-cs-section mh-cs-fellowship-head mh-cs-rel-{{card.relationships.kind}}-head">
+            <span class="mh-cs-section-label">{{card.relationships.strings.title}}</span>
             {{#if card.own}}
-            <button type="button" class="mh-cs-icon-btn" data-action="addRelationship" data-tooltip="{{localize 'MistHUD.cardSheet.fellowship.add'}}" aria-label="{{localize 'MistHUD.cardSheet.fellowship.add'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <button type="button" class="mh-cs-icon-btn" data-action="addRelationship" data-tooltip="{{card.relationships.strings.add}}" aria-label="{{card.relationships.strings.add}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
             {{/if}}
           </h4>
           <div class="mh-cs-relationships">
             <div class="mh-cs-rel-head" aria-hidden="true">
-              <span class="mh-cs-rel-col">{{localize "MistHUD.cardSheet.fellowship.companion"}}</span>
-              <span class="mh-cs-rel-col">{{localize "MistHUD.cardSheet.fellowship.tag"}}</span>
+              <span class="mh-cs-rel-col">{{card.relationships.strings.companion}}</span>
+              <span class="mh-cs-rel-col">{{card.relationships.strings.tag}}</span>
             </div>
             <ul class="mh-cs-tags mh-cs-rel-rows">
               {{#each card.relationships.rows}}
               <li class="mh-cs-tag mh-cs-rel-row mh-cs-relationship-tag {{burnState}}{{#if selection}} mh-cs-selected mh-cs-selected-{{selection}}{{/if}}" data-tag-id="{{id}}" data-item-id="{{id}}">
                 {{#if edit}}
-                <select class="mh-cs-rel-companion mh-cs-rel-select" id="{{@root.uid}}-rel-{{id}}-target" data-edit="relTarget" aria-label="{{localize 'MistHUD.cardSheet.fellowship.companion'}}">
+                <select class="mh-cs-rel-companion mh-cs-rel-select" id="{{@root.uid}}-rel-{{id}}-target" data-edit="relTarget" aria-label="{{../card.relationships.strings.companion}}">
                   <option value="">—</option>
                   {{#each companions}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{name}}</option>{{/each}}
                 </select>
@@ -104,7 +139,7 @@
                 <span class="mh-cs-rel-companion">{{targetName}}</span>
                 {{/if}}
                 {{#if (or isNew edit)}}
-                <input type="text" class="mh-cs-tag-name mh-cs-rel-input" id="{{@root.uid}}-rel-{{id}}-name" data-deck-field="name" value="{{#unless isNew}}{{name}}{{/unless}}" placeholder="{{localize 'MistHUD.cardSheet.fellowship.tagPlaceholder'}}" spellcheck="false" aria-label="{{localize 'MistHUD.cardSheet.fellowship.tag'}}: {{targetName}}">
+                <input type="text" class="mh-cs-tag-name mh-cs-rel-input" id="{{@root.uid}}-rel-{{id}}-name" data-deck-field="name" value="{{#unless isNew}}{{name}}{{/unless}}" placeholder="{{../card.relationships.strings.tagPlaceholder}}" spellcheck="false" aria-label="{{../card.relationships.strings.tag}}: {{targetName}}">
                 {{else}}
                 {{> "modules/mist-hud/templates/card-sheet/tag-name.hbs" tag=this}}
                 {{/if}}
@@ -117,14 +152,14 @@
               <li class="mh-cs-rel-row mh-cs-rel-open" data-target-id="{{targetId}}">
                 <span class="mh-cs-rel-companion">{{targetName}}</span>
                 {{#if ../card.own}}
-                <button type="button" class="mh-cs-icon-btn mh-cs-rel-add" data-action="addRelationship" data-target-id="{{targetId}}" data-tooltip="{{localize 'MistHUD.cardSheet.fellowship.addFor' name=targetName}}" aria-label="{{localize 'MistHUD.cardSheet.fellowship.addFor' name=targetName}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <button type="button" class="mh-cs-icon-btn mh-cs-rel-add" data-action="addRelationship" data-target-id="{{targetId}}" data-tooltip="{{localize ../card.relationships.strings.addFor name=targetName}}" aria-label="{{localize ../card.relationships.strings.addFor name=targetName}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
                 {{else}}
                 <span class="mh-cs-rel-empty"></span>
                 {{/if}}
               </li>
               {{/each}}
               {{#unless (or card.relationships.rows.length card.relationships.open.length)}}
-              <li class="mh-cs-none">{{localize "MistHUD.cardSheet.fellowship.none"}}</li>
+              <li class="mh-cs-none">{{card.relationships.strings.none}}</li>
               {{/unless}}
             </ul>
           </div>
@@ -184,12 +219,57 @@
           {{/if}}
         </div>
       </div>
-      <footer class="mh-cs-band mh-cs-band-bottom"></footer>
+      <footer class="mh-cs-band mh-cs-band-bottom">{{#if card.footer}}<span class="mh-cs-card-footer">{{card.footer}}</span>{{/if}}</footer>
     </section>
 
     <section class="mh-cs-face mh-cs-back"{{#unless card.flipped}} inert{{/unless}}>
       {{> "modules/mist-hud/templates/card-sheet/card-band.hbs" title=card.title icon=card.category label=card.themebook}}
       <div class="mh-cs-body">
+        {{#if card.evolution}}
+        {{!-- Otherscape (phase 7.3): Evolution, the checklist of the
+              printed card (each line ticked by the build-up improvement the
+              character took; the Veteran Special lines by the Specials), the
+              Evolution Points beside its heading; then the Specials on ruled
+              lines. An open line takes its improvement while points are
+              unspent; edit mode: − / + points, a ticked line's trash. --}}
+        <div class="mh-cs-scroll mh-cs-evolution-scroll">
+          <h4 class="mh-cs-section mh-cs-evolution-head">
+            <span class="mh-cs-section-label">{{localize "MistHUD.cardSheet.evolution.title"}}</span>
+            {{#if card.edit}}
+            <button type="button" class="mh-cs-icon-btn" data-action="decBuildUp" data-tooltip="{{localize 'MistHUD.cardSheet.removeBuildUp'}}" aria-label="{{localize 'MistHUD.cardSheet.removeBuildUp'}}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            {{/if}}
+            <span class="mh-cs-pips mh-cs-evolution-pips" data-tooltip="{{card.evolution.label}}" aria-label="{{card.evolution.label}}">{{#each card.evolution.pips}}<span class="mh-cs-pip{{#if filled}} filled{{/if}}"></span>{{/each}}</span>
+            {{#if card.edit}}
+            <button type="button" class="mh-cs-icon-btn" data-action="incBuildUp" data-tooltip="{{localize 'MistHUD.cardSheet.addBuildUp'}}" aria-label="{{localize 'MistHUD.cardSheet.addBuildUp'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            {{/if}}
+          </h4>
+          {{#if card.evolution.unspent}}<p class="mh-cs-unspent">{{card.evolution.unspentLabel}}</p>{{/if}}
+          <ul class="mh-cs-evolution-list">
+            {{#each card.evolution.lines}}
+            <li class="mh-cs-evolution-line{{#if done}} done{{/if}}"{{#if impId}} data-improvement-id="{{impId}}"{{/if}}{{#if impName}} data-tooltip="{{impName}}"{{/if}}>
+              {{#if canTake}}
+              <button type="button" class="mh-cs-evolution-box" data-action="takeEvolution" data-evolution="{{key}}" data-tooltip="{{localize 'MistHUD.cardSheet.evolution.take'}}" aria-label="{{localize 'MistHUD.cardSheet.evolution.take'}}: {{label}}"></button>
+              {{else}}
+              <span class="mh-cs-evolution-box" role="img" aria-label="{{#if done}}{{localize 'MistHUD.cardSheet.evolution.done'}}{{else}}{{localize 'MistHUD.cardSheet.evolution.open'}}{{/if}}"></span>
+              {{/if}}
+              <span class="mh-cs-evolution-label">{{label}}</span>
+              {{#if canDelete}}
+              <button type="button" class="mh-cs-icon-btn mh-cs-delete" data-action="deleteImprovement" data-tooltip="{{localize 'CityOfMist.command.deleteImprovement'}}" aria-label="{{localize 'CityOfMist.command.deleteImprovement'}}: {{impName}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+              {{/if}}
+            </li>
+            {{/each}}
+          </ul>
+          <h4 class="mh-cs-section mh-cs-specials-head">
+            <span class="mh-cs-section-label">{{localize "MistHUD.cardSheet.evolution.specials"}}</span>
+          </h4>
+          <ul class="mh-cs-improvements mh-cs-bu-improvements mh-cs-specials">
+            {{#each card.evolution.specials}}
+            {{> "modules/mist-hud/templates/card-sheet/improvement.hbs" imp=this desc=false}}
+            {{/each}}
+          </ul>
+        </div>
+        {{/if}}
+        {{#if card.showBackText}}
         <h4 class="mh-cs-section">{{localize "CityOfMist.terms.short_desc"}}</h4>
         {{#if card.edit}}
         <textarea class="mh-cs-short-desc mh-cs-hand mh-cs-short-desc-input" id="{{@root.uid}}-character-short-desc" data-edit="actor" data-field="system.short_description" rows="2" aria-label="{{localize 'CityOfMist.terms.short_desc'}}" placeholder="{{localize 'CityOfMist.terms.short_desc'}}">{{card.shortDescription}}</textarea>
@@ -231,6 +311,7 @@
         <div class="mh-cs-scroll mh-cs-biography">
           {{#if card.biography}}{{{card.biography}}}{{else}}<p class="mh-cs-none">—</p>{{/if}}
         </div>
+        {{/if}}
         {{/if}}
       </div>
       <footer class="mh-cs-band mh-cs-band-bottom"></footer>

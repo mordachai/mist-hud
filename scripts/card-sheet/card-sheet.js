@@ -31,6 +31,7 @@ import { EDIT_ACTIONS, changeThemeField, changeActorField } from "./edit-actions
 import { CHARACTER_ACTIONS, changeHelpHurt } from "./character-actions.js";
 import { PLAY_ACTIONS } from "./play-actions.js";
 import { LEGEND_ACTIONS, changeRelationshipTarget, toggleBackpack } from "./legend-actions.js";
+import { OTHERSCAPE_ACTIONS } from "./otherscape-actions.js";
 import { readUiState, writeUiState, cleanFlips, deckState, portraitMode } from "./ui-state.js";
 import {
   PORTRAIT_COLUMN, REF_CARD_W, nextPortraitMode, portraitContext, portraitBiography, applyPortraitMask, clearMaskChecks,
@@ -111,6 +112,8 @@ const SCROLLERS = ".mh-cs-scroll, .mh-cs-weakness-tags, .mh-cs-motivation-text, 
 const LAYER2_ACTOR_FIELDS = new Set([
   "name", "system.mythos", "system.logos", "system.short_description", "system.biography",
   "system.buildup", "system.unspentBU",
+  // Otherscape: the character card's Essence (phase 7.3).
+  "system.essence.isBurned", "system.essence.systemName",
 ]);
 
 /** Actor fields the portrait shows (the biography under the name since phase 6). */
@@ -157,6 +160,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...PLAY_ACTIONS,
       ...DECK_ACTIONS,
       ...LEGEND_ACTIONS,
+      ...OTHERSCAPE_ACTIONS,
     },
   };
 

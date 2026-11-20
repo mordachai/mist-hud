@@ -17,6 +17,7 @@ import {
   sendImprovementToChat, themeDeleteChoice, logModification,
 } from "./system-adapter.js";
 import { htmlToText, textToHtml } from "./card-sheet-context.js";
+import { getBuildUpImprovements } from "../getters.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -373,7 +374,9 @@ export async function sendImprovement(event, target) {
 
 /** The game's build-up improvements, minus those the character has (CityCharacterSheet.chooseBuildUpImprovement). */
 async function chooseBuildUpImprovement(actor, { filterOwned }) {
-  const owned = actor.getBuildUpImprovements?.() ?? [];
+  // getters.js: the system's actor.getBuildUpImprovements() throws once an
+  // improvement it added has theme_id null (Otherscape, 2026-11-20).
+  const owned = getBuildUpImprovements(actor);
   const list = (await buildUpImprovementChoices())
     .filter(x => !filterOwned || !owned.find(y => y.name === x.name))
     .map(x => ({

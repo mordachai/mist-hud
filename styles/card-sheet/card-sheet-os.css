@@ -1509,3 +1509,620 @@
   max-height: calc(24cqw * (0.92 * 2 + 0.3) + 2cqw);
   padding-bottom: 0.3em;
 }
+
+/* ══ 7.3: the character card, crew and extras (2026-11-20) ═══════════════════
+   docs/character_card-OTHERSCAPE.png on the neutral art: slate strips with
+   the headings in Rift (PLAYER, ESSENCE, CREW RELATIONSHIPS; EVOLUTION and
+   SPECIALS on the back), the name and the essence chart on the External
+   Style's dark glass (the NPC sheets' navy, cyan hairline, a corner cut),
+   lists on a pale panel with ruled lines. Decided by Claude, for the
+   user's review (plan § 8, 7.3). */
+
+.mh-card-sheet .mh-cs-character-card {
+  --os-strip-top: #66717f;
+  --os-strip-bottom: #4b5562;
+  --os-glass: rgba(3, 13, 33, 0.9);
+  --os-hairline: rgba(0, 222, 246, 0.45);
+  --os-cyan: #00def6;
+  --os-lime: #abff00;
+  --os-panel: rgba(255, 255, 255, 0.42);
+  --os-ruled: rgba(20, 28, 40, 0.28);
+  --os-line-h: 8.6cqw;
+  --os-cut: 2.4cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-body {
+  gap: 1.6cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  padding-right: 0.4cqw;
+}
+
+/* ── The strips: every heading, and the player line ───────────────────────── */
+.mh-card-sheet .mh-cs-character-card .mh-cs-section,
+.mh-card-sheet .mh-cs-character-card .mh-cs-field-player {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  min-height: 8.4cqw;
+  margin: 0;
+  padding: 0.6cqw 2.4cqw;
+  border: none;
+  background: linear-gradient(var(--os-strip-top), var(--os-strip-bottom));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--os-cut)), calc(100% - var(--os-cut)) 100%, 0 100%);
+  color: #fff;
+  font-family: var(--mh-cs-label-font);
+  font-size: 6cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.45);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-section .mh-cs-icon-btn {
+  width: 6.4cqw;
+  height: 6.4cqw;
+  font-size: 4.4cqw;
+  color: #fff;
+  opacity: 0.85;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-section .mh-cs-icon-btn:is(:hover, :focus-visible) {
+  background-color: rgba(255, 255, 255, 0.18);
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-fields {
+  gap: 1.6cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-field-player dt {
+  flex: 0 0 auto;
+  font: inherit;
+  letter-spacing: inherit;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-field-player dt::after {
+  content: ":";
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-field-player dd {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  font-style: normal;
+  color: #e9f4ff;
+}
+
+/* ── The name: big Rift capitals on the dark glass ───────────────────────── */
+.mh-card-sheet .mh-cs-character-card .mh-cs-character-name,
+.mh-card-sheet .mh-cs-character-card input.mh-cs-character-name {
+  height: 26cqw;
+  margin: 0.6cqw 0 0;
+  padding: 1.4cqw 3cqw;
+  border: max(1px, 0.3cqw) solid var(--os-hairline);
+  border-radius: 0;
+  background: var(--os-glass);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4cqw), calc(100% - 4cqw) 100%, 0 100%);
+  color: #fff;
+  font-family: var(--mh-cs-label-font);
+  font-size: calc(14cqw * var(--mh-fit, 1));
+  font-style: italic;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-align: left;
+  text-transform: uppercase;
+  text-shadow: 0 0 1.4cqw color-mix(in srgb, var(--os-cyan) 55%, transparent);
+  box-shadow: inset 0 0 3cqw rgba(0, 222, 246, 0.12);
+}
+
+.mh-card-sheet .mh-cs-character-card input.mh-cs-character-name {
+  width: 100%;
+  font-size: 10cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card input.mh-cs-character-name:focus {
+  outline: none;
+  border-color: var(--os-lime);
+}
+
+/* ── Essence: the HUD's chart (ui/essences, 345.5 x 392.8: Self the bottom
+   face, Mythos the upper-left, Noise the upper-right) on the dark glass,
+   the eight essences as chips at the corners where their types meet, the
+   character's own in lime with a glow. Burned: the chart faded, the chip
+   struck through, the burned mark on the strip. ───────────────────────── */
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-head .mh-cs-burn {
+  width: 10cqw;
+  height: 5.6cqw;
+  margin-right: -0.6cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-chart {
+  /* The chart --os-ess-w wide; the chips placed from the art's vertices. */
+  --os-ess-w: 46cqw;
+  --os-ess-top: 6.4cqw;
+  position: relative;
+  height: calc(var(--os-ess-w) * 392.8 / 345.5 + 13cqw);
+  margin: 0;
+  border: max(1px, 0.3cqw) solid var(--os-hairline);
+  border-top: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(0, 222, 246, 0.16), transparent 62%),
+    var(--os-glass);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4cqw), calc(100% - 4cqw) 100%, 0 100%);
+  overflow: hidden;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-img {
+  position: absolute;
+  top: var(--os-ess-top);
+  left: calc(50% - var(--os-ess-w) / 2);
+  width: var(--os-ess-w);
+  height: auto;
+  border: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1cqw rgba(191, 216, 66, 0.35));
+  transition: opacity 150ms ease;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence.burned .mh-cs-essence-img,
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence.burned .mh-cs-essence-type {
+  opacity: 0.4;
+}
+
+/* SELF / MYTHOS / NOISE on their faces, in the type's colour. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-type {
+  position: absolute;
+  translate: -50% -50%;
+  font-family: var(--mh-cs-label-font);
+  font-size: max(9px, 4cqw);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+  text-shadow: 0 0 0.6cqw #000, 0 0 1.2cqw #000;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-self   { left: 50%; top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.86); color: #ff5c8f; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-mythos { left: calc(50% - var(--os-ess-w) * 0.25); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.44); color: #c9a6ff; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-noise  { left: calc(50% + var(--os-ess-w) * 0.25); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.44); color: #6fe6ff; }
+
+/* The chips. The art's vertices, in chart widths from its centre line and
+   its top: top (0, 0.01), upper corners (±0.494, 0.295), lower corners
+   (±0.494, 0.862), bottom (0, 1.137), centre (0, 0.579). */
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.5cqw 1.4cqw 0.4cqw;
+  border: none;
+  border-radius: 0;
+  background: #d9d6c8;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.5);
+  color: #1c222b;
+  font-family: var(--mh-cs-label-font);
+  font-size: max(9px, 4cqw);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-top          { left: 50%; top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.01); translate: -50% -100%; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-upper-right  { left: calc(50% + var(--os-ess-w) * 0.46); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.295); translate: 0 -100%; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-lower-right  { left: calc(50% + var(--os-ess-w) * 0.46); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.862); translate: 0 0; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-bottom       { left: 50%; top: calc(var(--os-ess-top) + var(--os-ess-w) * 1.137); translate: -50% 0.6cqw; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-lower-left   { right: calc(50% + var(--os-ess-w) * 0.46); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.862); translate: 0 0; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-upper-left   { right: calc(50% + var(--os-ess-w) * 0.46); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.295); translate: 0 -100%; }
+/* Conduit under Avatar, as on the printed card. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-upper-left-2 { right: calc(50% + var(--os-ess-w) * 0.46); top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.295 + 0.8cqw); translate: 0 0; }
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.at-center       { left: 50%; top: calc(var(--os-ess-top) + var(--os-ess-w) * 0.579); translate: -50% -50%; }
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence-point.active {
+  z-index: 2;
+  background: var(--os-lime);
+  color: #0c1406;
+  box-shadow: 0 0 0.6cqw var(--os-lime), 0 0 2.2cqw color-mix(in srgb, var(--os-lime) 70%, transparent);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-essence.burned .mh-cs-essence-point.active {
+  background: #b9c0a3;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.5);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.4cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card button.mh-cs-essence-point {
+  cursor: pointer;
+}
+
+.mh-card-sheet .mh-cs-character-card button.mh-cs-essence-point:is(:hover, :focus-visible) {
+  outline: max(1px, 0.3cqw) solid var(--os-cyan);
+  outline-offset: 0.3cqw;
+  background: #fff;
+}
+
+.mh-card-sheet .mh-cs-character-card button.mh-cs-essence-point.active:is(:hover, :focus-visible) {
+  background: var(--os-lime);
+}
+
+/* ── Crew Relationships: Crew Member | Relationship Tag on a pale panel,
+   ruled lines and a rule between the columns. ───────────────────────────── */
+.mh-card-sheet .mh-cs-character-card .mh-cs-relationships {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  margin-top: -1cqw;
+}
+
+/* The ruled panel reaches the foot of the card, as on the printed card. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-relationships .mh-cs-rel-rows {
+  flex: 1 0 auto;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-head,
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row {
+  grid-template-columns: 42% 1fr auto;
+  column-gap: 0;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-head {
+  padding: 1.4cqw 0 0.8cqw;
+  color: var(--mh-cs-ink);
+  font-family: var(--mh-cs-label-font);
+  font-size: max(9px, 4.4cqw);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-head .mh-cs-rel-col:first-child {
+  padding-left: 1.6cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-head .mh-cs-rel-col + .mh-cs-rel-col {
+  padding-left: 2.4cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-rows {
+  min-height: calc(3 * var(--os-line-h));
+  padding: 0 1.6cqw;
+  border-radius: 1.2cqw;
+  background:
+    linear-gradient(to right, transparent calc(42% - 0.15cqw), rgba(20, 28, 40, 0.55) calc(42% - 0.15cqw), rgba(20, 28, 40, 0.55) calc(42% + 0.15cqw), transparent calc(42% + 0.15cqw)) 1.6cqw 0 / calc(100% - 3.2cqw) 100% no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) var(--os-line-h)),
+    var(--os-panel);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row {
+  min-height: var(--os-line-h);
+  border-bottom: none;
+  color: var(--mh-cs-ink);
+  font-family: var(--mh-cs-label-font);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-companion {
+  padding-right: 1.6cqw;
+  font-family: var(--mh-cs-label-font);
+  font-size: max(11px, 5.4cqw);
+  letter-spacing: 0.02em;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row > .mh-cs-tag-name,
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row > input.mh-cs-rel-input {
+  padding-left: 2.4cqw;
+  font-size: max(11px, 5.6cqw);
+  letter-spacing: 0.02em;
+  text-align: left;
+  color: var(--mh-cs-ink);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row .mh-cs-tag-mark {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.burned .mh-cs-tag-name {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* A selected relationship tag: a glow on its name (cyan; red for −1). */
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected {
+  filter: none;
+}
+
+/* On the pale panel the name sits on the dark glass, glowing (cyan; red
+   for −1), so it reads as selected. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected .mh-cs-tag-text {
+  padding: 0.4cqw 1.6cqw 0.2cqw;
+  background: var(--os-glass);
+  box-shadow: 0 0 0.4cqw var(--os-cyan), 0 0 1.6cqw color-mix(in srgb, var(--os-cyan) 60%, transparent);
+  color: #fff;
+  text-shadow: 0 0 1cqw var(--os-cyan);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected-negative .mh-cs-tag-text {
+  box-shadow: 0 0 0.4cqw #ff3b30, 0 0 1.6cqw rgba(255, 59, 48, 0.6);
+  text-shadow: 0 0 1cqw #ff3b30;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row .mh-cs-icon-btn {
+  color: var(--mh-cs-ink);
+}
+
+.mh-card-sheet .mh-cs-character-card select.mh-cs-rel-select {
+  font-family: var(--mh-cs-label-font);
+  font-size: max(11px, 5cqw);
+  color: var(--mh-cs-ink);
+  text-transform: uppercase;
+}
+
+.mh-card-sheet .mh-cs-character-card input.mh-cs-rel-input {
+  background: rgba(255, 255, 255, 0.6);
+  border-bottom-color: var(--mh-cs-ink);
+  text-transform: none;
+  font-style: normal;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-relationships .mh-cs-none {
+  padding: 1.6cqw 0;
+  color: var(--mh-cs-ink);
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+  font-size: max(11px, 5cqw);
+  text-transform: none;
+}
+
+/* ── The foot of the front: ":OTHERSCAPE" in Rift, as on the printed card. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-front .mh-cs-band-bottom {
+  justify-content: flex-start;
+  padding-left: 1.4cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-card-footer {
+  font-family: var(--mh-cs-label-font);
+  font-size: max(11px, 6.4cqw);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #2a313c;
+  opacity: 0.85;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-card-footer::before {
+  content: ":";
+}
+
+/* ── The back: Evolution and the Specials ─────────────────────────────────── */
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-scroll {
+  flex: 1 1 auto;
+}
+
+/* The Evolution Points: five boxes on the strip, ticked with the X mark. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-pips {
+  flex: 0 0 auto;
+  gap: 0.8cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-section .mh-cs-pip,
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-box {
+  flex: 0 0 auto;
+  width: 4.6cqw;
+  height: 4.6cqw;
+  margin: 0;
+  padding: 0;
+  border: max(1px, 0.35cqw) solid #fff;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-section .mh-cs-pip.filled,
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-line.done .mh-cs-evolution-box {
+  background: url("../../ui/card-sheet/com/marker-x.svg") center / 86% no-repeat, #f4f6f8;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-unspent {
+  margin: -0.4cqw 0 0;
+  color: var(--mh-cs-ink);
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+  font-size: max(11px, 5cqw);
+  font-style: italic;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-list {
+  margin: 0;
+  padding: 0.6cqw 0 0.6cqw 2.4cqw;
+  list-style: none;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 2cqw;
+  padding: 0.9cqw 0;
+  color: var(--mh-cs-ink);
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+  font-size: max(11px, 5.4cqw);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-box {
+  margin-top: 0.4cqw;
+  border-color: #3d4651;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-line.done .mh-cs-evolution-box {
+  background-color: #fff;
+}
+
+.mh-card-sheet .mh-cs-character-card button.mh-cs-evolution-box {
+  cursor: pointer;
+}
+
+.mh-card-sheet .mh-cs-character-card button.mh-cs-evolution-box:is(:hover, :focus-visible) {
+  outline: max(1px, 0.3cqw) solid var(--os-cyan);
+  background: #fff;
+  box-shadow: 0 0 1.2cqw var(--os-cyan);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-evolution-line .mh-cs-delete {
+  flex: 0 0 auto;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  font-size: 4cqw;
+  color: var(--mh-cs-ink);
+}
+
+/* The Specials (the Veteran Specials taken) on ruled lines. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-specials {
+  flex: 1 0 auto;
+  min-height: calc(6 * var(--os-line-h));
+  /* The shared build-up list scrolls at 3 rows; here the face scrolls. */
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0 2.4cqw;
+  border-radius: 1.2cqw;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) var(--os-line-h)),
+    var(--os-panel);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-specials .mh-cs-improvement {
+  align-items: center;
+  min-height: var(--os-line-h);
+  padding: 0;
+  border-bottom: none;
+  color: var(--mh-cs-ink);
+  font-family: var(--mh-cs-label-font);
+  font-size: max(11px, 5.6cqw);
+  line-height: 1.1;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-specials .mh-cs-imp-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-specials button.mh-cs-imp-name:is(:hover, :focus-visible) {
+  color: #000;
+  text-shadow: 0 0 1cqw var(--os-cyan);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-specials :is(.mh-cs-imp-uses, .mh-cs-imp-choice) {
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+  font-size: max(10px, 4.6cqw);
+  opacity: 0.8;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-specials .mh-cs-delete {
+  width: 5.6cqw;
+  height: 5.6cqw;
+  font-size: 4cqw;
+  color: var(--mh-cs-ink);
+}
+
+/* ── Crew and extra themes: the neutral art (7.1), the row under the band in
+   the External Style's chips: the active extra in lime with a lime glow
+   around the card, "use this extra" a slate outline; the owner's sheet
+   button in the card's ink. ─────────────────────────────────────────────── */
+.mh-card-sheet .mh-cs-theme-card:is(.mh-cs-type-crew, .mh-cs-type-extra) .mh-cs-top-row {
+  font-family: var(--mh-cs-label-font);
+  font-size: max(10px, 4.8cqw);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--mh-cs-ink);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-extra-mark {
+  padding: 0.8cqw 2.6cqw 0.6cqw;
+  border-radius: 0;
+  background: #abff00;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.8cqw), calc(100% - 1.8cqw) 100%, 0 100%);
+  box-shadow: none;
+  color: #0c1406;
+}
+
+.mh-card-sheet .mh-cs-theme-card button.mh-cs-extra-use {
+  padding: 0.6cqw 2.4cqw 0.4cqw;
+  border: max(1px, 0.35cqw) solid #4b5562;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.45);
+  color: #222a35;
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-theme-card button.mh-cs-extra-use:is(:hover, :focus-visible) {
+  border-color: #6c8a00;
+  background: #abff00;
+  color: #0c1406;
+}
+
+.mh-card-sheet .mh-cs-theme-card button.mh-cs-owner {
+  color: var(--mh-cs-ink);
+  text-shadow: none;
+}
+
+/* The active extra: a lime glow that follows the art (no box). */
+.mh-card-sheet .mh-cs-card.mh-cs-theme-card.mh-cs-active-extra .mh-cs-face {
+  box-shadow: none;
+  filter: drop-shadow(0 0 0.6cqw #abff00) drop-shadow(0 0 2.4cqw rgba(171, 255, 0, 0.6)) drop-shadow(0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.6));
+}
+
+/* On the neutral art the Upgrade / Decay + / − (edit mode) in dark ink. */
+.mh-card-sheet .mh-cs-theme-card:not(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise) .mh-cs-lower .mh-cs-track-btn {
+  color: #2c3644;
+}
