@@ -30,6 +30,27 @@ function selectTag(event, target) {
   toggleTagSelection(tag, owner, event.button === 2);
 }
 
+/**
+ * The keyboard's right-click on a focused tag name (phase 8): Shift+Enter,
+ * the context-menu key or Shift+F10 select it reversed. Enter alone is the
+ * button's click (its default direction).
+ * @param {MistCardSheet} sheet
+ * @param {KeyboardEvent} event
+ * @returns {boolean} whether the key was taken
+ */
+export function selectTagReversedByKey(sheet, event) {
+  const reversed = event.key === "ContextMenu"
+    || (event.shiftKey && (event.key === "Enter" || event.key === "F10"));
+  if (!reversed || event.repeat || sheet.editMode) return false;
+  const target = event.target.closest?.('[data-action="selectTag"]');
+  if (!target) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  const { owner, tag } = tagAt(sheet, target);
+  if (tag && isTagSelectable(tag)) toggleTagSelection(tag, owner, true);
+  return true;
+}
+
 export const PLAY_ACTIONS = {
   selectTag: { handler: selectTag, buttons: [0, 2] },
 };

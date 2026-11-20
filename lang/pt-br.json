@@ -11,8 +11,8 @@
 
 "MistHUD.notify.noThemePermission": "Você não tem permissão para editar este tema.",
 
-"Legend.terms.upgrade": "Melhorar",
-"Legend.terms.decay": "Abandonar",
+"Legend.terms.improve": "Melhorar",
+"Legend.terms.abandon": "Abandonar",
 "Legend.terms.quest": "Missão",
 "Legend.terms.milestone": "Marco",
 
@@ -462,7 +462,7 @@
 "MistHUD.cardSheet.editTag": "Editar a tag",
 "MistHUD.cardSheet.deleteTag": "Excluir tag",
 "MistHUD.cardSheet.deleteTagHint": "Excluir a tag (botão direito: sem confirmação)",
-"MistHUD.cardSheet.selectTag": "Clique: selecionar para a rolagem · botão direito: invertida",
+"MistHUD.cardSheet.selectTag": "Clique: selecionar para a rolagem · botão direito ou Shift+Enter: invertida",
 "MistHUD.cardSheet.selectedPositive": "Selecionada (+1)",
 "MistHUD.cardSheet.selectedNegative": "Selecionada (−1)",
 "MistHUD.cardSheet.burnedNoSelect": "Queimada: não pode ser selecionada",

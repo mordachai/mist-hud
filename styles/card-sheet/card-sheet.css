@@ -3415,3 +3415,57 @@
   outline: 1px solid rgba(255, 255, 255, 0.35);
   box-shadow: none;
 }
+
+/* ── Phase 8 (polish, 2026-11-21) ──────────────────────────────────────────── */
+
+/* Reduced motion: every transition and animation of the sheet, the detached
+   deck and the card sheet's dialogs ends at once (the layer swap, the flip,
+   the backpack, the deck's stack and spread, the hover fades). The flip
+   still ends (card-sheet.js has a timeout for the missing transitionend).
+   The window itself is left to the core (minimise / restore). */
+@media (prefers-reduced-motion: reduce) {
+  .mh-card-sheet *,
+  .mh-card-sheet *::before,
+  .mh-card-sheet *::after,
+  .mh-cs-dialog *,
+  .mh-cs-dialog *::before,
+  .mh-cs-dialog *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keyboard: the deck's + menu items get a ring as well as the hover wash. */
+.mh-card-sheet .mh-cs-deck-menu .mh-cs-deck-menu-item:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* The notes window's editors once opened (every game): the core lays the
+   editor out as a column (menu, then the text); the windows' own CSS made it
+   a block, so the menu (two rows when it wraps) lay over the text and the
+   Description was left a line or two. Now the menu takes its own rows and
+   the text keeps the field's height under it. */
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor.active {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor.active .menu-container {
+  flex: 0 0 auto;
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor.active .editor-menu {
+  position: relative;
+  inset: auto;
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor.active .editor-container {
+  flex: 1 0 auto;
+  min-height: 6.4em;
+}

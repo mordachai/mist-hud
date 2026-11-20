@@ -2929,3 +2929,44 @@
   --mh-cs-portrait-name-glow: 0 0 0.02em #c8fbff, 0 0 0.07em #00def6, 0 0 0.16em rgba(0, 123, 191, 0.9),
     0 0.03em 0.14em rgba(0, 0, 0, 0.9);
 }
+
+/* ── Phase 8 (polish, 2026-11-21; decided by Claude, for the user's review) ──
+   Keyboard focus rings where the 7.x rules only lightened the control (no
+   change at rest or on hover): the External Style's cyan for the controls
+   outside the cards, the type's light colour on the cards. */
+.mh-card-sheet .mh-cs-move-tab:focus-visible {
+  outline: 1px solid #00def6;
+  outline-offset: 1px;
+}
+
+/* The chips are cut at a corner (clip-path clips an outline): a ring inside
+   them, in the chip's ink. */
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--os-chip-ink);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower button.mh-cs-pips:focus-visible {
+  outline: 2px solid var(--os-accent-light);
+  outline-offset: 1px;
+}
+
+/* The carry switch (the row's nub): the ring inside it, the list clips
+   anything outside. */
+.mh-card-sheet .mh-cs-type-loadout button.mh-cs-carry:focus-visible {
+  outline: 2px solid #00def6;
+  outline-offset: -2px;
+}
+
+/* Scrollbars (7.3 hand-over): a long list on a card showed the core theme's
+   dark red scrollbar (--color-scrollbar). On a card it takes the type's
+   colour (slate on the neutral cards: crew, extras, the character card),
+   elsewhere on the sheet the External Style's cyan, like the top panel and
+   the dialogs. Lists with their own colour (the loadout's lime) keep it. */
+.mh-card-sheet {
+  --color-scrollbar: #00def6;
+  --color-scrollbar-track: transparent;
+}
+
+.mh-card-sheet .mh-cs-face {
+  --color-scrollbar: var(--os-accent, #5d6b7d);
+}

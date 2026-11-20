@@ -462,7 +462,7 @@
 "MistHUD.cardSheet.editTag": "Edit the tag",
 "MistHUD.cardSheet.deleteTag": "Delete tag",
 "MistHUD.cardSheet.deleteTagHint": "Delete the tag (right-click: no confirmation)",
-"MistHUD.cardSheet.selectTag": "Click: select for the roll · right-click: reversed",
+"MistHUD.cardSheet.selectTag": "Click: select for the roll · right-click or Shift+Enter: reversed",
 "MistHUD.cardSheet.selectedPositive": "Selected (+1)",
 "MistHUD.cardSheet.selectedNegative": "Selected (−1)",
 "MistHUD.cardSheet.burnedNoSelect": "Burned: cannot be selected",

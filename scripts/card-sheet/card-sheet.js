@@ -7,7 +7,7 @@
 //
 // Move bar, layer 1 (the four main themes), layer 2 (character card, crew
 // themes, every extra theme), flip cards, the layer swap, the active-extra
-// switch, the "Open system sheet" header button, and edit mode (phase 3):
+// switch, the "Open system sheet" entry of the header's menu, and edit mode (phase 3):
 // the system's lock (`actor.system.locked`; unlocked = edit mode) toggled by
 // a header control, inline inputs saved on change, and the edit actions of
 // edit-actions.js. The window carries data-mode="play" | "edit". Play mode
@@ -20,6 +20,10 @@
 // the Portrait button cycles a portrait / Hero Shot at the left (part
 // "portrait"), the sheet cards are tilted a little, and the back layer is
 // offset sideways from the front one (CSS).
+// Polish (phase 8): the keyboard focus kept across re-renders
+// (focus-keep.js), Shift+Enter selects a tag reversed, the arrow keys move
+// between Otherscape's move tabs, and a Limited user gets the system's
+// limited view (portrait, name, biography) instead of the cards.
 
 import { buildLayer1Context, buildLayer2Context, buildBackpackContext, isEditMode } from "./card-sheet-context.js";
 import { watchFit } from "./card-fit.js";
@@ -29,7 +33,7 @@ import {
 } from "./system-adapter.js";
 import { EDIT_ACTIONS, changeThemeField, changeActorField } from "./edit-actions.js";
 import { CHARACTER_ACTIONS, changeHelpHurt } from "./character-actions.js";
-import { PLAY_ACTIONS } from "./play-actions.js";
+import { PLAY_ACTIONS, selectTagReversedByKey } from "./play-actions.js";
 import { LEGEND_ACTIONS, changeRelationshipTarget, toggleBackpack } from "./legend-actions.js";
 import { OTHERSCAPE_ACTIONS } from "./otherscape-actions.js";
 import { readUiState, writeUiState, cleanFlips, deckState, portraitMode } from "./ui-state.js";
@@ -38,6 +42,7 @@ import {
   applyLookFlags, applyCardTilts, barPosition,
 } from "./portrait.js";
 import { CharacterNotes } from "./notes.js";
+import { focusSelector, restoreFocus } from "./focus-keep.js";
 import {
   DECK_TEMPLATES, DECK_ACTIONS, buildDeckContext, bindDeckListeners, deckRendered, focusDeckView,
   openDeckWindow, deckWindowFor, refreshAllDeckWindows,
@@ -241,6 +246,27 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   #unwatchFit = {};
   #linkedOwners = new Set();
 
+  /**
+   * Limited view (phase 8): a user with only Limited permission sees what the
+   * system shows them (CityCharacterSheet's limited-actor template: portrait,
+   * name and biography), not the cards, tags and deck the card sheet lays out.
+   * The GM is never limited.
+   */
+  get limitedView() {
+    return !game.user.isGM && !!this.actor?.limited;
+  }
+
+  /** A Limited user opening the sheet gets the system's limited view instead (see limitedView). */
+  async render(options = {}, _options = {}) {
+    if (this.limitedView) {
+      const force = options === true || options?.force;
+      if (force) await openSystemSheet(this.actor);
+      if (this.rendered) await this.close();
+      return this;
+    }
+    return super.render(options, _options);
+  }
+
   /** Edit mode: the system's unlocked state (plan § 6.2, "Lock state"). */
   get editMode() {
     return isEditMode(this.actor);
@@ -357,6 +383,9 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         end:    focus.selectionEnd,
       };
     }
+    // A control without an id (a deck box, a move tab, a burn mark…): the
+    // focus stays on it from the keyboard (phase 8, focus-keep.js).
+    if (!state.focus) state.mhFocus = focusSelector(focus);
     state.mhScroll = [];
     for (const el of priorElement.querySelectorAll(SCROLLERS)) {
       if (!el.scrollTop && !el.scrollLeft) continue;
@@ -373,6 +402,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (typed.typed != null) input.value = typed.typed;
       try { input.setSelectionRange(typed.start, typed.end); } catch { /* not a text field */ }
     }
+    restoreFocus(newElement, state.mhFocus);
     if (!state.mhScroll?.length) return;
     const byKey = new Map([...newElement.querySelectorAll(SCROLLERS)].map(el => [scrollKey(el), el]));
     for (const [key, top, left] of state.mhScroll) {
@@ -548,6 +578,22 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       event.preventDefault();
       event.stopPropagation();
       toggleBackpack(this);
+    });
+    // Keyboard access (phase 8): Shift+Enter (or the context-menu key) on a
+    // tag name selects it reversed, as a right-click does; the arrow keys
+    // move between Otherscape's move tabs.
+    this.element.addEventListener("keydown", event => {
+      if (selectTagReversedByKey(this, event)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const tab = event.target.closest?.(".mh-cs-move-tab");
+      if (!tab) return;
+      const tabs = [...tab.parentElement.querySelectorAll(".mh-cs-move-tab")];
+      const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      if (!next || next === tab) return;
+      event.preventDefault();
+      event.stopPropagation();
+      next.focus();
+      next.click();
     });
     this.element.addEventListener("keydown", event => {
       if (event.key !== "Enter" && event.key !== " ") return;

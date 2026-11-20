@@ -52,6 +52,7 @@ import { bindDropTarget } from "../drop-relay.js";
 import { once } from "./edit-actions.js";
 import { writeUiState, deckState } from "./ui-state.js";
 import { watchFit } from "./card-fit.js";
+import { focusSelector, restoreFocus } from "./focus-keep.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -1240,6 +1241,17 @@ export class TagsDeck extends HandlebarsApplicationMixin(ApplicationV2) {
     bindDeckListeners(this, { views: false });
     // The core tooltip takes this class over the window: small (card-sheet.css).
     this.element.dataset.tooltipClass = "mh-cs-tooltip";
+  }
+
+  /** A button without an id keeps the keyboard focus across a re-render (focus-keep.js). */
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState(partId, newElement, priorElement, state);
+    if (!state.focus) state.mhFocus = focusSelector(priorElement.querySelector(":focus"));
+  }
+
+  _syncPartState(partId, newElement, priorElement, state) {
+    super._syncPartState(partId, newElement, priorElement, state);
+    restoreFocus(newElement, state.mhFocus);
   }
 
   async _onRender(context, options) {
