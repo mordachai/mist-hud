@@ -150,6 +150,20 @@
   pointer-events: auto;
 }
 
+/* Tooltips over the sheet and the deck window (data-tooltip-class on the
+   window): small, not the core's spaced capitals (user, 2026-11-20). The
+   per-system file may set the font. */
+#tooltip.mh-cs-tooltip,
+.locked-tooltip.mh-cs-tooltip {
+  max-width: 260px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-transform: none;
+}
+
 /* ── Move bar (HUD look, horizontal, inside the band) ────────────────────── */
 
 .mh-card-sheet .mh-cs-move-bar {

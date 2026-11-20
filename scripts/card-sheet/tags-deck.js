@@ -1237,6 +1237,8 @@ export class TagsDeck extends HandlebarsApplicationMixin(ApplicationV2) {
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     bindDeckListeners(this, { views: false });
+    // The core tooltip takes this class over the window: small (card-sheet.css).
+    this.element.dataset.tooltipClass = "mh-cs-tooltip";
   }
 
   async _onRender(context, options) {

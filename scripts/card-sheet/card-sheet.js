@@ -500,6 +500,8 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.element.dataset.deck = this.deckView;
     this.element.dataset.portrait = this.portraitMode;
     this.element.dataset.backpack ??= "closed";
+    // The core tooltip takes this class over the sheet: small (card-sheet.css).
+    this.element.dataset.tooltipClass = "mh-cs-tooltip";
     applyLookFlags(this.element);
     this.#syncLockControl();
     if (!options.parts || options.parts.some(p => LAYER_PARTS.includes(p))) applyCardTilts(this.element);

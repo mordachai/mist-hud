@@ -1458,3 +1458,54 @@
 .mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip {
   min-height: 34px;
 }
+
+/* Small tooltips (card-sheet.css) in Exo 2 (user, 2026-11-20). */
+#tooltip.mh-cs-tooltip,
+.locked-tooltip.mh-cs-tooltip {
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+}
+
+/* ── The portrait, lower (user, 2026-11-20) ───────────────────────────────────
+   It started at the window's top, level with the panel; now it starts down
+   in the room over the cards, a little above the back layer, and ends at the
+   content's bottom: the frame and the name keep their size, the biography
+   takes what is left and scrolls. */
+.mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-portrait-part {
+  top: calc(var(--mh-cs-top-k, 0) * var(--mh-cs-card-w) - 40px);
+  bottom: 12px;
+}
+
+/* Closer to the first theme (user, 2026-11-20): the masked art fades out
+   at its edges, so the column tucks under the back layer's offset
+   (--mh-cs-back-shift) instead of a 12 px gap. */
+.mh-card-sheet:not(.mh-cs-deck-window):is([data-portrait="portrait"], [data-portrait="hero"]) {
+  --mh-cs-portrait-gap: -16px;
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-portrait {
+  height: 100%;
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-portrait > :not(.mh-cs-portrait-bio) {
+  flex-shrink: 0;
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-portrait-bio {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window) textarea.mh-cs-portrait-bio-edit {
+  min-height: 4em;
+}
+
+/* The name as tall as its lines (two at most), as in Legend, so the
+   biography under it keeps its room. card-fit.js still sees the cap. Rift
+   reaches ~0.24em under a 0.92 line, which card-fit.js reads as overflow
+   once the box is no taller than its lines: padding under it. */
+.mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-portrait-name {
+  height: auto;
+  max-height: calc(24cqw * (0.92 * 2 + 0.3) + 2cqw);
+  padding-bottom: 0.3em;
+}
