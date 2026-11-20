@@ -459,15 +459,33 @@ async function characterCard(actor, flips, storyTags, newStoryTag) {
   };
 }
 
-// ── Backpack (Legend) ────────────────────────────────────────────────────────
-
-/** The games with a backpack card: the system's loadout theme (actor.loadout). */
-const BACKPACK = { legend: { label: "Legend.terms.loadoutTheme.name" } };
+// ── Backpack (Legend) and loadout (Otherscape) ──────────────────────────────
 
 /**
- * The backpack card (Legend, phase 6): the loadout theme's tags, each with
- * its weakness tags under it. A loadout tag is carried (activated) or left
- * at home. Null in games without one.
+ * The games with a backpack / loadout card: the system's loadout theme
+ * (actor.loadout). Legend's backpack is tucked behind the cards and slides
+ * up (toggleBackpack); Otherscape's loadout always shows (`fixed`, phase
+ * 7.2, user 2026-11-20), in the room over the last two cards.
+ */
+const BACKPACK = {
+  legend: {
+    label: "Legend.terms.loadoutTheme.name", fallback: "MistHUD.cardSheet.backpack",
+    type: "backpack", icon: "Backpack",
+    add: "MistHUD.cardSheet.addLoadoutTag", empty: "MistHUD.cardSheet.noLoadoutTags",
+    create: "MistHUD.cardSheet.createBackpack",
+  },
+  otherscape: {
+    label: "Otherscape.terms.loadoutTheme.name", fallback: "MistHUD.cardSheet.loadout",
+    type: "loadout", icon: "Loadout", fixed: true,
+    add: "MistHUD.cardSheet.addLoadoutTagOS", empty: "MistHUD.cardSheet.noLoadoutTagsOS",
+    create: "MistHUD.cardSheet.createLoadout",
+  },
+};
+
+/**
+ * The backpack (Legend, phase 6) or loadout (Otherscape, phase 7.2) card:
+ * the loadout theme's tags, each with its weakness tags under it. A loadout
+ * tag is carried (activated) or left at home. Null in games without one.
  * @param {Actor} actor
  */
 export function buildBackpackContext(actor) {
@@ -485,21 +503,33 @@ export function buildBackpackContext(actor) {
   };
   const all = theme?.tags?.() ?? [];
   const sorted = list => [...list].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
-  // The carried tags first (user, 2026-11-20): the first rows peek out
-  // above the cards while the backpack is tucked away.
   const tags = sorted(all.filter(t => !t.system?.parentId)).map(tag => ({
     ...view(tag, 0),
     weaknesses: sorted(all.filter(t => t.system?.parentId === tag.id)).map(w => view(w, 1)),
-  })).sort((a, b) => Number(b.carried) - Number(a.carried));
+  }));
+  // Legend: the carried tags first (user, 2026-11-20): the first rows peek
+  // out above the cards while the backpack is tucked away. The loadout
+  // always shows: the system's order, so a row stays put when it is toggled.
+  if (!config.fixed) tags.sort((a, b) => Number(b.carried) - Number(a.carried));
   let label = game.i18n.localize(config.label);
-  if (label === config.label) label = game.i18n.localize("MistHUD.cardSheet.backpack");
+  if (label === config.label) label = game.i18n.localize(config.fallback);
+  // The loadout's two columns are filled column by column: rows per column.
+  const rowCount = tags.reduce((n, t) => n + 1 + t.weaknesses.length, 0);
   return {
     id:       "backpack",
     themeId:  theme?.id ?? "",
     ownerId:  actor.id,
     ...perms,
     exists:   !!theme,
-    type:     "backpack",
+    type:     config.type,
+    icon:     config.icon,
+    fixed:    !!config.fixed,
+    rows:     Math.max(1, Math.ceil(rowCount / 2)),
+    strings:  {
+      add:    game.i18n.localize(config.add),
+      empty:  game.i18n.localize(config.empty),
+      create: game.i18n.localize(config.create),
+    },
     label,
     tags,
   };

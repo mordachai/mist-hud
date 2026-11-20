@@ -9,10 +9,21 @@
     <span class="mh-cs-total mh-cs-total-{{sign}}" data-tooltip="{{label}}"><span class="mh-cs-total-label">{{label}}</span><span class="mh-cs-total-value">{{value}}</span></span>
     {{/each}}
   </div>
+  {{#if moveBar.tabs}}
+  {{!-- Otherscape (phase 7.2): the pages as tabs, Core and Special. --}}
+  <nav class="mh-cs-move-tabs" role="tablist">
+    {{#each moveBar.groups}}
+    <button type="button" class="mh-cs-move-tab{{#if shown}} active{{/if}}" role="tab" aria-selected="{{#if shown}}true{{else}}false{{/if}}" data-action="selectMoveGroup" data-index="{{index}}">{{label}}</button>
+    {{/each}}
+  </nav>
+  {{/if}}
   {{#each moveBar.groups}}
   <div class="mh-cs-move-group mh-cs-move-group-{{key}}{{#unless shown}} hidden{{/unless}}" data-label="{{label}}">
     {{#each moves}}
-    {{#if @root.moveBar.text}}
+    {{#if @root.moveBar.chips}}
+    {{!-- Otherscape (phase 7.2): a chip with the move's name, its "(…)" part under it. --}}
+    <button type="button" class="mh-cs-move mh-cs-move-chip mh-cs-move-{{kind}}" data-action="rollMove" data-move-id="{{id}}" data-tooltip="{{name}}" aria-label="{{name}}"><span class="mh-cs-chip-name">{{label}}</span>{{#if sub}}<span class="mh-cs-chip-sub">{{sub}}</span>{{/if}}</button>
+    {{else if @root.moveBar.text}}
     {{!-- Sheet Settings: text move buttons (fixes phase 5), two rows. --}}
     <button type="button" class="mh-cs-move mh-cs-move-text" data-action="rollMove" data-move-id="{{id}}" data-tooltip="{{name}}" aria-label="{{name}}"><span>{{name}}</span></button>
     {{else if imgSrc}}

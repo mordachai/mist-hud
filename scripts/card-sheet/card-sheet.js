@@ -49,8 +49,12 @@ import { getActiveSystem } from "../constants.js";
  * 2026-11-20): the cards 20 px taller at the same proportions. The height
  * sets the card size there: 20 px more card is 20 × 219/579 ≈ 7.6 px more
  * width, and the peek and backpack room (0.7 card widths) take ~5 px more.
+ * Otherscape (phase 7.2): the loadout's room over the cards (--mh-cs-top-k
+ * 0.8 × 229 px, five rows) keeps the cards at 229 px: 1208 × 787 with the
+ * header bar at the top (less TOP_BAR_SAVED), 1208 × 845 at the bottom
+ * (measured).
  */
-const EXTRA_WINDOW_HEIGHT = { legend: 26, otherscape: 24 };
+const EXTRA_WINDOW_HEIGHT = { legend: 26, otherscape: 208 };
 
 /**
  * Extra window width per game. Otherscape (user, 2026-11-20): every card
@@ -60,12 +64,13 @@ const EXTRA_WINDOW_HEIGHT = { legend: 26, otherscape: 24 };
 const EXTRA_WINDOW_WIDTH = { otherscape: 110 };
 
 /**
- * Legend with the header bar at the top (user, 2026-11-20): the bar is the
- * parchment in the backpack's room over the cards, so the band's row and
- * gap (56 + 8) less the 6 px the stage starts down are not needed; the
- * window opens that much shorter and the cards keep their size.
+ * The header bar at the top, in the room over the cards (Legend: the
+ * parchment beside the backpack, user 2026-11-20; Otherscape: the dark
+ * panel beside the loadout, phase 7.2): the band's row and gap (56 + 8)
+ * less the 6 px the stage starts down are not needed; the window opens
+ * that much shorter and the cards keep their size.
  */
-const LEGEND_TOP_BAR_SAVED = 58;
+const TOP_BAR_SAVED = { legend: 58, otherscape: 58 };
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -138,6 +143,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       rollMove:        MistCardSheet.#onRollMove,
       nextMoveGroup:   MistCardSheet.#onNextMoveGroup,
+      selectMoveGroup: MistCardSheet.#onSelectMoveGroup,
       openSystemSheet: MistCardSheet.#onOpenSystemSheet,
       openSheetSettings: () => SheetSettingsForm.open(),
       openNotes:       MistCardSheet.#onOpenNotes,
@@ -248,7 +254,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const extraW = EXTRA_WINDOW_WIDTH[getActiveSystem()] ?? 0;
     if (extraW && defaultWidth) options.position.width += extraW;
     let extraH = EXTRA_WINDOW_HEIGHT[getActiveSystem()] ?? 0;
-    if (getActiveSystem() === "legend" && barPosition() === "top") extraH -= LEGEND_TOP_BAR_SAVED;
+    if (barPosition() === "top") extraH -= TOP_BAR_SAVED[getActiveSystem()] ?? 0;
     if (extraH && options.position?.height === MistCardSheet.DEFAULT_OPTIONS.position.height) {
       options.position.height += extraH;
     }
@@ -683,6 +689,14 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #onNextMoveGroup() {
     this.#moveGroup += 1;
+    this.render({ parts: ["moves"] });
+  }
+
+  /** Otherscape's move tabs (phase 7.2): show that page. */
+  static #onSelectMoveGroup(event, target) {
+    const i = Number(target.dataset.index);
+    if (!Number.isInteger(i) || i === this.#moveGroup) return;
+    this.#moveGroup = i;
     this.render({ parts: ["moves"] });
   }
 

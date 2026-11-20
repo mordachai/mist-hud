@@ -6,27 +6,33 @@
       (play and edit), the name (play mode: select it for the roll), the burn
       flame; its weakness tags under it. Edit mode: + (new tag), a weakness +
       and trash per tag, the name opens the system's edit dialog.
+      Otherscape's loadout (phase 7.2, backpack.fixed) always shows: its band
+      is a plain label, not a toggle.
       Empty for games without a backpack.
       Takes: backpack (buildBackpackContext) or null. --}}
 <section class="mh-cs-backpack-part">
   {{#if backpack}}
-  <article class="mh-cs-card mh-cs-backpack-card mh-cs-type-backpack{{#if backpack.edit}} mh-cs-editable{{/if}}" data-card-id="backpack" data-theme-id="{{backpack.themeId}}" data-owner-id="{{backpack.ownerId}}">
+  <article class="mh-cs-card mh-cs-backpack-card mh-cs-type-{{backpack.type}}{{#if backpack.edit}} mh-cs-editable{{/if}}" data-card-id="backpack" data-theme-id="{{backpack.themeId}}" data-owner-id="{{backpack.ownerId}}">
     <div class="mh-cs-card-inner">
       <section class="mh-cs-face mh-cs-front">
+        {{#if backpack.fixed}}
+        <header class="mh-cs-band mh-cs-band-top">
+        {{else}}
         <header class="mh-cs-band mh-cs-band-top" data-action="toggleBackpack" role="button" tabindex="0" aria-expanded="false" data-tooltip="{{localize 'MistHUD.cardSheet.backpackToggle'}}">
+        {{/if}}
           <span class="mh-cs-themebook">{{backpack.label}}</span>
-          <span class="mh-cs-type-icon Backpack" aria-hidden="true"></span>
+          <span class="mh-cs-type-icon {{backpack.icon}}" aria-hidden="true"></span>
         </header>
         <div class="mh-cs-body">
           {{#if backpack.exists}}
           {{#if backpack.edit}}
           <div class="mh-cs-top-row">
             <span class="mh-cs-edit-tools">
-              <button type="button" class="mh-cs-icon-btn" data-action="addLoadoutTag" data-tooltip="{{localize 'MistHUD.cardSheet.addLoadoutTag'}}" aria-label="{{localize 'MistHUD.cardSheet.addLoadoutTag'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+              <button type="button" class="mh-cs-icon-btn" data-action="addLoadoutTag" data-tooltip="{{backpack.strings.add}}" aria-label="{{backpack.strings.add}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
             </span>
           </div>
           {{/if}}
-          <ul class="mh-cs-scroll mh-cs-tags mh-cs-backpack-tags">
+          <ul class="mh-cs-scroll mh-cs-tags mh-cs-backpack-tags" style="--mh-cs-bp-rows: {{backpack.rows}}">
             {{#each backpack.tags}}
             <li class="mh-cs-tag mh-cs-loadout-tag {{burnState}}{{#if carried}} carried{{else}} left-home{{/if}}{{#if selection}} mh-cs-selected mh-cs-selected-{{selection}}{{/if}}" data-tag-id="{{id}}">
               {{#if ../backpack.own}}
@@ -58,11 +64,11 @@
             </li>
             {{/each}}
             {{else}}
-            <li class="mh-cs-none">{{localize "MistHUD.cardSheet.noLoadoutTags"}}</li>
+            <li class="mh-cs-none">{{backpack.strings.empty}}</li>
             {{/each}}
           </ul>
           {{else if backpack.own}}
-          <button type="button" class="mh-cs-add-theme" data-action="createBackpack"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "MistHUD.cardSheet.createBackpack"}}</button>
+          <button type="button" class="mh-cs-add-theme" data-action="createBackpack"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{backpack.strings.create}}</button>
           {{/if}}
         </div>
       </section>

@@ -4,9 +4,9 @@
    Every rule is rooted under .mh-card-sheet (or .mh-cs-dialog).
    The model is card-sheet-litm.css (the Mist Engine layout, card.mistEngine);
    only what differs from the shared card-sheet.css is here.
-   7.1: the theme cards (layer 1). The loadout and the top area (7.2), the
-   character card, crew and extras (7.3), the deck and the dialogs (7.4)
-   come later. */
+   7.1: the theme cards (layer 1). 7.2: the loadout card and the top area
+   (at the end of this file). The character card, crew and extras (7.3),
+   the deck and the dialogs (7.4) come later. */
 
 /* ── Fonts ────────────────────────────────────────────────────────────────────
    As the Otherscape External Style (mh-ext-otherscape.css): Rift for the
@@ -694,6 +694,18 @@
   text-align: left;
 }
 
+/* The notes stop above the card's slanted bottom edge (y 533 at the right
+   of the art, 578 at the left): 12cqw over the body's end (user,
+   2026-11-20: the text ran past the edge); they scroll. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-theme-notes {
+  margin-bottom: 12cqw;
+}
+
+/* Locked, the empty notes show no placeholder (user, 2026-11-20). */
+.mh-card-sheet:not([data-mode="edit"]) .mh-cs-card .mh-cs-lower textarea.mh-cs-theme-notes:not(:focus)::placeholder {
+  color: transparent;
+}
+
 .mh-card-sheet .mh-cs-card .mh-cs-lower textarea.mh-cs-theme-notes:hover {
   background: rgba(255, 255, 255, 0.06);
 }
@@ -810,3 +822,639 @@
 }
 
 /* Tag line tints (Sheet Settings) do nothing here: every row has its art. */
+
+/* ══ 7.2: the loadout card and the top area (2026-11-20) ══════════════════════ */
+
+/* ── Room over the cards ──────────────────────────────────────────────────────
+   The loadout always shows (no slide, unlike Legend's backpack) over the
+   last two cards (mockup-5, top right): --mh-cs-backpack-x 2 is the third
+   card's left edge. --mh-cs-top-k is the room it takes over the cards, in
+   card widths: the loadout (two cards and a gap wide, --os-lo-ratio tall:
+   0.74 card widths + 4 px) and a gap. The window opens that much taller,
+   so the cards keep their 229 px (EXTRA_WINDOW_HEIGHT, card-sheet.js).
+   Five rows tall (user, 2026-11-20): the art (500 x 151) is stretched to
+   500 x 185. */
+.mh-card-sheet {
+  --mh-cs-backpack-x: 2;
+  --os-lo-ratio: 185 / 500;
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window) {
+  --mh-cs-top-k: 0.8;
+}
+
+/* ── The loadout card (theme_loadout_bg.webp, 500 x 151) ─────────────────────
+   The panel is x 0-499, y 0-~137 (the bottom edge slants down to y 150 at
+   the left). 1 px of art = 0.2cqw. A strip at the left holds the gear and
+   LOADOUT, read upwards (mockup-5); the tags fill two columns, column by
+   column (--mh-cs-bp-rows rows each, from the context), and scroll when
+   there are more. */
+.mh-card-sheet .mh-cs-backpack-card.mh-cs-type-loadout {
+  --mh-cs-backpack-w: calc(2 * var(--mh-cs-card-w) + var(--mh-cs-gap));
+  --mh-cs-backpack-aspect: 500 / 185;
+  aspect-ratio: 500 / 185;
+  z-index: 1;
+  filter: none;
+  transition: none;
+  translate: none;
+}
+
+.mh-card-sheet .mh-cs-backpack-card.mh-cs-type-loadout:is(:hover, :focus-within) {
+  z-index: 1;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-face {
+  border-radius: 0;
+  background: transparent url("../../ui/card-sheet/os/theme_loadout_bg.webp") center / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.6));
+  --mh-cs-ink: #fff;
+  --os-accent: #cedb2c;
+  --os-accent-light: #e9f27a;
+  --os-glow: #d6e34a;
+  --os-burn-empty: url("../../ui/card-sheet/os/burn_empty.svg");
+  --os-burn-toburn: url("../../ui/icons/burn_neutral_toburn.svg");
+  --os-burn-burned: url("../../ui/card-sheet/os/burn_neutral_burned.svg");
+  --mh-cs-input-bg: rgba(0, 0, 0, 0.35);
+  --mh-cs-input-focus: rgba(0, 0, 0, 0.5);
+}
+
+/* The band: the strip at the left, the gear on top, LOADOUT read upwards. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-band-top {
+  top: 1.6cqw;
+  bottom: 4cqw;
+  left: 0.8cqw;
+  right: auto;
+  width: 7cqw;
+  height: auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1cqw;
+  cursor: default;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-band-top .mh-cs-type-icon {
+  order: -1;
+  width: 4.6cqw;
+  height: 4.6cqw;
+  background-image: url("../../ui/icons/loadout_icn.svg");
+  filter: drop-shadow(0 0 0.3cqw rgba(0, 0, 0, 0.6));
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-band-top .mh-cs-themebook {
+  flex: 0 1 auto;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  color: var(--os-accent);
+  font-size: 4cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: 0 0 0.6cqw rgba(206, 219, 44, 0.45);
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-body {
+  top: 1.4cqw;
+  bottom: 3.2cqw;
+  left: 8.6cqw;
+  right: 1.6cqw;
+  pointer-events: auto;
+}
+
+/* Edit mode: + (a new tag) at the bottom of the strip. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-top-row {
+  position: absolute;
+  left: -7.6cqw;
+  bottom: 0;
+  min-height: 0;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-top-row .mh-cs-icon-btn {
+  width: 5cqw;
+  height: 5cqw;
+  color: #fff;
+  font-size: 2.6cqw;
+}
+
+/* The rows: two columns, filled column by column. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-backpack-tags {
+  --os-lrow-h: 6cqw;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--mh-cs-bp-rows, 4), var(--os-lrow-h));
+  grid-auto-flow: column;
+  gap: 0.6cqw 2.4cqw;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(206, 219, 44, 0.7) transparent;
+}
+
+/* One row on loadout_tag_empty.svg (253 x 36: the white nub x 0-9, the
+   slant from x ~211); a carried tag on loadout_tag_checked.svg (lime nub,
+   filled). The name in
+   Rift italic capitals, two lines at most; the burn mark on the slant. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag {
+  --mh-cs-tag-size: 2.9cqw;
+  --mh-cs-burn-w: 5.6cqw;
+  --mh-cs-burn-h: 3.1cqw;
+  --os-row-bg: url("../../ui/card-sheet/os/loadout_tag_empty.svg");
+  --os-row-size: 100% 100%;
+  position: relative;
+  height: var(--os-lrow-h);
+  min-height: 0;
+  margin: 0;
+  padding: 0 calc(var(--mh-cs-burn-w) + 1.6cqw) 0 3cqw;
+  gap: 0.8cqw;
+  align-items: center;
+  isolation: isolate;
+  color: #fff;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  transition: filter 120ms ease;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--os-row-bg) center / var(--os-row-size) no-repeat;
+  pointer-events: none;
+}
+
+/* Carried: the checked row only, no glow (user, 2026-11-20: the glow is
+   for a tag selected for the roll). */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-loadout-tag.carried {
+  --os-row-bg: url("../../ui/card-sheet/os/loadout_tag_checked.svg");
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag .mh-cs-tag-name {
+  flex: 1 1 auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  text-shadow: 0 0.1cqw 0.2cqw rgba(0, 0, 0, 0.6);
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-loadout-tag.left-home .mh-cs-tag-name {
+  opacity: 0.85;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag .mh-cs-tag-mark {
+  display: none;
+}
+
+/* Carried or left at home: the nub is the switch (transparent, over it). */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-carry {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.4cqw;
+  height: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  rotate: none;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-loadout-tag.carried .mh-cs-carry {
+  background: none;
+}
+
+.mh-card-sheet .mh-cs-type-loadout button.mh-cs-carry:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.35);
+  outline: none;
+}
+
+/* Weakness tags under their loadout tag, on the lime weakness row. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-weakness-tag {
+  --os-row-bg: url("../../ui/card-sheet/os/weakness_tag_bg.svg");
+  --os-row-size: 119.8% 100%;
+  padding-left: 4cqw;
+  padding-right: 2.6cqw;
+  color: #eef5a8;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag .mh-cs-burn {
+  position: absolute;
+  top: 50%;
+  right: 1.2cqw;
+  translate: 0 -50%;
+}
+
+.mh-card-sheet .mh-cs-type-loadout button.mh-cs-burn:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 0.4cqw var(--os-glow));
+}
+
+/* Edit mode: + weakness and trash before the burn mark. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag .mh-cs-icon-btn {
+  flex: 0 0 auto;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  min-height: 0;
+  padding: 0;
+  color: #fff;
+  font-size: 2cqw;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag .mh-cs-icon-btn:is(:hover, :focus-visible) {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Selected for the roll: the theme rows' glow, scaled to this card's cqw
+   (twice a theme card's), and the name glowing. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag:has(.mh-cs-select-name:hover) {
+  filter: drop-shadow(0 0 0.4cqw color-mix(in srgb, var(--os-glow) 60%, transparent));
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-positive {
+  filter: drop-shadow(0 0 0.25cqw #fff) drop-shadow(0 0 0.8cqw var(--os-glow)) brightness(1.15);
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-negative {
+  filter: drop-shadow(0 0 0.25cqw #ff3b30) drop-shadow(0 0 0.8cqw #ff3b30) brightness(1.1);
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
+  text-shadow: 0 0 0.25cqw #fff, 0 0 0.7cqw var(--os-glow), 0 0 1.2cqw var(--os-glow);
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-negative .mh-cs-tag-text {
+  text-shadow: 0 0 0.25cqw #fff, 0 0 0.7cqw #ff3b30, 0 0 1.2cqw #ff3b30;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-none {
+  grid-column: 1 / -1;
+  align-self: center;
+  color: #fff;
+  font-family: var(--mh-cs-label-font);
+  font-size: 3cqw;
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-add-theme {
+  align-self: center;
+  margin: auto;
+  color: #fff;
+  font-family: var(--mh-cs-label-font);
+  font-size: 3cqw;
+  text-shadow: none;
+}
+
+
+/* ── The move buttons: chips (phase 7.2) ─────────────────────────────────────
+   No art (user, 2026-11-20: not the HUD's square tiles): each move is a
+   chip with its name in Rift, its "(…)" part on a smaller second line, cut
+   at the bottom-left corner like the NPC sheets' limit chips. Core moves
+   lime, the session moves (Downtime, Credit Roll) cyan like the system
+   sheet's roll button, the Blazes in the limit colour. Shared by both bar
+   positions. */
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip {
+  --os-chip-bg: #abff00;
+  --os-chip-hi: #ccff5c;
+  --os-chip-ink: #000;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: auto;
+  height: auto;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 12px 4px 11px;
+  border: none;
+  border-radius: 0;
+  background: var(--os-chip-bg);
+  box-shadow: none;
+  color: var(--os-chip-ink);
+  font-family: var(--mh-cs-label-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-align: left;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  outline: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  transition: background-color 0.15s ease, translate 0.15s ease;
+}
+
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip .mh-cs-chip-sub {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip.mh-cs-move-session {
+  --os-chip-bg: #2fe8fb;
+  --os-chip-hi: #a6f8ff;
+  --os-chip-ink: #031424;
+}
+
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip.mh-cs-move-shb {
+  --os-chip-bg: #c42d66;
+  --os-chip-hi: #e6487f;
+  --os-chip-ink: #fff;
+}
+
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip:is(:hover, :focus-visible) {
+  background: var(--os-chip-hi);
+  box-shadow: none;
+  color: var(--os-chip-ink);
+  translate: 0 -1px;
+  outline: none;
+}
+
+/* The page tabs (Core, Special), like the NPC sheets' tabs. */
+.mh-card-sheet .mh-cs-move-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.mh-card-sheet .mh-cs-move-tab {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 10px 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #b4b9c0;
+  font-family: var(--mh-cs-label-font);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-shadow: none;
+  text-transform: uppercase;
+  outline: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mh-card-sheet .mh-cs-move-tab:is(:hover, :focus-visible) {
+  background: none;
+  box-shadow: none;
+  color: #d7e5f5;
+  outline: none;
+}
+
+.mh-card-sheet .mh-cs-move-tab.active {
+  border-bottom-color: #00def6;
+  background: linear-gradient(0deg, rgba(0, 222, 246, 0.2), transparent);
+  color: #f5f5f5;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
+}
+
+/* ── The top area: the header bar at the top (phase 7.2) ─────────────────────
+   As in Legend, no band over the cards: the bar is a panel in the room over
+   the cards, from the theme cards' left edge to the loadout (less a gap),
+   as tall as the loadout and level with it. In the NPC sheets' look (user,
+   2026-11-20; not the mockup's colours): navy glass, a cyan hairline, the
+   bottom-right corner cut. Top line: the page tabs at the left, the header
+   controls in one row at the right, a hairline under them; below: the
+   portrait button, the totals, the move chips (wrapping) and Notes. The
+   window opens 58 px shorter (TOP_BAR_SAVED, card-sheet.js) and the cards
+   start 6 px down. Minimised, or with the Header Bar Position at the
+   bottom, the bar is the shared simple strip. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) :is(.mh-cs-layer, .mh-cs-deck, .mh-cs-deck-overlay, .mh-cs-move-bar, .mh-cs-portrait-part, .mh-cs-backpack-part),
+.application.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window):not(.minimized) > .window-header {
+  --mh-cs-band-space: 6px;
+  --mh-cs-hdr-top: 6px;
+  /* The loadout's height (two cards and a gap wide). */
+  --mh-cs-hdr-h: calc((2 * var(--mh-cs-card-w) + var(--mh-cs-gap)) * var(--os-lo-ratio));
+  --mh-cs-hdr-w: calc(var(--mh-cs-backpack-x) * (var(--mh-cs-card-w) + var(--mh-cs-gap)) - 2 * var(--mh-cs-gap));
+  --os-hdr-line: 32px;
+  --os-hud-ink: #d7e5f5;
+  --os-cyan: #00def6;
+  --os-hairline: rgba(0, 222, 246, 0.32);
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  top: var(--mh-cs-hdr-top);
+  width: var(--mh-cs-hdr-w);
+  height: var(--mh-cs-hdr-h);
+  padding: 4px 8px 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid var(--os-hairline);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--os-hairline), var(--os-hairline)) 0 var(--os-hdr-line) / 100% 1px no-repeat,
+    rgba(3, 13, 33, 0.9);
+  box-shadow: inset 0 0 18px rgba(0, 123, 191, 0.18);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  color: var(--os-hud-ink);
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .window-title {
+  position: absolute;
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .header-control {
+  color: #b4b9c0;
+  font-size: 13px;
+  opacity: 1;
+  text-shadow: none;
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .header-control:is(:hover, :focus-visible) {
+  color: #f5f5f5;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
+}
+
+/* Unlocked: the lock in lime, and a lime hairline. */
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .mh-cs-lock.active {
+  color: #abff00;
+  text-shadow: 0 0 4px rgba(171, 255, 0, 0.7);
+}
+
+.application.mh-card-sheet.mh-card-sheet[data-mode="edit"]:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  border-color: rgba(171, 255, 0, 0.6);
+}
+
+/* The move bar over the panel. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar {
+  top: var(--mh-cs-hdr-top);
+  width: var(--mh-cs-hdr-w);
+  height: var(--mh-cs-hdr-h);
+  padding: 0 12px 12px 12px;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: var(--os-hdr-line) minmax(0, 1fr);
+  grid-template-areas:
+    "tabs tabs tabs tabs"
+    "portrait totals moves notes";
+  align-items: center;
+  column-gap: 10px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tabs {
+  grid-area: tabs;
+  align-self: end;
+  justify-self: start;
+  margin-bottom: -1px;
+}
+
+/* A cyan square before the tabs, like the NPC sheets' section titles. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tabs::before {
+  content: "";
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 2px 0;
+  background: var(--os-cyan);
+  box-shadow: 0 0 4px var(--os-cyan);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle {
+  grid-area: portrait;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid var(--os-cyan);
+  border-radius: 0;
+  box-shadow: 0 0 4px rgba(0, 222, 246, 0.5);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle[data-mode="hero"] {
+  width: 36px;
+  height: 52px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
+  box-shadow: 0 0 8px var(--os-cyan);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-group:not(.hidden) {
+  grid-area: moves;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: stretch;
+  gap: 7px 7px;
+  min-width: 0;
+}
+
+/* The roll totals, one under the other, in Rift on hairline boxes. The ids
+   in :not() beat the label floor in card-sheet.css. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-totals {
+  grid-area: totals;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  margin: 0;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  padding: 1px 5px;
+  border: 1px solid var(--os-hairline);
+  border-radius: 0;
+  line-height: 1.1;
+  background: rgba(0, 222, 246, 0.06);
+  color: var(--os-hud-ink);
+  font-family: var(--mh-cs-label-font);
+}
+
+.application.mh-card-sheet:not(#mh-cs-min):not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-value {
+  font-size: 14px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-positive .mh-cs-total-value { color: #abff00; }
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-negative .mh-cs-total-value { color: #ff5a6e; }
+
+/* Notes: the icon in cyan, with "Notes" in Rift under it. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn {
+  grid-area: notes;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--os-cyan);
+  font-size: 22px;
+  text-shadow: 0 0 6px rgba(0, 222, 246, 0.6);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn .mh-cs-notes-caption {
+  display: block;
+  color: #b4b9c0;
+  font-family: var(--mh-cs-label-font);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn:is(:hover, :focus-visible) {
+  border-color: var(--os-hairline);
+  background: rgba(0, 222, 246, 0.1);
+  color: #fff;
+}
+
+/* ── The bar at the bottom: the shared strip, with the tabs stacked at the
+   left of the chips and the chips on one line. */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tabs {
+  flex-direction: column;
+  gap: 0;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab {
+  padding: 1px 8px;
+  border-bottom: none;
+  border-left: 2px solid transparent;
+  font-size: 12px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab.active {
+  border-left-color: #00def6;
+  background: linear-gradient(90deg, rgba(0, 222, 246, 0.2), transparent);
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:not(.hidden):has(.mh-cs-move-chip) {
+  align-items: center;
+  gap: 6px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip {
+  min-height: 34px;
+}

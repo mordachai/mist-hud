@@ -22,18 +22,35 @@ const GROUPS = [
 ];
 
 /**
- * Legend and Otherscape have fewer moves (user, 2026-11-20, phase 6): every
- * move in one group, in the same order (core, special, Sacrifice / Blaze),
- * with no chevron.
+ * Legend has fewer moves (user, 2026-11-20, phase 6): every move in one
+ * group, in the same order (core, special, Sacrifice), with no chevron.
  */
-const SINGLE_GROUP = new Set(["legend", "otherscape"]);
+const SINGLE_GROUP = new Set(["legend"]);
 const ALL_GROUP = { key: "all", from: GROUPS.flatMap(g => g.from), label: "MistHUD.hud.moves" };
 
-function _button(move) {
+/**
+ * Otherscape (user, 2026-11-20, phase 7.2): two pages, Core and Special
+ * (Downtime, Credit Roll, the Blazes), picked with tabs, and the moves as
+ * chips with their names (no art), in the look of the NPC sheets.
+ */
+const TWO_PAGES = new Set(["otherscape"]);
+const PAGE_GROUPS = [
+  { key: "core",    from: ["core"],                     label: "CityOfMist.terms.coreMoves" },
+  { key: "special", from: ["session", "special", "shb"], label: "MistHUD.hud.specialMoves" },
+];
+
+/** A chip's label: the name, its "(…)" part on a second, smaller line ("1 - significant" → "significant"). */
+function _chipLabel(name) {
+  const m = /^(.*?)\s*\((.*)\)\s*$/.exec(name);
+  if (!m) return { label: name, sub: "" };
+  return { label: m[1], sub: m[2].replace(/^\s*\d+\s*[-–—]\s*/, "") };
+}
+
+function _button(move, kind) {
   const abbr = getMoveAbbreviation(move);
   // Text buttons are round: long abbreviations (MONOLOGUE) get smaller text.
   const size = abbr.length > 7 ? "xs" : abbr.length > 4 ? "s" : "";
-  return { id: move.id, name: move.name, abbr, size, imgSrc: getMoveImageSrc(move) };
+  return { id: move.id, name: move.name, abbr, size, kind, imgSrc: getMoveImageSrc(move), ..._chipLabel(move.name) };
 }
 
 /**
@@ -43,8 +60,10 @@ function _button(move) {
  */
 export async function prepareMoveBar(actor, groupIndex = 0) {
   const pages = organizeMoves(await getMoves(), m => actor.canUseMove?.(m) ?? true);
-  const groups = (SINGLE_GROUP.has(getActiveSystem()) ? [ALL_GROUP] : GROUPS)
-    .map(g => ({ ...g, moves: g.from.flatMap(k => pages.find(p => p.key === k)?.moves ?? []) }))
+  const sys = getActiveSystem();
+  const tabs = TWO_PAGES.has(sys);
+  const groups = (SINGLE_GROUP.has(sys) ? [ALL_GROUP] : tabs ? PAGE_GROUPS : GROUPS)
+    .map(g => ({ ...g, moves: g.from.flatMap(k => (pages.find(p => p.key === k)?.moves ?? []).map(m => ({ m, k }))) }))
     .filter(g => g.moves.length);
   const n = groups.length;
   const current = n ? ((groupIndex % n) + n) % n : 0;
@@ -52,17 +71,20 @@ export async function prepareMoveBar(actor, groupIndex = 0) {
   // Sheet Settings (fixes phase 5): the moves' names in two rows instead of their art.
   const text = game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_TEXT_BUTTONS) === true;
   return {
-    text,
+    text:  text && !tabs,
+    chips: tabs,
+    tabs:  tabs && n > 1,
     groups: groups.map((g, i) => ({
       key:   g.key,
+      index: i,
       label: label(g),
       shown: i === current,
-      moves: g.moves.map(_button),
+      moves: g.moves.map(({ m, k }) => _button(m, k)),
     })),
     current,
     // What the selection adds to a roll (the tags-deck's totals setting).
     totals: selectionTotals(actor),
-    multipleGroups: n > 1,
+    multipleGroups: n > 1 && !tabs,
     nextLabel: n > 1 ? label(groups[(current + 1) % n]) : "",
   };
 }
