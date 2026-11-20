@@ -7121,6 +7121,15 @@
       background: none;
     }
 
+    /* Folded: core shrinks the window to the header's own height (+1px),
+       but the 28px ring strip and the bottom edge are border, so the title
+       got cut off. Hold it open for the borders, the padding, the title
+       line and its rule. min-height (not height) so the unfold animation
+       still runs above it. */
+    &.minimized {
+      min-height: calc(16px + 2.7em) !important;
+    }
+
     & .window-header .window-title {
       font-family: var(--mhx-font-title);
       font-size: 1.5em;
