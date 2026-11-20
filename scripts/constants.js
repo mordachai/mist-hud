@@ -31,6 +31,7 @@ export const SETTINGS = {
   IMPORTED_STATUS_COLLECTION:  "importedStatusCollection",
   OPEN_ON_SELECT:              "openOnSelect",
   AUTO_FOLD_DELAY:             "autoFoldDelay",
+  AUTO_FOLD_CLOSE:             "autoFoldClose",
   HUD_POSITIONS:               "hudPositions",
   CARD_SHEET_STATE:            "cardSheetState",
   CARD_SHEET_MOD_TOTAL:        "cardSheetModifierTotal",

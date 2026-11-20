@@ -76,11 +76,11 @@
 
 "MistHUD.settings.rollIsDynamite.name": "Rolagem é Dinamite",
 
-"MistHUD.settings.rollIsDynamite.hint": "Define se a próxima rolagem é garantidamente Dinamite.",
+"MistHUD.settings.rollIsDynamite.hint": "A próxima rolagem é Dinamite.",
 
 "MistHUD.settings.npcAccordionState.name": "Estado inicial dos acordeões de NPC",
 
-"MistHUD.settings.npcAccordionState.hint": "Define o estado inicial dos acordeões de NPC.",
+"MistHUD.settings.npcAccordionState.hint": "Como as seções do HUD de NPC começam.",
 
 "MistHUD.settings.npcAccordionState.allExpanded": "Todos expandidos",
 
@@ -90,23 +90,23 @@
 
 "MistHUD.settings.statusNotifications.name": "Notificações ao soltar Status",
 
-"MistHUD.settings.statusNotifications.hint": "Notificação animada sobre o token quando um status é solto nele.",
+"MistHUD.settings.statusNotifications.hint": "Anima os status soltos nos tokens.",
 
 "MistHUD.settings.tagNotifications.name": "Notificações ao soltar Tags",
 
-"MistHUD.settings.tagNotifications.hint": "Notificações visuais quando tags de história são atribuídas a tokens por arrastar e soltar.",
+"MistHUD.settings.tagNotifications.hint": "Anima as tags de história soltas nos tokens.",
 
 "MistHUD.settings.useTextButtons.name": "Botões de movimento em texto",
 
-"MistHUD.settings.useTextButtons.hint": "Os botões de movimento do HUD mostram abreviações em texto em vez das imagens. A ficha de cartas tem a sua própria opção.",
+"MistHUD.settings.useTextButtons.hint": "Mostra os movimentos em texto em vez de imagens.",
 
 "MistHUD.settings.statusTabs.name": "Abas na lista de Status",
 
-"MistHUD.settings.statusTabs.hint": "Organiza os status em abas por categoria.",
+"MistHUD.settings.statusTabs.hint": "Agrupa os status em abas por categoria.",
 
 "MistHUD.settings.debugMode.name": "Modo de depuração",
 
-"MistHUD.settings.debugMode.hint": "Ativa ou desativa o registro de depuração.",
+"MistHUD.settings.debugMode.hint": "Registra mensagens de depuração no console.",
 
 "MistHUD.settings.layoutMode.name": "Modo de layout do HUD",
 
@@ -116,58 +116,60 @@
 
 "MistHUD.settings.dockSide.name": "Lado do acoplamento",
 "MistHUD.settings.wideLayout.name": "Layout largo do HUD do jogador",
-"MistHUD.settings.wideLayout.hint": "O HUD do jogador em duas colunas. Também alternado pelo botão de colunas no cabeçalho do HUD.",
+"MistHUD.settings.wideLayout.hint": "Mostra o HUD do jogador em duas colunas.",
 "MistHUD.settings.hudForPCs.name": "Mostrar o HUD para personagens dos jogadores",
-"MistHUD.settings.hudForPCs.hint": "Selecionar o token de um personagem de jogador abre o HUD dele (com \"Abrir o HUD ao selecionar um token\"). Desligado: não abre, e os HUDs de jogador abertos se fecham. O HUD ainda abre pelo menu do botão direito do token, pelo botão HUD na ficha e pelo atalho de teclado. Só para você.",
+"MistHUD.settings.hudForPCs.hint": "Abre o HUD ao selecionar o token de um personagem de jogador.",
 "MistHUD.settings.hudForNPCs.name": "Mostrar o HUD para NPCs e perigos",
-"MistHUD.settings.hudForNPCs.hint": "Selecionar o token de um perigo abre o HUD de NPC dele (com \"Abrir o HUD ao selecionar um token\"). Desligado: não abre, e os HUDs de NPC abertos se fecham. O HUD ainda abre pelo menu do botão direito do token, pelo botão HUD na ficha e pelo atalho de teclado. Só para você.",
+"MistHUD.settings.hudForNPCs.hint": "Abre o HUD ao selecionar o token de um perigo.",
 "MistHUD.settings.openOnSelect.name": "Abrir o HUD ao selecionar um token",
-"MistHUD.settings.openOnSelect.hint": "Selecionar um dos seus tokens abre (ou expande) o HUD dele. Os HUDs também abrem pelo menu do botão direito do token, pelo botão HUD na ficha e pelo atalho de teclado (H por padrão).",
+"MistHUD.settings.openOnSelect.hint": "Selecionar um token abre o HUD dele. A tecla H sempre alterna o HUD.",
 "MistHUD.settings.openOnSelect.auto": "Automático (jogadores sim, Mestre não)",
 "MistHUD.settings.openOnSelect.always": "Sempre",
 "MistHUD.settings.openOnSelect.never": "Nunca",
 "MistHUD.settings.autoFoldDelay.name": "Recolher HUDs ociosos (segundos)",
-"MistHUD.settings.autoFoldDelay.hint": "Recolhe o HUD até o cabeçalho depois de tantos segundos sem o ponteiro sobre ele. Clique no cabeçalho ou no retrato recolhido para expandir. 0 desativa.",
+"MistHUD.settings.autoFoldDelay.hint": "Recolhe o HUD após tantos segundos ocioso. 0 = nunca.",
+"MistHUD.settings.autoFoldClose.name": "Fechar HUDs ociosos em vez de recolher",
+"MistHUD.settings.autoFoldClose.hint": "Fecha os HUDs ociosos em vez de recolhê-los.",
 "MistHUD.settings.cardSheetModifierTotal.name": "Total de modificadores",
-"MistHUD.settings.cardSheetModifierTotal.hint": "O que o número ao lado dos botões de movimento da ficha de cartas soma, contado como a rolagem conta (tags somam, só o status positivo e o negativo mais fortes contam).",
-"MistHUD.settings.cardSheetModifierTotal.cards": "Só as cartas (status e tags de história do baralho)",
+"MistHUD.settings.cardSheetModifierTotal.hint": "O que o número ao lado dos botões de movimento soma.",
+"MistHUD.settings.cardSheetModifierTotal.cards": "Só as cartas",
 "MistHUD.settings.cardSheetModifierTotal.split": "Tags + cartas (dois valores)",
 "MistHUD.settings.cardSheetModifierTotal.all": "Tudo junto",
 "MistHUD.settings.cardSheetBarPosition.name": "Posição da barra",
-"MistHUD.settings.cardSheetBarPosition.hint": "Onde fica a barra da ficha de cartas (botão do retrato, movimentos, notas e controles da janela): acima ou abaixo das cartas.",
+"MistHUD.settings.cardSheetBarPosition.hint": "Coloca a barra da ficha acima ou abaixo das cartas.",
 "MistHUD.settings.cardSheetBarPosition.top": "Em cima",
 "MistHUD.settings.cardSheetBarPosition.bottom": "Embaixo",
 "MistHUD.settings.cardSheetTilt.name": "Cartas inclinadas",
-"MistHUD.settings.cardSheetTilt.hint": "Inclina um pouco cada carta da ficha (−2° a +2°, sempre o mesmo ângulo para a mesma carta), como se estivessem sobre a mesa. Desligado: todas as cartas retas.",
+"MistHUD.settings.cardSheetTilt.hint": "Inclina um pouco cada carta, como sobre a mesa.",
 "MistHUD.settings.cardSheetPortraitMask.name": "Máscara do Hero Shot",
-"MistHUD.settings.cardSheetPortraitMask.hint": "A borda do retrato Hero Shot. As máscaras são as imagens em modules/mist-hud/ui/card-sheet/portrait-masks/ (branco mostra, preto esconde); se a imagem faltar, o retrato aparece sem máscara.",
+"MistHUD.settings.cardSheetPortraitMask.hint": "O formato da borda do retrato Hero Shot.",
 "MistHUD.settings.cardSheetPortraitMask.none": "Nenhuma",
 "MistHUD.settings.cardSheetPortraitMask.misty": "Névoa",
 "MistHUD.settings.cardSheetPortraitMask.dissolving": "Dissolvendo",
 "MistHUD.settings.cardSheetPortraitMask.jagged": "Recortada",
 "MistHUD.settings.cardSheetTextButtons.name": "Botões de movimento em texto",
-"MistHUD.settings.cardSheetTextButtons.hint": "Os botões de movimento da ficha de cartas mostram os nomes dos movimentos, em duas linhas, em vez das imagens. O HUD tem a sua própria opção.",
+"MistHUD.settings.cardSheetTextButtons.hint": "Mostra os movimentos em texto em vez de imagens.",
 "MistHUD.settings.cardSheetTagTints.name": "Linhas de tag coloridas",
-"MistHUD.settings.cardSheetTagTints.hint": "Cada linha de tag nas cartas ganha uma faixa da cor do tema (violeta no Mythos, ferrugem no Logos, ardósia no Mist, cinza nos extras e na tripulação), em tons alternados.",
+"MistHUD.settings.cardSheetTagTints.hint": "Pinta cada linha de tag com a cor do tema.",
 "MistHUD.settingsForm.save": "Salvar alterações",
 "MistHUD.settingsForm.hud.title": "Configurações do HUD",
 "MistHUD.settingsForm.hud.button": "Configurações do HUD",
-"MistHUD.settingsForm.hud.hint": "Quando os HUDs de jogador e de NPC abrem, recolhem e como aparecem. Só para você. Também no menu ⋮ do HUD.",
-"MistHUD.settingsForm.hud.intro": "Estas configurações são só suas: os outros jogadores mantêm as deles.",
+"MistHUD.settingsForm.hud.hint": "Quando os HUDs abrem e recolhem, e como aparecem.",
+"MistHUD.settingsForm.hud.intro": "Estas configurações valem só para você.",
 "MistHUD.settingsForm.sheet.title": "Configurações da ficha",
 "MistHUD.settingsForm.sheet.button": "Configurações da ficha",
-"MistHUD.settingsForm.sheet.hint": "A aparência e a barra de movimentos da ficha de cartas. Só para você. Também a engrenagem no cabeçalho da ficha de cartas.",
-"MistHUD.settingsForm.sheet.intro": "A ficha de cartas (City of Mist). Estas configurações são só suas e valem na hora.",
+"MistHUD.settingsForm.sheet.hint": "A aparência da ficha de cartas.",
+"MistHUD.settingsForm.sheet.intro": "Estas configurações valem só para você.",
 "MistHUD.settings.hudPositions.name": "Posições salvas dos HUDs",
 "MistHUD.settings.cardSheetState.name": "Layout da ficha de cartas (cartas viradas)",
 "MistHUD.keybindings.toggleHud.name": "Mostrar / recolher o Mist HUD",
-"MistHUD.keybindings.toggleHud.hint": "Abre ou expande o HUD do token selecionado (ou do seu personagem) e o recolhe quando já está à mostra.",
+"MistHUD.keybindings.toggleHud.hint": "Abre ou recolhe o HUD do token selecionado.",
 "MistHUD.settings.autoDiceSet.name": "Conjunto de dados automático no Dice So Nice",
-"MistHUD.settings.autoDiceSet.hint": "Mostra as rolagens de d6 com o conjunto de dados deste módulo para o sistema ativo (City of Mist, Otherscape ou Legend in the Mist). No Otherscape cada dado é sorteado entre Mythos, Noise ou Self. Desative para usar a sua própria aparência do Dice So Nice.",
+"MistHUD.settings.autoDiceSet.hint": "Rola com os dados deste módulo no Dice So Nice para o sistema ativo.",
 
 "MistHUD.settings.externalSheetStyle.name": "Reestilizar fichas do sistema (Estilo Externo)",
 
-"MistHUD.settings.externalSheetStyle.hint": "Muda o Estilo Visual do sistema para Estilo Externo e usa o visual deste módulo nas fichas, cartões de chat, diálogos e barra lateral. Mantém o Estilo Externo após trocar o Sistema de Jogo. Vinculado ao Estilo Visual do sistema: escolher Estilo Externo liga esta opção, escolher outro estilo a desliga. Disponível para: City of Mist, Otherscape, Legend in the Mist.",
+"MistHUD.settings.externalSheetStyle.hint": "Usa o visual deste módulo nas fichas, cartões de chat e diálogos. O mesmo que escolher Estilo Externo no Estilo Visual do sistema.",
 
 "MistHUD.settings.dockSide.left": "Esquerda",
 

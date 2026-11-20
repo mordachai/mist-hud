@@ -19,7 +19,7 @@ import {
   getJuiceAndClues, getEssence, getQuintessences, getThemeTypeCounts, getLoadoutTags, getAllLoadoutTags, getLoadoutWeaknessTags, getRelationshipTags,
 } from "./getters.js";
 import { BonusManager } from "./bonus-manager.js";
-import { attachFoldBehaviour, scheduleFold, cancelFold } from "./hud-fold.js";
+import { attachFoldBehaviour, scheduleFold, cancelFold, foldAway } from "./hud-fold.js";
 import { bindDropTarget } from "./drop-relay.js";
 import { HudSettingsForm } from "./settings-forms.js";
 
@@ -1541,12 +1541,12 @@ export function closeAllHuds() {
 }
 
 /**
- * Keyboard shortcut: unfold/open the HUD, or fold it when it is already showing.
+ * Keyboard shortcut: unfold/open the HUD, or fold (or close) it when it is already showing.
  * @param {CityActor} actor
  */
 export function toggleHud(actor) {
   const hud = playerHudRegistry.get(hudKey(actor));
-  if (hud?.rendered && !hud.minimized) return hud.minimize();
+  if (hud?.rendered && !hud.minimized) return foldAway(hud);
   return openHud(actor);
 }
 

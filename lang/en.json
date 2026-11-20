@@ -76,11 +76,11 @@
 
 "MistHUD.settings.rollIsDynamite.name": "Roll Is Dynamite",
 
-"MistHUD.settings.rollIsDynamite.hint": "Toggles whether the next roll is guaranteed to be Dynamite.",
+"MistHUD.settings.rollIsDynamite.hint": "The next roll is Dynamite.",
 
 "MistHUD.settings.npcAccordionState.name": "NPC Accordions Initial State",
 
-"MistHUD.settings.npcAccordionState.hint": "Set the initial state for NPC accordions.",
+"MistHUD.settings.npcAccordionState.hint": "How NPC HUD sections start.",
 
 "MistHUD.settings.npcAccordionState.allExpanded": "All expanded",
 
@@ -90,23 +90,23 @@
 
 "MistHUD.settings.statusNotifications.name": "Status Drop Notifications",
 
-"MistHUD.settings.statusNotifications.hint": "Animated notification above tokens when statuses are dropped on them.",
+"MistHUD.settings.statusNotifications.hint": "Animate statuses dropped on tokens.",
 
 "MistHUD.settings.tagNotifications.name": "Tags Drop Notifications",
 
-"MistHUD.settings.tagNotifications.hint": "Visual notifications when story tags are assigned to tokens via drag-and-drop.",
+"MistHUD.settings.tagNotifications.hint": "Animate story tags dropped on tokens.",
 
 "MistHUD.settings.useTextButtons.name": "Text Move Buttons",
 
-"MistHUD.settings.useTextButtons.hint": "The HUD's move buttons show text abbreviations instead of their art. The card sheet has its own setting.",
+"MistHUD.settings.useTextButtons.hint": "Show move names as text instead of art.",
 
 "MistHUD.settings.statusTabs.name": "Tabs for Status List",
 
-"MistHUD.settings.statusTabs.hint": "Organize statuses into tabs by category.",
+"MistHUD.settings.statusTabs.hint": "Group statuses into tabs by category.",
 
 "MistHUD.settings.debugMode.name": "Debug Mode",
 
-"MistHUD.settings.debugMode.hint": "Enable or disable debug logging.",
+"MistHUD.settings.debugMode.hint": "Log debug messages to the console.",
 
 "MistHUD.settings.layoutMode.name": "HUD Layout Mode",
 
@@ -116,58 +116,60 @@
 
 "MistHUD.settings.dockSide.name": "Dock Side",
 "MistHUD.settings.wideLayout.name": "Wide Player HUD Layout",
-"MistHUD.settings.wideLayout.hint": "The player HUD in two columns. Also switched by the columns button in the HUD's header.",
+"MistHUD.settings.wideLayout.hint": "Show the player HUD in two columns.",
 "MistHUD.settings.hudForPCs.name": "Show the HUD for Player Characters",
-"MistHUD.settings.hudForPCs.hint": "Selecting a player character's token opens its HUD (with \"Open HUD When a Token Is Selected\"). Off: it does not, and open player HUDs close. The HUD still opens from the token's right-click menu, the sheet's HUD button and the keyboard shortcut. Only for you.",
+"MistHUD.settings.hudForPCs.hint": "Open a HUD when you select a player character's token.",
 "MistHUD.settings.hudForNPCs.name": "Show the HUD for NPCs and Dangers",
-"MistHUD.settings.hudForNPCs.hint": "Selecting a danger's token opens its NPC HUD (with \"Open HUD When a Token Is Selected\"). Off: it does not, and open NPC HUDs close. The HUD still opens from the token's right-click menu, the sheet's HUD button and the keyboard shortcut. Only for you.",
+"MistHUD.settings.hudForNPCs.hint": "Open a HUD when you select a danger's token.",
 "MistHUD.settings.openOnSelect.name": "Open HUD When a Token Is Selected",
-"MistHUD.settings.openOnSelect.hint": "Selecting one of your tokens opens (or unfolds) its HUD. HUDs can also be opened from the token's right-click menu, the HUD button on the sheet and the keyboard shortcut (H by default).",
+"MistHUD.settings.openOnSelect.hint": "Selecting a token opens its HUD. The H key always toggles it.",
 "MistHUD.settings.openOnSelect.auto": "Automatic (players yes, GM no)",
 "MistHUD.settings.openOnSelect.always": "Always",
 "MistHUD.settings.openOnSelect.never": "Never",
 "MistHUD.settings.autoFoldDelay.name": "Fold Idle HUDs (seconds)",
-"MistHUD.settings.autoFoldDelay.hint": "Fold a HUD down to its header after this many seconds without the pointer over it. Click the folded header or portrait to unfold it. 0 turns this off.",
+"MistHUD.settings.autoFoldDelay.hint": "Fold the HUD after this many idle seconds. 0 = never.",
+"MistHUD.settings.autoFoldClose.name": "Close Idle HUDs Instead of Folding",
+"MistHUD.settings.autoFoldClose.hint": "Close idle HUDs instead of folding them.",
 "MistHUD.settings.cardSheetModifierTotal.name": "Roll Modifier Total",
-"MistHUD.settings.cardSheetModifierTotal.hint": "What the number next to the card sheet's move buttons adds up, counted as the roll counts it (tags add up, only the strongest positive and negative status count).",
-"MistHUD.settings.cardSheetModifierTotal.cards": "Just the cards (deck statuses and story tags)",
+"MistHUD.settings.cardSheetModifierTotal.hint": "What the number next to the move buttons adds up.",
+"MistHUD.settings.cardSheetModifierTotal.cards": "Cards only",
 "MistHUD.settings.cardSheetModifierTotal.split": "Tags + cards (two values)",
 "MistHUD.settings.cardSheetModifierTotal.all": "All together",
 "MistHUD.settings.cardSheetBarPosition.name": "Header Bar Position",
-"MistHUD.settings.cardSheetBarPosition.hint": "Where the card sheet's bar (portrait button, moves, notes and window controls) sits: above the cards or below them.",
+"MistHUD.settings.cardSheetBarPosition.hint": "Put the sheet's bar above or below the cards.",
 "MistHUD.settings.cardSheetBarPosition.top": "Top",
 "MistHUD.settings.cardSheetBarPosition.bottom": "Bottom",
 "MistHUD.settings.cardSheetTilt.name": "Tilted Cards",
-"MistHUD.settings.cardSheetTilt.hint": "Tilt each sheet card a little (−2° to +2°, always the same angle for the same card), as if laid on a table. Off: every card straight.",
+"MistHUD.settings.cardSheetTilt.hint": "Tilt each card slightly, as if on a table.",
 "MistHUD.settings.cardSheetPortraitMask.name": "Hero Shot Mask",
-"MistHUD.settings.cardSheetPortraitMask.hint": "The edge of the Hero Shot portrait. The masks are the images in modules/mist-hud/ui/card-sheet/portrait-masks/ (white shows, black hides); a missing image shows the portrait unmasked.",
+"MistHUD.settings.cardSheetPortraitMask.hint": "The edge shape of the Hero Shot portrait.",
 "MistHUD.settings.cardSheetPortraitMask.none": "None",
 "MistHUD.settings.cardSheetPortraitMask.misty": "Misty",
 "MistHUD.settings.cardSheetPortraitMask.dissolving": "Dissolving",
 "MistHUD.settings.cardSheetPortraitMask.jagged": "Jagged",
 "MistHUD.settings.cardSheetTextButtons.name": "Text Move Buttons",
-"MistHUD.settings.cardSheetTextButtons.hint": "The card sheet's move buttons show the moves' names, in two rows, instead of their art. The HUD has its own setting.",
+"MistHUD.settings.cardSheetTextButtons.hint": "Show move names as text instead of art.",
 "MistHUD.settings.cardSheetTagTints.name": "Tinted Tag Lines",
-"MistHUD.settings.cardSheetTagTints.hint": "Each tag line on the cards gets a band of its theme's colour (Mythos violet, Logos rust, Mist slate, grey on extras and crew), in alternating shades.",
+"MistHUD.settings.cardSheetTagTints.hint": "Tint each tag line in its theme's colour.",
 "MistHUD.settingsForm.save": "Save Changes",
 "MistHUD.settingsForm.hud.title": "HUD Settings",
 "MistHUD.settingsForm.hud.button": "HUD Settings",
-"MistHUD.settingsForm.hud.hint": "When the player and NPC HUDs open, fold and how they look. Only for you. Also in the HUD's ⋮ menu.",
-"MistHUD.settingsForm.hud.intro": "These settings are yours only: other players keep their own.",
+"MistHUD.settingsForm.hud.hint": "When HUDs open and fold, and how they look.",
+"MistHUD.settingsForm.hud.intro": "These settings apply only to you.",
 "MistHUD.settingsForm.sheet.title": "Sheet Settings",
 "MistHUD.settingsForm.sheet.button": "Sheet Settings",
-"MistHUD.settingsForm.sheet.hint": "The card sheet's look and move bar. Only for you. Also the gear in the card sheet's header.",
-"MistHUD.settingsForm.sheet.intro": "The card sheet (City of Mist). These settings are yours only and apply at once.",
+"MistHUD.settingsForm.sheet.hint": "How the card sheet looks.",
+"MistHUD.settingsForm.sheet.intro": "These settings apply only to you.",
 "MistHUD.settings.hudPositions.name": "Saved HUD positions",
 "MistHUD.settings.cardSheetState.name": "Card sheet layout (flipped cards)",
 "MistHUD.keybindings.toggleHud.name": "Show / Fold Mist HUD",
-"MistHUD.keybindings.toggleHud.hint": "Opens or unfolds the HUD of the selected token (or of your own character), and folds it when it is already showing.",
+"MistHUD.keybindings.toggleHud.hint": "Open or fold the selected token's HUD.",
 "MistHUD.settings.autoDiceSet.name": "Automatic Dice So Nice Dice Set",
-"MistHUD.settings.autoDiceSet.hint": "Show d6 rolls with this module's dice set for the active system (City of Mist, Otherscape or Legend in the Mist). In Otherscape each die is randomly Mythos, Noise or Self. Turn off to use your own Dice So Nice appearance.",
+"MistHUD.settings.autoDiceSet.hint": "Roll with this module's Dice So Nice dice for the active system.",
 
 "MistHUD.settings.externalSheetStyle.name": "Restyle System Sheets (External Style)",
 
-"MistHUD.settings.externalSheetStyle.hint": "Switch the system's Visual Style to External Style and use this module's styling for sheets, chat cards, dialogs and the sidebar. Kept on External Style after a Game System change. Linked to the system's Visual Style: choosing External Style turns this on, choosing another style turns it off. Available for: City of Mist, Otherscape, Legend in the Mist.",
+"MistHUD.settings.externalSheetStyle.hint": "Use this module's look for sheets, chat cards and dialogs. Same as picking External Style in the system's Visual Style.",
 
 "MistHUD.settings.dockSide.left": "Left",
 

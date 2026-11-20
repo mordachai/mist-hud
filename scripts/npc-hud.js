@@ -1,6 +1,6 @@
 import { initializeAccordions, parseMoveText, registerNpcHelpers } from './npc-helpers.js';
 import { detectActiveSystem } from './settings.js';
-import { attachFoldBehaviour, scheduleFold, cancelFold } from './hud-fold.js';
+import { attachFoldBehaviour, scheduleFold, cancelFold, foldAway } from './hud-fold.js';
 import { bindDropTarget } from './drop-relay.js';
 import { HudSettingsForm } from './settings-forms.js';
 import { getSelectionDirection, setSelectionDirection, selectionInfluence } from './hud-state.js';
@@ -113,7 +113,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     static toggleForToken(token, actor = token?.actor) {
         const existing = npcHudRegistry.get(token?.id ?? actor?.id);
         const same = existing && (token ? existing.token?.id === token.id : !existing.token);
-        if (same && existing.rendered && !existing.minimized) return existing.minimize();
+        if (same && existing.rendered && !existing.minimized) return foldAway(existing);
         return NpcHUD.openForToken(token, actor);
     }
 

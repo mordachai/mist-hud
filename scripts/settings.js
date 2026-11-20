@@ -214,6 +214,13 @@ Hooks.once("init", () => {
     onChange: () => rescheduleAllFolds(),
   });
 
+  // Idle HUDs (and the keyboard toggle) close instead of folding to their header
+  game.settings.register(MODULE_ID, SETTINGS.AUTO_FOLD_CLOSE, {
+    name: K("autoFoldClose.name"),
+    hint: K("autoFoldClose.hint"),
+    scope: "client", config: false, type: Boolean, default: false,
+  });
+
   // Player HUD two-column ("wide") layout; also toggled from the HUD header
   game.settings.register(MODULE_ID, SETTINGS.WIDE_LAYOUT, {
     name: K("wideLayout.name"),

@@ -1,6 +1,7 @@
 // hud-fold.js — shared behaviour of the floating HUD windows (player and NPC):
 //   • auto-fold: after N seconds without interaction the window minimizes
-//     (client setting "autoFoldDelay", 0 = never);
+//     (client setting "autoFoldDelay", 0 = never), or closes when the client
+//     setting "autoFoldClose" is on;
 //   • a single click on the folded header (or the portrait in it) unfolds it.
 //     Core only unfolds on double-click.
 
@@ -15,6 +16,17 @@ const DBLCLICK_GUARD = 600;
 function foldDelay() {
   try { return Number(game.settings.get(MODULE_ID, SETTINGS.AUTO_FOLD_DELAY)) || 0; }
   catch { return 0; }
+}
+
+/** Idle and toggled-off HUDs close instead of folding. */
+function closeInsteadOfFold() {
+  try { return !!game.settings.get(MODULE_ID, SETTINGS.AUTO_FOLD_CLOSE); }
+  catch { return false; }
+}
+
+/** Put a HUD away: fold it to its header, or close it (setting "autoFoldClose"). */
+export function foldAway(app) {
+  return closeInsteadOfFold() ? app.close() : app.minimize();
 }
 
 /** The HUD still counts as in use even though the pointer left its window. */
@@ -43,7 +55,7 @@ export function scheduleFold(app) {
     app._mhFoldTimer = null;
     if (!app.rendered || app.minimized) return;
     if (isBusy(app)) return scheduleFold(app);
-    app.minimize();
+    foldAway(app);
   }, delay * 1000);
 }
 
