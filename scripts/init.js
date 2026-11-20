@@ -16,6 +16,7 @@ import { refreshDeckWindow } from "./card-sheet/tags-deck.js";
 import { syncSelectedStatusTier } from "./card-sheet/system-adapter.js";
 import { bindCanvasRelay } from "./drop-relay.js";
 import { refreshCharacterNotes, refreshNotesForItem } from "./card-sheet/notes.js";
+import "./move-terms.js"; // Otherscape / Legend names for the threat sheet's GM moves
 
 // ── Initial load guard ────────────────────────────────────────────────────────
 // Prevents HUDs from opening during the brief "game loading" window.

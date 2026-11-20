@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32.45 114.52">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: #999b4a;
+      }
+
+      .cls-1, .cls-2 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2 {
+        stroke: #cbdb2a;
+      }
+
+      .cls-2, .cls-3 {
+        fill: #e2ebab;
+      }
+
+      .cls-4 {
+        fill: #cbdb2a;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g>
+      <g>
+        <polygon class="cls-3" points="13.67 106.04 13.67 8.48 22.56 1.29 31.45 8.48 31.45 106.04 22.56 113.23 13.67 106.04"/>
+        <path class="cls-4" d="M22.56,2.57l7.89,6.38v96.61l-7.89,6.38-7.89-6.38V8.95l7.89-6.38M22.56,0l-9.89,8v98.52l9.89,8,9.89-8V8L22.56,0h0Z"/>
+      </g>
+      <line class="cls-1" x1="18.11" y1="22.04" x2="27" y2="22.04"/>
+      <line class="cls-1" x1="18.11" y1="40.15" x2="27" y2="40.15"/>
+      <line class="cls-1" x1="14.65" y1="57.26" x2="30.48" y2="57.26"/>
+      <line class="cls-2" y1="57.26" x2="14.65" y2="57.26"/>
+      <line class="cls-1" x1="18.11" y1="74.37" x2="27" y2="74.37"/>
+      <line class="cls-1" x1="18.11" y1="92.48" x2="27" y2="92.48"/>
+    </g>
+  </g>
+</svg>

@@ -285,7 +285,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     
         // Dynamically set the spectrum/limit label
         if (system === "otherscape" || system === "legend") {
-            data.spectrumLabel = "Limits";
+            data.spectrumLabel = game.i18n.localize("MistHUD.moveTerms.limits");
         } else {
             data.spectrumLabel = game.i18n.localize("CityOfMist.terms.spectrums");
         }
