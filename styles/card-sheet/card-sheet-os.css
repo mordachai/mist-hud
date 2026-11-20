@@ -5,8 +5,9 @@
    The model is card-sheet-litm.css (the Mist Engine layout, card.mistEngine);
    only what differs from the shared card-sheet.css is here.
    7.1: the theme cards (layer 1). 7.2: the loadout card and the top area
-   (at the end of this file). The character card, crew and extras (7.3),
-   the deck and the dialogs (7.4) come later. */
+   (at the end of this file). 7.3: the character card, crew and extras.
+   7.4: the deck (the tracking card), the dialogs, the notes window and the
+   portrait name. */
 
 /* ── Fonts ────────────────────────────────────────────────────────────────────
    As the Otherscape External Style (mh-ext-otherscape.css): Rift for the
@@ -79,7 +80,8 @@
 .mh-card-sheet:not(.mh-cs-deck-window) {
   --mh-cs-peek: calc(0.2 * var(--mh-cs-wide-f));
   --mh-cs-deck-k: calc(0.96 * var(--mh-cs-wide-f));
-  --mh-cs-deck-hw: calc(0.54 * var(--mh-cs-wide-f));
+  /* The tracking card's height / width (643 x 398, 7.4). */
+  --mh-cs-deck-hw: calc(398 / 643);
 }
 
 .mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="portrait"] {
@@ -1359,6 +1361,20 @@
   min-width: 0;
 }
 
+/* 7.4: with the Hero Shot the panel is narrower, and the Special page's
+   five chips stack one per row, taller than the panel: they scroll inside
+   it instead of spilling over the cards (safe: the first chip stays
+   reachable). */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-group:not(.hidden):has(.mh-cs-move-chip) {
+  align-self: stretch;
+  align-content: safe center;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #00def6 transparent;
+}
+
 /* The roll totals, one under the other, in Rift on hairline boxes. The ids
    in :not() beat the label floor in card-sheet.css. */
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-totals {
@@ -2125,4 +2141,791 @@
 /* On the neutral art the Upgrade / Decay + / − (edit mode) in dark ink. */
 .mh-card-sheet .mh-cs-theme-card:not(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise) .mh-cs-lower .mh-cs-track-btn {
   color: #2c3644;
+}
+
+/* ══ 7.4: the deck, the dialogs, the notes window, the portrait name ═════════
+   Decided by Claude, for the user's review (plan § 8, 7.4, 2026-11-21). */
+
+/* ── tags-deck: the tracking card (trackingCard.webp, 643 x 398) ────────────
+   Measured on the art, in % of the card: the lime name field x 26-530,
+   y 58-152 (it rises to y 28 right of the ":OTHERSCAPE" tab, where "TAG" is
+   printed); the six boxes y 163-351 at x 24-102, 110-189, 197-274, 282-361,
+   369-447, 456-533 (a light slot y 163-231 over the printed tier number);
+   the cyan column x 544-617, y 26-349, with the status (first-aid case,
+   centre 580, 62), tag (581, 128) and move (582, 203) icons and a blank
+   flag (x 556-602, y 240-322); a dark strip under the boxes, y 352-390.
+   Mist-engine statuses: one box per tier, every marked tier checked
+   (StatusMath.statusBoxesME; not Legend's single box). A checked box is
+   crossed with the marker X (user) and ringed in lime. The card's type is
+   crossed on its icon in the cyan column; the + / - that select the card
+   for a roll are on the blank flag; the toggles and tools on the dark strip,
+   the tier - / + at its right end. */
+.mh-card-sheet {
+  --mh-cs-deck-aspect: 643 / 398;
+  --mh-cs-deck-hw: calc(398 / 643);
+  --mh-cs-deck-step: 0.4;
+  --mh-cs-deck-band-x: 5.4%;  --mh-cs-deck-band-y: 15%;   --mh-cs-deck-band-w: 76.4%; --mh-cs-deck-band-h: 22.6%;
+  --mh-cs-deck-pips-y: 41%;   --mh-cs-deck-pips-h: 47.2%;
+  --mh-cs-deck-name-x: 5.4%;  --mh-cs-deck-name-y: 15%;   --mh-cs-deck-name-w: 76.4%; --mh-cs-deck-name-h: 22.6%;
+  --mh-cs-deck-foot-x: 3.4%;  --mh-cs-deck-foot-y: 88.6%; --mh-cs-deck-foot-w: 66%;   --mh-cs-deck-foot-h: 9.4%;
+  --mh-cs-deck-sel-x: 87.1%;  --mh-cs-deck-sel-y: 61%;    --mh-cs-deck-sel-size: 5.6cqw;
+  --mh-cs-deck-steps-x: 70%;  --mh-cs-deck-steps-y: 88.6%; --mh-cs-deck-steps-w: 13%; --mh-cs-deck-steps-h: 9.4%;
+  --mh-cs-deck-ink: #0c1406;
+  --mh-cs-deck-fill: transparent;
+  --mh-cs-deck-sel-ink: #1d2733;
+  --mh-cs-deck-num-font: "MH OS Rift", "Rift Bold", "Rift", sans-serif;
+  --os-deck-ui: #d7e5f5;
+  --os-deck-pos: #abff00;
+  --os-deck-neg: #ff5a6e;
+}
+
+.mh-card-sheet .mh-cs-deck-face {
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("../../ui/card-sheet/os/trackingCard.webp");
+  box-shadow: none;
+  filter: drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.65));
+}
+
+/* The name on the lime field: dark Rift italic capitals, as the lime chips. */
+.mh-card-sheet .mh-cs-deck-band {
+  color: var(--mh-cs-deck-ink);
+  font-family: var(--mh-cs-label-font);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-deck-band::before {
+  display: none;
+}
+
+/* Rift reaches past a tight line box, which card-fit.js reads as overflow:
+   a 1.3 line keeps a one-line name at its full size. */
+.mh-card-sheet .mh-cs-deck-band-text {
+  font-size: calc(7.6cqw * var(--mh-fit, 1));
+  line-height: 1.3;
+}
+
+.mh-card-sheet .mh-cs-deck-num {
+  font-style: italic;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.mh-card-sheet button.mh-cs-deck-band-name {
+  color: inherit;
+  text-shadow: none;
+}
+
+/* A name field (edit mode, a new card) takes the lime field; the band hides. */
+.mh-card-sheet .mh-cs-deck-card:has(.mh-cs-deck-name-line input.mh-cs-deck-name) .mh-cs-deck-band {
+  visibility: hidden;
+}
+
+.mh-card-sheet .mh-cs-deck-card:not(:has(.mh-cs-deck-name-line input.mh-cs-deck-name)) .mh-cs-deck-name-main {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-deck-name-line {
+  color: var(--mh-cs-deck-ink);
+  font-family: var(--mh-cs-label-font);
+  font-size: 7cqw;
+  font-style: italic;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-input {
+  height: auto;
+  border: none;
+  border-bottom: 0.4cqw solid rgba(12, 20, 6, 0.45);
+  background: rgba(12, 20, 6, 0.08);
+  box-shadow: none;
+  color: var(--mh-cs-deck-ink);
+  font: inherit;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-input:is(:hover, :focus) {
+  border-bottom-color: var(--mh-cs-deck-ink);
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-input::placeholder {
+  color: rgba(12, 20, 6, 0.5);
+}
+
+.mh-card-sheet .mh-cs-deck-new .mh-cs-deck-name-main .mh-cs-deck-input {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.mh-card-sheet .mh-cs-deck-card.burned .mh-cs-deck-band-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.6cqw;
+  opacity: 0.6;
+}
+
+/* The type marker: the card's type crossed on its icon in the cyan column. */
+.mh-card-sheet .mh-cs-deck-marker {
+  left: 85.6%;
+  width: 9.2%;
+  height: 14.6%;
+  translate: 0 -50%;
+  border-radius: 0;
+  background: none;
+}
+
+.mh-card-sheet .mh-cs-deck-marker-status { top: 15.6%; }
+.mh-card-sheet .mh-cs-deck-marker-tag    { top: 32.2%; }
+
+.mh-card-sheet .mh-cs-deck-marker.on {
+  box-shadow: none;
+  background: url("../../ui/card-sheet/com/marker-x.svg") center / 70% auto no-repeat;
+}
+
+/* The blank card: the two icons are its type picker. */
+.mh-card-sheet button.mh-cs-deck-marker:not(.on):is(:hover, :focus-visible) {
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* The six boxes, each on its painted box; a checked box crossed with the
+   marker X and ringed in lime. */
+.mh-card-sheet .mh-cs-deck-pips {
+  display: block;
+  left: 0;
+  right: 0;
+}
+
+.mh-card-sheet .mh-cs-deck-pip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 1.6cqw;
+}
+
+.mh-card-sheet .mh-cs-deck-pip:nth-child(1) { left: 3.73%;  width: 12.13%; }
+.mh-card-sheet .mh-cs-deck-pip:nth-child(2) { left: 17.11%; width: 12.29%; }
+.mh-card-sheet .mh-cs-deck-pip:nth-child(3) { left: 30.64%; width: 11.97%; }
+.mh-card-sheet .mh-cs-deck-pip:nth-child(4) { left: 43.86%; width: 12.29%; }
+.mh-card-sheet .mh-cs-deck-pip:nth-child(5) { left: 57.39%; width: 12.13%; }
+.mh-card-sheet .mh-cs-deck-pip:nth-child(6) { left: 70.92%; width: 11.97%; }
+
+.mh-card-sheet .mh-cs-deck-pip.filled,
+.mh-card-sheet button.mh-cs-deck-pip.filled {
+  background-color: transparent;
+  mix-blend-mode: normal;
+  box-shadow: inset 0 0 0 0.7cqw var(--os-deck-pos), 0 0 1.4cqw rgba(171, 255, 0, 0.75);
+}
+
+.mh-card-sheet .mh-cs-deck-pip.filled::after {
+  content: "";
+  position: absolute;
+  inset: 10% 12%;
+  background: url("../../ui/card-sheet/com/marker-x.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 0.4cqw rgba(255, 255, 255, 0.55));
+}
+
+.mh-card-sheet button.mh-cs-deck-pip:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  mix-blend-mode: normal;
+}
+
+.mh-card-sheet button.mh-cs-deck-pip.filled:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* The + / - on the blank flag: dark on white, lime or red when on. */
+.mh-card-sheet .mh-cs-deck-select {
+  gap: 0.8cqw;
+}
+
+.mh-card-sheet .mh-cs-deck-select .mh-cs-deck-sel {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-cs-deck-sel-ink);
+  text-shadow: none;
+  opacity: 0.8;
+}
+
+.mh-card-sheet .mh-cs-deck-select .mh-cs-deck-sel-positive.on {
+  color: #4f7a00;
+  filter: drop-shadow(0 0 0.8cqw var(--os-deck-pos));
+}
+
+.mh-card-sheet .mh-cs-deck-select .mh-cs-deck-sel-negative.on {
+  color: #c4213a;
+  filter: drop-shadow(0 0 0.8cqw var(--os-deck-neg));
+}
+
+/* Selected for a roll: a glow that follows the art (lime +, red -), as the
+   theme cards' tags; the roll totals use the same two colours. */
+.mh-card-sheet .mh-cs-deck-card.mh-cs-selected-positive .mh-cs-deck-face {
+  box-shadow: none;
+  filter: drop-shadow(0 0 0.5cqw var(--os-deck-pos)) drop-shadow(0 0 1.8cqw rgba(171, 255, 0, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
+}
+
+.mh-card-sheet .mh-cs-deck-card.mh-cs-selected-negative .mh-cs-deck-face {
+  box-shadow: none;
+  filter: drop-shadow(0 0 0.5cqw var(--os-deck-neg)) drop-shadow(0 0 1.8cqw rgba(255, 90, 110, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
+}
+
+/* The dark strip under the boxes: the toggles at the left, the tools after
+   them, the tier - / + at its right end. Light ink, a cyan glow on hover. */
+.mh-card-sheet .mh-cs-deck-foot {
+  color: var(--os-deck-ui);
+}
+
+.mh-card-sheet .mh-cs-deck-card :is(.mh-cs-deck-flag, .mh-cs-deck-tool, .mh-cs-deck-step) {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--os-deck-ui);
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-deck-card :is(button.mh-cs-deck-flag, .mh-cs-deck-tool, .mh-cs-deck-step):is(:hover, :focus-visible) {
+  background: rgba(0, 222, 246, 0.16);
+  color: #f5f5f5;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-flag.on {
+  color: #00def6;
+  filter: drop-shadow(0 0 0.6cqw rgba(0, 222, 246, 0.8));
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-tool.mh-cs-delete:hover {
+  color: var(--os-deck-neg);
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-tool.armed {
+  background: #c42d66;
+  color: #fff;
+}
+
+.mh-card-sheet .mh-cs-deck-steps {
+  justify-content: flex-end;
+  gap: 1cqw;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-steps .mh-cs-deck-step {
+  width: 5cqw;
+  height: 5cqw;
+  border: max(1px, 0.2cqw) solid rgba(0, 222, 246, 0.45);
+  border-radius: 0;
+  font-size: 3cqw;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-steps .mh-cs-deck-step:is(:hover, :focus-visible) {
+  border-color: #00def6;
+}
+
+/* Spread out (the sheet's spread view and the detached window): the
+   tracking cards 10 % smaller, so more of them show at once. */
+.mh-card-sheet .mh-cs-deck-list {
+  align-items: center;
+}
+
+.mh-card-sheet .mh-cs-deck-list > .mh-cs-deck-card {
+  width: 90%;
+}
+
+/* Brought forward: the + / - beside the card as glass squares with a cyan
+   hairline; on, filled lime (+) or red (-) with dark ink. */
+.mh-card-sheet .mh-cs-deck-big .mh-cs-deck-select .mh-cs-deck-sel {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(3, 13, 33, 0.9);
+  color: #d7e5f5;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-deck-big .mh-cs-deck-select .mh-cs-deck-sel:is(:hover, :focus-visible) {
+  border-color: #00def6;
+  background: rgba(0, 222, 246, 0.2);
+  box-shadow: 0 0 8px rgba(0, 222, 246, 0.45);
+  filter: none;
+}
+
+.mh-card-sheet .mh-cs-deck-big .mh-cs-deck-select .mh-cs-deck-sel-positive.on {
+  border-color: var(--os-deck-pos);
+  background: var(--os-deck-pos);
+  box-shadow: 0 0 1.8cqw rgba(171, 255, 0, 0.7);
+  color: #0c1406;
+}
+
+.mh-card-sheet .mh-cs-deck-big .mh-cs-deck-select .mh-cs-deck-sel-negative.on {
+  border-color: var(--os-deck-neg);
+  background: var(--os-deck-neg);
+  box-shadow: 0 0 1.8cqw rgba(255, 90, 110, 0.7);
+  color: #1a0308;
+}
+
+/* The deck's overlays (a card brought forward, the spread view): the NPC
+   sheets' navy glass, a cyan hairline, the bottom-right corner cut. */
+.mh-card-sheet .mh-cs-deck-overlay {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(3, 13, 33, 0.94);
+  box-shadow: inset 0 0 24px rgba(0, 123, 191, 0.2);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+
+.mh-card-sheet .mh-cs-deck-overlay-focus {
+  background: rgba(3, 13, 33, 0.96);
+}
+
+/* Back to the deck, close, create: outlined chips in Rift, cyan on hover;
+   the system paints buttons teal, so every colour is set. */
+.mh-card-sheet :is(.mh-cs-deck-back, .mh-cs-deck-close) {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(0, 222, 246, 0.07);
+  box-shadow: none;
+  color: #d7e5f5;
+  font-family: var(--mh-cs-label-font);
+  font-style: italic;
+  text-shadow: none;
+}
+
+.mh-card-sheet :is(.mh-cs-deck-back, .mh-cs-deck-close):is(:hover, :focus-visible) {
+  border-color: #00def6;
+  background: rgba(0, 222, 246, 0.2);
+  box-shadow: 0 0 8px rgba(0, 222, 246, 0.45);
+  color: #f5f5f5;
+}
+
+.mh-card-sheet .mh-cs-deck-overlay > .mh-cs-deck-close {
+  border-radius: 0;
+}
+
+.mh-card-sheet .mh-cs-deck-back.mh-cs-deck-create-draft {
+  border: none;
+  background: #abff00;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  color: #0c1406;
+}
+
+.mh-card-sheet .mh-cs-deck-back.mh-cs-deck-create-draft:is(:hover, :focus-visible) {
+  background: #c4ff4d;
+  box-shadow: none;
+  color: #0c1406;
+}
+
+/* The deck's toolbar, the column heads of the spread view and the detached
+   window: the NPC sheets' headings (a cyan square, Rift capitals, a cyan
+   hairline under them) on navy glass. */
+.mh-card-sheet .mh-cs-deck-toolbar {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(3, 13, 33, 0.9);
+  color: #d7e5f5;
+}
+
+.mh-card-sheet .mh-cs-deck-toolbar :is(.mh-cs-deck-btn, .mh-cs-deck-add > summary) {
+  color: #d7e5f5;
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-deck-column-head {
+  padding: 2px 4px 3px 17px;
+  border-radius: 0;
+  background:
+    linear-gradient(#00def6, #00def6) left 0 top 50% / 7px 7px no-repeat,
+    linear-gradient(90deg, rgba(0, 222, 246, 0.6), transparent 90%) left bottom / 100% 1px no-repeat;
+  color: #f5f5f5;
+  font-style: italic;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.6);
+}
+
+.mh-card-sheet .mh-cs-deck-column-head > i {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-deck-column-head :is(button, a) {
+  color: #00def6;
+  text-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-deck-none {
+  color: rgba(215, 229, 245, 0.65);
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+}
+
+.application.mh-card-sheet.mh-cs-deck-window > .window-header {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(3, 13, 33, 0.9);
+  color: #d7e5f5;
+}
+
+.application.mh-card-sheet.mh-cs-deck-window > .window-header .window-title {
+  font-style: italic;
+}
+
+.application.mh-card-sheet.mh-cs-deck-window > .window-header .header-control {
+  color: #b4b9c0;
+  text-shadow: none;
+}
+
+.application.mh-card-sheet.mh-cs-deck-window > .window-content {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(3, 13, 33, 0.94);
+  box-shadow: inset 0 0 24px rgba(0, 123, 191, 0.2), 0 8px 24px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+
+/* ── The card sheet's dialogs and the notes window ───────────────────────────
+   The improvement dialog, the theme delete choice and the notes window
+   (.mh-cs-dialog) in the External Style's NPC-sheet look (user, 7.2: "our
+   NPC sheets have a better interface"), not the mockup's colours: navy
+   glass, a cyan hairline, the bottom-right corner cut; the title in Rift
+   italic capitals with the cyan glow; headings as the NPC sheets' section
+   titles (a cyan square, a cyan underline); fields on dark glass; buttons
+   outlined in cyan, the default one a lime chip cut at a corner. Rift for
+   labels, Exo 2 for the text. The system paints buttons and textareas teal
+   with a cyan glow, so every colour is set here. The doubled :not(#id)
+   root lifts these rules over the External Style, as in the other games. */
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) {
+  --os-dlg-ink: #d7e5f5;
+  --os-dlg-bright: #f5f5f5;
+  --os-dlg-dim: #b4b9c0;
+  --os-dlg-cyan: #00def6;
+  --os-dlg-hairline: rgba(0, 222, 246, 0.32);
+  --os-dlg-field: rgba(2, 10, 26, 0.72);
+  --os-dlg-glow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
+  --os-dlg-rift: "MH OS Rift", "Rift Bold", "Rift", sans-serif;
+  --os-dlg-text: "MH OS Exo", "Exo 2", "Roboto Condensed", sans-serif;
+  --color-scrollbar: var(--os-dlg-cyan);
+  --color-scrollbar-track: transparent;
+  border: 1px solid var(--os-dlg-hairline);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(29, 45, 59, 0.94), rgba(3, 13, 33, 0.94));
+  box-shadow: inset 0 0 24px rgba(0, 123, 191, 0.18), 0 10px 30px rgba(0, 0, 0, 0.65);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  color: var(--os-dlg-ink);
+  scrollbar-color: var(--os-dlg-cyan) transparent;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b)::before,
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b)::after {
+  display: none;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) > .window-header {
+  position: relative;
+  padding: 6px 10px 5px 12px;
+  border: none;
+  border-bottom: 1px solid var(--os-dlg-hairline);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--os-dlg-bright);
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) > .window-header .window-title {
+  position: static;
+  inset: auto;
+  padding: 0;
+  font-family: var(--os-dlg-rift);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--os-dlg-bright);
+  -webkit-text-fill-color: var(--os-dlg-bright);
+  text-shadow: var(--os-dlg-glow);
+  pointer-events: none;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) > .window-header :is(.window-icon, .header-control) {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--os-dlg-cyan);
+  text-shadow: none;
+  opacity: 0.85;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) > .window-header .header-control:is(:hover, :focus-visible) {
+  color: var(--os-dlg-bright);
+  text-shadow: var(--os-dlg-glow);
+  opacity: 1;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) > .window-content {
+  margin: 0;
+  padding: 12px 14px 16px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--os-dlg-ink);
+  font-family: var(--os-dlg-text);
+  font-size: 15px;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: inherit;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(p, div:only-child:not([class])) {
+  margin: 0;
+  font-family: var(--os-dlg-text);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Headings: the NPC sheets' section titles. */
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.mh-cs-imp-dialog-heading, .mh-cs-choices > legend) {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 0 0 3px 16px;
+  border: none;
+  background:
+    linear-gradient(var(--os-dlg-cyan), var(--os-dlg-cyan)) left 0 top calc(50% - 2px) / 7px 7px no-repeat,
+    linear-gradient(90deg, rgba(0, 222, 246, 0.6), transparent 85%) left bottom / 100% 1px no-repeat;
+  font-family: var(--os-dlg-rift);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--os-dlg-bright);
+  text-shadow: var(--os-dlg-glow);
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-cs-imp-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-cs-imp-dialog-desc {
+  max-height: 14em;
+  margin: 0;
+  overflow-y: auto;
+  white-space: pre-line;
+  scrollbar-width: thin;
+}
+
+/* The uses line: a lime chip cut at a corner. */
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-cs-imp-dialog-uses {
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px 12px 1px 8px;
+  background: #abff00;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+  color: #0c1406;
+  font-family: var(--os-dlg-rift);
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-cs-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content label {
+  font-family: var(--os-dlg-text);
+  font-size: 15px;
+  color: inherit;
+}
+
+/* Fields: dark glass, a cyan hairline, a cyan glow when focused. */
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input[type="text"], input:not([type]), input[type="number"], select, textarea) {
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--os-dlg-hairline);
+  border-radius: 0;
+  background: var(--os-dlg-field);
+  box-shadow: inset 0 0 8px rgba(0, 222, 246, 0.06);
+  color: var(--os-dlg-ink);
+  font-family: var(--os-dlg-text);
+  font-size: 15px;
+  text-shadow: none;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input, select, textarea):focus {
+  border-color: var(--os-dlg-cyan);
+  outline: none;
+  box-shadow: 0 0 6px rgba(0, 222, 246, 0.45);
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content select option {
+  background: #0b1a2e;
+  color: var(--os-dlg-ink);
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content input[type="radio"] {
+  accent-color: var(--os-dlg-cyan);
+}
+
+/* Buttons: outlined in cyan; the default one a lime chip. */
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button {
+  height: auto;
+  min-height: 34px;
+  padding: 4px 8px;
+  line-height: 1.1;
+  border: 1px solid var(--os-dlg-hairline);
+  border-radius: 0;
+  background: rgba(0, 222, 246, 0.07);
+  box-shadow: none;
+  color: var(--os-dlg-ink);
+  font-family: var(--os-dlg-rift);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+  text-transform: uppercase;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button:is(:hover, :focus-visible) {
+  border-color: var(--os-dlg-cyan);
+  background: rgba(0, 222, 246, 0.2);
+  box-shadow: 0 0 8px rgba(0, 222, 246, 0.45);
+  color: var(--os-dlg-bright);
+  outline: none;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button:is([autofocus], .default) {
+  border: none;
+  background: #abff00;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  color: #0c1406;
+}
+
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button:is([autofocus], .default):is(:hover, :focus-visible) {
+  background: #c4ff4d;
+  box-shadow: none;
+  color: #0c1406;
+}
+
+/* The notes window: the editors on dark glass. */
+.application.mh-cs-dialog.mh-cs-notes:not(#mh-cs-dlg):not(#mh-cs-dlg-b) > .window-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.application.mh-cs-notes .mh-cs-notes-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.application.mh-cs-notes .mh-cs-notes-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.application.mh-cs-notes :is(prose-mirror.mh-cs-notes-editor, .mh-cs-notes-text) {
+  display: block;
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 9em;
+  padding: 6px 10px;
+  border: 1px solid var(--os-dlg-hairline, rgba(0, 222, 246, 0.32));
+  border-radius: 0;
+  background: var(--os-dlg-field, rgba(2, 10, 26, 0.72));
+  color: var(--os-dlg-ink, #d7e5f5);
+  font-family: var(--os-dlg-text, "Exo 2", sans-serif);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.application.mh-cs-notes .mh-cs-notes-description,
+.application.mh-cs-notes .mh-cs-notes-description :is(prose-mirror.mh-cs-notes-editor, .mh-cs-notes-text) {
+  flex: 0 0 auto;
+}
+
+.application.mh-cs-notes .mh-cs-notes-description :is(prose-mirror.mh-cs-notes-editor, .mh-cs-notes-text) {
+  min-height: 6.4em;
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor .editor-content {
+  color: inherit;
+  font: inherit;
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor .editor-menu {
+  flex-wrap: wrap;
+  height: auto;
+  border-bottom: 1px solid var(--os-dlg-hairline, rgba(0, 222, 246, 0.32));
+  background: rgba(3, 13, 33, 0.9);
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor :is(.editor-menu button, button.toggle) {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--os-dlg-ink, #d7e5f5);
+  text-shadow: none;
+}
+
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor :is(.editor-menu button, button.toggle):is(:hover, :focus-visible) {
+  background: rgba(0, 222, 246, 0.2);
+  color: var(--os-dlg-bright, #f5f5f5);
+}
+
+.application.mh-cs-notes .mh-cs-notes-text p,
+.application.mh-cs-notes prose-mirror.mh-cs-notes-editor p {
+  margin: 0 0 0.6em;
+}
+
+.application.mh-cs-notes :is(.mh-cs-notes-text, prose-mirror.mh-cs-notes-editor) a {
+  color: var(--os-dlg-cyan, #00def6);
+}
+
+.application.mh-cs-notes .mh-cs-none {
+  opacity: 0.5;
+}
+
+/* ── The name under the portrait: white Rift italic capitals with the
+   External Style's cyan glow (the NPC sheets' titles), a dark shadow under
+   it for the artwork behind. */
+.mh-card-sheet .mh-cs-portrait-name {
+  font-style: italic;
+  letter-spacing: 0.02em;
+  --mh-cs-portrait-name-ink: #ffffff;
+  --mh-cs-portrait-name-glow: 0 0 0.02em #c8fbff, 0 0 0.07em #00def6, 0 0 0.16em rgba(0, 123, 191, 0.9),
+    0 0.03em 0.14em rgba(0, 0, 0, 0.9);
 }
