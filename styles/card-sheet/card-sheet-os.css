@@ -238,15 +238,34 @@
   margin: 0 0 0 calc(var(--mh-cs-depth, 0) * 7cqw);
   padding: 2.4cqw calc(var(--mh-cs-burn-w) + 3cqw) 2.4cqw 9cqw;
   border-radius: 0;
-  background: var(--os-tag-bg) center / 100% 100% no-repeat;
-  opacity: 0.92;
+  isolation: isolate;
+  background: none;
+  --os-row-bg: var(--os-tag-bg);
+  --os-row-size: 100% 100%;
   color: #fff;
   font-style: italic;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.05;
   text-transform: uppercase;
-  transition: filter 120ms ease, opacity 120ms ease;
+  transition: filter 120ms ease;
+}
+
+/* The row art on a layer of its own, so the row fades (art and name) while
+   the burn mark stays fully opaque (user, 2026-11-20). */
+.mh-card-sheet .mh-cs-card :is(.mh-cs-me-tags .mh-cs-tag, .mh-cs-tag.mh-cs-title-tag)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--os-row-bg) center / var(--os-row-size) no-repeat;
+  opacity: var(--os-row-fade, 0.92);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.mh-card-sheet .mh-cs-card :is(.mh-cs-me-tags .mh-cs-tag, .mh-cs-tag.mh-cs-title-tag) :is(.mh-cs-tag-name, .mh-cs-title) {
+  opacity: var(--os-row-fade, 0.92);
 }
 
 .mh-card-sheet .mh-cs-me-tags .mh-cs-tag .mh-cs-tag-name {
@@ -263,7 +282,8 @@
 /* Weakness tags: the lime-edged striped row (weakness_tag_bg.svg, 303 x 36:
    the row itself is x 25-278, so the art is 120 % of the row, centred). */
 .mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag {
-  background: url("../../ui/card-sheet/os/weakness_tag_bg.svg") center / 119.8% 100% no-repeat;
+  --os-row-bg: url("../../ui/card-sheet/os/weakness_tag_bg.svg");
+  --os-row-size: 119.8% 100%;
   border-radius: 0;
   color: #eef5a8;
   padding-left: 11cqw;
@@ -282,7 +302,8 @@
   border-radius: 0;
   background: var(--os-burn-empty) center / contain no-repeat;
   box-shadow: none;
-  opacity: 0.9;
+  /* Fully opaque (user, 2026-11-20). */
+  opacity: 1;
 }
 
 .mh-card-sheet .mh-cs-me-tags .mh-cs-tag .mh-cs-burn {
@@ -345,7 +366,10 @@
   min-height: 0;
   margin: 1.4cqw 0 0;
   padding: 1.6cqw calc(var(--mh-cs-burn-w) * 1.3 + 3cqw) 1.6cqw 9cqw;
-  background: var(--os-title-bg) center / 100% 100% no-repeat;
+  isolation: isolate;
+  background: none;
+  --os-row-bg: var(--os-title-bg);
+  --os-row-size: 100% 100%;
   color: #fff;
 }
 
@@ -417,15 +441,15 @@
   filter: drop-shadow(0 0 0.5cqw #ff3b30) drop-shadow(0 0 1.6cqw #ff3b30) brightness(1.1);
 }
 
-/* Unselected rows a little faded, selected ones whole, their name glowing
-   (user, 2026-11-20). */
+/* Unselected rows a little faded (--os-row-fade on the art and the name,
+   not the burn mark), selected ones whole, their name glowing (user,
+   2026-11-20). */
 .mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag {
-  opacity: 0.92;
-  transition: filter 120ms ease, opacity 120ms ease;
+  transition: filter 120ms ease;
 }
 
 .mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected {
-  opacity: 1;
+  --os-row-fade: 1;
 }
 
 .mh-card-sheet .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
@@ -441,12 +465,14 @@
 /* A power tag reversed to −1 takes the weakness row; a weakness taken as +1
    takes the type's tag row (user, 2026-11-20). */
 .mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-power-tag.mh-cs-selected-negative {
-  background: url("../../ui/card-sheet/os/weakness_tag_bg.svg") center / 119.8% 100% no-repeat;
+  --os-row-bg: url("../../ui/card-sheet/os/weakness_tag_bg.svg");
+  --os-row-size: 119.8% 100%;
   color: #eef5a8;
 }
 
 .mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag.mh-cs-selected-positive {
-  background: var(--os-tag-bg) center / 100% 100% no-repeat;
+  --os-row-bg: var(--os-tag-bg);
+  --os-row-size: 100% 100%;
   color: #fff;
 }
 
