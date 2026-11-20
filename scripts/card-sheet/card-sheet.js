@@ -50,7 +50,14 @@ import { getActiveSystem } from "../constants.js";
  * sets the card size there: 20 px more card is 20 × 219/579 ≈ 7.6 px more
  * width, and the peek and backpack room (0.7 card widths) take ~5 px more.
  */
-const EXTRA_WINDOW_HEIGHT = { legend: 26 };
+const EXTRA_WINDOW_HEIGHT = { legend: 26, otherscape: 24 };
+
+/**
+ * Extra window width per game. Otherscape (user, 2026-11-20): every card
+ * 10 % bigger. The width sets the card size there (208 → 229 px wide at
+ * 1208 × 661 instead of 1098 × 637, measured).
+ */
+const EXTRA_WINDOW_WIDTH = { otherscape: 110 };
 
 /**
  * Legend with the header bar at the top (user, 2026-11-20): the bar is the
@@ -234,9 +241,12 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     options = super._initializeApplicationOptions(options);
     const actor = options.document;
     const column = actor ? PORTRAIT_COLUMN[portraitMode(actor)] : null;
-    if (column?.k && options.position?.width === MistCardSheet.DEFAULT_OPTIONS.position.width) {
+    const defaultWidth = options.position?.width === MistCardSheet.DEFAULT_OPTIONS.position.width;
+    if (column?.k && defaultWidth) {
       options.position.width += Math.round(column.k * REF_CARD_W + column.gap);
     }
+    const extraW = EXTRA_WINDOW_WIDTH[getActiveSystem()] ?? 0;
+    if (extraW && defaultWidth) options.position.width += extraW;
     let extraH = EXTRA_WINDOW_HEIGHT[getActiveSystem()] ?? 0;
     if (getActiveSystem() === "legend" && barPosition() === "top") extraH -= LEGEND_TOP_BAR_SAVED;
     if (extraH && options.position?.height === MistCardSheet.DEFAULT_OPTIONS.position.height) {

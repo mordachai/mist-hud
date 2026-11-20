@@ -415,6 +415,7 @@
 "MistHUD.cardSheet.themeName": "Theme name",
 "MistHUD.cardSheet.themeNotes": "Theme notes",
 "MistHUD.cardSheet.themeNotesHint": "Notes about this theme…",
+"MistHUD.cardSheet.themeSpecials": "Theme Specials",
 "MistHUD.cardSheet.characterName": "Character name",
 "MistHUD.cardSheet.addTrack": "Add {name}",
 "MistHUD.cardSheet.removeTrack": "Remove {name}",

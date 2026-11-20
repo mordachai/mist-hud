@@ -59,6 +59,14 @@ function mistEngineView(theme, powerTags) {
   };
 }
 
+/**
+ * The heading over a theme's improvements, per game: Otherscape calls them
+ * Theme Specials (user, 2026-11-20).
+ */
+const IMPROVEMENTS_LABEL = { otherscape: "MistHUD.cardSheet.themeSpecials" };
+const improvementsLabel = () =>
+  game.i18n.localize(IMPROVEMENTS_LABEL[getActiveSystem()] ?? "CityOfMist.terms.improvements");
+
 /** An HTML field as plain text (paragraphs and line breaks as new lines). */
 export function htmlToText(html) {
   const value = String(html ?? "");
@@ -231,6 +239,7 @@ function themeCard(actor, t, flips) {
     ...mistEngineView(theme, (t.powerTags ?? []).map(tag => tagView(tag, actor, perms))),
     weaknessTags:    (t.weaknessTags ?? []).map(tag => tagView(tag, actor, perms)),
     improvements:    getThemeImprovements(actor, t.id).map(imp => improvementView(imp, perms)),
+    improvementsLabel: improvementsLabel(),
     unspent,
     unspentLabel:    unspent > 0 ? game.i18n.format("MistHUD.cardSheet.unspentUpgrades", { count: unspent }) : "",
   };
@@ -283,6 +292,7 @@ function linkedThemeCard(t, flips, actor) {
     ...mistEngineView(theme, (t.powerTags ?? []).map(tag => tagView(tag, owner, perms))),
     weaknessTags:    (t.weaknessTags ?? []).map(tag => tagView(tag, owner, perms)),
     improvements:    owner ? getThemeImprovements(owner, t.id).map(imp => improvementView(imp, perms)) : [],
+    improvementsLabel: improvementsLabel(),
     unspent,
     unspentLabel:    unspent > 0 ? game.i18n.format("MistHUD.cardSheet.unspentUpgrades", { count: unspent }) : "",
     extra:           isExtra ? { active: !!t.active, canActivate: !t.active && actor.isOwner } : null,

@@ -1,0 +1,786 @@
+/* card-sheet-os.css — Otherscape art, fonts and colours for the card sheet
+   (phase 7, 2026-11-20). Injected at runtime by settings.js
+   (applyCardSheetCSS) when Otherscape is the active game; not in module.json.
+   Every rule is rooted under .mh-card-sheet (or .mh-cs-dialog).
+   The model is card-sheet-litm.css (the Mist Engine layout, card.mistEngine);
+   only what differs from the shared card-sheet.css is here.
+   7.1: the theme cards (layer 1). The loadout and the top area (7.2), the
+   character card, crew and extras (7.3), the deck and the dialogs (7.4)
+   come later. */
+
+/* ── Fonts ────────────────────────────────────────────────────────────────────
+   As the Otherscape External Style (mh-ext-otherscape.css): Rift for the
+   bands, tags and labels (the system's own file), Exo 2 for the theme notes,
+   Roboto Condensed for the other text (loaded by mist-hud.css), SDGlitch
+   kept for later. */
+@font-face {
+  font-family: "MH OS Rift";
+  src: url("/systems/city-of-mist/fonts/Rift-Bold-webfont.woff2") format("woff2"),
+       url("/systems/city-of-mist/fonts/Fort Foundry - Rift-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Exo 2: the theme notes (user, 2026-11-20; from the Otherscape template's
+   fonts, SIL Open Font License). */
+@font-face {
+  font-family: "MH OS Exo";
+  src: url("../../ui/fonts/exo2-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MH OS Glitch";
+  src: url("../../ui/fonts/sdglitch.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* ── Card geometry ────────────────────────────────────────────────────────────
+   The theme art is 244 x 579 (every type, the neutral one too): header band
+   y 4-29, the card x ~9-241 (ragged left edge on Mythos), the bottom edge
+   slanted (the right corner ends at y ~540), no footer band. 1 px of art =
+   100 / 244 cqw. That ratio is Legend's widened card (219 / 579 at 196 px
+   wide), so the stage vars measured in card widths are scaled the same way
+   (--mh-cs-wide-f) and the sheet keeps Legend's proportions. */
+.mh-card-sheet {
+  --mh-cs-aspect: 244 / 579;
+  --mh-cs-wide-f: calc(176 / 196);
+  --mh-cs-radius: 2.4cqw;
+  --mh-cs-band-top: 1.6cqw;
+  --mh-cs-band-h: 10.3cqw;
+  --mh-cs-band-inset: 5cqw;
+  --mh-cs-footer-bottom: 2cqw;
+  --mh-cs-footer-h: 6cqw;
+  --mh-cs-body-top: 14.6cqw;
+  --mh-cs-body-bottom: 12cqw;
+  --mh-cs-inset: 4.6cqw;
+  --mh-cs-title-font: "MH OS Rift", "Rift Bold", "Rift", sans-serif;
+  --mh-cs-title-size: 11cqw;
+  --mh-cs-title-lh: 0.92;
+  --mh-cs-title-h: 30cqw;
+  --mh-cs-title-weight: 700;
+  --mh-cs-title-spacing: 0.01em;
+  --mh-cs-title-case: uppercase;
+  --mh-cs-title-ink: #fff;
+  --mh-cs-title-glow: 0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.6);
+  --mh-cs-title-input-scale: 0.6;
+  --mh-cs-label-font: "MH OS Rift", "Rift Bold", "Rift", sans-serif;
+  --mh-cs-heading-font: var(--mh-cs-label-font);
+  --mh-cs-heading-size: 5cqw;
+  --mh-cs-heading-weight: 700;
+  --mh-cs-heading-spacing: 0.06em;
+  --mh-cs-hand-font: var(--mh-cs-label-font);
+  --mh-cs-tag-font: var(--mh-cs-label-font);
+  --mh-cs-text-font: "Roboto Condensed", var(--font-family-tags, "Roboto Condensed"), sans-serif;
+  --mh-cs-band-ink: #fff;
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window) {
+  --mh-cs-peek: calc(0.2 * var(--mh-cs-wide-f));
+  --mh-cs-deck-k: calc(0.96 * var(--mh-cs-wide-f));
+  --mh-cs-deck-hw: calc(0.54 * var(--mh-cs-wide-f));
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="portrait"] {
+  --mh-cs-portrait-k: calc(256 / 204 * var(--mh-cs-wide-f));
+}
+
+.mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="hero"] {
+  --mh-cs-portrait-k: calc(340 / 204 * var(--mh-cs-wide-f));
+}
+
+/* The system's Otherscape buttons are teal with a cyan glow: the card's
+   buttons that read as text take the card's ink instead. */
+.mh-card-sheet .mh-cs-card :is(.mh-cs-tag-name, .mh-cs-imp-name, .mh-cs-pips, .mh-cs-motivation-label, .mh-cs-icon-btn) {
+  color: inherit;
+  text-shadow: inherit;
+}
+
+/* ── Backgrounds by card type ─────────────────────────────────────────────────
+   Mythos, Self and Noise have their own art; everything else (crew, extras,
+   the character card, a theme of another type) takes the neutral art (user,
+   2026-11-20). The art has transparent edges: no shadow box, the shadow
+   follows the art. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-face,
+.mh-card-sheet .mh-cs-character-card .mh-cs-face {
+  background-color: transparent;
+  background-image: url("../../ui/card-sheet/os/theme_bg_neutral.webp");
+  box-shadow: none;
+  filter: drop-shadow(0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.6));
+  /* The neutral art is light grey: dark ink. */
+  --mh-cs-ink: #161b24;
+  --mh-cs-rule: rgba(20, 28, 40, 0.4);
+  --os-accent: #5d6b7d;
+  --os-accent-light: #2c3644;
+  --os-glow: #ffffff;
+  --os-burn: neutral;
+  --os-tag-bg: url("../../ui/card-sheet/os/neutral_tag_bg.svg");
+  --os-title-bg: url("../../ui/card-sheet/os/neutral_headertag_bg.svg");
+  /* Unburned: the one white mark for every type (user, 2026-11-20). */
+  --os-burn-empty: url("../../ui/card-sheet/os/burn_empty.svg");
+  --os-burn-toburn: url("../../ui/icons/burn_neutral_toburn.svg");
+  --os-burn-burned: url("../../ui/card-sheet/os/burn_neutral_burned.svg");
+  --os-divider: url("../../ui/card-sheet/os/divider_neutral.svg");
+}
+
+/* The three main types: dark art, light ink, the type's colour. */
+.mh-card-sheet .mh-cs-card:is(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise) .mh-cs-face {
+  --mh-cs-ink: #f1eef6;
+  --mh-cs-rule: rgba(255, 255, 255, 0.35);
+}
+
+.mh-card-sheet .mh-cs-type-mythos .mh-cs-face {
+  background-image: url("../../ui/card-sheet/os/theme_bg_mythos.webp");
+  --os-accent: #8d53a1;
+  --os-accent-light: #c9a6ff;
+  --os-glow: #d79bff;
+  --os-tag-bg: url("../../ui/card-sheet/os/mythos_tag_bg.svg");
+  --os-title-bg: url("../../ui/card-sheet/os/mythos_headertag_bg.svg");
+  --os-burn-toburn: url("../../ui/icons/burn_mythosOS_toburn.svg");
+  --os-burn-burned: url("../../ui/card-sheet/os/burn_mythosOS_burned.svg");
+  --os-divider: url("../../ui/card-sheet/os/divider_mythos.svg");
+}
+
+.mh-card-sheet .mh-cs-type-self .mh-cs-face {
+  background-image: url("../../ui/card-sheet/os/theme_bg_self.webp");
+  --os-accent: #ec2865;
+  --os-accent-light: #ff5c8f;
+  --os-glow: #ff3d7f;
+  --os-tag-bg: url("../../ui/card-sheet/os/self_tag_bg.svg");
+  --os-title-bg: url("../../ui/card-sheet/os/self_headertag_bg.svg");
+  --os-burn-toburn: url("../../ui/icons/burn_self_toburn.svg");
+  --os-burn-burned: url("../../ui/card-sheet/os/burn_self_burned.svg");
+  --os-divider: url("../../ui/card-sheet/os/divider_self.svg");
+}
+
+.mh-card-sheet .mh-cs-type-noise .mh-cs-face {
+  background-image: url("../../ui/card-sheet/os/theme_bg_noise.webp");
+  --os-accent: #00b8cc;
+  --os-accent-light: #6fe6ff;
+  --os-glow: #34e2ff;
+  --os-tag-bg: url("../../ui/card-sheet/os/noise_tag_bg.svg");
+  --os-title-bg: url("../../ui/card-sheet/os/noise_headertag_bg.svg");
+  --os-burn-toburn: url("../../ui/icons/burn_noise_toburn.svg");
+  --os-burn-burned: url("../../ui/card-sheet/os/burn_noise_burned.svg");
+  --os-divider: url("../../ui/card-sheet/os/divider_noise.svg");
+}
+
+/* ── The header band: the themebook in Rift italic capitals, white, at the
+   left; the type icon at the right. Both bigger (user, 2026-11-20): the
+   icon reaches a little past the band, as on mockup-5. ─────────────────── */
+.mh-card-sheet .mh-cs-themebook {
+  font-family: var(--mh-cs-label-font);
+  font-size: 8.2cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-shadow: 0 0 0.6cqw rgba(0, 0, 0, 0.9), 0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.6);
+}
+
+.mh-card-sheet .mh-cs-band-top .mh-cs-type-icon {
+  order: 2;
+  width: 11cqw;
+  height: 11cqw;
+  filter: drop-shadow(0 0 0.5cqw rgba(0, 0, 0, 0.7));
+}
+
+.mh-card-sheet .mh-cs-type-icon.Mythos { background-image: url("../../ui/icons/mythos_os_icn.svg"); }
+.mh-card-sheet .mh-cs-type-icon.Self   { background-image: url("../../ui/icons/self_os_icn.svg"); }
+.mh-card-sheet .mh-cs-type-icon.Noise  { background-image: url("../../ui/icons/noise_os_icn.svg"); }
+.mh-card-sheet .mh-cs-type-icon.Crew   { background-image: url("../../ui/icons/crew_OS_icn.svg"); }
+
+/* ── The front: the tags at the top, then the lower part ───────────────────────
+   No colour change on the art (unlike Legend): the tags take the room they
+   need and the lower part (motivation, Upgrade / Decay, notes) the rest,
+   as on mockup-5; at most half the body for the tags,
+   then they scroll. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-paper {
+  flex: 0 1 auto;
+  margin-bottom: 0;
+  gap: 1.6cqw;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower {
+  position: relative;
+  inset: auto;
+  flex: 1 0 50%;
+  gap: 1.4cqw;
+  margin-top: 1cqw;
+}
+
+/* ── Tags: each row on the type's row art (<type>_tag_bg.svg, 253 x 36), the
+   burn mark on its dark slanted end. The art's white nub is x 0-9 and the
+   slant starts at x ~211 (83 %). Bigger text, taller rows that grow with a
+   second line, and room after the nub (user, 2026-11-20). ────────────────── */
+.mh-card-sheet .mh-cs-card {
+  --mh-cs-tag-size: 7.4cqw;
+  --mh-cs-row-h: 13cqw;
+  --mh-cs-burn-w: 11.6cqw;
+  --mh-cs-burn-h: 6.5cqw;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tags {
+  margin-top: 1.2cqw;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag {
+  position: relative;
+  align-items: center;
+  min-height: var(--mh-cs-row-h);
+  margin: 0 0 0 calc(var(--mh-cs-depth, 0) * 7cqw);
+  padding: 2.4cqw calc(var(--mh-cs-burn-w) + 3cqw) 2.4cqw 9cqw;
+  border-radius: 0;
+  background: var(--os-tag-bg) center / 100% 100% no-repeat;
+  opacity: 0.92;
+  color: #fff;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag .mh-cs-tag-name {
+  flex: 1 1 auto;
+  text-align: left;
+  text-shadow: 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.6);
+}
+
+/* No dot or chevron before the name: the row art says it all. */
+.mh-card-sheet .mh-cs-card .mh-cs-me-tags .mh-cs-tag .mh-cs-tag-mark {
+  display: none;
+}
+
+/* Weakness tags: the lime-edged striped row (weakness_tag_bg.svg, 303 x 36:
+   the row itself is x 25-278, so the art is 120 % of the row, centred). */
+.mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag {
+  background: url("../../ui/card-sheet/os/weakness_tag_bg.svg") center / 119.8% 100% no-repeat;
+  border-radius: 0;
+  color: #eef5a8;
+  padding-left: 11cqw;
+  padding-right: 6cqw;
+}
+
+/* The burn mark at the row's right end, on the slant. */
+.mh-card-sheet .mh-cs-card .mh-cs-burn,
+.mh-card-sheet .mh-cs-card button.mh-cs-burn {
+  flex: 0 0 auto;
+  width: var(--mh-cs-burn-w);
+  height: var(--mh-cs-burn-h);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--os-burn-empty) center / contain no-repeat;
+  box-shadow: none;
+  opacity: 0.9;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag .mh-cs-burn {
+  position: absolute;
+  top: 50%;
+  right: 2.4cqw;
+  translate: 0 -50%;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-burn.toBurn {
+  background-image: var(--os-burn-toburn);
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-burn.burned {
+  background-image: var(--os-burn-burned);
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-card button.mh-cs-burn:is(:hover, :focus-visible) {
+  background-color: transparent;
+  filter: drop-shadow(0 0 0.8cqw var(--os-glow));
+  opacity: 1;
+}
+
+/* Edit mode: the trash before the burn mark. */
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag .mh-cs-delete {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--mh-cs-burn-w) + 3cqw);
+  translate: 0 -50%;
+  color: #fff;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag .mh-cs-delete {
+  right: 3cqw;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag:has(.mh-cs-delete) {
+  padding-right: calc(var(--mh-cs-burn-w) + 11cqw);
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag:has(.mh-cs-delete) {
+  padding-right: 11cqw;
+}
+
+.mh-card-sheet .mh-cs-tag.burned .mh-cs-tag-name {
+  text-decoration-thickness: 0.4cqw;
+}
+
+/* ── The title tag: on the type's header-tag art (252 x 58), big, white like
+   the tags under it (user, 2026-11-20). ───────────────────────────────────── */
+.mh-card-sheet .mh-cs-theme-card {
+  --mh-cs-me-title-h: 22cqw;
+  --mh-cs-title-size: 13cqw;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag {
+  position: relative;
+  min-height: 0;
+  margin: 1.4cqw 0 0;
+  padding: 1.6cqw calc(var(--mh-cs-burn-w) * 1.3 + 3cqw) 1.6cqw 9cqw;
+  background: var(--os-title-bg) center / 100% 100% no-repeat;
+  color: #fff;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag .mh-cs-title {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.6);
+  font-style: italic;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag .mh-cs-burn {
+  position: absolute;
+  top: 50%;
+  right: 2cqw;
+  translate: 0 -50%;
+  width: calc(var(--mh-cs-burn-w) * 1.3);
+  height: calc(var(--mh-cs-burn-h) * 1.3);
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag .mh-cs-delete {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--mh-cs-burn-w) * 1.3 + 3cqw);
+  translate: 0 -50%;
+  color: #fff;
+}
+
+/* A theme without a title tag: the theme's name as the title, same look. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-paper > .mh-cs-title {
+  height: var(--mh-cs-me-title-h);
+  color: var(--mh-cs-ink);
+  font-style: italic;
+}
+
+/* ── Selected tags: a glow around the row in the type's colour (red for −1),
+   no highlighter or +1 / −1 mark (user's brief, 2026-11-20). ───────────── */
+.mh-card-sheet .mh-cs-card {
+  --mh-cs-sel-pos: transparent;
+  --mh-cs-sel-neg: transparent;
+  --mh-cs-sel-rim: none;
+  --mh-cs-sel-ink: #fff;
+  --mh-cs-sel-hover: transparent;
+}
+
+.mh-card-sheet .mh-cs-tag .mh-cs-tag-text,
+.mh-card-sheet .mh-cs-card .mh-cs-select-name:hover .mh-cs-tag-text,
+.mh-card-sheet .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-tag.mh-cs-selected .mh-cs-select-name::after {
+  content: none;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag:has(.mh-cs-select-name:hover),
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag:has(.mh-cs-select-name:hover) {
+  filter: drop-shadow(0 0 0.8cqw color-mix(in srgb, var(--os-glow) 60%, transparent));
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected-positive {
+  filter: drop-shadow(0 0 0.5cqw var(--os-glow)) drop-shadow(0 0 1.6cqw var(--os-glow)) brightness(1.15);
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected-negative {
+  filter: drop-shadow(0 0 0.5cqw #ff3b30) drop-shadow(0 0 1.6cqw #ff3b30) brightness(1.1);
+}
+
+/* Unselected rows a little faded, selected ones whole, their name glowing
+   (user, 2026-11-20). */
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag {
+  opacity: 0.92;
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected {
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 0 0.5cqw #fff, 0 0 1.4cqw var(--os-glow), 0 0 2.4cqw var(--os-glow);
+}
+
+.mh-card-sheet .mh-cs-tag.mh-cs-selected-negative .mh-cs-tag-text {
+  text-shadow: 0 0 0.5cqw #fff, 0 0 1.4cqw #ff3b30, 0 0 2.4cqw #ff3b30;
+}
+
+/* A power tag reversed to −1 takes the weakness row; a weakness taken as +1
+   takes the type's tag row (user, 2026-11-20). */
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-power-tag.mh-cs-selected-negative {
+  background: url("../../ui/card-sheet/os/weakness_tag_bg.svg") center / 119.8% 100% no-repeat;
+  color: #eef5a8;
+}
+
+.mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag.mh-cs-selected-positive {
+  background: var(--os-tag-bg) center / 100% 100% no-repeat;
+  color: #fff;
+}
+
+.mh-card-sheet .mh-cs-card button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* + power tag, bonus tag, + weakness under the list. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tag-tools .mh-cs-icon-btn {
+  color: var(--mh-cs-ink);
+}
+
+/* ── The lower part ───────────────────────────────────────────────────────────
+   The motivation (Ritual / Identity / Itch) in the type's colour over the
+   user's divider (user, 2026-11-20), its quote big
+   in Rift italic capitals in the type's light colour, the Upgrade / Decay
+   strip at its right (upgrade_bg.svg, user); the theme's notes (the Theme
+   Specials are on the back, user 2026-11-20). */
+.mh-card-sheet .mh-cs-theme-card {
+  --mh-cs-quest-size: 9cqw;
+  --mh-cs-notes-size: max(12px, 6cqw);
+  /* Exo 2: digital, with lowercase (user, 2026-11-20; Rift has none). */
+  --mh-cs-notes-font: "MH OS Exo", "Exo 2", sans-serif;
+  /* The strip: 32.45 x 114.52 art. */
+  --os-strip-w: 13.4cqw;
+  --os-strip-h: calc(var(--os-strip-w) * 114.52 / 32.45);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-motivation {
+  position: relative;
+  min-height: calc(var(--os-strip-h) + 8cqw);
+  text-align: left;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-motivation-label {
+  display: block;
+  padding-bottom: 0;
+  border: none;
+  font-family: var(--mh-cs-label-font);
+  font-size: 5.4cqw;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  color: var(--os-accent-light);
+  text-shadow: 0 0 1cqw color-mix(in srgb, var(--os-glow) 35%, transparent);
+  opacity: 1;
+}
+
+/* The user's divider under it (divider_<type>.svg, 260 x 8), mirrored so its
+   thick end is at the right (user, 2026-11-20). */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-motivation-label::after {
+  content: "";
+  display: block;
+  height: 2.8cqw;
+  /* Close under the name (user, 2026-11-20). */
+  margin-top: 0;
+  background: var(--os-divider) center / 100% 100% no-repeat;
+  scale: -1 1;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-motivation-text {
+  margin: 0;
+  padding: 1.2cqw calc(var(--os-strip-w) - var(--mh-cs-inset) + 3cqw) 0.4em 0;
+  max-height: calc(var(--mh-cs-quest-size) * 0.95 * 4 + 2cqw);
+  font-family: var(--mh-cs-label-font);
+  font-size: var(--mh-cs-quest-size);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--os-accent-light);
+  text-shadow: 0 0 1.2cqw color-mix(in srgb, var(--os-glow) 35%, transparent);
+}
+
+/* Edit mode: the field ends before the strip, which keeps its + / −. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower textarea.mh-cs-motivation-input {
+  width: auto;
+  margin-right: calc(var(--os-strip-w) - var(--mh-cs-inset) + 4cqw);
+  padding: 1cqw 1.4cqw;
+  text-transform: none;
+  font-size: 6cqw;
+  line-height: 1.1;
+}
+
+/* Upgrade / Decay: the vertical strip at the right of the quote. Upgrade
+   (attention) in the top half, Decay (crack) in the bottom half; the names
+   read upwards in the strip's left gutter (x 0-13 of the art), the boxes in
+   its column (x 14-31.5; halves y 8.5-57 and 57-106). Upgrade fills upwards
+   from the middle, Decay downwards. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-tracks {
+  position: absolute;
+  top: 9.6cqw;
+  /* Almost on the card's right edge (user, 2026-11-20). */
+  right: calc(1.2cqw - var(--mh-cs-inset));
+  /* Over the motivation block (later in the page), so its buttons click. */
+  z-index: 1;
+  width: var(--os-strip-w);
+  height: var(--os-strip-h);
+  margin: 0;
+  display: block;
+  background: url("../../ui/card-sheet/os/upgrade_bg.svg") center / 100% 100% no-repeat;
+  color: #cbdb2a;
+  /* The names a bit larger (user, 2026-11-20). */
+  font-size: 4.6cqw;
+  letter-spacing: 0.04em;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: block;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-attention { top: 7.4%; bottom: 50%; }
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-crack     { top: 50%; bottom: 7.4%; }
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-row {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-pips {
+  position: absolute;
+  align-items: stretch;
+  min-height: 0;
+  top: 0;
+  bottom: 0;
+  left: 42.1%;
+  width: 54.8%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-crack .mh-cs-pips {
+  flex-direction: column;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower button.mh-cs-pips:is(:hover, :focus-visible) {
+  background: rgba(203, 219, 42, 0.25);
+  outline: none;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-pip {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  margin: 18% 20%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-pip.filled {
+  background: #9fb012;
+  box-shadow: 0 0 1cqw #e6ff3a;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 39%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  font-family: var(--mh-cs-label-font);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+/* Edit mode: + over −, in the gutter, in place of the name. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track:has(.mh-cs-track-btn) .mh-cs-track-label {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn {
+  position: absolute;
+  left: -1cqw;
+  width: 6cqw;
+  height: 6cqw;
+  font-size: 4cqw;
+  color: #e2ebab;
+  opacity: 0.9;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn[data-action="addTrack"]    { top: 0; }
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn[data-action="removeTrack"] { bottom: 0; }
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn.mh-cs-reset-fade           { top: 50%; translate: 0 -50%; left: -7cqw; }
+
+/* The theme's notes: left-aligned, in Exo 2, with room at the left; white
+   (user, 2026-11-20; the system's textareas are teal). */
+.mh-card-sheet .mh-cs-card .mh-cs-lower .mh-cs-theme-notes {
+  flex: 1 1 0;
+  color: #fff;
+  min-height: 3em;
+  padding: 0.4cqw 1.6cqw 0.4cqw 3.4cqw;
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-lower textarea.mh-cs-theme-notes:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-lower textarea.mh-cs-theme-notes:focus {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ── The back: the Theme Specials (the improvements) ─────────────────────────
+   All of them on the back, not on the front as in mockup-5 (user,
+   2026-11-20): the heading in Rift in the type's light colour, the list in a
+   panel edged with the type's colour; each name in Rift capitals after a
+   small white box (the mockup's), on a bar of the type's colour (user,
+   2026-11-20), its text in Roboto Condensed. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-section {
+  margin-top: 1.4cqw;
+  color: var(--os-accent-light);
+  border-bottom-color: color-mix(in srgb, var(--os-accent) 70%, transparent);
+  text-shadow: 0 0 1cqw color-mix(in srgb, var(--os-glow) 35%, transparent);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-unspent {
+  font-family: var(--mh-cs-label-font);
+  letter-spacing: 0.04em;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-improvements {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 1.2cqw 2.4cqw;
+  border: max(1px, 0.4cqw) solid color-mix(in srgb, var(--os-accent) 80%, transparent);
+  border-radius: 1cqw;
+  background: color-mix(in srgb, var(--os-accent) 18%, rgba(0, 0, 0, 0.45));
+  box-shadow: 0 0 1.6cqw color-mix(in srgb, var(--os-glow) 30%, transparent);
+  list-style: none;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-improvement {
+  gap: 0;
+  padding: 1.2cqw 0;
+  border-bottom: none;
+  font-family: var(--mh-cs-text-font);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-improvement + .mh-cs-improvement {
+  border-top: max(1px, 0.2cqw) dotted var(--mh-cs-rule);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-imp-name {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.8cqw;
+  min-width: 0;
+  margin: 0;
+  padding: 0.8cqw 1.8cqw;
+  border: none;
+  border-radius: 0;
+  background: var(--os-accent);
+  color: #fff;
+  font-family: var(--mh-cs-label-font);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-imp-name::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.62em;
+  height: 0.62em;
+  border: max(1px, 0.3cqw) solid currentColor;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back :is(.mh-cs-imp-uses, .mh-cs-imp-choice, .mh-cs-delete) {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 1.4cqw;
+  border-radius: 0;
+  background: var(--os-accent);
+  color: #fff;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-imp-desc {
+  padding: 0.8cqw 0.4cqw 0;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-back .mh-cs-none {
+  font-family: var(--mh-cs-text-font);
+}
+
+/* ── Inputs on the dark cards (edit mode) ──────────────────────────────────── */
+.mh-card-sheet .mh-cs-card:is(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise) {
+  --mh-cs-input-bg: rgba(0, 0, 0, 0.35);
+  --mh-cs-input-focus: rgba(0, 0, 0, 0.5);
+}
+
+.mh-card-sheet .mh-cs-card:is(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise) .mh-cs-icon-btn:is(:hover, :focus-visible) {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.mh-card-sheet .mh-cs-card:is(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise) .mh-cs-icon-btn {
+  color: var(--mh-cs-ink);
+}
+
+/* Tag line tints (Sheet Settings) do nothing here: every row has its art. */
