@@ -79,7 +79,9 @@
 
 .mh-card-sheet:not(.mh-cs-deck-window) {
   --mh-cs-peek: calc(0.2 * var(--mh-cs-wide-f));
-  --mh-cs-deck-k: calc(0.96 * var(--mh-cs-wide-f));
+  /* The deck starts at the layers' right edge (user, 2026-11-21: more of it
+     outside); only the last card's tilted corner reaches over it. */
+  --mh-cs-deck-k: 1;
   /* The tracking card's height / width (643 x 398, 7.4). */
   --mh-cs-deck-hw: calc(398 / 643);
 }
@@ -192,6 +194,11 @@
 .mh-card-sheet .mh-cs-type-icon.Self   { background-image: url("../../ui/icons/self_os_icn.svg"); }
 .mh-card-sheet .mh-cs-type-icon.Noise  { background-image: url("../../ui/icons/noise_os_icn.svg"); }
 .mh-card-sheet .mh-cs-type-icon.Crew   { background-image: url("../../ui/icons/crew_OS_icn.svg"); }
+
+/* Noise: further right, tucked into the band's raised end (user, 2026-11-21). */
+.mh-card-sheet .mh-cs-type-noise .mh-cs-band-top .mh-cs-type-icon {
+  translate: 3cqw 0;
+}
 
 /* ── The front: the tags at the top, then the lower part ───────────────────────
    No colour change on the art (unlike Legend): the tags take the room they
@@ -495,7 +502,8 @@
    Specials are on the back, user 2026-11-20). */
 .mh-card-sheet .mh-cs-theme-card {
   --mh-cs-quest-size: 9cqw;
-  --mh-cs-notes-size: max(12px, 6cqw);
+  /* 1 px smaller (user, 2026-11-21). */
+  --mh-cs-notes-size: calc(max(12px, 6cqw) - 1px);
   /* Exo 2: digital, with lowercase (user, 2026-11-20; Rift has none). */
   --mh-cs-notes-font: "MH OS Exo", "Exo 2", sans-serif;
   /* The strip: 32.45 x 114.52 art. */
@@ -538,7 +546,8 @@
 
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-motivation-text {
   margin: 0;
-  padding: 1.2cqw calc(var(--os-strip-w) - var(--mh-cs-inset) + 3cqw) 0.4em 0;
+  /* Clear of the strip's inner half (it sits half outside the card). */
+  padding: 1.2cqw calc(var(--os-strip-w) / 2 + 1.2cqw + 3px - var(--mh-cs-inset) + 2cqw) 0.4em 0;
   max-height: calc(var(--mh-cs-quest-size) * 0.95 * 4 + 2cqw);
   font-family: var(--mh-cs-label-font);
   font-size: var(--mh-cs-quest-size);
@@ -551,10 +560,15 @@
   text-shadow: 0 0 1.2cqw color-mix(in srgb, var(--os-glow) 35%, transparent);
 }
 
-/* Edit mode: the field ends before the strip, which keeps its + / −. */
+/* Edit mode: the field runs up to the strip's inner half (user, 2026-11-21:
+   it stopped a strip's width short), which keeps its + / −. */
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower textarea.mh-cs-motivation-input {
-  width: auto;
-  margin-right: calc(var(--os-strip-w) - var(--mh-cs-inset) + 4cqw);
+  /* A textarea's auto width is its columns, not the block's: an explicit
+     width so it really reaches the strip. */
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - (var(--os-strip-w) / 2 + 1.2cqw + 3px - var(--mh-cs-inset) + 4cqw));
+  margin-right: 0;
   padding: 1cqw 1.4cqw;
   text-transform: none;
   font-size: 6cqw;
@@ -569,8 +583,9 @@
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-tracks {
   position: absolute;
   top: 9.6cqw;
-  /* Almost on the card's right edge (user, 2026-11-20). */
-  right: calc(1.2cqw - var(--mh-cs-inset));
+  /* Half outside the card, at its right edge, then 3 px in (user,
+     2026-11-21). */
+  right: calc(1.2cqw + 3px - var(--mh-cs-inset) - var(--os-strip-w) / 2);
   /* Over the motivation block (later in the page), so its buttons click. */
   z-index: 1;
   width: var(--os-strip-w);
@@ -679,7 +694,7 @@
 
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn[data-action="addTrack"]    { top: 0; }
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn[data-action="removeTrack"] { bottom: 0; }
-.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn.mh-cs-reset-fade           { top: 50%; translate: 0 -50%; left: -7cqw; }
+.mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-btn.mh-cs-reset-fade           { top: calc(100% + 1cqw); left: 50%; translate: -50% 0; }
 
 /* The theme's notes: left-aligned, in Exo 2, with room at the left; white
    (user, 2026-11-20; the system's textareas are teal). */
@@ -688,6 +703,10 @@
   color: #fff;
   min-height: 3em;
   padding: 0.4cqw 1.6cqw 0.4cqw 3.4cqw;
+  /* The scrollbar shows only while the pointer is on the notes (user,
+     2026-11-21); transparent keeps its width, so the text never reflows. */
+  --color-scrollbar: transparent;
+  scrollbar-color: transparent transparent;
   font-style: normal;
   font-weight: 400;
   text-transform: none;
@@ -710,6 +729,11 @@
 
 .mh-card-sheet .mh-cs-card .mh-cs-lower textarea.mh-cs-theme-notes:hover {
   background: rgba(255, 255, 255, 0.06);
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-lower .mh-cs-theme-notes:is(:hover, :focus) {
+  --color-scrollbar: var(--os-accent, #5d6b7d);
+  scrollbar-color: var(--os-accent, #5d6b7d) transparent;
 }
 
 .mh-card-sheet .mh-cs-card .mh-cs-lower textarea.mh-cs-theme-notes:focus {
@@ -1798,9 +1822,15 @@
   margin-top: -1cqw;
 }
 
-/* The ruled panel reaches the foot of the card, as on the printed card. */
+/* The ruled panel reaches down towards the foot of the card, as on the
+   printed card, but stops 8cqw short (user, 2026-11-21: its corner ran past
+   the slanted bottom edge). */
 .mh-card-sheet .mh-cs-character-card .mh-cs-relationships .mh-cs-rel-rows {
   flex: 1 0 auto;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-relationships {
+  margin-bottom: 8cqw;
 }
 
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-head,
@@ -1831,15 +1861,16 @@
   min-height: calc(3 * var(--os-line-h));
   padding: 0 1.6cqw;
   border-radius: 1.2cqw;
-  background:
-    linear-gradient(to right, transparent calc(42% - 0.15cqw), rgba(20, 28, 40, 0.55) calc(42% - 0.15cqw), rgba(20, 28, 40, 0.55) calc(42% + 0.15cqw), transparent calc(42% + 0.15cqw)) 1.6cqw 0 / calc(100% - 3.2cqw) 100% no-repeat,
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) var(--os-line-h)),
-    var(--os-panel);
+  background: var(--os-panel);
 }
 
+/* The lines are the rows' own (user, 2026-11-21: ruled lines painted down
+   the whole panel read as decoration): a rule under each row and the column
+   rule inside it, nothing under the last row. */
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-row {
   min-height: var(--os-line-h);
-  border-bottom: none;
+  border-bottom: 0.3cqw solid var(--os-ruled);
+  background: linear-gradient(to right, transparent calc(42% - 0.15cqw), rgba(20, 28, 40, 0.55) calc(42% - 0.15cqw), rgba(20, 28, 40, 0.55) calc(42% + 0.15cqw), transparent calc(42% + 0.15cqw));
   color: var(--mh-cs-ink);
   font-family: var(--mh-cs-label-font);
   font-style: italic;
@@ -1922,6 +1953,11 @@
 .mh-card-sheet .mh-cs-character-card .mh-cs-front .mh-cs-band-bottom {
   justify-content: flex-start;
   padding-left: 1.4cqw;
+}
+
+/* A bit higher, clear of the card's bottom edge (user, 2026-11-21). */
+.mh-card-sheet .mh-cs-character-card .mh-cs-front .mh-cs-card-footer {
+  translate: 0 -2.4cqw;
 }
 
 .mh-card-sheet .mh-cs-character-card .mh-cs-card-footer {
@@ -2037,19 +2073,20 @@
   /* The shared build-up list scrolls at 3 rows; here the face scrolls. */
   max-height: none;
   overflow: visible;
-  margin: 0;
+  /* Stops 8.6cqw (20 px at the reference card) above the foot, clear of the
+     slanted bottom edge (user, 2026-11-21), as Crew Relationships. */
+  margin: 0 0 8.6cqw;
   padding: 0 2.4cqw;
   border-radius: 1.2cqw;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) calc(var(--os-line-h) - 0.3cqw), var(--os-ruled) var(--os-line-h)),
-    var(--os-panel);
+  background: var(--os-panel);
 }
 
+/* A rule under each Special taken, as the relationship rows (user, 2026-11-21). */
 .mh-card-sheet .mh-cs-character-card .mh-cs-specials .mh-cs-improvement {
   align-items: center;
   min-height: var(--os-line-h);
   padding: 0;
-  border-bottom: none;
+  border-bottom: 0.3cqw solid var(--os-ruled);
   color: var(--mh-cs-ink);
   font-family: var(--mh-cs-label-font);
   font-size: max(11px, 5.6cqw);
@@ -2167,7 +2204,9 @@
   --mh-cs-deck-band-x: 5.4%;  --mh-cs-deck-band-y: 15%;   --mh-cs-deck-band-w: 76.4%; --mh-cs-deck-band-h: 22.6%;
   --mh-cs-deck-pips-y: 41%;   --mh-cs-deck-pips-h: 47.2%;
   --mh-cs-deck-name-x: 5.4%;  --mh-cs-deck-name-y: 15%;   --mh-cs-deck-name-w: 76.4%; --mh-cs-deck-name-h: 22.6%;
-  --mh-cs-deck-foot-x: 3.4%;  --mh-cs-deck-foot-y: 88.6%; --mh-cs-deck-foot-w: 66%;   --mh-cs-deck-foot-h: 9.4%;
+  /* The toggles and tools on the raised lime strip right of ":OTHERSCAPE"
+     (x 257-521, y 28-58), the part of the field no name uses (user, 2026-11-21). */
+  --mh-cs-deck-foot-x: 40%;   --mh-cs-deck-foot-y: 7%;    --mh-cs-deck-foot-w: 41%;   --mh-cs-deck-foot-h: 7.6%;
   --mh-cs-deck-sel-x: 87.1%;  --mh-cs-deck-sel-y: 61%;    --mh-cs-deck-sel-size: 5.6cqw;
   --mh-cs-deck-steps-x: 70%;  --mh-cs-deck-steps-y: 88.6%; --mh-cs-deck-steps-w: 13%; --mh-cs-deck-steps-h: 9.4%;
   --mh-cs-deck-ink: #0c1406;
@@ -2321,10 +2360,12 @@
   box-shadow: inset 0 0 0 0.7cqw var(--os-deck-pos), 0 0 1.4cqw rgba(171, 255, 0, 0.75);
 }
 
+/* The X in the light slot over the printed number, not on it (user,
+   2026-11-21): the slot is the top 36 % of the box. */
 .mh-card-sheet .mh-cs-deck-pip.filled::after {
   content: "";
   position: absolute;
-  inset: 10% 12%;
+  inset: 4% 14% 66%;
   background: url("../../ui/card-sheet/com/marker-x.svg") center / contain no-repeat;
   filter: drop-shadow(0 0 0.4cqw rgba(255, 255, 255, 0.55));
 }
@@ -2374,13 +2415,15 @@
   filter: drop-shadow(0 0 0.5cqw var(--os-deck-neg)) drop-shadow(0 0 1.8cqw rgba(255, 90, 110, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
 }
 
-/* The dark strip under the boxes: the toggles at the left, the tools after
-   them, the tier - / + at its right end. Light ink, a cyan glow on hover. */
+/* The toggles (left) and the tools (right) on the raised lime strip, in the
+   name's dark ink (user, 2026-11-21); a toggle that is on is a dark disc
+   with a lime icon. The tier - / + stay at the dark strip's right end. */
 .mh-card-sheet .mh-cs-deck-foot {
-  color: var(--os-deck-ui);
+  padding: 0 0.6cqw;
+  color: var(--mh-cs-deck-ink);
 }
 
-.mh-card-sheet .mh-cs-deck-card :is(.mh-cs-deck-flag, .mh-cs-deck-tool, .mh-cs-deck-step) {
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-step {
   border: none;
   background: none;
   box-shadow: none;
@@ -2388,19 +2431,41 @@
   text-shadow: none;
 }
 
-.mh-card-sheet .mh-cs-deck-card :is(button.mh-cs-deck-flag, .mh-cs-deck-tool, .mh-cs-deck-step):is(:hover, :focus-visible) {
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-step:is(:hover, :focus-visible) {
   background: rgba(0, 222, 246, 0.16);
   color: #f5f5f5;
   text-shadow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
 }
 
-.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-flag.on {
-  color: #00def6;
-  filter: drop-shadow(0 0 0.6cqw rgba(0, 222, 246, 0.8));
+.mh-card-sheet .mh-cs-deck-card :is(.mh-cs-deck-flag, .mh-cs-deck-tool) {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-cs-deck-ink);
+  text-shadow: none;
+  filter: none;
 }
 
-.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-tool.mh-cs-delete:hover {
-  color: var(--os-deck-neg);
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-flag {
+  opacity: 0.45;
+}
+
+.mh-card-sheet .mh-cs-deck-card :is(button.mh-cs-deck-flag, .mh-cs-deck-tool):is(:hover, :focus-visible) {
+  background: rgba(12, 20, 6, 0.16);
+  color: var(--mh-cs-deck-ink);
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-flag.on,
+.mh-card-sheet .mh-cs-deck-card button.mh-cs-deck-flag.on:is(:hover, :focus-visible) {
+  background: var(--mh-cs-deck-ink);
+  color: var(--os-deck-pos);
+  opacity: 1;
+  filter: none;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-tool.mh-cs-delete:is(:hover, :focus-visible) {
+  color: #b0122c;
 }
 
 .mh-card-sheet .mh-cs-deck-card .mh-cs-deck-tool.armed {
@@ -2970,3 +3035,53 @@
 .mh-card-sheet .mh-cs-face {
   --color-scrollbar: var(--os-accent, #5d6b7d);
 }
+
+/* ── Review, step 1 second round (user, 2026-11-21) ──────────────────────────
+   On the neutral art (crew, extras, the character card) a selected tag on
+   the neutral row keeps the white glow but takes grey ink: white on the
+   light row did not read. Weakness rows (and a power tag reversed to −1,
+   which takes the weakness row) keep theirs. */
+.mh-card-sheet .mh-cs-card:not(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise, .mh-cs-type-loadout) .mh-cs-tag.mh-cs-selected-positive .mh-cs-tag-text {
+  color: #585c58;
+}
+
+/* Every theme's content 4 px further from the card's left edge. */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-body {
+  padding-left: 4px;
+}
+
+/* Hidden (the toolbar's eye): a third of the deck still out past the
+   layers (it was a fifth). */
+.mh-card-sheet .mh-cs-deck.mh-cs-deck-hidden {
+  translate: calc(-1 * (var(--mh-cs-deck-k) - 1 / 3) * var(--mh-cs-card-w)) 0;
+}
+
+/* The front layer's cards glow in their type's colour (white on the
+   neutral art), under the art's own shadow. The active extra keeps its
+   lime glow. */
+.mh-card-sheet:not([data-front="2"]) .mh-cs-layer1 .mh-cs-card:is(.mh-cs-theme-card, .mh-cs-character-card):not(.mh-cs-active-extra) .mh-cs-face,
+.mh-card-sheet[data-front="2"] .mh-cs-layer2 .mh-cs-card:is(.mh-cs-theme-card, .mh-cs-character-card):not(.mh-cs-active-extra) .mh-cs-face {
+  /* At least 10 px wide (user, 2026-11-21: 8-10 px at least). */
+  filter: drop-shadow(0 0 max(4px, 1.6cqw) color-mix(in srgb, var(--os-glow) 85%, transparent))
+    drop-shadow(0 0 max(10px, 4.4cqw) color-mix(in srgb, var(--os-glow) 60%, transparent))
+    drop-shadow(0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.6));
+}
+
+/* The front face lets the strip's outer half show (the shared face clips
+   its content, overflow: hidden). */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-face.mh-cs-front {
+  overflow: visible;
+}
+
+/* The Upgrade / Decay strip sits half outside its card: each card stacks
+   over the next one, so the strip stays over its neighbour (a hovered card
+   still comes on top, z-index 3). */
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(1) { z-index: 2; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(2) { z-index: 1; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(3) { z-index: 0; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(4) { z-index: -1; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(5) { z-index: -2; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(6) { z-index: -3; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(7) { z-index: -4; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(n+8) { z-index: -5; }
+.mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:is(:hover, :focus-within) { z-index: 3; }

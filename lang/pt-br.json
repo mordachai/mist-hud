@@ -454,6 +454,7 @@
 "MistHUD.cardSheet.improvementDialog.uses": "Usos: {current} / {max}",
 "MistHUD.cardSheet.improvementDialog.noChoice": "Nenhuma escolha",
 "MistHUD.cardSheet.improvementDialog.save": "Salvar",
+"MistHUD.cardSheet.improvementDialog.use": "Usar ({uses} restantes)",
 "MistHUD.cardSheet.chooseThemeLocation": "Adicionar este tema como",
 "MistHUD.cardSheet.openOwnerSheet": "Abrir a ficha de {name}",
 "MistHUD.cardSheet.addPowerTag": "Adicionar uma tag de poder (gasta uma melhoria)",

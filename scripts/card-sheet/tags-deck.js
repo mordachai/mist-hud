@@ -112,9 +112,9 @@ const TIER_BOXES_BY_SYSTEM = {
 /** Legend and Otherscape (mist-engine statuses): one box per tier, 6 boxes. */
 const DEFAULT_TIER_BOXES = [1, 2, 3, 4, 5, 6];
 const tierBoxes = () => TIER_BOXES_BY_SYSTEM[getActiveSystem()] ?? DEFAULT_TIER_BOXES;
-/** Games whose status cards mark only the current tier's box (user, 2026-11-20).
- *  Otherscape keeps the mist-engine boxes, every marked tier checked (7.4). */
-const SINGLE_BOX_SYSTEMS = new Set(["legend"]);
+/** Games whose status cards mark only the current tier's box (user: Legend
+ *  2026-11-20, Otherscape 2026-11-21). */
+const SINGLE_BOX_SYSTEMS = new Set(["legend", "otherscape"]);
 const singleBox = () => ({ single: SINGLE_BOX_SYSTEMS.has(getActiveSystem()) });
 
 /**

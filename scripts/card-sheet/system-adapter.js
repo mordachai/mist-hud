@@ -292,7 +292,10 @@ export async function creationLocation(actor) {
 /**
  * Post an improvement to chat with its "Use" button, as the system sheet's
  * improvement name does (CityActorSheet._sendImprovementToChat), and spend a
- * use when the player sends it.
+ * use when the player sends it. The question is the card sheet's own dialog
+ * (.mh-cs-dialog, user 2026-11-21: the system's box showed its old
+ * improvement CSS); the chat message is the system's (CityHelpers.sendToChat
+ * with its improvement-chat-description template).
  * @param {Actor} speaker  the sheet's character
  * @param {Item}  imp
  */
@@ -303,18 +306,31 @@ export async function sendImprovementToChat(speaker, imp) {
     "systems/city-of-mist/templates/improvement-chat-description.html",
     { improvement: imp, data: imp.system });
   const uses = imp.getImprovementUses();
-  const usesStr = uses < 9999 ? `(uses left ${uses})` : "";
-  const options = {
-    label:   `${game.i18n.localize("CityOfMist.command.use")} ${usesStr}`,
-    disable: uses <= 0,
-    speaker: { actor: speaker, alias: speaker.getDisplayedName?.() ?? speaker.name },
-  };
-  const title = String(imp.displayedName ?? imp.name);
-  if (await sys.CityHelpers.sendToChatBox(title, html, options)) {
-    if (uses < 9999) await imp.decrementImprovementUses();
-    return true;
-  }
-  return false;
+  const limited = uses < 9999;
+  const esc = foundry.utils.escapeHTML ?? (s => s);
+  const choice = imp.system.choice_item ? ` (${imp.system.choice_item})` : "";
+  const content = `<div class="mh-cs-imp-dialog-body">
+    <p class="mh-cs-imp-dialog-desc">${esc(String(imp.description ?? ""))}</p>
+  </div>`;
+  const label = limited
+    ? game.i18n.format("MistHUD.cardSheet.improvementDialog.use", { uses })
+    : game.i18n.localize("CityOfMist.command.use");
+  const action = await foundry.applications.api.DialogV2.wait({
+    window:   { title: `${imp.displayedName ?? imp.name}${choice}`, icon: "fa-solid fa-up-long" },
+    classes:  ["mh-cs-dialog", "mh-cs-imp-dialog"],
+    position: { width: 420 },
+    content,
+    buttons: [
+      { action: "use", label, icon: "fa-solid fa-check", default: uses > 0, disabled: uses <= 0 },
+      { action: "cancel", label: game.i18n.localize("Cancel"), icon: "fa-solid fa-xmark", default: uses <= 0 },
+    ],
+    rejectClose: false,
+  });
+  if (action !== "use") return false;
+  const sender = { actor: speaker.id, alias: speaker.getDisplayedName?.() ?? speaker.name };
+  await sys.CityHelpers.sendToChat(html, sender);
+  if (limited) await imp.decrementImprovementUses();
+  return true;
 }
 
 /** A status dropped on the sheet: merged into a status of the same name, as the system does. */
