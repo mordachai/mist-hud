@@ -168,6 +168,11 @@
 "MistHUD.settings.autoDiceSet.hint": "Roll with this module's Dice So Nice dice for the active system.",
 
 "MistHUD.settings.externalSheetStyle.name": "Restyle System Sheets (External Style)",
+"MistHUD.notify.acornNeedsNewerDSN": "Acorn Dice need a newer Dice So Nice (custom dice shapes). Using the standard Legends dice instead.",
+"MistHUD.settings.litmDiceType.name": "Legends in the Mist Dice",
+"MistHUD.settings.litmDiceType.hint": "Which dice Dice So Nice throws for Legends in the Mist rolls. Needs the automatic dice set above.",
+"MistHUD.settings.litmDiceType.acorn": "Roll with Acorn Dice",
+"MistHUD.settings.litmDiceType.litm": "Roll with LitM Dice",
 
 "MistHUD.settings.externalSheetStyle.hint": "Use this module's look for sheets, chat cards and dialogs. Same as picking External Style in the system's Visual Style.",
 

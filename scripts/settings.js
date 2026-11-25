@@ -394,6 +394,15 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, SETTINGS.LAST_SELECTED_TAB, {
     name: K("lastSelectedTab.name"),
     scope: "client", config: false, type: String, default: "",
+  // Legends in the Mist: acorn die or the standard LitM die (only listed when LitM is active)
+  game.settings.register(MODULE_ID, SETTINGS.LITM_DICE_TYPE, {
+    name: K("litmDiceType.name"),
+    hint: K("litmDiceType.hint"),
+    scope: "client", config: true, type: String,
+    choices: { acorn: K("litmDiceType.acorn"), litm: K("litmDiceType.litm") },
+    default: "acorn",
+  });
+
   });
 
   // Not read anywhere (the HUD only floats); kept so stored values stay valid.
@@ -441,6 +450,14 @@ Hooks.once("ready", async () => {
 // baseSystem/system and then sets visualStyle to that system's own style.
 // A visualStyle change right after a system change is that reset (undo it).
 // Otherwise our setting follows the GM's own Visual Style choice both ways:
+// Only show the Legends dice choice while Legends in the Mist is the active system.
+Hooks.on("renderSettingsConfig", (app, html) => {
+  if (getActiveSystem() === "legend") return;
+  const root = html instanceof HTMLElement ? html : html[0];
+  root?.querySelector(`[name="${MODULE_ID}.${SETTINGS.LITM_DICE_TYPE}"]`)
+    ?.closest(".form-group")?.remove();
+});
+
 // External Style turns it on (supported systems only), any other style off.
 let lastSystemChange = 0;
 const SYSTEM_CHANGE_WINDOW_MS = 5000;

@@ -168,6 +168,11 @@
 "MistHUD.settings.autoDiceSet.hint": "Rola com os dados deste módulo no Dice So Nice para o sistema ativo.",
 
 "MistHUD.settings.externalSheetStyle.name": "Reestilizar fichas do sistema (Estilo Externo)",
+"MistHUD.notify.acornNeedsNewerDSN": "Os Dados de Bolota exigem um Dice So Nice mais novo (formas de dados personalizadas). Usando os dados padrão de Legends.",
+"MistHUD.settings.litmDiceType.name": "Dados de Legends in the Mist",
+"MistHUD.settings.litmDiceType.hint": "Quais dados o Dice So Nice lança nas rolagens de Legends in the Mist. Requer o conjunto de dados automático acima.",
+"MistHUD.settings.litmDiceType.acorn": "Rolar com Dados de Bolota",
+"MistHUD.settings.litmDiceType.litm": "Rolar com Dados LitM",
 
 "MistHUD.settings.externalSheetStyle.hint": "Usa o visual deste módulo nas fichas, cartões de chat e diálogos. O mesmo que escolher Estilo Externo no Estilo Visual do sistema.",
 

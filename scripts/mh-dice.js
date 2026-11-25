@@ -1,4 +1,5 @@
 import { MODULE_ID, SETTINGS, getActiveSystem } from "./constants.js";
+import { registerAcornDie } from "./acorn-die.js";
 
 export const DENOMINATION = "6";
 
@@ -15,6 +16,7 @@ const SYSTEM_DICE_SET = {
 };
 
 let dsnSystemsReady = false;
+let acornDiceReady = false;
 
 /** Small deterministic hash so every client picks the same random Otherscape set. */
 function hashString(str) {
@@ -44,7 +46,9 @@ Hooks.on("diceSoNiceRollStart", (messageId, context) => {
   if (!roll?.dice?.length) return;
 
   const system = getActiveSystem();
-  const diceSet = SYSTEM_DICE_SET[system]
+  const acorn = system === "legend" && acornDiceReady
+    && game.settings.get(MODULE_ID, SETTINGS.LITM_DICE_TYPE) === "acorn";
+  const diceSet = acorn ? "legend-acorn" : SYSTEM_DICE_SET[system]
     ?? (system === "otherscape" ? pickOtherscapeSet(messageId, roll) : null);
   if (!diceSet) return;
 
@@ -135,6 +139,18 @@ Hooks.once('diceSoNiceReady', (dice3d) => {
             '/modules/mist-hud/ui/dice/dice_raven_bump.png', , , , , ],
         colorset: "legend",
     },"d12");
+
+    dice3d.addSystem({ id: "legend-acorn", name: "Legend in the Mist: Acorn", group: "Legend in the Mist" });
+    try {
+        acornDiceReady = registerAcornDie(dice3d, "legend-acorn");
+        if (!acornDiceReady && getActiveSystem() === "legend"
+            && game.settings.get(MODULE_ID, SETTINGS.LITM_DICE_TYPE) === "acorn") {
+            // Older Dice So Nice has a fixed list of dice shapes (no addDiceShape).
+            ui.notifications?.warn(game.i18n.localize("MistHUD.notify.acornNeedsNewerDSN"), { permanent: false });
+        }
+    } catch (err) {
+        console.warn(`${MODULE_ID} | Acorn die could not be registered`, err);
+    }
 
     dsnSystemsReady = true;
 
