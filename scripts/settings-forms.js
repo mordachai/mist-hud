@@ -7,7 +7,7 @@
 // game.settings.set, so every setting's own onChange runs as from the core
 // list (the card sheet's tilt and mask apply at once, the HUDs re-render…).
 
-import { MODULE_ID, SETTINGS } from "./constants.js";
+import { MODULE_ID, SETTINGS, portraitMaskKey } from "./constants.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { BooleanField, NumberField } = foundry.data.fields;
@@ -140,12 +140,15 @@ export class SheetSettingsForm extends MistSettingsForm {
 
   static INTRO = "MistHUD.settingsForm.sheet.intro";
 
-  static KEYS = [
-    SETTINGS.CARD_SHEET_BAR_POSITION,
-    SETTINGS.CARD_SHEET_TILT,
-    SETTINGS.CARD_SHEET_PORTRAIT_MASK,
-    SETTINGS.CARD_SHEET_TEXT_BUTTONS,
-    SETTINGS.CARD_SHEET_MOD_TOTAL,
-    SETTINGS.CARD_SHEET_TAG_TINTS,
-  ];
+  /** The Hero Shot mask is the active game's own setting (one per game). */
+  static get KEYS() {
+    return [
+      SETTINGS.CARD_SHEET_BAR_POSITION,
+      SETTINGS.CARD_SHEET_TILT,
+      portraitMaskKey(),
+      SETTINGS.CARD_SHEET_TEXT_BUTTONS,
+      SETTINGS.CARD_SHEET_MOD_TOTAL,
+      SETTINGS.CARD_SHEET_TAG_TINTS,
+    ];
+  }
 }

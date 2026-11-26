@@ -12,7 +12,7 @@
 // Tilt: every sheet card gets an angle in −2°…+2° from its id, so it keeps
 // the same angle across renders and reloads (client setting to turn it off).
 
-import { MODULE_ID, SETTINGS } from "../constants.js";
+import { MODULE_ID, SETTINGS, portraitMaskKey } from "../constants.js";
 import { PORTRAIT_MODES, portraitMode } from "./ui-state.js";
 import { htmlToText } from "./card-sheet-context.js";
 
@@ -94,7 +94,7 @@ export function clearMaskChecks() {
 }
 
 function maskSetting() {
-  try { return game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_PORTRAIT_MASK) ?? "none"; }
+  try { return game.settings.get(MODULE_ID, portraitMaskKey()) ?? "none"; }
   catch { return "none"; }
 }
 

@@ -60,3 +60,22 @@ export function getActiveSystem() {
       ?? game.settings.get("city-of-mist", "movesInclude")
       ?? sys;
 }
+
+/**
+ * The Hero Shot mask is chosen per game (user, 2026-11-26): one client
+ * setting per system, `cardSheetPortraitMask-<system>`, each with its own
+ * default until the user picks another mask for that game.
+ */
+export const PORTRAIT_MASK_DEFAULTS = {
+  "city-of-mist": "jagged",
+  otherscape:     "glitch",
+  legend:         "dissolving",
+};
+
+/** The active game's Hero Shot mask setting key (City of Mist's for any other game). */
+export function portraitMaskKey() {
+  let sys;
+  try { sys = getActiveSystem(); } catch { sys = null; }
+  if (!(sys in PORTRAIT_MASK_DEFAULTS)) sys = "city-of-mist";
+  return `${SETTINGS.CARD_SHEET_PORTRAIT_MASK}-${sys}`;
+}

@@ -1,7 +1,7 @@
 // settings.js — Module settings registration and system CSS injection
 // (accordion logic is now inlined where needed; useHotbarForRolls removed)
 
-import { MODULE_ID, SETTINGS, getActiveSystem } from "./constants.js";
+import { MODULE_ID, SETTINGS, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
 import { rescheduleAllFolds } from "./hud-fold.js";
 import { HudSettingsForm, SheetSettingsForm } from "./settings-forms.js";
 
@@ -277,19 +277,24 @@ Hooks.once("init", () => {
 
   // Card sheet: the mask on the Hero Shot portrait. The files are
   // ui/card-sheet/portrait-masks/<name>.webp (white = shown, black = hidden).
-  game.settings.register(MODULE_ID, SETTINGS.CARD_SHEET_PORTRAIT_MASK, {
-    name: K("cardSheetPortraitMask.name"),
-    hint: K("cardSheetPortraitMask.hint"),
-    scope: "client", config: false, type: String,
-    choices: {
-      none:       K("cardSheetPortraitMask.none"),
-      misty:      K("cardSheetPortraitMask.misty"),
-      dissolving: K("cardSheetPortraitMask.dissolving"),
-      jagged:     K("cardSheetPortraitMask.jagged"),
-    },
-    default: "misty",
-    onChange: () => Hooks.callAll("mistHudCardSheetLook"),
-  });
+  // One setting per game, each with that game's default (user, 2026-11-26):
+  // the user's pick for one game doesn't change the others.
+  for (const [system, fallback] of Object.entries(PORTRAIT_MASK_DEFAULTS)) {
+    game.settings.register(MODULE_ID, `${SETTINGS.CARD_SHEET_PORTRAIT_MASK}-${system}`, {
+      name: K("cardSheetPortraitMask.name"),
+      hint: K("cardSheetPortraitMask.hint"),
+      scope: "client", config: false, type: String,
+      choices: {
+        none:       K("cardSheetPortraitMask.none"),
+        misty:      K("cardSheetPortraitMask.misty"),
+        dissolving: K("cardSheetPortraitMask.dissolving"),
+        jagged:     K("cardSheetPortraitMask.jagged"),
+        glitch:     K("cardSheetPortraitMask.glitch"),
+      },
+      default: fallback,
+      onChange: () => Hooks.callAll("mistHudCardSheetLook"),
+    });
+  }
 
   // Card sheet: the move bar shows the moves' names (two rows) instead of
   // their art. The sheet's own setting: the HUD keeps useTextButtons.
