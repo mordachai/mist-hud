@@ -22,13 +22,15 @@ const GROUPS = [
 ];
 
 /**
- * Two pages picked with tabs, the moves as chips with their names (no art).
- * Otherscape (user, 2026-11-20, phase 7.2): Core and Special (Downtime,
- * Credit Roll, the Blazes), in the look of the NPC sheets. Legend (user,
- * 2026-11-26): Rolls (Quick, Detailed, Reaction) and Sacrifice (the three
- * Sacrifices, and any other move), as words on the parchment.
+ * Pages picked with tabs. Otherscape (user, 2026-11-20, phase 7.2): Core
+ * and Special (Downtime, Credit Roll, the Blazes), as chips in the look of
+ * the NPC sheets. Legend (user, 2026-11-26): Rolls (Quick, Detailed,
+ * Reaction) and Sacrifice (the three Sacrifices, and any other move), as
+ * words on the parchment. City of Mist (user, 2026-11-26): its three
+ * groups as tabs, the moves keep their art.
  */
 const PAGE_GROUPS = {
+  "city-of-mist": GROUPS,
   otherscape: [
     { key: "core",    from: ["core"],                     label: "CityOfMist.terms.coreMoves" },
     { key: "special", from: ["session", "special", "shb"], label: "MistHUD.hud.specialMoves" },
@@ -56,6 +58,9 @@ function _legendLabel(name) {
 }
 
 /** Legend's moves in the book's order, not the system's alphabetical one (by name prefix; others after). */
+/** Games whose moves are named chips (no art) on the tabbed pages. */
+const CHIPS = new Set(["otherscape", "legend"]);
+
 const LEGEND_ORDER = ["quick", "detailed", "reaction", "sacrificepainful", "sacrificescarring", "sacrificegrave"];
 
 function _legendRank(move) {
@@ -90,9 +95,10 @@ export async function prepareMoveBar(actor, groupIndex = 0) {
   const label = g => game.i18n.localize(g.label);
   // Sheet Settings (fixes phase 5): the moves' names in two rows instead of their art.
   const text = game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_TEXT_BUTTONS) === true;
+  const chips = tabs && CHIPS.has(sys);
   return {
-    text:  text && !tabs,
-    chips: tabs,
+    text:  text && !chips,
+    chips,
     tabs:  tabs && n > 1,
     groups: groups.map((g, i) => ({
       key:   g.key,

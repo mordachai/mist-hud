@@ -618,14 +618,14 @@
   font-size: 15px;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) {
   display: flex;
   flex-direction: column;
   gap: 10px;
   color: inherit;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(p, div:only-child:not([class])) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(p, div:only-child:not([class])) {
   margin: 0;
   font-size: 15px;
   line-height: 1.35;
@@ -681,13 +681,13 @@
   border: none;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content label {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) label {
   font-size: 15px;
   color: inherit;
 }
 
 /* Fields: the cards' inline inputs (light field, dashed rule). */
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input[type="text"], input:not([type]), select, textarea) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input[type="text"], input:not([type]), select, textarea) {
   width: 100%;
   height: auto;
   min-height: 30px;
@@ -702,7 +702,7 @@
   font-size: 15px;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input, select, textarea):focus {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input, select, textarea):focus {
   border-bottom-style: solid;
   background: rgba(255, 255, 255, 0.8);
   outline: none;
@@ -736,6 +736,42 @@
 }
 
 .application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button:is([autofocus], .default) {
+  border-color: rgba(255, 255, 255, 0.4);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+}
+
+/* Sheet Settings (user, 2026-11-26): on the paper panel, each label in the
+   cards' heavy condensed capitals, the hints dim, the checkboxes in ink. */
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-settings-form-body {
+  gap: 4px;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-group > label {
+  flex: 0 0 46%;
+  color: var(--mh-cs-dlg-ink);
+  font-family: "MH Card Heading", "Fira Sans Extra Condensed", sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.hint, .mh-settings-form-intro) {
+  margin: 2px 0 0;
+  color: rgba(42, 42, 42, 0.7);
+  font-size: 13px;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) input[type="checkbox"]::before {
+  color: var(--mh-cs-dlg-rule);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) input[type="checkbox"]:checked::after {
+  color: var(--mh-cs-dlg-ink);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button[type="submit"] {
   border-color: rgba(255, 255, 255, 0.4);
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
 }
@@ -895,4 +931,293 @@
 
 .application.mh-cs-notes .mh-cs-journal-delete:is(:hover, :focus-visible) {
   opacity: 1;
+}
+
+/* ── The header bar at the top (user, 2026-11-26) ────────────────────────────
+   As in Otherscape and Legend: a top line with the Portrait button (the
+   square-user icon), the page tabs (Core, Special, Stop Holding Back) and
+   the header controls in one row at the right, over a faint rule; below it
+   the roll totals (each number over its label), the moves (their art) and
+   Notes. The bar is the torn paper strip (header_bg, the user's pick) over
+   the theme cards' width, written in felt-tip pen ink (user: "a pen felt
+   ink", not charcoal): a deep blue-black with a slight bleed. The active
+   tab is the book's yellow highlight. The bar is 48 px taller than the
+   shared strip: the window opens that much taller (TOP_BAR_SAVED,
+   card-sheet.js), so the cards keep their size. Minimised, or with the bar
+   at the bottom, it is the shared strip. */
+.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) {
+  --mh-cs-band-row: 104px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar,
+.application.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window):not(.minimized) > .window-header {
+  /* Where the paper starts under the torn edge, the tab line's height. */
+  --com-hdr-top: 16px;
+  --com-hdr-line: 32px;
+  --com-ink: #1e2550;
+  --com-ink-dim: rgba(30, 37, 80, 0.55);
+  --com-ink-bleed: 0 0 1px rgba(30, 37, 80, 0.45);
+  --com-rule: rgba(30, 37, 80, 0.3);
+  --com-hl: #fff1a2;
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  padding: calc(var(--com-hdr-top) + (var(--com-hdr-line) - 24px) / 2) 16px 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 2px;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--com-rule), var(--com-rule)) 14px calc(var(--com-hdr-top) + var(--com-hdr-line)) / calc(100% - 28px) 1px no-repeat,
+    url("../../ui/card-sheet/com/header_bg.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0.25rem 0.35rem rgba(0, 0, 0, 0.55));
+  color: var(--com-ink);
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .window-title {
+  position: absolute;
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .header-control {
+  color: var(--com-ink);
+  font-size: 14px;
+  opacity: 0.8;
+  text-shadow: var(--com-ink-bleed);
+}
+
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .header-control:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Unlocked: the lock in red pen, and a red glow around the paper. */
+.application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header .mh-cs-lock.active {
+  color: #b3261e;
+  opacity: 1;
+}
+
+.application.mh-card-sheet.mh-card-sheet[data-mode="edit"]:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  box-shadow: none;
+  filter: drop-shadow(0 0 0.15rem rgba(179, 38, 30, 0.9)) drop-shadow(0 0.25rem 0.35rem rgba(0, 0, 0, 0.55));
+}
+
+/* The move bar over the paper. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar {
+  padding: var(--com-hdr-top) 16px 8px;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: var(--com-hdr-line) minmax(0, 1fr);
+  grid-template-areas:
+    "portrait tabs tabs tabs"
+    "totals totals moves notes";
+  align-items: center;
+  column-gap: 10px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle { grid-area: portrait; }
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-totals { grid-area: totals; }
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn { grid-area: notes; }
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-group:not(.hidden) {
+  grid-area: moves;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The Portrait button: pen ink on the paper, whitesmoke on the strip. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle {
+  color: var(--com-ink);
+  opacity: 0.85;
+  text-shadow: var(--com-ink-bleed);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
+  color: var(--com-ink);
+  opacity: 1;
+}
+
+/* The page tabs: heavy condensed capitals (the Power Tags headings' face),
+   the active one on the book's yellow highlight. */
+.mh-card-sheet .mh-cs-move-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.mh-card-sheet .mh-cs-move-tab {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 8px 1px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--com-ink-dim, rgba(236, 230, 242, 0.7));
+  font-family: var(--mh-cs-heading-font);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.mh-card-sheet .mh-cs-move-tab:is(:hover, :focus-visible) {
+  background: none;
+  box-shadow: none;
+  color: var(--com-ink, #ece6f2);
+}
+
+.mh-card-sheet .mh-cs-move-tab.active {
+  background: var(--com-hl, #fff1a2);
+  color: var(--com-ink, #1e2550);
+  text-shadow: var(--com-ink-bleed, none);
+}
+
+.mh-card-sheet .mh-cs-move-tab:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -2px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tabs {
+  grid-area: tabs;
+  justify-self: start;
+}
+
+/* The moves: their art, a pen ring hovered; text buttons in pen ink. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move.mh-cs-move-img:is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 2px var(--com-ink);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move:not(.mh-cs-move-img) {
+  border-color: var(--com-ink);
+  background: rgba(30, 37, 80, 0.06);
+  color: var(--com-ink);
+  text-shadow: var(--com-ink-bleed);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move:not(.mh-cs-move-img):is(:hover, :focus-visible) {
+  background: var(--com-hl);
+}
+
+/* The roll totals (user, 2026-11-26): side by side, each its number over
+   its label (Themes, Cards, Total). The ids in :not() beat the base's
+   label size. */
+.mh-card-sheet .mh-cs-totals {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4px;
+  margin-right: 0;
+}
+
+.mh-card-sheet .mh-cs-total {
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+  min-width: 42px;
+  padding: 3px 6px 4px;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.application.mh-card-sheet:not(#mh-cs-min) .mh-cs-total-label {
+  font-family: var(--mh-cs-heading-font);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.mh-card-sheet .mh-cs-total-value {
+  font-family: var(--mh-cs-title-font);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* At the bottom: Themes and Cards in one column, each its label and number
+   on a line (user, 2026-11-26). */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-totals {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 6px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total-value {
+  font-size: 18px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total {
+  border: 1px solid var(--com-rule);
+  background: rgba(30, 37, 80, 0.04);
+  color: var(--com-ink);
+  text-shadow: var(--com-ink-bleed);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-positive .mh-cs-total-value { color: #2f6b2a; }
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-negative .mh-cs-total-value { color: #b3261e; }
+
+/* Notes: the icon with "Notes" under it, in pen ink on the paper. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--com-ink);
+  font-size: 20px;
+  text-shadow: var(--com-ink-bleed);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn .mh-cs-notes-caption {
+  display: block;
+  font-family: var(--mh-cs-heading-font);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn:is(:hover, :focus-visible) {
+  background: var(--com-hl);
+}
+
+/* The bar at the bottom: no tabs (this file is unlayered, so it repeats
+   card-sheet.css's rule), the move pages' selector in the heavy condensed
+   capitals. */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tabs {
+  display: none;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-select {
+  font-family: var(--mh-cs-heading-font);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
 }

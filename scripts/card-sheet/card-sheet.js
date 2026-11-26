@@ -84,9 +84,11 @@ function largeSheet() {
  * less the 6 px the stage starts down are not needed; the window opens
  * that much shorter and the cards keep their size. Legend (user,
  * 2026-11-26): the parchment is ~22 px taller for the page tabs
- * (--mh-cs-top-k 0.62 instead of 0.5), so 22 px less is saved.
+ * (--mh-cs-top-k 0.62 instead of 0.5), so 22 px less is saved. City of
+ * Mist (user, 2026-11-26): its paper bar is 104 px tall instead of the
+ * shared strip's 56, so the window opens 48 px taller (a negative saving).
  */
-const TOP_BAR_SAVED = { legend: 36, otherscape: 58 };
+const TOP_BAR_SAVED = { legend: 36, otherscape: 58, "city-of-mist": -48 };
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -558,6 +560,17 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#syncLockControl();
     if (!options.parts || options.parts.some(p => LAYER_PARTS.includes(p))) applyCardTilts(this.element);
     if (!options.parts || options.parts.includes("portrait")) void applyPortraitMask(this.element);
+    // The bar at the bottom: the move pages are a selector (user, 2026-11-26).
+    const moveSelect = this.element.querySelector(".mh-cs-move-select:not([data-bound])");
+    if (moveSelect) {
+      moveSelect.dataset.bound = "";
+      moveSelect.addEventListener("change", event => {
+        const i = Number(event.currentTarget.value);
+        if (!Number.isInteger(i) || i === this.#moveGroup) return;
+        this.#moveGroup = i;
+        this.render({ parts: ["moves"] });
+      });
+    }
     if (!options.parts || options.parts.includes("deck")) {
       deckRendered(this);
       focusDeckView(this);

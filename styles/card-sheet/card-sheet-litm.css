@@ -1188,14 +1188,14 @@
   font-size: 15px;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) {
   display: flex;
   flex-direction: column;
   gap: 10px;
   color: inherit;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(p, div:only-child:not([class])) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(p, div:only-child:not([class])) {
   margin: 0;
   font-size: 15px;
   line-height: 1.35;
@@ -1249,12 +1249,12 @@
   border: none;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content label {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) label {
   font-size: 15px;
   color: inherit;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input[type="text"], input:not([type]), input[type="number"], select, textarea) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input[type="text"], input:not([type]), input[type="number"], select, textarea) {
   width: 100%;
   height: auto;
   min-height: 30px;
@@ -1269,7 +1269,7 @@
   font-size: 15px;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input, select, textarea):focus {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input, select, textarea):focus {
   background: rgba(255, 252, 244, 0.9);
   outline: none;
   box-shadow: none;
@@ -1300,6 +1300,42 @@
 }
 
 .application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button:is([autofocus], .default) {
+  border-color: rgba(255, 245, 225, 0.6);
+  text-shadow: 0 0 6px rgba(255, 240, 210, 0.5);
+}
+
+/* Sheet Settings (user, 2026-11-26): on the paper, each label in Fell
+   capitals like the theme cards' "QUEST", the hints dim, the checkboxes
+   in ink. */
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-settings-form-body {
+  gap: 4px;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-group > label {
+  flex: 0 0 46%;
+  color: var(--mh-cs-dlg-ink);
+  font-family: "MH LitM Fell", "IM Fell English", serif;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.hint, .mh-settings-form-intro) {
+  margin: 2px 0 0;
+  color: rgba(44, 34, 25, 0.7);
+  font-size: 13px;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) input[type="checkbox"]::before {
+  color: var(--mh-cs-dlg-rule);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) input[type="checkbox"]:checked::after {
+  color: #5c3a1e;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button[type="submit"] {
   border-color: rgba(255, 245, 225, 0.6);
   text-shadow: 0 0 6px rgba(255, 240, 210, 0.5);
 }
@@ -1687,26 +1723,21 @@
   min-width: 0;
 }
 
-/* The bar at the bottom (the shared dark strip): the tabs stacked at the
-   left of the words, in parchment ink. */
+/* The bar at the bottom: no tabs (this file is unlayered, so it repeats
+   card-sheet.css's rule), the move pages' selector in Fell capitals, cream. */
 .mh-card-sheet[data-bar="bottom"] .mh-cs-move-tabs {
-  flex-direction: column;
-  gap: 0;
+  display: none;
 }
 
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab {
-  padding: 1px 8px;
-  border-bottom: none;
-  border-left: 2px solid transparent;
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-select {
+  border-color: rgba(255, 250, 240, 0.4);
   color: #fffaf0;
-  font-size: 12px;
+  font-family: var(--mh-cs-label-font);
+  font-size: 14px;
+  letter-spacing: 0.08em;
 }
 
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab.active {
-  border-left-color: #fffaf0;
-  color: #fffaf0;
-}
-
+/* The bar at the bottom (the shared dark strip): the words in cream. */
 .mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip {
   color: #fffaf0;
   font-size: 16px;
@@ -1725,48 +1756,14 @@
   background: #fffaf0;
 }
 
-/* The Portrait button (user, 2026-11-26): the square-user icon, like the
-   header controls, the same size and look in every mode (Hide, Portrait,
-   Hero Shot); the tooltip says which. Edit mode keeps the pencil badge. */
-.mh-card-sheet .mh-cs-portrait-toggle,
-.mh-card-sheet .mh-cs-portrait-toggle:is([data-mode="hero"], [data-mode="hide"], [data-pick]) {
-  width: 24px;
-  height: 24px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  border: none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
+/* The Portrait button (the square-user icon, card-sheet.css) in leather on
+   the parchment, cream on the bottom strip. */
+.mh-card-sheet .mh-cs-portrait-toggle {
   color: var(--mh-cs-leather, #5c3a1e);
-  opacity: 0.85;
-  transition: color 0.15s ease, opacity 0.15s ease;
-}
-
-.mh-card-sheet .mh-cs-portrait-toggle img {
-  display: none;
-}
-
-.mh-card-sheet .mh-cs-portrait-toggle .mh-cs-portrait-icon {
-  display: block;
-  font-size: 17px;
-  line-height: 1;
 }
 
 .mh-card-sheet .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
-  box-shadow: none;
   color: var(--mh-cs-leather-ink, #3d2512);
-  opacity: 1;
-}
-
-.mh-card-sheet .mh-cs-portrait-toggle[data-pick]::after {
-  right: -4px;
-  bottom: -3px;
 }
 
 .mh-card-sheet[data-bar="bottom"] .mh-cs-portrait-toggle {
@@ -1813,6 +1810,26 @@
 .mh-card-sheet .mh-cs-total-value {
   font-family: var(--mh-cs-quest-font);
   font-size: 20px;
+}
+
+/* At the bottom: Themes and Cards in one column, each its label and number
+   on a line (user, 2026-11-26). */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-totals {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 6px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total-value {
+  font-size: 17px;
 }
 
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total {

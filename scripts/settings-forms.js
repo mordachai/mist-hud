@@ -131,10 +131,15 @@ export class HudSettingsForm extends MistSettingsForm {
   ];
 }
 
-/** Sheet Settings: the card sheet's look and move bar (client settings). */
+/**
+ * Sheet Settings: the card sheet's look and move bar (client settings). In
+ * the card sheet's dialog look of the active game (.mh-cs-dialog, user
+ * 2026-11-26; .mh-cs-settings for its form fields).
+ */
 export class SheetSettingsForm extends MistSettingsForm {
   static DEFAULT_OPTIONS = {
     id: "mist-hud-sheet-settings",
+    classes: ["mh-cs-dialog", "mh-cs-settings"],
     window: { title: "MistHUD.settingsForm.sheet.title", icon: "fa-solid fa-id-card" },
   };
 

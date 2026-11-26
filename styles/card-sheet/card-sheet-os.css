@@ -1344,8 +1344,8 @@
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   grid-template-rows: var(--os-hdr-line) minmax(0, 1fr);
   grid-template-areas:
-    "tabs tabs tabs tabs"
-    "portrait totals moves notes";
+    "portrait tabs tabs tabs"
+    "totals totals moves notes";
   align-items: center;
   column-gap: 10px;
 }
@@ -1357,34 +1357,23 @@
   margin-bottom: -1px;
 }
 
-/* A cyan square before the tabs, like the NPC sheets' section titles. */
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tabs::before {
-  content: "";
-  align-self: center;
-  width: 7px;
-  height: 7px;
-  margin: 0 6px 2px 0;
-  background: var(--os-cyan);
-  box-shadow: 0 0 4px var(--os-cyan);
+/* The Portrait button (the square-user icon, card-sheet.css, user
+   2026-11-26): first on the tab line, in the header controls' grey, white
+   with the cyan glow hovered. It leads the line, so the cyan square that
+   stood before the tabs is gone. */
+.mh-card-sheet .mh-cs-portrait-toggle {
+  color: #b4b9c0;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
+  color: #f5f5f5;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
 }
 
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle {
   grid-area: portrait;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  border: 1px solid var(--os-cyan);
-  border-radius: 0;
-  box-shadow: 0 0 4px rgba(0, 222, 246, 0.5);
-}
-
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle[data-mode="hero"] {
-  width: 36px;
-  height: 52px;
-}
-
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
-  box-shadow: 0 0 8px var(--os-cyan);
+  align-self: center;
 }
 
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-group:not(.hidden) {
@@ -1483,32 +1472,138 @@
   color: #fff;
 }
 
-/* ── The bar at the bottom: the shared strip, with the tabs stacked at the
-   left of the chips and the chips on one line. */
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tabs {
-  flex-direction: column;
-  gap: 0;
-}
-
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab {
-  padding: 1px 8px;
-  border-bottom: none;
-  border-left: 2px solid transparent;
-  font-size: 12px;
-}
-
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab.active {
-  border-left-color: #00def6;
-  background: linear-gradient(90deg, rgba(0, 222, 246, 0.2), transparent);
-}
-
+/* ── The bar at the bottom: the page selector (card-sheet.css) at the left
+   of the chips, the chips on one line. */
 .mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:not(.hidden):has(.mh-cs-move-chip) {
   align-items: center;
   gap: 6px;
 }
 
 .mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip {
-  min-height: 34px;
+  height: 34px;
+  min-height: 0;
+}
+
+/* A page wider than the strip (Special: five chips) wraps to two smaller
+   rows instead of running under the header controls. */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:not(.hidden):has(.mh-cs-move-chip) {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-content: center;
+  min-width: 0;
+  gap: 3px 6px;
+}
+
+/* One height for every chip of the page, with or without a second line
+   (user, 2026-11-26); the Blazes' second line 2px larger. */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:has(.mh-cs-move-chip:nth-child(4)) .mh-cs-move.mh-cs-move-chip {
+  height: 26px;
+  min-height: 0;
+  padding: 1px 10px 1px 9px;
+  font-size: 13px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:has(.mh-cs-move-chip:nth-child(4)) .mh-cs-move.mh-cs-move-chip .mh-cs-chip-sub {
+  font-size: 11px;
+}
+
+/* The strip itself (user, 2026-11-26), and the minimised window: the top
+   panel's look, not the shared round black strip. Navy glass, a cyan
+   hairline, the bottom-right corner cut; the header controls grey, white
+   with the cyan glow hovered; the totals on hairline boxes; Notes cyan. */
+.application.mh-card-sheet.mh-card-sheet:is([data-bar="bottom"], .minimized):not(.mh-cs-deck-window) > .window-header {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(3, 13, 33, 0.9);
+  box-shadow: inset 0 0 18px rgba(0, 123, 191, 0.18);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  color: #d7e5f5;
+}
+
+.application.mh-card-sheet.mh-card-sheet:is([data-bar="bottom"], .minimized):not(.mh-cs-deck-window) > .window-header .header-control {
+  color: #b4b9c0;
+  opacity: 1;
+  text-shadow: none;
+}
+
+.application.mh-card-sheet.mh-card-sheet:is([data-bar="bottom"], .minimized):not(.mh-cs-deck-window) > .window-header .header-control:is(:hover, :focus-visible) {
+  color: #f5f5f5;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.75), 0 0 10px rgba(0, 123, 191, 0.6);
+}
+
+.application.mh-card-sheet.mh-card-sheet[data-bar="bottom"]:not(.mh-cs-deck-window) > .window-header .mh-cs-lock.active {
+  color: #abff00;
+  text-shadow: 0 0 4px rgba(171, 255, 0, 0.7);
+}
+
+.application.mh-card-sheet.mh-card-sheet[data-bar="bottom"][data-mode="edit"]:not(.mh-cs-deck-window) > .window-header {
+  border-color: rgba(171, 255, 0, 0.6);
+}
+
+/* No tabs at the bottom (this file is unlayered, so it repeats
+   card-sheet.css's rule); the move pages' selector instead: dark glass, a
+   cyan hairline, Rift capitals. */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tabs {
+  display: none;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-select {
+  border: 1px solid rgba(0, 222, 246, 0.45);
+  border-radius: 0;
+  background: rgba(2, 10, 26, 0.85);
+  color: #d7e5f5;
+  font-family: var(--mh-cs-label-font);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-select:is(:hover, :focus) {
+  border-color: #00def6;
+  box-shadow: 0 0 6px rgba(0, 222, 246, 0.45);
+  outline: none;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-select option {
+  background: #0b1a2e;
+  color: #d7e5f5;
+}
+
+/* Themes, Cards (and Total) in one column, each its label and number on a
+   line (user, 2026-11-26). */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-totals {
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total {
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.1;
+  padding: 1px 6px;
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(0, 222, 246, 0.06);
+  color: #d7e5f5;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total-positive .mh-cs-total-value { color: #abff00; }
+.mh-card-sheet[data-bar="bottom"] .mh-cs-total-negative .mh-cs-total-value { color: #ff5a6e; }
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-notes-btn {
+  border: 1px solid rgba(0, 222, 246, 0.32);
+  border-radius: 0;
+  background: rgba(0, 222, 246, 0.07);
+  color: #00def6;
+  text-shadow: 0 0 6px rgba(0, 222, 246, 0.6);
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-notes-btn:is(:hover, :focus-visible) {
+  border-color: #00def6;
+  background: rgba(0, 222, 246, 0.2);
+  color: #fff;
 }
 
 /* Small tooltips (card-sheet.css) in Exo 2 (user, 2026-11-20). */
@@ -2774,14 +2869,14 @@
   font-size: 15px;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) {
   display: flex;
   flex-direction: column;
   gap: 10px;
   color: inherit;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(p, div:only-child:not([class])) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(p, div:only-child:not([class])) {
   margin: 0;
   font-family: var(--os-dlg-text);
   font-size: 15px;
@@ -2848,14 +2943,14 @@
   border: none;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content label {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) label {
   font-family: var(--os-dlg-text);
   font-size: 15px;
   color: inherit;
 }
 
 /* Fields: dark glass, a cyan hairline, a cyan glow when focused. */
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input[type="text"], input:not([type]), input[type="number"], select, textarea) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input[type="text"], input:not([type]), input[type="number"], select, textarea) {
   width: 100%;
   height: auto;
   min-height: 32px;
@@ -2870,19 +2965,71 @@
   text-shadow: none;
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content :is(input, select, textarea):focus {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input, select, textarea):focus {
   border-color: var(--os-dlg-cyan);
   outline: none;
   box-shadow: 0 0 6px rgba(0, 222, 246, 0.45);
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content select option {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) select option {
   background: #0b1a2e;
   color: var(--os-dlg-ink);
 }
 
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .dialog-content input[type="radio"] {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) input[type="radio"] {
   accent-color: var(--os-dlg-cyan);
+}
+
+/* Sheet Settings (user, 2026-11-26): one line per label, the hints dim,
+   the checkboxes cyan, Save the lime chip. */
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-settings-form-body {
+  gap: 4px;
+}
+
+/* Core draws the box with Font Awesome glyphs (::before empty, ::after checked). */
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) input[type="checkbox"]::before {
+  color: rgba(0, 222, 246, 0.5);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) input[type="checkbox"]:checked::after {
+  color: #00def6;
+  text-shadow: 0 0 4px rgba(0, 222, 246, 0.6);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-group > label {
+  flex: 0 0 46%;
+  font-family: var(--os-dlg-rift);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--os-dlg-bright);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.hint, .mh-settings-form-intro) {
+  margin: 2px 0 0;
+  color: var(--os-dlg-dim);
+  font-family: var(--os-dlg-text);
+  font-size: 13px;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(input[type="checkbox"], input[type="range"]) {
+  accent-color: var(--os-dlg-cyan);
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button[type="submit"] {
+  border: none;
+  background: #abff00;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  color: #0c1406;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button[type="submit"]:is(:hover, :focus-visible) {
+  background: #c4ff4d;
+  box-shadow: none;
+  color: #0c1406;
 }
 
 /* Buttons: outlined in cyan; the default one a lime chip. */
