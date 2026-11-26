@@ -108,6 +108,12 @@
   --mh-cs-rule: rgba(165, 75, 40, 0.45);
 }
 
+/* The new Logos art (user, 2026-11-26): the themebook name in the header
+   band sits 3px higher. The type icon keeps its place. */
+.mh-card-sheet .mh-cs-type-logos .mh-cs-band-top .mh-cs-themebook {
+  translate: 0 -3px;
+}
+
 /* The Mist art is dark (user's new art, 2026-11-19): every Mist font is
    white (fixes phase 3), the title white with a strong white glow. */
 .mh-card-sheet .mh-cs-type-mist .mh-cs-face {
@@ -391,6 +397,13 @@
   src: url(/systems/city-of-mist/fonts/pt-serif-v12-latin-700.woff2) format("woff2");
   font-weight: 700;
   font-display: swap;
+}
+
+/* The tracking cards' counts on the deck toolbar and the column headings:
+   the same PT Serif numerals as the band. */
+.mh-card-sheet :is(.mh-cs-deck-count, .mh-cs-deck-column-count) {
+  font-family: "MH Card Serif", "PT Serif", Georgia, serif;
+  font-weight: 700;
 }
 
 /* ── tags-deck: the City of Mist tracking card (plan § 7, phase 5) ─────────
@@ -1111,6 +1124,7 @@
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move:not(.mh-cs-move-img) {
   border-color: var(--com-ink);
   background: rgba(30, 37, 80, 0.06);
+  box-shadow: none;
   color: var(--com-ink);
   text-shadow: var(--com-ink-bleed);
 }

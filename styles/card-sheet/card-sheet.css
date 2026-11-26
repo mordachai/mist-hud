@@ -259,13 +259,17 @@
   height: 40px;
   margin: 0;
   padding: 2px;
-  border: 1px solid white;
+  /* Text and fallback buttons in Foundry's own purples and creams (user,
+     2026-11-26): white on the grey strip was too faint. */
+  border: 1px solid var(--color-cool-3, #584a75);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
+  background: rgb(from var(--color-cool-4, #302831) r g b / 0.92);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  color: var(--color-light-2, #efe6d8);
   font-family: "Rift", sans-serif;
   font-size: 15px;
   line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
   cursor: pointer;
 }
 
@@ -274,7 +278,9 @@
 
 .mh-card-sheet .mh-cs-move:hover,
 .mh-card-sheet .mh-cs-move:focus-visible {
-  background: rgba(255, 255, 255, 0.3);
+  border-color: var(--color-light-3, #e7d1b1);
+  background: var(--color-cool-3, #584a75);
+  color: var(--color-light-1, #f7f3e8);
 }
 
 /* The HUD's move art (rounded-square tiles): the image is the button. */
@@ -283,6 +289,8 @@
   border: none;
   border-radius: 6px;
   background: none;
+  box-shadow: none;
+  text-shadow: none;
   opacity: 0.85;
   transition: opacity 0.2s ease-in-out;
 }

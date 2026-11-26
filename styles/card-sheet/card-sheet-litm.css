@@ -966,6 +966,12 @@
   font-weight: normal;
 }
 
+/* The tracking cards' counts on the deck toolbar and the column headings:
+   the same IM Fell numerals as the band. */
+.mh-card-sheet :is(.mh-cs-deck-count, .mh-cs-deck-column-count) {
+  font-family: "MH LitM Fell", "IM Fell English", serif;
+}
+
 /* A name field (edit mode, a new card) takes the patch; the band hides. */
 .mh-card-sheet .mh-cs-deck-card:has(.mh-cs-deck-name-line input.mh-cs-deck-name) .mh-cs-deck-band {
   visibility: hidden;
