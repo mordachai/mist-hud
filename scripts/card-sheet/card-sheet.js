@@ -809,8 +809,11 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * The header bar's Portrait button: Hide → Portrait → Hero Shot → Hide.
-   * The window keeps its size (user, 2026-11-21: it grew by the portrait
-   * column's width); the cards make room for the column.
+   * The cards keep their size (user, 2026-11-26: "the sheet" is the cards,
+   * not the window): the window grows or shrinks by the column's room,
+   * to the left, so the cards stay where they are on screen. At the
+   * screen's left edge Foundry's clamp makes it grow to the right; past the
+   * screen's width the cards shrink to fit.
    * Edit mode (owner): it picks the portrait image (actor.img) instead, as
    * the system sheet's profile image does.
    */
@@ -818,9 +821,41 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (this.editMode && this.actor.isOwner) return this.#pickPortrait();
     const from = this.portraitMode;
     const to = nextPortraitMode(from);
+    const before = this.#portraitRoom();
     await writeUiState(this.actor, { portrait: to });
-    this.element.dataset.portrait = to;
     await this.render({ parts: ["moves", "portrait"] });
+    // _onRender set data-portrait; measure and resize before the next paint.
+    this.element.dataset.portrait = to;
+    const after = this.#portraitRoom();
+    if (!before || !after || this.minimized) return;
+    // The new column's room at the old card width, less the old column's.
+    const delta = Math.round(after.k * before.cardW + after.gap - (before.k * before.cardW + before.gap));
+    if (!delta) return;
+    const { left, width, scale = 1 } = this.position;
+    this.setPosition({ left: left - delta * scale, width: width + delta });
+  }
+
+  /**
+   * The portrait column as laid out now (unscaled px): the card width, the
+   * column's width in card widths and its gap to the layers. Measured, not
+   * taken from PORTRAIT_COLUMN, as each game's CSS sets its own (Legend and
+   * Otherscape widen it, Otherscape's gap is negative).
+   */
+  #portraitRoom() {
+    const el = this.element;
+    const layer = el?.querySelector(".mh-cs-layer1");
+    if (!layer?.offsetWidth) return null;
+    const css = getComputedStyle(el);
+    const gap = parseFloat(css.getPropertyValue("--mh-cs-gap")) || 0;
+    const cardW = (layer.offsetWidth - 3 * gap) / 4;
+    if (!(cardW > 0)) return null;
+    const part = el.querySelector(".mh-cs-portrait-part");
+    const columnW = part?.offsetWidth ?? 0;
+    return {
+      cardW,
+      k: columnW / cardW,
+      gap: columnW ? parseFloat(css.getPropertyValue("--mh-cs-portrait-gap")) || 0 : 0,
+    };
   }
 
   /** The core image picker for the actor's portrait (the same image as the system sheet's). */
