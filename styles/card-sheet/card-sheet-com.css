@@ -150,6 +150,16 @@
   --mh-cs-body-top: 17.6cqw;
 }
 
+/* The front layer's cards stand out with two shadows instead of the
+   Otherscape glow: a short dark one and a smooth 10 px one around the card
+   (user, 2026-11-26). The active extra keeps its gold ring. */
+.mh-card-sheet:not([data-front="2"]) .mh-cs-layer1 .mh-cs-card:is(.mh-cs-theme-card, .mh-cs-character-card):not(.mh-cs-active-extra) .mh-cs-face,
+.mh-card-sheet[data-front="2"] .mh-cs-layer2 .mh-cs-card:is(.mh-cs-theme-card, .mh-cs-character-card):not(.mh-cs-active-extra) .mh-cs-face {
+  box-shadow: none;
+  filter: drop-shadow(0 0.3cqw max(2px, 0.6cqw) rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
+}
+
 /* ── Type icons in the header band (the HUD's icons), at the right ──────── */
 
 .mh-card-sheet .mh-cs-band-top .mh-cs-type-icon {
@@ -415,6 +425,18 @@
 .mh-card-sheet .mh-cs-deck-face {
   background-image: url("../../ui/card-sheet/com/trackingCard.webp");
   border-radius: 3.2cqw;
+  /* The theme cards' two shadows: short and dark, smooth 10 px (user,
+     2026-11-26). A selected card keeps its outline ring. */
+  box-shadow: none;
+  --mh-cs-deck-filter: drop-shadow(0 0.3cqw max(2px, 0.6cqw) rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
+}
+
+/* The deck starts lower, so its first card sits a little under the right
+   card's top (user, 2026-11-26): the front layer is one peek down, the
+   first card under the 28 px toolbar and its 6 px gap. */
+.mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-deck {
+  --mh-cs-deck-drop: max(0px, var(--mh-cs-peek-h) + 0.06 * var(--mh-cs-card-w) - 34px);
 }
 
 /* The name on the band: the same condensed capitals as the printed title,

@@ -2063,10 +2063,12 @@
 .mh-card-sheet .mh-cs-deck {
   position: absolute;
   z-index: 0;
-  top: var(--mh-cs-stage-top);
+  /* --mh-cs-deck-drop (per system): how much lower than the back layer the
+     deck starts, so its first card sits under the right card's top. */
+  top: calc(var(--mh-cs-stage-top) + var(--mh-cs-deck-drop, 0px));
   left: calc(var(--mh-cs-stage-left) + var(--mh-cs-row-w) - (1 - var(--mh-cs-deck-k)) * var(--mh-cs-card-w));
   width: var(--mh-cs-card-w);
-  height: calc(var(--mh-cs-card-w) / (var(--mh-cs-aspect)) + var(--mh-cs-peek-h));
+  height: calc(var(--mh-cs-card-w) / (var(--mh-cs-aspect)) + var(--mh-cs-peek-h) - var(--mh-cs-deck-drop, 0px));
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2074,10 +2076,11 @@
   transition: translate 0.35s ease;
 }
 
-/* Hidden (the toolbar's eye): tucked behind the layers, only a strip of
-   the cards and the unhide button showing. */
+/* Hidden (the toolbar's eye): tucked behind the layers, a fifth of the
+   cards and the unhide button showing (user, 2026-11-26). The deck sticks
+   out --mh-cs-deck-k card widths, so it slides back that less a fifth. */
 .mh-card-sheet .mh-cs-deck.mh-cs-deck-hidden {
-  translate: calc(-0.8 * var(--mh-cs-card-w)) 0;
+  translate: calc(-1 * (var(--mh-cs-deck-k) - 1 / 5) * var(--mh-cs-card-w)) 0;
 }
 
 .mh-card-sheet .mh-cs-deck-hidden .mh-cs-deck-toolbar {
@@ -2112,7 +2115,7 @@
 }
 
 .mh-card-sheet .mh-cs-deck-stack > .mh-cs-deck-card:is(:hover, :focus-within) .mh-cs-deck-face {
-  filter: brightness(1.06);
+  filter: var(--mh-cs-deck-filter, brightness(1)) brightness(1.06);
 }
 
 /* The toolbar on top of the stack (fixes phase 2; the stack hangs from it):
@@ -2278,6 +2281,9 @@
   border-radius: 3.5cqw;
   background: #ddd6c8 center / 100% 100% no-repeat;
   box-shadow: 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.55);
+  /* Per system: the card's shadow or glow as filters (--mh-cs-deck-filter),
+     kept when hovered (brightened). */
+  filter: var(--mh-cs-deck-filter, brightness(1));
   color: var(--mh-cs-deck-ink);
 }
 

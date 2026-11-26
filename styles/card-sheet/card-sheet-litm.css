@@ -149,13 +149,17 @@
 .mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-deck {
   left: calc(var(--mh-cs-stage-left) + var(--mh-cs-row-w) - (var(--mh-cs-wide-f) - var(--mh-cs-deck-k)) * var(--mh-cs-card-w));
   width: calc(var(--mh-cs-wide-f) * var(--mh-cs-card-w));
+  /* Lower, so the first leaf sits a little under the right card's top
+     (user, 2026-11-26): the front layer is one peek down, the first leaf
+     under the 28 px toolbar and its 6 px gap. */
+  --mh-cs-deck-drop: max(0px, var(--mh-cs-peek-h) + 0.06 * var(--mh-cs-card-w) - 34px);
 }
 
-/* Hidden (the toolbar's eye), a third of the leaves still shows past the
-   last card (user, 2026-11-20): the deck sticks out --mh-cs-deck-k card
-   widths, so it slides back that less 0.36 of its width. */
+/* Hidden (the toolbar's eye), a fifth of the leaves still shows past the
+   last card (user, 2026-11-26): the deck sticks out --mh-cs-deck-k card
+   widths, so it slides back that less a fifth of its width. */
 .mh-card-sheet:not(.mh-cs-deck-window) .mh-cs-deck.mh-cs-deck-hidden {
-  translate: calc(-1 * (var(--mh-cs-deck-k) - 0.36 * var(--mh-cs-wide-f)) * var(--mh-cs-card-w)) 0;
+  translate: calc(-1 * (var(--mh-cs-deck-k) - 0.2 * var(--mh-cs-wide-f)) * var(--mh-cs-card-w)) 0;
 }
 
 /* Spread out (the sheet's spread view and the detached window), the leaves
@@ -206,6 +210,16 @@
   background: transparent url("../../ui/card-sheet/litm/backpack_theme_bg.webp") center / 100% 100% no-repeat;
   --mh-cs-ink: #2c2219;
   --mh-cs-rule: rgba(95, 60, 40, 0.35);
+}
+
+/* The front layer's cards stand out with two shadows instead of the
+   Otherscape glow: a short dark one and a smooth 10 px one around the card
+   (user, 2026-11-26). The active extra keeps its gold ring. */
+.mh-card-sheet:not([data-front="2"]) .mh-cs-layer1 .mh-cs-card:is(.mh-cs-theme-card, .mh-cs-character-card):not(.mh-cs-active-extra) .mh-cs-face,
+.mh-card-sheet[data-front="2"] .mh-cs-layer2 .mh-cs-card:is(.mh-cs-theme-card, .mh-cs-character-card):not(.mh-cs-active-extra) .mh-cs-face {
+  box-shadow: none;
+  filter: drop-shadow(0 0.3cqw max(2px, 0.6cqw) rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
 }
 
 /* The header band: small capitals in IM Fell, white, centred (the type icon
@@ -900,7 +914,15 @@
   background-color: transparent;
   background-image: url("../../ui/card-sheet/litm/leaf_yellow.webp");
   box-shadow: none;
-  filter: drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
+  /* The theme cards' two shadows: short and dark, smooth 10 px (user,
+     2026-11-26). */
+  --mh-cs-deck-filter: drop-shadow(0 0.3cqw max(2px, 0.6cqw) rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
+}
+
+/* The leaves tilt a little upward, anticlockwise (user, 2026-11-26). */
+.mh-card-sheet .mh-cs-deck-card {
+  rotate: -3deg;
 }
 
 .mh-card-sheet .mh-cs-deck-kind-status .mh-cs-deck-face {
