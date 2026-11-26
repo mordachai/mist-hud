@@ -11,9 +11,12 @@ export const DENOMINATION = "6";
 const OTHERSCAPE_SETS = ["otherscape-mythos", "otherscape-noise", "otherscape-self"];
 
 const SYSTEM_DICE_SET = {
-  "city-of-mist": "city-of-mist",
-  "legend":       "legend",
+  "legend": "legend",
 };
+
+// City of Mist: each die is Logos, Mythos or Mist, one set each. Logos keeps the
+// old "city-of-mist" id so a set picked by hand in the DSN config still works.
+const COM_SETS = ["city-of-mist", "city-of-mist-mythos", "city-of-mist-mist"];
 
 let dsnSystemsReady = false;
 let acornDiceReady = false;
@@ -38,6 +41,50 @@ function pickOtherscapeSet(messageId, roll) {
   return OTHERSCAPE_SETS[hashString(`${messageId}:${roll.formula}:${results}`) % OTHERSCAPE_SETS.length];
 }
 
+/** Same pick on every client: seeded from the message, the die's place and its result. */
+function pickComSet(seed) {
+  return COM_SETS[hashString(seed) % COM_SETS.length];
+}
+
+/**
+ * Dice So Nice reads the dice set per term, not per die, so a 2d6 term would
+ * throw two dice of the same set. Hand DSN a display copy of the roll with one
+ * term per d6, each with its own set. The real roll is left untouched.
+ */
+function buildComDisplayRoll(messageId, roll) {
+  const { Die, OperatorTerm } = foundry.dice.terms;
+  const salt = messageId ?? foundry.utils.randomID();
+  const terms = [];
+  let changed = false;
+
+  roll.terms.forEach((term, termIndex) => {
+    const prev = roll.terms[termIndex - 1];
+    const negated = prev instanceof OperatorTerm && prev.operator === "-";
+    if (!(term instanceof Die) || term.faces !== 6 || term.options?.appearance?.system || negated) {
+      terms.push(term);
+      return;
+    }
+    const data = term.toJSON();
+    term.results.forEach((result, resultIndex) => {
+      if (resultIndex > 0) terms.push(new OperatorTerm({ operator: "+" }));
+      const single = Die.fromData({ ...data, number: 1, results: [foundry.utils.deepClone(result)] });
+      single.options = foundry.utils.deepClone(term.options ?? {});
+      single.options.appearance = {
+        ...(single.options.appearance ?? {}),
+        system: pickComSet(`${salt}:${termIndex}:${resultIndex}:${result.result}`),
+      };
+      terms.push(single);
+    });
+    changed = true;
+  });
+
+  if (!changed) return null;
+  const display = Roll.fromTerms(terms, { ...roll.options });
+  if (roll.ghost) display.ghost = true;
+  if (roll.secret) display.secret = true;
+  return display;
+}
+
 Hooks.on("diceSoNiceRollStart", (messageId, context) => {
   if (!dsnSystemsReady) return;
   if (!game.settings.get(MODULE_ID, SETTINGS.AUTO_DICE_SET)) return;
@@ -46,6 +93,21 @@ Hooks.on("diceSoNiceRollStart", (messageId, context) => {
   if (!roll?.dice?.length) return;
 
   const system = getActiveSystem();
+
+  if (system === "city-of-mist") {
+    try {
+      const display = buildComDisplayRoll(messageId, roll);
+      if (display) context.dsnRoll = display;
+    } catch (err) {
+      console.warn(`${MODULE_ID} | Could not mix City of Mist dice sets`, err);
+      for (const term of roll.dice) {
+        if (term.faces !== 6) continue;
+        ((term.options ??= {}).appearance ??= {}).system ??= COM_SETS[0];
+      }
+    }
+    return;
+  }
+
   const acorn = system === "legend" && acornDiceReady
     && game.settings.get(MODULE_ID, SETTINGS.LITM_DICE_TYPE) === "acorn";
   const diceSet = acorn ? "legend-acorn" : SYSTEM_DICE_SET[system]
@@ -75,7 +137,9 @@ CONFIG.Dice.terms["6"] = D6toD12;
 
 Hooks.once('diceSoNiceReady', (dice3d) => {
     // Register all dice systems
-    dice3d.addSystem({ id: "city-of-mist", name: "City of Mist", group: "City of Mist" });
+    dice3d.addSystem({ id: "city-of-mist", name: "City of Mist: Logos", group: "City of Mist" });
+    dice3d.addSystem({ id: "city-of-mist-mythos", name: "City of Mist: Mythos", group: "City of Mist" });
+    dice3d.addSystem({ id: "city-of-mist-mist", name: "City of Mist: Mist", group: "City of Mist" });
     dice3d.addSystem({ id: "otherscape-mythos", name: "Otherscape: Mythos", group: "Otherscape" });
     dice3d.addSystem({ id: "otherscape-noise", name: "Otherscape: Noise", group: "Otherscape" });
     dice3d.addSystem({ id: "otherscape-self", name: "Otherscape: Self", group: "Otherscape" });
@@ -85,13 +149,37 @@ Hooks.once('diceSoNiceReady', (dice3d) => {
     dice3d.addDicePreset({
         system: "city-of-mist",
         type: "d6",
-        labels: ['1', '2', '3', '4', '5', '/modules/mist-hud/ui/dice/dice_logos_color.png',
-            '/modules/mist-hud/ui/dice/dice_mythos_color.png', '5', '4', '3', '2', '1'],
+        labels: ['1', '2', '3', '4', '5', '/modules/mist-hud/ui/dice/dice_logos-red_color.png',
+            '/modules/mist-hud/ui/dice/dice_logos-red_color.png', '5', '4', '3', '2', '1'],
         emissiveMaps: [, , , , , '/modules/mist-hud/ui/dice/dice_logos_emissive.png',
+            '/modules/mist-hud/ui/dice/dice_logos_emissive.png', , , , , ],
+        emissive: 0x5a0c0c,
+        emissiveIntensity: 0.25,
+        colorset: "city-of-mist",
+    },"d12");
+
+    dice3d.addDicePreset({
+        system: "city-of-mist-mythos",
+        type: "d6",
+        labels: ['1', '2', '3', '4', '5', '/modules/mist-hud/ui/dice/dice_mythos_color.png',
+            '/modules/mist-hud/ui/dice/dice_mythos_color.png', '5', '4', '3', '2', '1'],
+        emissiveMaps: [, , , , , '/modules/mist-hud/ui/dice/dice_mythos_emissive.png',
             '/modules/mist-hud/ui/dice/dice_mythos_emissive.png', , , , , ],
         emissive: 0xdc39ff,
         emissiveIntensity: 0.25,
-        colorset: "city-of-mist",
+        colorset: "city-of-mist-mythos",
+    },"d12");
+
+    dice3d.addDicePreset({
+        system: "city-of-mist-mist",
+        type: "d6",
+        labels: ['1', '2', '3', '4', '5', '/modules/mist-hud/ui/dice/dice_mist_color.png',
+            '/modules/mist-hud/ui/dice/dice_mist_color.png', '5', '4', '3', '2', '1'],
+        emissiveMaps: [, , , , , '/modules/mist-hud/ui/dice/dice_mist_emissive.png',
+            '/modules/mist-hud/ui/dice/dice_mist_emissive.png', , , , , ],
+        emissive: 0x5aa8e6,
+        emissiveIntensity: 0.25,
+        colorset: "city-of-mist-mist",
     },"d12");
 
     dice3d.addDicePreset({
@@ -157,12 +245,38 @@ Hooks.once('diceSoNiceReady', (dice3d) => {
     // Add all colorsets
     dice3d.addColorset({
         name: "city-of-mist",
-        description: "City of Mist Default",
+        description: "City of Mist Logos",
         category: "City of Mist",
-        foreground: ["#e6e6e6", "#e6e6e6"],
-        background: ["#705e9e", "#8b4939"],
-        outline: ["#433a28", "#433a28"],
+        foreground: ["#5e1212"],
+        background: ["#d6ccb8"],
+        outline: ["#2b0d0d"],
         texture: "stone",
+        material: "plastic",
+        font: "Modesto Condensed",
+        visibility: "visible",
+    });
+
+    dice3d.addColorset({
+        name: "city-of-mist-mythos",
+        description: "City of Mist Mythos",
+        category: "City of Mist",
+        foreground: ["#f2f2f2"],
+        background: ["#3d2a6b"],
+        outline: ["#1e1436"],
+        texture: "none",
+        material: "plastic",
+        font: "Modesto Condensed",
+        visibility: "visible",
+    });
+
+    dice3d.addColorset({
+        name: "city-of-mist-mist",
+        description: "City of Mist Mist",
+        category: "City of Mist",
+        foreground: ["#e6e6e6"],
+        background: ["#34404f"],
+        outline: ["#1c242e"],
+        texture: "none",
         material: "plastic",
         font: "Modesto Condensed",
         visibility: "visible",
