@@ -1494,17 +1494,20 @@
   gap: 3px 6px;
 }
 
-/* One height for every chip of the page, with or without a second line
-   (user, 2026-11-26); the Blazes' second line 2px larger. */
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:has(.mh-cs-move-chip:nth-child(4)) .mh-cs-move.mh-cs-move-chip {
-  height: 26px;
-  min-height: 0;
-  padding: 1px 10px 1px 9px;
-  font-size: 13px;
+/* Every chip the Core chips' height, with or without a second line (user,
+   2026-11-26). Only a window too narrow for the page on one line (Special:
+   five chips) gets two rows of smaller chips, one height for all; the
+   Blazes' second line 2px larger than before. */
+.application.mh-card-sheet[data-bar="bottom"]:not(.minimized) .mh-cs-move-bar {
+  container: mh-cs-os-bar / inline-size;
 }
 
-.mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:has(.mh-cs-move-chip:nth-child(4)) .mh-cs-move.mh-cs-move-chip .mh-cs-chip-sub {
-  font-size: 11px;
+@container mh-cs-os-bar (max-width: 820px) {
+  .mh-card-sheet[data-bar="bottom"] .mh-cs-move-group:has(.mh-cs-move-chip:nth-child(4)) .mh-cs-move.mh-cs-move-chip {
+    height: 26px;
+    padding: 1px 10px 1px 9px;
+    font-size: 13px;
+  }
 }
 
 /* The strip itself (user, 2026-11-26), and the minimised window: the top
