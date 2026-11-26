@@ -187,6 +187,8 @@
   order: 2;
   width: 11cqw;
   height: 11cqw;
+  /* 2 px lower (user, 2026-11-21). */
+  translate: 0 2px;
   filter: drop-shadow(0 0 0.5cqw rgba(0, 0, 0, 0.7));
 }
 
@@ -197,7 +199,7 @@
 
 /* Noise: further right, tucked into the band's raised end (user, 2026-11-21). */
 .mh-card-sheet .mh-cs-type-noise .mh-cs-band-top .mh-cs-type-icon {
-  translate: 3cqw 0;
+  translate: 3cqw 2px;
 }
 
 /* ── The front: the tags at the top, then the lower part ───────────────────────
@@ -545,7 +547,8 @@
 }
 
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-motivation-text {
-  margin: 0;
+  /* 5 px from the divider (user, 2026-11-21). */
+  margin: 5px 0 0;
   /* Clear of the strip's inner half (it sits half outside the card). */
   padding: 1.2cqw calc(var(--os-strip-w) / 2 + 1.2cqw + 3px - var(--mh-cs-inset) + 2cqw) 0.4em 0;
   max-height: calc(var(--mh-cs-quest-size) * 0.95 * 4 + 2cqw);
@@ -653,9 +656,10 @@
   background: transparent;
 }
 
+/* Darker, so a mark stands out on the lime strip (user, 2026-11-21). */
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-pip.filled {
-  background: #9fb012;
-  box-shadow: 0 0 1cqw #e6ff3a;
+  background: #3b4300;
+  box-shadow: 0 0 0 0.3cqw rgba(20, 24, 0, 0.55), 0 0 0.8cqw rgba(230, 255, 58, 0.55);
 }
 
 .mh-card-sheet .mh-cs-theme-card .mh-cs-lower .mh-cs-track-label {
@@ -921,6 +925,7 @@
 
 .mh-card-sheet .mh-cs-type-loadout .mh-cs-band-top .mh-cs-type-icon {
   order: -1;
+  translate: none;
   width: 4.6cqw;
   height: 4.6cqw;
   background-image: url("../../ui/icons/loadout_icn.svg");
@@ -1032,8 +1037,15 @@
   text-shadow: 0 0.1cqw 0.2cqw rgba(0, 0, 0, 0.6);
 }
 
+/* Left at home: the row (art and name) at 0.92, no burn mark (user,
+   2026-11-21). */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-loadout-tag.left-home::before,
 .mh-card-sheet .mh-cs-type-loadout .mh-cs-loadout-tag.left-home .mh-cs-tag-name {
-  opacity: 0.85;
+  opacity: 0.92;
+}
+
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-loadout-tag.left-home .mh-cs-burn {
+  visibility: hidden;
 }
 
 .mh-card-sheet .mh-cs-type-loadout .mh-cs-tag .mh-cs-tag-mark {
@@ -1534,6 +1546,13 @@
   flex: 0 1 auto;
   min-height: 0;
   max-height: none;
+  /* The theme notes' Exo 2, at their size, packs more text (user,
+     2026-11-21). */
+  font-family: "MH OS Exo", "Exo 2", sans-serif;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
 .mh-card-sheet:not(.mh-cs-deck-window) textarea.mh-cs-portrait-bio-edit {
@@ -1843,7 +1862,8 @@
   padding: 1.4cqw 0 0.8cqw;
   color: var(--mh-cs-ink);
   font-family: var(--mh-cs-label-font);
-  font-size: max(9px, 4.4cqw);
+  /* A bit larger (user, 2026-11-21). */
+  font-size: max(10px, 5.2cqw);
   font-weight: 700;
   letter-spacing: 0.04em;
   opacity: 1;
@@ -1892,6 +1912,15 @@
   letter-spacing: 0.02em;
   text-align: left;
   color: var(--mh-cs-ink);
+}
+
+/* The relationship tag in white while the character card is in front (user,
+   2026-11-21: the dark ink is fine behind), a dark halo keeping it readable
+   on the pale panel. */
+.mh-card-sheet:not([data-front="2"]) .mh-cs-layer1 .mh-cs-character-card .mh-cs-rel-row > .mh-cs-tag-name,
+.mh-card-sheet[data-front="2"] .mh-cs-layer2 .mh-cs-character-card .mh-cs-rel-row > .mh-cs-tag-name {
+  color: #fff;
+  text-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.85), 0 0.2cqw 0.8cqw rgba(0, 0, 0, 0.6);
 }
 
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-row .mh-cs-tag-mark {
@@ -3085,3 +3114,56 @@
 .mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(7) { z-index: -4; }
 .mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:nth-of-type(n+8) { z-index: -5; }
 .mh-card-sheet .mh-cs-layer .mh-cs-cards > .mh-cs-card:is(:hover, :focus-within) { z-index: 3; }
+
+/* ── Review, step 5 round (user, 2026-11-21) ──────────────────────────────────
+   The tags legend at the top of each theme, for the players: TAGS over the
+   type's divider, the power row's colour and the weakness row's at its
+   right (no counts). */
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tags-legend {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  margin: 0.6cqw 0 1.6cqw;
+  padding-bottom: 0.8cqw;
+  font-family: var(--mh-cs-label-font);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tags-legend::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 2.8cqw;
+  /* Not mirrored: its thick end under TAGS, at the left (user, 2026-11-21). */
+  background: var(--os-divider) center / 100% 100% no-repeat;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tags-legend-title {
+  margin-right: auto;
+  font-size: 5.4cqw;
+  letter-spacing: 0.08em;
+  color: var(--os-accent-light);
+  text-shadow: 0 0 1cqw color-mix(in srgb, var(--os-glow) 35%, transparent);
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tags-legend-chip {
+  padding: 0.9cqw 1.6cqw 0.6cqw;
+  font-size: 5cqw;
+  letter-spacing: 0.06em;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tags-legend-power {
+  background: var(--os-accent);
+  color: #fff;
+}
+
+.mh-card-sheet .mh-cs-theme-card .mh-cs-tags-legend-weakness {
+  border: 0.4cqw solid #cbdb2a;
+  background: #5b5e17;
+  color: #eef5a8;
+}

@@ -154,6 +154,14 @@
               section headings); the tracks, the quest and the theme's notes
               on the colour half. --}}
         <div class="mh-cs-paper">
+          {{!-- A legend for the players (Otherscape shows it, user
+                2026-11-21): TAGS over the divider, the power and weakness
+                row colours at its right. --}}
+          <div class="mh-cs-tags-legend" aria-hidden="true">
+            <span class="mh-cs-tags-legend-title">{{localize "MistHUD.cardSheet.tagsLegend"}}</span>
+            <span class="mh-cs-tags-legend-chip mh-cs-tags-legend-power">{{localize "MistHUD.cardSheet.tagsLegendPower"}}</span>
+            <span class="mh-cs-tags-legend-chip mh-cs-tags-legend-weakness">{{localize "MistHUD.cardSheet.tagsLegendWeakness"}}</span>
+          </div>
           {{#if card.titleTag}}
           {{> mh-cs-title-tag tag=card.titleTag}}
           {{else}}

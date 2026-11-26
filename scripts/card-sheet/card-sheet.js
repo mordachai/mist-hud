@@ -48,7 +48,7 @@ import {
   openDeckWindow, deckWindowFor, refreshAllDeckWindows,
 } from "./tags-deck.js";
 import { SheetSettingsForm } from "../settings-forms.js";
-import { getActiveSystem } from "../constants.js";
+import { getActiveSystem, MODULE_ID, SETTINGS } from "../constants.js";
 
 /**
  * Extra window height per game, over the reference size. Legend (user,
@@ -68,6 +68,14 @@ const EXTRA_WINDOW_HEIGHT = { legend: 26, otherscape: 208 };
  * 1208 × 661 instead of 1098 × 637, measured).
  */
 const EXTRA_WINDOW_WIDTH = { otherscape: 110 };
+
+/** The ⋮ menu's "Larger sheet" (user, 2026-11-21): the window's scale. */
+const LARGE_SCALE = 1.15;
+
+function largeSheet() {
+  try { return game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_LARGE) === true; }
+  catch { return false; }
+}
 
 /**
  * The header bar at the top, in the room over the cards (Legend: the
@@ -154,6 +162,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       selectMoveGroup: MistCardSheet.#onSelectMoveGroup,
       openSystemSheet: MistCardSheet.#onOpenSystemSheet,
       openSheetSettings: () => SheetSettingsForm.open(),
+      toggleLargeSheet: () => game.settings.set(MODULE_ID, SETTINGS.CARD_SHEET_LARGE, !largeSheet()),
       openNotes:       MistCardSheet.#onOpenNotes,
       openHud:         MistCardSheet.#onOpenHud,
       flipCard:        MistCardSheet.#onFlipCard,
@@ -288,7 +297,14 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (extraH && options.position?.height === MistCardSheet.DEFAULT_OPTIONS.position.height) {
       options.position.height += extraH;
     }
+    options.position.scale = largeSheet() ? LARGE_SCALE : 1;
     return options;
+  }
+
+  /** "Larger sheet" on or off: the window scales from its top left corner. */
+  applySheetScale() {
+    if (!this.rendered) return;
+    this.setPosition({ scale: largeSheet() ? LARGE_SCALE : 1 });
   }
 
   async _prepareContext(options) {
@@ -720,6 +736,13 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         action: "openSystemSheet",
       });
     }
+    // The whole sheet a bit bigger, for readability (user, 2026-11-21).
+    const large = largeSheet();
+    controls.push({
+      icon:   large ? "fa-solid fa-magnifying-glass-minus" : "fa-solid fa-magnifying-glass-plus",
+      label:  large ? "MistHUD.cardSheet.normalSheet" : "MistHUD.cardSheet.largeSheet",
+      action: "toggleLargeSheet",
+    });
     return controls;
   }
 
@@ -771,8 +794,8 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * The header bar's Portrait button: Hide → Portrait → Hero Shot → Hide.
-   * The window grows or shrinks at its left by the portrait column's width
-   * (at the current card size), so the cards stay where they are.
+   * The window keeps its size (user, 2026-11-21: it grew by the portrait
+   * column's width); the cards make room for the column.
    * Edit mode (owner): it picks the portrait image (actor.img) instead, as
    * the system sheet's profile image does.
    */
@@ -780,13 +803,8 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (this.editMode && this.actor.isOwner) return this.#pickPortrait();
     const from = this.portraitMode;
     const to = nextPortraitMode(from);
-    const cardW = this.element.querySelector(".mh-cs-layer .mh-cs-card")?.offsetWidth || REF_CARD_W;
-    const delta = Math.round((PORTRAIT_COLUMN[to].k - PORTRAIT_COLUMN[from].k) * cardW
-      + PORTRAIT_COLUMN[to].gap - PORTRAIT_COLUMN[from].gap);
     await writeUiState(this.actor, { portrait: to });
     this.element.dataset.portrait = to;
-    const { left, width } = this.position;
-    this.setPosition({ width: width + delta, left: Math.max(0, left - delta) });
     await this.render({ parts: ["moves", "portrait"] });
   }
 

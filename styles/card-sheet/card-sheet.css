@@ -3469,3 +3469,9 @@
   flex: 1 0 auto;
   min-height: 6.4em;
 }
+
+/* The tags legend over a Mist Engine theme's tags: only Otherscape shows it
+   (card-sheet-os.css, user 2026-11-21). */
+.mh-card-sheet .mh-cs-tags-legend {
+  display: none;
+}
