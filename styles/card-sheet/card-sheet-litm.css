@@ -137,6 +137,13 @@
   --mh-cs-backpack-k: calc(1.02 * var(--mh-cs-wide-f));
 }
 
+/* With the header bar at the top, the room is ~22 px taller for the page
+   tabs (user, 2026-11-26); the window opens that much taller
+   (TOP_BAR_SAVED, card-sheet.js) and the cards keep their size. */
+.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]) {
+  --mh-cs-top-k: calc(0.62 * var(--mh-cs-wide-f));
+}
+
 .mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="portrait"] {
   --mh-cs-portrait-k: calc(256 / 204 * var(--mh-cs-wide-f));
 }
@@ -1459,30 +1466,36 @@
    backpack, as tall as that room. The cards keep their size (the window
    opens 58 px shorter, card-sheet.js) and start 6 px down, as with the bar
    at the bottom. Moves and the feather (Notes) are in the move bar, laid
-   over the parchment; the header controls are a 3 × 2 grid at its right,
-   in leather brown. Minimised, the window is the plain band again. */
+   over the parchment. As in Otherscape (user, 2026-11-26): a top line
+   with the page tabs (Rolls, Sacrifice) at the left and the header
+   controls in one row at the right, in leather brown, over a faint rule;
+   below it the portrait, the totals, the moves as words and the feather.
+   Minimised, the window is the plain band again. */
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) :is(.mh-cs-layer, .mh-cs-deck, .mh-cs-deck-overlay, .mh-cs-move-bar, .mh-cs-portrait-part, .mh-cs-backpack-part),
 .application.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window):not(.minimized) > .window-header {
   --mh-cs-band-space: 6px;
   --mh-cs-hdr-h: calc(var(--mh-cs-top-k, 0) * var(--mh-cs-card-w) + 1px);
   /* To the backpack's left edge (it is 50 px wider than its art, centred), less a gap. */
   --mh-cs-hdr-w: calc(var(--mh-cs-backpack-x) * (var(--mh-cs-card-w) + var(--mh-cs-gap)) - 25px - 12px);
+  /* The tab line's height, the rule under it. */
+  --litm-hdr-line: 34px;
   --mh-cs-leather: #5c3a1e;
   --mh-cs-leather-ink: #3d2512;
+  --litm-hdr-rule: rgba(92, 58, 30, 0.35);
 }
 
 .application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
   width: var(--mh-cs-hdr-w);
   height: var(--mh-cs-hdr-h);
-  padding: 0 10px;
-  display: grid;
-  grid-template-columns: repeat(3, 24px);
-  grid-auto-rows: 24px;
-  justify-content: end;
-  align-content: center;
-  gap: 2px 4px;
+  padding: 8px 16px 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 2px;
   border-radius: 0;
-  background: url("../../ui/card-sheet/litm/header_bg.webp") center / 100% 100% no-repeat;
+  background:
+    linear-gradient(var(--litm-hdr-rule), var(--litm-hdr-rule)) 16px var(--litm-hdr-line) / calc(100% - 32px) 1px no-repeat,
+    url("../../ui/card-sheet/litm/header_bg.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 0.25rem 0.35rem rgba(0, 0, 0, 0.5));
   color: var(--mh-cs-leather);
 }
@@ -1513,126 +1526,298 @@
   box-shadow: inset 0 0 0 2px rgba(176, 80, 26, 0.55);
 }
 
-/* The move bar over the parchment: the moves in two rows (column by
-   column, so a set splits evenly), the feather at the right, clear of the
-   controls' grid. */
+/* The move bar over the parchment: the tab line, then the portrait, the
+   totals, the moves and the feather. */
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar {
   width: var(--mh-cs-hdr-w);
   height: var(--mh-cs-hdr-h);
-  padding: 4px 92px 4px 12px;
-  gap: 4px;
-}
-
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar:not(.mh-cs-move-bar-text) .mh-cs-move-group:not(.hidden) {
-  flex: 0 0 auto;
+  padding: 0 16px 8px;
   display: grid;
-  grid-template-rows: repeat(2, 36px);
-  grid-auto-flow: column;
-  grid-auto-columns: 36px;
-  align-content: center;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: var(--litm-hdr-line) minmax(0, 1fr);
+  grid-template-areas:
+    "portrait tabs tabs tabs"
+    "totals totals moves notes";
+  align-items: center;
+  column-gap: 10px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle { grid-area: portrait; }
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-totals { grid-area: totals; }
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn { grid-area: notes; }
+
+/* ── The page tabs and the moves as words (user, 2026-11-26) ─────────────────
+   In Fell capitals, spaced, like the theme cards' "QUEST" label; leather
+   ink on the parchment, no buttons drawn: the active tab underlined in
+   leather, a word hovered gets a brown wash. The Sacrifices in a deep red.
+   Shared by both bar positions; the colours for the dark bottom strip are
+   further down. */
+.mh-card-sheet .mh-cs-move-tabs {
+  display: flex;
+  align-items: stretch;
   gap: 4px;
+  pointer-events: none;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar:not(.mh-cs-move-bar-text) .mh-cs-move {
-  width: 36px;
-  height: 36px;
+.mh-card-sheet .mh-cs-move-tab {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 8px 3px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-cs-leather, #5c3a1e);
+  font-family: var(--mh-cs-label-font);
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-shadow: none;
+  text-transform: uppercase;
+  opacity: 0.6;
+  outline: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
 }
 
-/* Buttons without art (circles and text): Texturina, leather on parchment. */
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move:not(.mh-cs-move-img) {
-  border-color: var(--mh-cs-leather);
-  background: rgba(92, 58, 30, 0.08);
-  color: var(--mh-cs-leather-ink);
-  font-family: var(--mh-cs-quest-font);
-  font-weight: 700;
+.mh-card-sheet .mh-cs-move-tab:is(:hover, :focus-visible) {
+  background: none;
+  box-shadow: none;
+  opacity: 0.9;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move:not(.mh-cs-move-img):is(:hover, :focus-visible) {
-  background: rgba(92, 58, 30, 0.2);
+.mh-card-sheet .mh-cs-move-tab.active {
+  border-bottom-color: var(--mh-cs-leather, #5c3a1e);
+  color: var(--mh-cs-leather-ink, #3d2512);
+  opacity: 1;
 }
 
-/* Text move buttons: Legend's names are long (Sacrifice (Scarring)), so
-   three rows in the parchment's height, in normal case, and plain text on
-   the parchment, no capsule (user, 2026-11-20): hovered, a brown wash
-   under it and the ink darker. */
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar-text .mh-cs-move-group:not(.hidden) {
-  grid-template-rows: repeat(3, 22px);
-  gap: 3px 4px;
+.mh-card-sheet .mh-cs-move-tab:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -2px;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move.mh-cs-move-text {
-  padding: 0 6px;
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 7px;
   border: none;
   border-radius: 3px;
   background: none;
-  font-size: 14px;
-  letter-spacing: 0;
-  text-align: left;
-  text-transform: none;
+  box-shadow: none;
+  color: var(--mh-cs-leather-ink, #3d2512);
+  font-family: var(--mh-cs-label-font);
+  font-size: 17px;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  outline: none;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-/* A line tall enough for Texturina's descenders (the name is clipped to its box). */
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move.mh-cs-move-text span {
-  line-height: 20px;
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip.mh-cs-move-shb {
+  color: #7a2414;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move.mh-cs-move-text:is(:hover, :focus-visible) {
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip:is(:hover, :focus-visible) {
   background: rgba(92, 58, 30, 0.16);
+  box-shadow: none;
   color: #1f1209;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move.mh-cs-move-img:is(:hover, :focus-visible) {
-  box-shadow: 0 0 4px var(--mh-cs-leather);
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip.mh-cs-move-shb:is(:hover, :focus-visible) {
+  background: rgba(122, 36, 20, 0.14);
+  color: #5a160a;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-toggle {
-  background: rgba(92, 58, 30, 0.15);
-  color: var(--mh-cs-leather);
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip:focus-visible {
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-toggle:hover {
-  background: rgba(92, 58, 30, 0.3);
+/* A small leather diamond between two words. */
+.mh-card-sheet .mh-cs-move-group:has(.mh-cs-move-chip) {
+  align-items: center;
+  gap: 0;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle {
-  margin-right: 2px;
-  border-color: var(--mh-cs-leather);
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip + .mh-cs-move-chip::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--mh-cs-leather, #5c3a1e);
+  opacity: 0.55;
+  rotate: 45deg;
+  translate: 0 -50%;
 }
 
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
-  box-shadow: 0 0 6px rgba(92, 58, 30, 0.7);
+.mh-card-sheet .mh-cs-move.mh-cs-move-chip {
+  position: relative;
 }
 
-/* The roll totals in ink, small, one under the other (Themes over Cards,
-   user, 2026-11-20), so the moves have the room. The ids in :not() beat
-   the 14 px floor for the totals' labels further up. */
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-totals {
+/* Top bar: the tabs on the top line, the words centred in what is left. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tabs {
+  grid-area: tabs;
+  align-self: end;
+  justify-self: start;
+  margin-bottom: -1px;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-group:not(.hidden) {
+  grid-area: moves;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  min-width: 0;
+}
+
+/* The bar at the bottom (the shared dark strip): the tabs stacked at the
+   left of the words, in parchment ink. */
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tabs {
   flex-direction: column;
+  gap: 0;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab {
+  padding: 1px 8px;
+  border-bottom: none;
+  border-left: 2px solid transparent;
+  color: #fffaf0;
+  font-size: 12px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move-tab.active {
+  border-left-color: #fffaf0;
+  color: #fffaf0;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip {
+  color: #fffaf0;
+  font-size: 16px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip.mh-cs-move-shb {
+  color: #f0b49a;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip:is(:hover, :focus-visible) {
+  background: rgba(255, 250, 240, 0.14);
+  color: #fff;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-move.mh-cs-move-chip + .mh-cs-move-chip::before {
+  background: #fffaf0;
+}
+
+/* The Portrait button (user, 2026-11-26): the square-user icon, like the
+   header controls, the same size and look in every mode (Hide, Portrait,
+   Hero Shot); the tooltip says which. Edit mode keeps the pencil badge. */
+.mh-card-sheet .mh-cs-portrait-toggle,
+.mh-card-sheet .mh-cs-portrait-toggle:is([data-mode="hero"], [data-mode="hide"], [data-pick]) {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-cs-leather, #5c3a1e);
+  opacity: 0.85;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.mh-card-sheet .mh-cs-portrait-toggle img {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-portrait-toggle .mh-cs-portrait-icon {
+  display: block;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.mh-card-sheet .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
+  box-shadow: none;
+  color: var(--mh-cs-leather-ink, #3d2512);
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-portrait-toggle[data-pick]::after {
+  right: -4px;
+  bottom: -3px;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-portrait-toggle {
+  color: #fffaf0;
+}
+
+.mh-card-sheet[data-bar="bottom"] .mh-cs-portrait-toggle:is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+/* Top bar: first on the tab line, before the tabs. */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-portrait-toggle {
+  align-self: end;
+  margin-bottom: 4px;
+}
+
+/* The roll totals (user, 2026-11-26): side by side, each its number with
+   its label (Themes, Cards, Total) under it, in ink. The ids in :not()
+   beat the 14 px floor for the totals' labels further up. */
+.mh-card-sheet .mh-cs-totals {
+  flex-direction: row;
   align-items: stretch;
-  gap: 2px;
+  gap: 4px;
   margin-right: 0;
 }
 
+.mh-card-sheet .mh-cs-total {
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+  min-width: 40px;
+  padding: 3px 5px 4px;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.application.mh-card-sheet:not(#mh-cs-min) .mh-cs-total-label {
+  font-family: var(--mh-cs-label-font);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.mh-card-sheet .mh-cs-total-value {
+  font-family: var(--mh-cs-quest-font);
+  font-size: 20px;
+}
+
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total {
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px;
-  padding: 1px 4px;
-  border-radius: 6px;
-  line-height: 1.1;
   background: rgba(92, 58, 30, 0.12);
   color: var(--mh-cs-leather-ink);
-  font-family: var(--mh-cs-quest-font);
-}
-
-.application.mh-card-sheet:not(#mh-cs-min):not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-label {
-  font-size: 10px;
-  letter-spacing: 0;
-}
-
-.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-value {
-  font-size: 13px;
 }
 
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-positive .mh-cs-total-value { color: #2f6b2a; }

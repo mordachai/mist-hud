@@ -82,9 +82,11 @@ function largeSheet() {
  * parchment beside the backpack, user 2026-11-20; Otherscape: the dark
  * panel beside the loadout, phase 7.2): the band's row and gap (56 + 8)
  * less the 6 px the stage starts down are not needed; the window opens
- * that much shorter and the cards keep their size.
+ * that much shorter and the cards keep their size. Legend (user,
+ * 2026-11-26): the parchment is ~22 px taller for the page tabs
+ * (--mh-cs-top-k 0.62 instead of 0.5), so 22 px less is saved.
  */
-const TOP_BAR_SAVED = { legend: 58, otherscape: 58 };
+const TOP_BAR_SAVED = { legend: 36, otherscape: 58 };
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;

@@ -1,8 +1,10 @@
 <nav class="mh-cs-move-bar{{#if moveBar.text}} mh-cs-move-bar-text{{/if}}">
   {{!-- Portrait: cycles Hide / Portrait / Hero Shot (fixes phase 4); a
         miniature of the actor's portrait, shaped like the current mode.
-        Edit mode: picks the portrait image (data-pick). --}}
-  <button type="button" class="mh-cs-portrait-toggle" data-action="cyclePortrait" data-mode="{{portrait.mode}}"{{#if portrait.pick}} data-pick{{/if}} data-tooltip="{{portrait.tooltip}}" aria-label="{{portrait.tooltip}}"><img src="{{portrait.img}}" alt=""></button>
+        Edit mode: picks the portrait image (data-pick). Legend shows the
+        icon instead of the miniature, the same in every mode (user,
+        2026-11-26); hidden elsewhere. --}}
+  <button type="button" class="mh-cs-portrait-toggle" data-action="cyclePortrait" data-mode="{{portrait.mode}}"{{#if portrait.pick}} data-pick{{/if}} data-tooltip="{{portrait.tooltip}}" aria-label="{{portrait.tooltip}}"><img src="{{portrait.img}}" alt=""><i class="mh-cs-portrait-icon fa-solid fa-square-user" aria-hidden="true"></i></button>
   {{!-- What the selection adds to the next roll (setting: deck cards, tags + cards, or all). --}}
   <div class="mh-cs-totals" aria-live="polite">
     {{#each moveBar.totals}}
@@ -10,7 +12,7 @@
     {{/each}}
   </div>
   {{#if moveBar.tabs}}
-  {{!-- Otherscape (phase 7.2): the pages as tabs, Core and Special. --}}
+  {{!-- The pages as tabs: Otherscape (phase 7.2) Core and Special, Legend Rolls and Sacrifice. --}}
   <nav class="mh-cs-move-tabs" role="tablist">
     {{#each moveBar.groups}}
     <button type="button" class="mh-cs-move-tab{{#if shown}} active{{/if}}" role="tab" aria-selected="{{#if shown}}true{{else}}false{{/if}}" data-action="selectMoveGroup" data-index="{{index}}">{{label}}</button>
@@ -21,7 +23,7 @@
   <div class="mh-cs-move-group mh-cs-move-group-{{key}}{{#unless shown}} hidden{{/unless}}" data-label="{{label}}">
     {{#each moves}}
     {{#if @root.moveBar.chips}}
-    {{!-- Otherscape (phase 7.2): a chip with the move's name, its "(…)" part under it. --}}
+    {{!-- Otherscape (phase 7.2): a chip with the move's name, its "(…)" part under it; Legend: a word (move-bar.js). --}}
     <button type="button" class="mh-cs-move mh-cs-move-chip mh-cs-move-{{kind}}" data-action="rollMove" data-move-id="{{id}}" data-tooltip="{{name}}" aria-label="{{name}}"><span class="mh-cs-chip-name">{{label}}</span>{{#if sub}}<span class="mh-cs-chip-sub">{{sub}}</span>{{/if}}</button>
     {{else if @root.moveBar.text}}
     {{!-- Sheet Settings: text move buttons (fixes phase 5), two rows. --}}

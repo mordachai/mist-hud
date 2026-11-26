@@ -213,6 +213,11 @@
   pointer-events: none;
 }
 
+/* The icon is Legend's (card-sheet-litm.css); the other games show the miniature. */
+.mh-card-sheet .mh-cs-portrait-toggle .mh-cs-portrait-icon {
+  display: none;
+}
+
 .mh-card-sheet .mh-cs-portrait-toggle[data-mode="hero"] {
   width: 30px;
   height: 44px;

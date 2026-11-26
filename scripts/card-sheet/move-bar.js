@@ -22,22 +22,22 @@ const GROUPS = [
 ];
 
 /**
- * Legend has fewer moves (user, 2026-11-20, phase 6): every move in one
- * group, in the same order (core, special, Sacrifice), with no chevron.
+ * Two pages picked with tabs, the moves as chips with their names (no art).
+ * Otherscape (user, 2026-11-20, phase 7.2): Core and Special (Downtime,
+ * Credit Roll, the Blazes), in the look of the NPC sheets. Legend (user,
+ * 2026-11-26): Rolls (Quick, Detailed, Reaction) and Sacrifice (the three
+ * Sacrifices, and any other move), as words on the parchment.
  */
-const SINGLE_GROUP = new Set(["legend"]);
-const ALL_GROUP = { key: "all", from: GROUPS.flatMap(g => g.from), label: "MistHUD.hud.moves" };
-
-/**
- * Otherscape (user, 2026-11-20, phase 7.2): two pages, Core and Special
- * (Downtime, Credit Roll, the Blazes), picked with tabs, and the moves as
- * chips with their names (no art), in the look of the NPC sheets.
- */
-const TWO_PAGES = new Set(["otherscape"]);
-const PAGE_GROUPS = [
-  { key: "core",    from: ["core"],                     label: "CityOfMist.terms.coreMoves" },
-  { key: "special", from: ["session", "special", "shb"], label: "MistHUD.hud.specialMoves" },
-];
+const PAGE_GROUPS = {
+  otherscape: [
+    { key: "core",    from: ["core"],                     label: "CityOfMist.terms.coreMoves" },
+    { key: "special", from: ["session", "special", "shb"], label: "MistHUD.hud.specialMoves" },
+  ],
+  legend: [
+    { key: "core", from: ["core"],                     label: "MistHUD.hud.rolls" },
+    { key: "shb",  from: ["shb", "session", "special"], label: "MistHUD.hud.sacrifice" },
+  ],
+};
 
 /** A chip's label: the name, its "(…)" part on a second, smaller line ("1 - significant" → "significant"). */
 function _chipLabel(name) {
@@ -46,11 +46,30 @@ function _chipLabel(name) {
   return { label: m[1], sub: m[2].replace(/^\s*\d+\s*[-–—]\s*/, "") };
 }
 
-function _button(move, kind) {
+/**
+ * Legend's words: the tab already says "Sacrifice", so a Sacrifice is its
+ * "(…)" part (Painful); the outcomes drop "Outcome" (Quick, Detailed).
+ */
+function _legendLabel(name) {
+  const m = /\(([^)]*)\)\s*$/.exec(name);
+  return { label: m ? m[1] : name.replace(/\s+outcome$/i, ""), sub: "" };
+}
+
+/** Legend's moves in the book's order, not the system's alphabetical one (by name prefix; others after). */
+const LEGEND_ORDER = ["quick", "detailed", "reaction", "sacrificepainful", "sacrificescarring", "sacrificegrave"];
+
+function _legendRank(move) {
+  const name = move.name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const i = LEGEND_ORDER.findIndex(k => name.startsWith(k));
+  return i < 0 ? LEGEND_ORDER.length : i;
+}
+
+function _button(move, kind, sys) {
   const abbr = getMoveAbbreviation(move);
   // Text buttons are round: long abbreviations (MONOLOGUE) get smaller text.
   const size = abbr.length > 7 ? "xs" : abbr.length > 4 ? "s" : "";
-  return { id: move.id, name: move.name, abbr, size, kind, imgSrc: getMoveImageSrc(move), ..._chipLabel(move.name) };
+  const words = sys === "legend" ? _legendLabel(move.name) : _chipLabel(move.name);
+  return { id: move.id, name: move.name, abbr, size, kind, imgSrc: getMoveImageSrc(move), ...words };
 }
 
 /**
@@ -61,10 +80,11 @@ function _button(move, kind) {
 export async function prepareMoveBar(actor, groupIndex = 0) {
   const pages = organizeMoves(await getMoves(), m => actor.canUseMove?.(m) ?? true);
   const sys = getActiveSystem();
-  const tabs = TWO_PAGES.has(sys);
-  const groups = (SINGLE_GROUP.has(sys) ? [ALL_GROUP] : tabs ? PAGE_GROUPS : GROUPS)
+  const tabs = sys in PAGE_GROUPS;
+  const groups = (PAGE_GROUPS[sys] ?? GROUPS)
     .map(g => ({ ...g, moves: g.from.flatMap(k => (pages.find(p => p.key === k)?.moves ?? []).map(m => ({ m, k }))) }))
     .filter(g => g.moves.length);
+  if (sys === "legend") for (const g of groups) g.moves.sort((a, b) => _legendRank(a.m) - _legendRank(b.m));
   const n = groups.length;
   const current = n ? ((groupIndex % n) + n) % n : 0;
   const label = g => game.i18n.localize(g.label);
@@ -79,7 +99,7 @@ export async function prepareMoveBar(actor, groupIndex = 0) {
       index: i,
       label: label(g),
       shown: i === current,
-      moves: g.moves.map(({ m, k }) => _button(m, k)),
+      moves: g.moves.map(({ m, k }) => _button(m, k, sys)),
     })),
     current,
     // What the selection adds to a roll (the tags-deck's totals setting).
