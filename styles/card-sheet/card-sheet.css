@@ -2164,7 +2164,7 @@
 }
 
 .mh-card-sheet .mh-cs-deck-stack > .mh-cs-deck-card:is(:hover, :focus-within) .mh-cs-deck-face {
-  filter: var(--mh-cs-deck-filter, brightness(1)) brightness(1.06);
+  filter: var(--mh-cs-deck-outline,) var(--mh-cs-deck-filter, brightness(1)) brightness(1.06);
 }
 
 /* The toolbar on top of the stack (fixes phase 2; the stack hangs from it):
@@ -2331,8 +2331,9 @@
   background: #ddd6c8 center / 100% 100% no-repeat;
   box-shadow: 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.55);
   /* Per system: the card's shadow or glow as filters (--mh-cs-deck-filter),
-     kept when hovered (brightened). */
-  filter: var(--mh-cs-deck-filter, brightness(1));
+     kept when hovered (brightened); a selected card's outline goes first
+     (--mh-cs-deck-outline). */
+  filter: var(--mh-cs-deck-outline,) var(--mh-cs-deck-filter, brightness(1));
   color: var(--mh-cs-deck-ink);
 }
 
@@ -2832,12 +2833,23 @@
   translate: 0 -2.4cqw;
 }
 
+/* A 4 px outline that follows the art (user, 2026-11-26): four hard
+   drop-shadows ahead of the card's own shadow or glow (--mh-cs-deck-outline,
+   see .mh-cs-deck-face). The colours are each system's own positive /
+   negative (--mh-cs-deck-pos / --mh-cs-deck-neg, per-system CSS). */
 .mh-card-sheet .mh-cs-deck-card.mh-cs-selected-positive .mh-cs-deck-face {
-  box-shadow: 0 0 0 0.8cqw #3fae5a, 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.55);
+  --mh-cs-deck-ring: var(--mh-cs-deck-pos, #3fae5a);
 }
 
 .mh-card-sheet .mh-cs-deck-card.mh-cs-selected-negative .mh-cs-deck-face {
-  box-shadow: 0 0 0 0.8cqw #c8402f, 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.55);
+  --mh-cs-deck-ring: var(--mh-cs-deck-neg, #c8402f);
+}
+
+.mh-card-sheet .mh-cs-deck-card.mh-cs-selected .mh-cs-deck-face {
+  --mh-cs-deck-outline: drop-shadow(4px 0 0 var(--mh-cs-deck-ring))
+    drop-shadow(-4px 0 0 var(--mh-cs-deck-ring))
+    drop-shadow(0 4px 0 var(--mh-cs-deck-ring))
+    drop-shadow(0 -4px 0 var(--mh-cs-deck-ring));
 }
 
 

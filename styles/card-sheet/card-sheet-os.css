@@ -2343,6 +2343,9 @@
   --os-deck-ui: #d7e5f5;
   --os-deck-pos: #abff00;
   --os-deck-neg: #ff5a6e;
+  /* The selected card's 4 px outline: the same lime / red. */
+  --mh-cs-deck-pos: var(--os-deck-pos);
+  --mh-cs-deck-neg: var(--os-deck-neg);
 }
 
 .mh-card-sheet .mh-cs-deck-face {
@@ -2535,15 +2538,16 @@
 }
 
 /* Selected for a roll: a glow that follows the art (lime +, red -), as the
-   theme cards' tags; the roll totals use the same two colours. */
+   theme cards' tags; the roll totals use the same two colours. The shared
+   4 px outline (card-sheet.css) is drawn in them too, ahead of the glow. */
 .mh-card-sheet .mh-cs-deck-card.mh-cs-selected-positive .mh-cs-deck-face {
   box-shadow: none;
-  filter: drop-shadow(0 0 0.5cqw var(--os-deck-pos)) drop-shadow(0 0 1.8cqw rgba(171, 255, 0, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
+  --mh-cs-deck-filter: drop-shadow(0 0 0.5cqw var(--os-deck-pos)) drop-shadow(0 0 1.8cqw rgba(171, 255, 0, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
 }
 
 .mh-card-sheet .mh-cs-deck-card.mh-cs-selected-negative .mh-cs-deck-face {
   box-shadow: none;
-  filter: drop-shadow(0 0 0.5cqw var(--os-deck-neg)) drop-shadow(0 0 1.8cqw rgba(255, 90, 110, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
+  --mh-cs-deck-filter: drop-shadow(0 0 0.5cqw var(--os-deck-neg)) drop-shadow(0 0 1.8cqw rgba(255, 90, 110, 0.7)) drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.6));
 }
 
 /* The toggles (left) and the tools (right) on the raised lime strip, in the

@@ -914,6 +914,10 @@
   --mh-cs-deck-ink: #1d2414;
   --mh-cs-deck-fill: transparent;
   --mh-cs-deck-sel-ink: #f4efdc;
+  /* The selected leaf's 4 px outline: Legend's own positive / negative tag
+     borders (mh-legends-in-the-mist.css), green and dark red. */
+  --mh-cs-deck-pos: #03930c;
+  --mh-cs-deck-neg: #7a0000;
 }
 
 .mh-card-sheet .mh-cs-deck-face {

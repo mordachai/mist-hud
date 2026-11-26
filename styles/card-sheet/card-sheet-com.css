@@ -420,13 +420,20 @@
   --mh-cs-deck-num-font: "MH Card Serif", "PT Serif", Georgia, serif;
   /* A box is checked with a dark red marker; the printed numbers show through. */
   --mh-cs-deck-fill: rgba(128, 28, 16, 0.7);
+  /* The selected card's 4 px outline: City of Mist's own positive / negative
+     tag borders (mh-city-of-mist.css), pale yellow and salmon. */
+  --mh-cs-deck-pos: #faf2ae;
+  --mh-cs-deck-neg: #fb7b6d;
 }
 
 .mh-card-sheet .mh-cs-deck-face {
+  /* No paper colour behind the art (user, 2026-11-26): the card is the art
+     alone, so its shadows and outline follow the art's own edge. */
+  background-color: transparent;
   background-image: url("../../ui/card-sheet/com/trackingCard.webp");
   border-radius: 3.2cqw;
   /* The theme cards' two shadows: short and dark, smooth 10 px (user,
-     2026-11-26). A selected card keeps its outline ring. */
+     2026-11-26). A selected card gets the shared 4 px outline. */
   box-shadow: none;
   --mh-cs-deck-filter: drop-shadow(0 0.3cqw max(2px, 0.6cqw) rgba(0, 0, 0, 0.85))
     drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
