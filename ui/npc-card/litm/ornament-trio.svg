@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 14">
+  <!-- Legend NPC card: the divider under the name (the printed cards' three
+       lozenges between two fading rules), in the book's rust. -->
+  <defs>
+    <linearGradient id="l" x1="0" x2="1">
+      <stop offset="0" stop-color="#7d3b24" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7d3b24"/>
+    </linearGradient>
+    <linearGradient id="r" x1="1" x2="0">
+      <stop offset="0" stop-color="#7d3b24" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7d3b24"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="6.4" width="38" height="1.2" fill="url(#l)"/>
+  <rect x="82" y="6.4" width="38" height="1.2" fill="url(#r)"/>
+  <g fill="#7d3b24">
+    <path d="M43 7 47 3 51 7 47 11Z"/>
+    <path d="M55 7 60 2 65 7 60 12Z"/>
+    <path d="M69 7 73 3 77 7 73 11Z"/>
+  </g>
+</svg>

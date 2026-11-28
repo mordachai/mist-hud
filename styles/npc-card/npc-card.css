@@ -2471,3 +2471,503 @@
   border-color: var(--mh-npc-rule);
   background: rgba(255, 255, 255, 0.32);
 }
+
+/* ══ Legend in the Mist look (phase 5, 2026-11-28) ══════════════════════════
+   The printed Legend danger card (docs/NPC-LitM-back.png, the Corvine
+   Thaumaturge) on the parchment backgrounds: no band, the name in rust IM
+   Fell capitals over the three-lozenge divider, centred section headings
+   between ornament rules (ours: ui/npc-card/litm/*.svg), the limits as the
+   External Style draws them (heavy Labrada capitals over a flat rust band
+   running on under the HUD's red shield), Labrada for the text, the
+   External Style's marker highlighters for tags and statuses (gold / sage,
+   in Labrada bold italic), the HUD's scooped plates for the move and threat names, italic
+   threats and bold >> consequences. The fonts are the module's files (the
+   same ones card-sheet-litm.css loads). The Might lines are sized in
+   mh-legends-in-the-mist.css (unlayered: .mighty-* is set there). */
+@font-face {
+  font-family: "MH LitM Fell";
+  src: url("../../ui/fonts/IMFeENrm28P.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MH LitM Labrada";
+  src: url("../../ui/fonts/Labrada-Var.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.mh-npc-card[data-game="legend"] {
+  --mh-npc-ink: #2b2118;
+  --mh-npc-ink-soft: rgba(43, 33, 24, 0.72);
+  --mh-npc-accent: #7d3b24;
+  --mh-npc-rule: rgba(125, 59, 36, 0.45);
+  --mh-npc-chip-bg: rgba(125, 59, 36, 0.12);
+  --mh-npc-font: "MH LitM Labrada", "Labrada", serif;
+  --mh-npc-field-bg: rgba(255, 250, 235, 0.55);
+  --mh-npc-field-bg-focus: rgba(255, 252, 244, 0.92);
+  --mh-npc-litm-title: "MH LitM Fell", "IM Fell English", serif;
+  /* Tags and statuses: the printed card's italic serif (user, 2026-11-28:
+     no handwriting). */
+  --mh-npc-litm-tag: "MH LitM Labrada", "Labrada", serif;
+  /* The printed card's rust (the name, ornaments), the HUD's subtitle
+     brown (headings) and dark red (markers), the limit band. */
+  --mh-npc-litm-rust: #8a3a1f;
+  --mh-npc-litm-brown: #6b4128;
+  --mh-npc-litm-red: #752b2b;
+  --mh-npc-litm-band: #d4a08c;
+  /* The External Style's highlighters (--mhx-hl): gold story tags, sage
+     statuses, a marker stroke over the lower part of the line. */
+  --mh-npc-litm-gold: #ecd68f;
+  --mh-npc-litm-sage: #bccdb0;
+  --mh-npc-litm-hl-radius: 0.25em 0.55em 0.3em 0.6em / 0.55em 0.3em 0.6em 0.35em;
+  --mh-npc-ornament: url("../../ui/npc-card/litm/ornament-tip.svg");
+  --mh-npc-trio: url("../../ui/npc-card/litm/ornament-trio.svg");
+  --mh-npc-band-ink: var(--mh-npc-litm-rust);
+  /* The white Mythos / Logos icons in the rust. */
+  --mh-npc-icon-filter: brightness(0) saturate(100%) invert(24%) sepia(43%) saturate(1500%) hue-rotate(345deg) brightness(88%);
+}
+
+.mh-npc-card[data-game="legend"] .mh-cs-face {
+  font-family: var(--mh-npc-font);
+}
+
+/* ── Name band: no band; the round portrait in a rust ring, the name in
+   rust Fell capitals, the three-lozenge divider under it. ───────────── */
+.mh-npc-card[data-game="legend"] .mh-npc-band:not(.mh-npc-back-band) {
+  padding: 0.6cqw 1.2cqw 4.1cqw;
+  border-radius: 0;
+  background: var(--mh-npc-trio) center bottom 0.3cqw / 30cqw 3.5cqw no-repeat;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band:not(.mh-npc-back-band):hover {
+  filter: none;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band:not(.mh-npc-back-band, .mh-npc-band-edit):hover .mh-npc-name {
+  color: var(--mh-npc-litm-red);
+  -webkit-text-fill-color: var(--mh-npc-litm-red);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band:focus-visible {
+  outline-color: var(--mh-npc-accent);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band .mh-npc-avatar {
+  width: 11cqw;
+  height: 11cqw;
+  border: 0.6cqw solid var(--mh-npc-litm-rust);
+  box-shadow: 0 0 0 0.3cqw rgba(233, 220, 192, 0.9), 0 0.3cqw 1cqw rgba(43, 33, 24, 0.45);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-name {
+  font-family: var(--mh-npc-litm-title);
+  font-size: calc(6.8cqw * var(--mh-fit, 1));
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  /* Fell's glyph boxes overflow a tight line: room above and under, so
+     card-fit.js doesn't read it as overflow. */
+  padding-block: 0.12em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-shadow: 0 0.2cqw 0 rgba(255, 250, 235, 0.8);
+}
+
+/* Rank: the printed card's skulls, in the ink. Role: small Fell capitals. */
+.mh-npc-card[data-game="legend"] .mh-npc-rank-role {
+  color: var(--mh-npc-litm-brown);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-rank,
+.mh-npc-card[data-game="legend"] .mh-npc-rank-mark.active {
+  color: #3c2414;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-rank-mark {
+  color: rgba(60, 36, 20, 0.22);
+  /* A window theme rings the buttons in orange. */
+  outline: none;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-role {
+  font-family: var(--mh-npc-litm-title);
+  font-size: 3.5cqw;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band .mh-npc-influence {
+  color: var(--mh-npc-litm-brown);
+  font-size: 4.4cqw;
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band .mh-npc-influence.active {
+  color: var(--mh-npc-litm-red);
+}
+
+/* ── Section headings: centred Fell capitals between ornament rules ──── */
+.mh-npc-card[data-game="legend"] .mh-npc-heading {
+  justify-content: center;
+  gap: 1.5cqw;
+  margin: 0 0 1.5cqw;
+  color: var(--mh-npc-litm-brown);
+  -webkit-text-fill-color: var(--mh-npc-litm-brown);
+  font-family: var(--mh-npc-litm-title);
+  font-size: 3.9cqw;
+  font-weight: normal;
+  letter-spacing: 0.09em;
+  line-height: 1.1;
+  text-shadow: 0 0.2cqw 0 rgba(255, 250, 235, 0.7);
+}
+
+/* A long heading (Threats › / Consequences ») shortens the rules first
+   (down to the lozenge), and only then wraps, balanced. */
+.mh-npc-card[data-game="legend"] .mh-npc-heading > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-heading::before,
+.mh-npc-card[data-game="legend"] .mh-npc-heading::after {
+  content: "";
+  flex: 1 0 3.6cqw;
+  height: 2.6cqw;
+  background:
+    var(--mh-npc-ornament) right center / 6cqw 2.6cqw no-repeat,
+    linear-gradient(to right, rgba(125, 59, 36, 0), rgba(125, 59, 36, 0.85)) left center / calc(100% - 5.8cqw) 0.35cqw no-repeat;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-heading::after {
+  transform: scaleX(-1);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh, .mh-npc-chevron) {
+  color: var(--mh-npc-litm-brown);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-section {
+  margin-bottom: 2.4cqw;
+}
+
+/* ── Short description ─────────────────────────────────────────────────── */
+.mh-npc-card[data-game="legend"] .mh-npc-short {
+  font-size: 3.6cqw;
+  text-align: center;
+}
+
+/* ── Limits (play): heavy Labrada capitals over a flat rust band that runs
+   on under the HUD's red shield, as the External Style; centred. ─────── */
+.mh-npc-card[data-game="legend"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrums .mh-npc-chips {
+  justify-content: center;
+  gap: 1.8cqw 3.5cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum {
+  gap: 0;
+  padding: 0;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum-name {
+  margin-right: -2.6cqw;
+  padding: 0 3.2cqw 0 0.6cqw;
+  background: linear-gradient(var(--mh-npc-litm-band), var(--mh-npc-litm-band)) left 0 bottom 0.12em / 100% 60% no-repeat;
+  color: #151515;
+  -webkit-text-fill-color: #151515;
+  font-size: 4cqw;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-spectrum :is(.mh-npc-spectrum-tier, .mh-npc-tier-value) {
+  position: relative;
+  width: 6.2cqw;
+  font-size: 4.4cqw;
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
+  filter: drop-shadow(0.3cqw 0.3cqw 0.3cqw rgba(0, 0, 0, 0.35));
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-spectrum .mh-npc-template-mark {
+  color: var(--mh-npc-litm-brown);
+}
+
+/* Limit moves: the arrow, the name in the HUD's dark red capitals. */
+.mh-npc-card[data-game="legend"] .mh-npc-limit-moves {
+  margin-top: 1.8cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-limit-moves .mh-npc-move-name {
+  color: var(--mh-npc-litm-red);
+  -webkit-text-fill-color: currentColor;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Tags and statuses: the External Style's marker highlighters ─────── */
+.mh-npc-card[data-game="legend"] :is(.mh-npc-ts.npc-story-tag, .mh-npc-ts.npc-status, .npc-story-tag-moves, .npc-status-moves) {
+  --mh-npc-hl: var(--mh-npc-litm-gold);
+  margin: 0;
+  padding: 0 0.35em;
+  border: none;
+  border-radius: var(--mh-npc-litm-hl-radius);
+  box-shadow: none;
+  background:
+    linear-gradient(97deg,
+      color-mix(in srgb, var(--mh-npc-hl) 40%, transparent) 0,
+      var(--mh-npc-hl) 0.3em,
+      color-mix(in srgb, var(--mh-npc-hl) 86%, transparent) 55%,
+      var(--mh-npc-hl) calc(100% - 0.35em),
+      color-mix(in srgb, var(--mh-npc-hl) 35%, transparent) 100%)
+    left 0 bottom 0.06em / 100% 72% no-repeat;
+  color: #151515;
+  -webkit-text-fill-color: #151515;
+  font-family: var(--mh-npc-litm-tag);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-shadow: none;
+  text-transform: lowercase;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.mh-npc-card[data-game="legend"] :is(.mh-npc-ts.npc-status, .npc-status-moves) {
+  --mh-npc-hl: var(--mh-npc-litm-sage);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-ts:is(.npc-story-tag, .npc-status) {
+  font-size: 3.7cqw;
+  line-height: 1.35;
+}
+
+.mh-npc-card[data-game="legend"] :is(.npc-story-tag-moves, .npc-status-moves) {
+  font-size: 1em;
+  line-height: 1.2;
+}
+
+/* Picked: the HUD's green (+) / dark red (−) ring, round the stroke. */
+.mh-npc-card[data-game="legend"] .mh-npc-ts:is(.npc-story-tag, .npc-status).positive {
+  outline: 0.5cqw solid var(--positive-tag-borderColor, #03930c);
+  outline-offset: 0.1cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-ts:is(.npc-story-tag, .npc-status).negative {
+  outline: 0.5cqw solid var(--negative-tag-borderColor, #7a0000);
+  outline-offset: 0.1cqw;
+}
+
+/* Burned: no stroke (the dashed outline of the shared rule). */
+.mh-npc-card[data-game="legend"] .mh-npc-ts.burned {
+  background: none;
+  outline: 1px dashed currentColor;
+  outline-offset: -1px;
+}
+
+/* ── Moves ─────────────────────────────────────────────────────────────── */
+.mh-npc-card[data-game="legend"] :is(.mh-npc-move, .mh-npc-might > li, .mh-npc-threat) {
+  font-size: 3.7cqw;
+  line-height: 1.38;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-might > li {
+  text-align: center;
+}
+
+/* Special features and threats: the HUD's plate (litm-threat-name-bg.svg:
+   its colour, a round scoop on each of the four corners), in Labrada. At
+   the card's size the SVG's 6 px scoops shrink to ~3 px and read as plain
+   corners, so the plate is drawn here, one radial gradient per corner. */
+.mh-npc-card[data-game="legend"] :is(.mh-npc-threat-name, .mh-npc-move-section .mh-npc-move-name) {
+  --mh-npc-scoop: 0.5em;
+  --mh-npc-plate: #cfbfb4;
+  margin-left: -0.6cqw;
+  padding: 0.1em 0.85em 0;
+  border: none;
+  border-image: none;
+  background:
+    radial-gradient(circle at 0 0, transparent var(--mh-npc-scoop), var(--mh-npc-plate) calc(var(--mh-npc-scoop) + 0.5px)) left top / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--mh-npc-scoop), var(--mh-npc-plate) calc(var(--mh-npc-scoop) + 0.5px)) right top / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--mh-npc-scoop), var(--mh-npc-plate) calc(var(--mh-npc-scoop) + 0.5px)) left bottom / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--mh-npc-scoop), var(--mh-npc-plate) calc(var(--mh-npc-scoop) + 0.5px)) right bottom / 51% 51% no-repeat;
+  font-size: 3.4cqw;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-threat {
+  margin-bottom: 2.4cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-threat-name {
+  margin-bottom: 0.9cqw;
+}
+
+/* As printed: the threat in italics, its consequences in bold. */
+.mh-npc-card[data-game="legend"] .mh-npc-threat-text {
+  font-style: italic;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-threat-text:empty {
+  display: none;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-consequence {
+  margin-left: 2.4cqw;
+  padding-left: 5cqw;
+  text-indent: -5cqw;
+  font-weight: 600;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-marker {
+  min-width: 5cqw;
+  margin-right: 0;
+  color: var(--mh-npc-litm-red);
+  -webkit-text-fill-color: currentColor;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* A threat with no title hangs on the book's ›. */
+.mh-npc-card[data-game="legend"] .mh-npc-threat-text > .mh-npc-marker {
+  font-size: 1.3em;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* ── The back: the name in big rust Fell capitals over the divider, the
+   identity lines centred, the story in Labrada (justified), the biography
+   a centred italic quote. The art's mist is the portrait's mask. ─────── */
+.mh-npc-card[data-game="legend"] .mh-npc-back-band {
+  padding: 0.3cqw 1.2cqw 4.4cqw;
+  background: var(--mh-npc-trio) center bottom 0.3cqw / 30cqw 3.5cqw no-repeat;
+  color: var(--mh-npc-litm-rust);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-back-band:hover {
+  color: var(--mh-npc-litm-red);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-back-band .mh-npc-name {
+  font-size: calc(8.8cqw * var(--mh-fit, 1));
+  line-height: 0.98;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-identity {
+  align-items: center;
+  gap: 0.6cqw;
+  margin: 0.3cqw 0 2.4cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-identity-line {
+  justify-content: center;
+  gap: 1.5cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-identity dt {
+  color: var(--mh-npc-litm-brown);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-litm-title);
+  font-size: 3.5cqw;
+  font-weight: normal;
+  letter-spacing: 0.12em;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-identity dt img {
+  width: 3.8cqw;
+  height: 3.8cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-identity dd {
+  font-size: 3.9cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-story {
+  font-size: 3.7cqw;
+  line-height: 1.38;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-short-back {
+  text-align: center;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-biography {
+  margin: 2.4cqw 0 1.8cqw;
+  padding: 0 4.7cqw;
+  border: none;
+  text-align: center;
+}
+
+/* ── Edit mode: the name field in Fell; fields on the parchment; the back's
+   labels in the headings' brown capitals. ───────────────────────────── */
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-band :is(input[type="text"]) {
+  border-color: var(--mh-npc-rule);
+  background: var(--mh-npc-field-bg);
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+  text-shadow: none;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-band :is(input[type="text"]):focus {
+  border-color: var(--mh-npc-accent);
+  background: var(--mh-npc-field-bg-focus);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-band input::placeholder {
+  color: var(--mh-npc-ink-soft);
+  -webkit-text-fill-color: var(--mh-npc-ink-soft);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-band .mh-npc-name-input {
+  color: var(--mh-npc-litm-rust);
+  -webkit-text-fill-color: var(--mh-npc-litm-rust);
+  font-family: var(--mh-npc-litm-title);
+  font-size: 5.6cqw;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-role-input {
+  font-family: var(--mh-npc-litm-title);
+  letter-spacing: 0.08em;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-band-edit .mh-npc-avatar:is(:hover, :focus-visible) {
+  outline-color: var(--mh-npc-accent);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-spectrum {
+  border-color: var(--mh-npc-rule);
+  background: rgba(255, 250, 235, 0.4);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-editing .mh-npc-move-edit {
+  border-color: var(--mh-npc-rule);
+  background: rgba(255, 250, 235, 0.38);
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-field > span:first-child {
+  color: var(--mh-npc-litm-brown);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-litm-title);
+  font-size: 3.4cqw;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+
+/* Fell capitals are wide: a wider label column (Alias / Token Name on two
+   lines). */
+.mh-npc-card[data-game="legend"] .mh-npc-field {
+  grid-template-columns: 31cqw 1fr;
+}

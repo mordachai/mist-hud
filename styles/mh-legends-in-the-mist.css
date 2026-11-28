@@ -1913,3 +1913,24 @@
   -webkit-text-fill-color: #fff8e6;
   text-shadow: 0 1px 1px rgba(80, 10, 0, 0.6);
 }
+
+/* NPC card (Legend look, phase 5): the Might lines in the card's text size
+   and font, the icons sized with it. Here, not in npc-card.css: .mighty-*
+   is set above, unlayered. */
+.mh-npc-card .mighty-icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 0.3em 0 0.6em;
+  vertical-align: -0.2em;
+}
+
+.mh-npc-card .mighty-icon:first-child {
+  margin-left: 0;
+}
+
+.mh-npc-card .mighty-description {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  vertical-align: baseline;
+}

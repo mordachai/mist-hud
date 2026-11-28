@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 12">
+  <!-- Legend NPC card: the inner end of a section heading's rule (the left
+       side; npc-card.css mirrors it for the right). A dot and a lozenge in
+       the book's rust. -->
+  <path d="M0 6h11" stroke="#7d3b24" stroke-width="1.3" fill="none"/>
+  <circle cx="13.6" cy="6" r="1.5" fill="#7d3b24"/>
+  <path d="M17 6 22 1.2 27 6 22 10.8Z" fill="#7d3b24"/>
+  <path d="M19.6 6 22 3.6 24.4 6 22 8.4Z" fill="#e9dcc0" opacity="0.75"/>
+</svg>
