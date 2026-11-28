@@ -1075,3 +1075,717 @@
 .mh-npc-card[data-game="otherscape"] .mh-npc-threat-name {
   color: #0b1626;
 }
+
+
+/* ══ Edit mode (phase 3, unlocked): the editors on the card ═════════════════
+   The faces get .mh-npc-editing. Plain stand-ins like the rest until the
+   look phases; the ink comes from each game's vars. The window themes style
+   inputs for a dark window: the card sets its own (text-fill-color too). */
+
+.mh-npc-card {
+  --mh-npc-field-bg: rgba(255, 255, 255, 0.55);
+  --mh-npc-field-bg-focus: rgba(255, 255, 255, 0.9);
+  --mh-npc-danger: #a3271f;
+}
+
+.mh-npc-card[data-game="otherscape"] {
+  --mh-npc-field-bg: rgba(0, 0, 0, 0.3);
+  --mh-npc-field-bg-focus: rgba(0, 0, 0, 0.5);
+  --mh-npc-danger: #ff7a6e;
+}
+
+/* The front's whole body scrolls in edit mode (the editors are taller than
+   the play face); the moves list stops scrolling on its own. */
+.mh-npc-card .mh-npc-editing .mh-npc-front-body {
+  margin-right: 1.2cqw;
+  padding-right: calc(var(--mh-npc-front-side) - 1.2cqw);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-front-body > .mh-npc-scroll {
+  flex: 0 0 auto;
+  margin-right: 0;
+  padding-right: 0;
+  overflow: visible;
+}
+
+.mh-npc-card .mh-npc-measuring .mh-npc-editing .mh-npc-front-body {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+/* ── Fields ─────────────────────────────────────────────────────────────── */
+.mh-npc-card .mh-npc-editing :is(input[type="text"], textarea, select) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.4cqw 1.2cqw;
+  border: 1px solid var(--mh-npc-rule);
+  border-radius: 0.9cqw;
+  background: var(--mh-npc-field-bg);
+  box-shadow: none;
+  outline: none;
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+  font-family: inherit;
+  font-size: 3.5cqw;
+  line-height: 1.3;
+}
+
+.mh-npc-card .mh-npc-editing :is(input[type="text"], textarea, select):focus {
+  border-color: var(--mh-npc-accent);
+  background: var(--mh-npc-field-bg-focus);
+}
+
+.mh-npc-card .mh-npc-editing :is(input, textarea)::placeholder {
+  color: var(--mh-npc-ink-soft);
+  -webkit-text-fill-color: var(--mh-npc-ink-soft);
+  opacity: 0.8;
+}
+
+.mh-npc-card .mh-npc-editing select {
+  padding-right: 0.6cqw;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-editing select option {
+  background: #f4efe6;
+  color: #1d1b18;
+  -webkit-text-fill-color: #1d1b18;
+}
+
+/* Textareas grow with their text (npc-move-editor.js growTextarea is the
+   fallback where field-sizing isn't supported). */
+.mh-npc-card .mh-npc-editing textarea {
+  width: 100%;
+  field-sizing: content;
+  min-height: calc(1lh + 2px + 0.8cqw);
+  resize: none;
+  overflow: hidden;
+}
+
+/* Small icon buttons: toggles, trash, pen, "?". */
+.mh-npc-card .mh-npc-icon-btn,
+.mh-npc-card .mh-npc-heading-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 5.3cqw;
+  height: 5.3cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.9cqw;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-npc-ink-soft);
+  -webkit-text-fill-color: currentColor;
+  font-size: 3.1cqw;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-npc-card :is(.mh-npc-icon-btn, .mh-npc-heading-btn):is(:hover, :focus-visible) {
+  background: var(--mh-npc-chip-bg);
+  color: var(--mh-npc-accent);
+  outline: none;
+}
+
+.mh-npc-card .mh-npc-icon-btn.toggle:not(.on) {
+  opacity: 0.4;
+}
+
+.mh-npc-card .mh-npc-icon-btn.toggle.on {
+  color: var(--mh-npc-accent);
+}
+
+.mh-npc-card .mh-npc-icon-btn.danger:is(:hover, :focus-visible) {
+  color: var(--mh-npc-danger);
+}
+
+/* "Sure?": armed for three seconds. */
+.mh-npc-card .mh-npc-icon-btn.mh-npc-armed {
+  width: auto;
+  padding: 0 1.2cqw;
+  background: var(--mh-npc-danger);
+  color: white;
+  -webkit-text-fill-color: white;
+  opacity: 1;
+}
+
+.mh-npc-card .mh-npc-icon-btn.mh-npc-armed::after {
+  content: "?";
+  margin-left: 0.6cqw;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-heading-btn {
+  order: 2;
+  color: var(--mh-npc-accent);
+}
+
+/* ── Name band: name, rank and role ─────────────────────────────────────── */
+.mh-npc-card .mh-npc-title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.6cqw;
+  min-width: 0;
+}
+
+.mh-npc-card .mh-npc-title > .mh-npc-name {
+  flex: 0 1 auto;
+}
+
+.mh-npc-card .mh-npc-band-edit {
+  cursor: default;
+}
+
+.mh-npc-card .mh-npc-band-edit:hover {
+  filter: none;
+}
+
+.mh-npc-card .mh-npc-band-edit .mh-npc-avatar {
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-band-edit .mh-npc-avatar:is(:hover, :focus-visible) {
+  outline: 2px solid var(--mh-npc-band-ink);
+  outline-offset: 1px;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-band :is(input[type="text"]) {
+  width: 100%;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--mh-npc-band-ink);
+  -webkit-text-fill-color: var(--mh-npc-band-ink);
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-band :is(input[type="text"]):focus {
+  border-color: var(--mh-npc-band-ink);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-band input::placeholder {
+  color: rgba(245, 245, 245, 0.6);
+  -webkit-text-fill-color: rgba(245, 245, 245, 0.6);
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-name-input {
+  font-size: 4.7cqw;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-rank-role {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  min-width: 0;
+  color: var(--mh-npc-band-ink);
+  font-size: 3cqw;
+  line-height: 1.2;
+}
+
+.mh-npc-card .mh-npc-rank {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.3cqw;
+  color: #e9c46a;
+  -webkit-text-fill-color: currentColor;
+}
+
+.mh-npc-card .mh-npc-role {
+  overflow: hidden;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mh-npc-card .mh-npc-rank-mark {
+  width: 4.1cqw;
+  height: 4.1cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: rgba(245, 245, 245, 0.35);
+  -webkit-text-fill-color: currentColor;
+  font-size: 3cqw;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-rank-mark.active {
+  color: #e9c46a;
+}
+
+.mh-npc-card .mh-npc-rank-mark:is(:hover, :focus-visible) {
+  outline: none;
+  transform: scale(1.2);
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-role-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 3cqw;
+  text-transform: uppercase;
+}
+
+/* ── Short description ──────────────────────────────────────────────────── */
+.mh-npc-card .mh-npc-editing .mh-npc-short-input {
+  flex: 0 0 auto;
+  margin: 0 0 1.8cqw;
+  font-style: italic;
+}
+
+/* ── Spectrums / limits ─────────────────────────────────────────────────── */
+.mh-npc-card .mh-npc-spectrum-edit {
+  max-width: 100%;
+  padding: 0.6cqw;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-spectrum-input {
+  field-sizing: content;
+  min-width: 12ch;
+  max-width: 48cqw;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-spectrum-select {
+  width: auto;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-spectrum .mh-npc-icon-btn {
+  width: 4.7cqw;
+  height: 4.7cqw;
+}
+
+.mh-npc-card .mh-npc-limit-moves-edit {
+  margin-top: 1.2cqw;
+}
+
+/* ── Tags & Statuses: one row each ──────────────────────────────────────── */
+.mh-npc-card .mh-npc-ts-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-npc-card .mh-npc-ts-edit {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  margin: 0;
+}
+
+.mh-npc-card .mh-npc-ts-edit.missing {
+  opacity: 0.6;
+}
+
+.mh-npc-card .mh-npc-ts-kind {
+  flex: 0 0 3.5cqw;
+  color: var(--mh-npc-accent);
+  font-size: 2.9cqw;
+  text-align: center;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-ts-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mh-npc-card .mh-npc-ts-edit[data-kind="status"] .mh-npc-ts-input {
+  border-left: 0.9cqw solid var(--com-hl-status, rgba(90, 160, 90, 0.6));
+}
+
+.mh-npc-card .mh-npc-ts-edit[data-kind="tag"] .mh-npc-ts-input {
+  border-left: 0.9cqw solid var(--com-hl-tag, rgba(220, 190, 60, 0.7));
+}
+
+.mh-npc-card .mh-npc-ts-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mh-npc-card .mh-npc-ts-tools {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.2cqw;
+}
+
+.mh-npc-card .mh-npc-ts-tools > .mh-npc-ts-mark {
+  width: 5.3cqw;
+  text-align: center;
+}
+
+/* ── The move editor ────────────────────────────────────────────────────── */
+.mh-npc-card .mh-npc-move-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+}
+
+.mh-npc-card .mh-npc-move-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqw;
+  padding: 1.2cqw;
+  border: 1px solid var(--mh-npc-rule);
+  border-radius: 1.2cqw;
+  background: var(--mh-npc-chip-bg);
+  font-size: 3.6cqw;
+  line-height: 1.35;
+}
+
+.mh-npc-card .mh-npc-move-edit.inherited {
+  border-style: dashed;
+  background: none;
+}
+
+.mh-npc-card .mh-npc-move-edit.mh-npc-dragging {
+  opacity: 0.4;
+}
+
+.mh-npc-card .mh-npc-move-edit.mh-npc-drop-before {
+  box-shadow: 0 -0.9cqw 0 -0.3cqw var(--mh-npc-accent);
+}
+
+.mh-npc-card .mh-npc-move-edit.mh-npc-drop-after {
+  box-shadow: 0 0.9cqw 0 -0.3cqw var(--mh-npc-accent);
+}
+
+.mh-npc-card .mh-npc-move-edit.mh-npc-drop-into {
+  outline: 2px dashed var(--mh-npc-accent);
+}
+
+.mh-npc-card .mh-npc-move-edit-head,
+.mh-npc-card .mh-npc-move-edit-opts {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+}
+
+.mh-npc-card .mh-npc-drag {
+  flex: 0 0 auto;
+  padding: 0 0.6cqw;
+  color: var(--mh-npc-ink-soft);
+  cursor: grab;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-move-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-move-name-input.name-hidden {
+  font-weight: normal;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.mh-npc-card .mh-npc-editing .mh-npc-move-edit-opts select {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 3.1cqw;
+}
+
+.mh-npc-card .mh-npc-inherited-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-move-preview {
+  min-height: 4.7cqw;
+  padding: 0.6cqw 1.2cqw;
+  border: 1px dashed transparent;
+  border-radius: 0.9cqw;
+  cursor: text;
+}
+
+.mh-npc-card .mh-npc-move-preview:is(:hover, :focus-visible) {
+  border-color: var(--mh-npc-rule);
+  outline: none;
+}
+
+.mh-npc-card .mh-npc-move-preview.inherited {
+  cursor: default;
+}
+
+.mh-npc-card .mh-npc-move-preview p {
+  display: inline;
+  margin: 0;
+}
+
+.mh-npc-card .mh-npc-placeholder {
+  color: var(--mh-npc-ink-soft);
+  font-style: italic;
+}
+
+.mh-npc-card .mh-npc-move-text-edit > textarea,
+.mh-npc-card .mh-npc-move-text-edit.editing > .mh-npc-move-preview {
+  display: none;
+}
+
+.mh-npc-card .mh-npc-move-text-edit.editing > textarea {
+  display: block;
+}
+
+/* A threat's consequences, indented under it. */
+.mh-npc-card .mh-npc-consequence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqw;
+  margin-left: 3.5cqw;
+}
+
+.mh-npc-card .mh-npc-consequence-list:empty {
+  display: none;
+}
+
+.mh-npc-card .mh-npc-add-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  width: auto;
+  min-height: 0;
+  margin: 1.2cqw 0 0;
+  padding: 0.3cqw 1.8cqw;
+  border: 1px dashed var(--mh-npc-rule);
+  border-radius: 0.9cqw;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-npc-accent);
+  -webkit-text-fill-color: currentColor;
+  font-family: inherit;
+  font-size: 3.3cqw;
+  font-weight: bold;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-add-move:is(:hover, :focus-visible) {
+  border-style: solid;
+  background: var(--mh-npc-chip-bg);
+  outline: none;
+}
+
+.mh-npc-card .mh-npc-add-consequence {
+  align-self: flex-start;
+  margin: 0 0 0 3.5cqw;
+  font-size: 3cqw;
+}
+
+/* ── The back in edit mode ──────────────────────────────────────────────── */
+/* The portrait picks a new image (the art's window, under the controls). */
+.mh-npc-card .mh-cs-face > .mh-npc-portrait-pick {
+  position: absolute;
+  inset: 10cqw 0 auto;
+  z-index: 1;
+  height: calc(var(--mh-npc-back-name-top) - 16cqw);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-portrait-pick:is(:hover, :focus-visible) {
+  outline: 2px dashed rgba(255, 255, 255, 0.8);
+  outline-offset: -6px;
+}
+
+.mh-npc-card .mh-npc-back-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8cqw;
+}
+
+.mh-npc-card .mh-npc-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+}
+
+.mh-npc-card .mh-npc-field {
+  display: grid;
+  grid-template-columns: 24cqw 1fr;
+  align-items: center;
+  gap: 1.8cqw;
+  margin: 0;
+  font-size: 3.3cqw;
+}
+
+.mh-npc-card .mh-npc-field > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  color: var(--mh-npc-accent);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.mh-npc-card .mh-npc-field img {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  border: none;
+  filter: var(--mh-npc-icon-filter, brightness(0.3));
+}
+
+.mh-npc-card .mh-npc-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2cqw;
+}
+
+.mh-npc-card .mh-npc-field-check {
+  display: flex;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-field-check input {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  margin: 0;
+}
+
+.mh-npc-card .mh-npc-field-check > span:last-child {
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: currentColor;
+  font-weight: bold;
+  text-transform: none;
+}
+
+.mh-npc-card .mh-npc-templates {
+  display: block;
+}
+
+.mh-npc-card .mh-npc-templates > .mh-npc-heading {
+  margin-bottom: 0.6cqw;
+}
+
+.mh-npc-card .mh-npc-template-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-npc-card .mh-npc-template-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.mh-npc-card .mh-npc-template-list > li.missing .mh-npc-link-btn {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.mh-npc-card :is(.mh-npc-text-btn, .mh-npc-link-btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.3cqw 1.5cqw;
+  border: 1px solid var(--mh-npc-rule);
+  border-radius: 0.9cqw;
+  background: var(--mh-npc-field-bg);
+  box-shadow: none;
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: currentColor;
+  font-family: inherit;
+  font-size: 3.1cqw;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-link-btn {
+  border: none;
+  background: none;
+  font-weight: bold;
+  text-decoration: underline dotted;
+}
+
+.mh-npc-card :is(.mh-npc-text-btn, .mh-npc-link-btn):is(:hover, :focus-visible) {
+  color: var(--mh-npc-accent);
+  outline: none;
+}
+
+.mh-npc-card .mh-npc-hint {
+  margin: 0.6cqw 0 0;
+  color: var(--mh-npc-ink-soft);
+  font-size: 3cqw;
+  font-style: italic;
+}
+
+/* The core editor (toggled: an edit button, the text shows until then). */
+.mh-npc-card .mh-npc-editor {
+  display: block;
+  min-height: 9cqw;
+  padding: 0.6cqw 1.2cqw;
+  border: 1px solid var(--mh-npc-rule);
+  border-radius: 0.9cqw;
+  background: var(--mh-npc-field-bg);
+  color: var(--mh-npc-ink);
+}
+
+/* Its toolbar wraps inside the card's width. */
+.mh-npc-card .mh-npc-editor .editor-menu {
+  flex-wrap: wrap;
+  height: auto;
+}
+
+.mh-npc-card .mh-npc-editor :is(p, li, span, div, h1, h2, h3, h4) {
+  -webkit-text-fill-color: currentColor;
+}
+
+.mh-npc-card .mh-npc-editor.active,
+.mh-npc-card .mh-npc-editor[open] {
+  min-height: 40cqw;
+  background: var(--mh-npc-field-bg-focus);
+}
+
+/* ── The notation cheat sheet (its own small window) ────────────────────── */
+.mh-npc-help-dialog .mh-npc-help-table {
+  width: 100%;
+  margin: 0.5rem 0;
+  border-collapse: collapse;
+}
+
+.mh-npc-help-dialog .mh-npc-help-table tr {
+  background: none;
+}
+
+.mh-npc-help-dialog .mh-npc-help-table td {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.3);
+  vertical-align: top;
+}
+
+.mh-npc-help-dialog .mh-npc-help-table td:first-child {
+  white-space: nowrap;
+}
+
+.mh-npc-help-dialog .mh-npc-help-note {
+  font-size: 0.9em;
+  opacity: 0.8;
+}

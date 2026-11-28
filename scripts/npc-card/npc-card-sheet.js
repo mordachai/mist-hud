@@ -17,6 +17,12 @@
 // collective, system draggables drop on the card. The faces re-render with
 // the actor, its danger templates and the system's selection.
 //
+// Phase 3, edit mode (plan § 3, unlocked): everything is edited on the card
+// itself (npc-card-actions.js, npc-move-editor.js). In edit mode the chips,
+// the move names and the move text are editors, so the play clicks
+// (selection cycle, restore, posting a move, ||auto|| spans) are off: play is
+// the locked card. The pips (collective) and ↺ work in both.
+//
 // The system stays the source of truth: reads through its documents and
 // npc-moves.js, writes through document methods, everything else through
 // card-sheet/system-adapter.js.
@@ -30,6 +36,11 @@ import { toggleLock } from "../card-sheet/edit-actions.js";
 import { readUiState, writeUiState } from "../card-sheet/ui-state.js";
 import { watchFit } from "../card-sheet/card-fit.js";
 import { buildBackContext, buildFrontContext, npcPortrait } from "./npc-card-context.js";
+import { NPC_EDIT_ACTIONS, changeNpcField, dropTemplate, onNpcFieldKey } from "./npc-card-actions.js";
+import {
+  MOVE_EDIT_ACTIONS, MOVE_HELP_TEMPLATE, bindMoveDrag, changeMoveField, growTextarea, leaveNewItem,
+} from "./npc-move-editor.js";
+import { focusSelector, restoreFocus } from "../card-sheet/focus-keep.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -41,6 +52,8 @@ export const NPC_CARD_TEMPLATES = [
   `${TEMPLATE_DIR}/npc-front.hbs`,
   `${TEMPLATE_DIR}/npc-back.hbs`,
   `${TEMPLATE_DIR}/npc-theme.hbs`,
+  `${TEMPLATE_DIR}/npc-move-edit.hbs`,
+  MOVE_HELP_TEMPLATE,
 ];
 
 /** The card's key in the card sheet's UI state (cardSheetState, per actor uuid). */
@@ -61,9 +74,9 @@ const SCROLLERS = "[data-scroll-key]";
 const COLLECTIVE_MAX = 6;
 
 /** Actor fields shown on the back only: a change to them re-renders only the back (plan § 4). */
-const BACK_ONLY = ["system.description", "system.biography", "system.gmnotes", "system.mythos", "system.logos"];
-/** Actor fields shown on both faces. */
-const BOTH_FACES = ["name", "img", "system.short_description", "prototypeToken"];
+const BACK_ONLY = ["system.description", "system.biography", "system.gmnotes", "system.mythos", "system.logos", "system.is_template"];
+/** Actor fields shown on both faces (the lock: edit mode changes both). */
+const BOTH_FACES = ["name", "img", "system.short_description", "prototypeToken", "system.locked", "system.pronouns", "system.template_ids"];
 
 /** How deep danger templates are followed (the system's MAX_TEMPLATE_DEPTH). */
 const TEMPLATE_DEPTH = 3;
@@ -88,6 +101,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       resetCollective: MistNpcCardSheet.#onResetCollective,
       openSystemSheet: MistNpcCardSheet.#onOpenSystemSheet,
       toggleLock,
+      ...NPC_EDIT_ACTIONS,
+      ...MOVE_EDIT_ACTIONS,
     },
   };
 
@@ -109,6 +124,21 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Edit mode: the system's unlocked state, as on the character card sheet. */
   get editMode() {
     return !this.actor.system.locked;
+  }
+
+  /** Edit mode: a spectrum or move just made (its name field is focused once, plan § 3.2). */
+  newId = null;
+  /** Focus the new item's name on the next render. */
+  focusNew = false;
+  /** Edit mode: the blank tag / status row is open, and is focused on the next render. */
+  tsDraft = false;
+  focusDraft = false;
+
+  /** A spectrum or move was just made: re-render the front with its name field focused. */
+  markNew(id) {
+    this.newId = id;
+    this.focusNew = true;
+    this.render({ parts: ["front"] });
   }
 
   /** card-fit.js watcher for the names. */
@@ -158,9 +188,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _preparePartContext(partId, context, options) {
     context = await super._preparePartContext(partId, context, options);
     const actor = this.actor;
-    const who = { game: context.game, isGM: context.isGM };
+    const who = { game: context.game, isGM: context.isGM, edit: this.editMode };
     if (partId === "front") {
-      Object.assign(context, buildFrontContext(actor, who));
+      Object.assign(context, buildFrontContext(actor, { ...who, newId: this.newId, tsDraft: this.tsDraft }));
       context.themesOpen = readUiState(actor).open?.[THEMES_KEY] === true;
     } else if (partId === "back") {
       Object.assign(context, await buildBackContext(actor, who));
@@ -246,6 +276,29 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (!img.complete) img.addEventListener("load", () => this.#fitHeight(), { once: true });
     }
     this.#preparePlay();
+    this.#prepareEdit();
+  }
+
+  /**
+   * Edit mode: the textareas fit their text; a new spectrum or move gets its
+   * name field focused and selected, the blank tag row its field.
+   */
+  #prepareEdit() {
+    if (!this.editMode) return;
+    for (const area of this.element.querySelectorAll("textarea.mh-npc-autogrow")) growTextarea(area);
+    let focus = null;
+    if (this.focusNew && this.newId) {
+      focus = this.element.querySelector('[data-new="true"] :is(input[data-npc-field="moveName"], input[data-npc-field="spectrumName"])');
+      if (focus) this.focusNew = false;
+    } else if (this.focusDraft) {
+      focus = this.element.querySelector('input[data-npc-field="tsDraft"]');
+      if (focus) this.focusDraft = false;
+    }
+    if (focus) {
+      focus.scrollIntoView({ block: "nearest" });
+      focus.focus();
+      focus.select?.();
+    }
   }
 
   /**
@@ -257,7 +310,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const front = this.element.querySelector(".mh-cs-front");
     if (!front) return;
     bindNpcDragSources(front, () => this.actor, { exclude: ".missing" });
-    if (!this.actor.isOwner) return;
+    if (!this.actor.isOwner || this.editMode) return;
     const label = game.i18n.localize("MistHUD.npcCard.applyAutoStatus");
     for (const span of front.querySelectorAll(".npc-status-moves.auto-status")) {
       span.dataset.tooltip = label;
@@ -299,10 +352,28 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     state.mhScroll = [...priorElement.querySelectorAll(SCROLLERS)]
       .filter(el => el.scrollTop)
       .map(el => [el.dataset.scrollKey, el.scrollTop]);
+    // Edit mode: what is being typed in a field survives a re-render that
+    // something else caused (the selection hooks, another user's change),
+    // and a focused button without a name keeps the focus.
+    const active = document.activeElement;
+    if (!active || !priorElement.contains(active)) return;
+    if (active.name && active.matches("input[type='text'], textarea")) {
+      state.mhTyped = {
+        name: active.name,
+        value: active.value,
+        dirty: active.value !== active.defaultValue,
+        start: active.selectionStart,
+        end: active.selectionEnd,
+        editing: !!active.closest(".mh-npc-move-text-edit.editing"),
+      };
+    } else {
+      state.mhFocus = focusSelector(active);
+    }
   }
 
   _syncPartState(partId, newElement, priorElement, state) {
     super._syncPartState(partId, newElement, priorElement, state);
+    this.#restoreTyping(newElement, state);
     if (!state.mhScroll?.length) return;
     // The card's height is fitted after the parts sync: restore again then.
     const restore = () => {
@@ -315,8 +386,23 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     requestAnimationFrame(restore);
   }
 
+  /** Put back what was being typed (see _preSyncPartState). */
+  #restoreTyping(root, state) {
+    if (state.mhFocus) restoreFocus(root, state.mhFocus);
+    const typed = state.mhTyped;
+    if (!typed) return;
+    const field = root.querySelector(`[name="${CSS.escape(typed.name)}"]`);
+    if (!field) return;
+    if (typed.editing) field.closest(".mh-npc-move-text-edit")?.classList.add("editing");
+    if (typed.dirty) field.value = typed.value;
+    if (field.tagName === "TEXTAREA") growTextarea(field);
+    field.focus({ preventScroll: true });
+    try { field.setSelectionRange(typed.start, typed.end); } catch { /* not a text field */ }
+  }
+
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
+    this.#bindEditListeners();
     // Enter / Space on a face's band flips the card (the click is the
     // flipCard action), on the Themes heading opens or closes it; on any
     // other action that isn't a real button (chips, move names, markers,
@@ -334,6 +420,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     // An ||auto|| span gives its status to the NPC; a Might line's icon posts its move.
     this.element.addEventListener("click", event => {
+      if (this.editMode) return;
       const auto = event.target.closest?.(".mh-cs-front .npc-status-moves.auto-status");
       if (auto) {
         event.preventDefault();
@@ -354,6 +441,70 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#onFontsLoaded = () => requestAnimationFrame(() => this.#fitHeight());
     document.fonts?.addEventListener?.("loadingdone", this.#onFontsLoaded);
     document.fonts?.ready?.then(() => this.#onFontsLoaded?.());
+  }
+
+  /**
+   * Edit mode's listeners, once per window: a field committed (change: Enter,
+   * leaving it, a pick list, a core editor saved), the keys on the fields,
+   * a textarea growing, leaving a new item or the blank tag row, and the
+   * moves' drag handles.
+   */
+  #bindEditListeners() {
+    const el = this.element;
+    el.addEventListener("change", event => {
+      const field = event.target.closest?.("[data-npc-field]");
+      if (!field || field.dataset.committed) return;
+      event.stopPropagation();
+      void (async () => {
+        if (await changeMoveField(this, field)) return;
+        await changeNpcField(this, field);
+      })();
+    });
+    el.addEventListener("keydown", event => {
+      if (onNpcFieldKey(this, event)) return;
+      // A move's text: Esc puts it back and closes it; Ctrl+Enter saves it.
+      const area = event.target.closest?.('textarea[data-npc-field="moveText"]');
+      if (!area) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        area.value = area.defaultValue;
+        area.closest(".mh-npc-move-text-edit")?.classList.remove("editing");
+        area.blur();
+      } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        area.blur();
+      }
+    });
+    el.addEventListener("input", event => {
+      const area = event.target.closest?.("textarea.mh-npc-autogrow");
+      if (area) growTextarea(area);
+    });
+    el.addEventListener("focusout", event => {
+      const target = event.target;
+      const next = event.relatedTarget;
+      // A move's text left unchanged: back to the preview.
+      if (target.matches?.('textarea[data-npc-field="moveText"]') && target.value === target.defaultValue) {
+        target.closest(".mh-npc-move-text-edit")?.classList.remove("editing");
+      }
+      // The blank tag row left empty: it goes.
+      if (target.matches?.('input[data-npc-field="tsDraft"]') && !target.value.trim() && !target.dataset.committed) {
+        setTimeout(() => {
+          if (!target.isConnected || document.activeElement === target) return;
+          this.tsDraft = false;
+          this.render({ parts: ["front"] });
+        }, 0);
+      }
+      // A new spectrum or move left: kept when named, deleted otherwise.
+      const block = target.closest?.("[data-new='true']");
+      if (block && !(next && block.contains(next))) {
+        setTimeout(() => {
+          if (!block.isConnected || block.contains(document.activeElement)) return;
+          void leaveNewItem(this, block);
+        }, 0);
+      }
+    });
+    bindMoveDrag(this);
   }
 
   /** The header strip: the lock before ×. */
@@ -386,6 +537,13 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         action: "openSystemSheet",
       });
     }
+    if (game.user.isGM) {
+      controls.push({
+        icon:   "fa-solid fa-trash",
+        label:  "MistHUD.npcCard.deleteNpc",
+        action: "deleteNpc",
+      });
+    }
     return controls;
   }
 
@@ -404,12 +562,15 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     button.setAttribute("aria-pressed", String(edit));
   }
 
-  // ── Drops (phases 2–3) ──────────────────────────────────────────────────────
-  // Nothing is copied onto the actor raw until the card handles drops itself.
+  // ── Drops ───────────────────────────────────────────────────────────────────
+  // Items are never copied onto the NPC raw (system draggables go through
+  // bindDropTarget); a threat dropped on the card becomes a danger template.
 
   async _onDropItem() { return null; }
 
-  async _onDropActor() { return null; }
+  async _onDropActor(event, actor) {
+    return dropTemplate(this, actor);
+  }
 
   // ── Actions ─────────────────────────────────────────────────────────────────
 

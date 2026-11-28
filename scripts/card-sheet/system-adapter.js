@@ -22,6 +22,7 @@ const SYSTEM_FILES = {
   HTMLTools:             "tools/HTMLTools.js",
   CitySettings:          "settings.js",
   DragAndDrop:           "dragAndDrop.js",
+  DocumentTools:         "tools/foundry-document-helpers.js",
 };
 
 const api = {};
@@ -651,6 +652,53 @@ export function isClueJournalEntry(item) {
 /** Delete a clue journal entry, as the system sheet does (actor.deleteClue). */
 export async function deleteClueJournalEntry(actor, id) {
   return actor?.deleteClue?.(id);
+}
+
+// ── NPC card edit mode (npc-card plan § 3.1) ─────────────────────────────────
+
+/**
+ * Change one starting tag or status of a threat (system.defaultTags /
+ * system.defaultStatuses) in place, as the threat sheet does
+ * (DocumentTools.arrayUpdate: #onDefaultHideToggle, #onDefaultTagChange).
+ * @param {Actor}  actor
+ * @param {"tag"|"status"} kind
+ * @param {number} index
+ * @param {object} changes  merged into the entry
+ */
+export async function updateDefaultEntry(actor, kind, index, changes) {
+  const sys = await systemApi();
+  if (!sys) return null;
+  const path = kind === "status" ? "system.defaultStatuses" : "system.defaultTags";
+  return sys.DocumentTools.arrayUpdate(actor, path, index, entry => {
+    const plain = typeof entry?.toObject === "function" ? entry.toObject() : { ...entry };
+    return { ...plain, ...changes };
+  });
+}
+
+/**
+ * The world's danger templates this threat can take: every template but
+ * itself and those it has (CityThreatSheet._addTemplate, CityHelpers.dangerTemplates).
+ * @returns {Promise<{id: string, data: string[], description: string}[]>}
+ */
+export async function dangerTemplateChoices(actor) {
+  const sys = await systemApi();
+  if (!sys) return [];
+  let list = [];
+  try { list = sys.CityHelpers.dangerTemplates ?? []; } catch { list = []; }
+  return list
+    .filter(t => t && t.id !== actor.id && !actor.hasTemplate?.(t.id))
+    .map(t => ({ id: t.id, data: [t.name], description: t.system?.description ?? "" }));
+}
+
+/** A threat by id, as the system's "jump to template" finds it (CityThreatSheet._jumpToTemplate). */
+export async function threatById(id) {
+  const sys = await systemApi();
+  if (!sys || !id) return null;
+  try {
+    return sys.CityHelpers.getAllActorsByType("threat").find(a => a.id === id) ?? null;
+  } catch {
+    return game.actors.get(id) ?? null;
+  }
 }
 
 /** The system's own sheet class per actor type (the NPC card: threats). */

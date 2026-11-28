@@ -1,15 +1,78 @@
 {{!-- The NPC card's back (story face, plan § 2.2): the portrait (top 256 px),
      the name on the paper under its edge (no band; it flips the card), the
-     identity lines (Mythos / Logos)
-     and the description, biography and GM notes (GM only). Read-only. --}}
-<section class="mh-cs-face mh-cs-back mh-npc-face">
+     identity lines (Mythos / Logos) and the description, biography and GM
+     notes (GM only). Edit mode (phase 3): a click on the portrait picks it,
+     then the alias, pronouns, Mythos / Logos, the portrait buttons, "Is a
+     template" and the danger templates (GM), and the core editors. --}}
+<section class="mh-cs-face mh-cs-back mh-npc-face{{#if edit}} mh-npc-editing{{/if}}">
   <img class="mh-npc-portrait" src="{{img}}" alt="" draggable="false">
+  {{#if edit}}
+  <button type="button" class="mh-npc-portrait-pick" data-action="pickPortrait"
+    data-tooltip="{{localize "MistHUD.npcCard.pickPortrait"}}" aria-label="{{localize "MistHUD.npcCard.pickPortrait"}}"></button>
+  {{/if}}
   <div class="mh-npc-bg" aria-hidden="true"></div>
   <header class="mh-npc-band mh-npc-back-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
     <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>
   </header>
 
   <div class="mh-npc-back-body">
+    {{#if edit}}
+    <div class="mh-npc-scroll mh-npc-back-edit" data-scroll-key="back-edit">
+      <div class="mh-npc-fields">
+        <label class="mh-npc-field">
+          <span>{{localize "CityOfMist.terms.alias"}}</span>
+          <input type="text" name="mh.alias" data-npc-field="alias" value="{{alias}}">
+        </label>
+        <label class="mh-npc-field">
+          <span>{{localize "MistHUD.npcCard.pronouns"}}</span>
+          <input type="text" name="mh.pronouns" data-npc-field="system.pronouns" value="{{pronouns}}" placeholder="{{localize "MistHUD.npcCard.pronounsPlaceholder"}}">
+        </label>
+        {{#each identityEdit}}
+        <label class="mh-npc-field mh-npc-field-identity">
+          <span><img src="{{icon}}" alt="" draggable="false">{{label}}</span>
+          <input type="text" name="mh.{{field}}" data-npc-field="{{field}}" value="{{value}}">
+        </label>
+        {{/each}}
+        <div class="mh-npc-field mh-npc-field-buttons">
+          <span>{{localize "MistHUD.npcCard.portrait"}}</span>
+          <span class="mh-npc-field-row">
+            <button type="button" class="mh-npc-text-btn" data-action="pickPortrait"><i class="fa-solid fa-image" aria-hidden="true"></i> {{localize "MistHUD.npcCard.pickPortrait"}}</button>
+            {{#if tokenImg}}<button type="button" class="mh-npc-text-btn" data-action="useTokenImage"><i class="fa-solid fa-chess-pawn" aria-hidden="true"></i> {{localize "MistHUD.npcCard.useTokenImage"}}</button>{{/if}}
+          </span>
+        </div>
+        {{#if isGM}}
+        <label class="mh-npc-field mh-npc-field-check">
+          <input type="checkbox" name="mh.isTemplate" data-npc-field="isTemplate"{{#if isTemplate}} checked{{/if}}>
+          <span>{{localize "MistHUD.npcCard.isTemplate"}}</span>
+        </label>
+        <div class="mh-npc-field mh-npc-templates">
+          <span class="mh-npc-heading"><span>{{localize "CityOfMist.terms.templates"}}</span>
+            <button type="button" class="mh-npc-heading-btn" data-action="addTemplate" data-tooltip="{{localize "MistHUD.npcCard.addTemplate"}}"
+              aria-label="{{localize "MistHUD.npcCard.addTemplate"}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+          </span>
+          {{#if templates.length}}
+          <ul class="mh-npc-template-list">
+            {{#each templates}}
+            <li data-template-id="{{id}}"{{#if missing}} class="missing"{{/if}}>
+              <button type="button" class="mh-npc-link-btn" data-action="openTemplate" data-tooltip="{{localize "MistHUD.npcCard.openTemplate"}}">{{name}}</button>
+              <button type="button" class="mh-npc-icon-btn danger" data-action="removeTemplate" data-tooltip="{{localize "MistHUD.npcCard.removeTemplate"}}"
+                aria-label="{{localize "MistHUD.npcCard.removeTemplate"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </li>
+            {{/each}}
+          </ul>
+          {{/if}}
+          <p class="mh-npc-hint">{{localize "MistHUD.npcCard.dropTemplateHint"}}</p>
+        </div>
+        {{/if}}
+      </div>
+      {{#each editors}}
+      <section class="mh-npc-editor-section">
+        <h3 class="mh-npc-heading"><span>{{label}}</span></h3>
+        <prose-mirror class="mh-npc-editor" name="{{field}}" data-npc-field="{{field}}" value="{{raw}}" toggled>{{{html}}}</prose-mirror>
+      </section>
+      {{/each}}
+    </div>
+    {{else}}
     {{#if identity.length}}
     <dl class="mh-npc-identity">
       {{#each identity}}
@@ -33,6 +96,7 @@
       {{/if}}
       {{#unless (or hasText shortDescription)}}<p class="mh-npc-empty">{{localize "MistHUD.npcCard.noStory"}}</p>{{/unless}}
     </div>
+    {{/if}}
   </div>
   <div class="mh-npc-footer" aria-hidden="true"></div>
 </section>

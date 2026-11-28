@@ -1,0 +1,55 @@
+{{!-- One move in edit mode (plan § 3.2, npc-move-editor.js). Takes `move`
+     (a moveView with the edit fields). The NPC's own move: drag handle, name
+     + hide-name eye, trash; the kind and header pick lists and "?"; the text
+     (preview, a click edits it); on a threat its consequences and
+     "+ consequence". A template's move: read-only, its edit button opens the
+     template (plan § 3.4). --}}
+<div class="mh-npc-move-edit{{#unless move.own}} inherited{{/unless}}{{#if move.isThreat}} threat{{/if}}" data-move-id="{{move.id}}"
+  {{#if move.own}}data-sortable{{/if}}{{#if move.isNew}} data-new="true"{{/if}}{{#if move.templateId}} data-template-id="{{move.templateId}}"{{/if}}>
+  {{#if move.own}}
+  <div class="mh-npc-move-edit-head">
+    <span class="mh-npc-drag" draggable="true" data-tooltip="{{localize "MistHUD.npcCard.dragToReorder"}}" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+    <input type="text" class="mh-npc-move-name-input{{#if move.hideName}} name-hidden{{/if}}" name="mh.move.{{move.id}}.name" data-npc-field="moveName"
+      value="{{move.name}}" placeholder="{{localize "MistHUD.npcCard.moveName"}}" aria-label="{{localize "MistHUD.npcCard.moveName"}}">
+    <button type="button" class="mh-npc-icon-btn" data-action="toggleMoveName" aria-pressed="{{#if move.hideName}}false{{else}}true{{/if}}"
+      data-tooltip="{{#if move.hideName}}{{localize "MistHUD.npcCard.nameHidden"}}{{else}}{{localize "MistHUD.npcCard.nameShown"}}{{/if}}"
+      aria-label="{{localize "MistHUD.npcCard.toggleMoveName"}}"><i class="fa-solid {{#if move.hideName}}fa-eye-slash{{else}}fa-eye{{/if}}" aria-hidden="true"></i></button>
+    <button type="button" class="mh-npc-icon-btn danger" data-action="deleteMove" data-tooltip="{{localize "MistHUD.npcCard.deleteMove"}}"
+      aria-label="{{localize "MistHUD.npcCard.deleteMove"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+  </div>
+  <div class="mh-npc-move-edit-opts">
+    <select name="mh.move.{{move.id}}.kind" data-npc-field="moveKind" aria-label="{{localize "MistHUD.npcCard.moveKind"}}" data-tooltip="{{localize "MistHUD.npcCard.moveKind"}}">
+      {{#each move.kindOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+    <select name="mh.move.{{move.id}}.header" data-npc-field="moveHeader" aria-label="{{localize "MistHUD.npcCard.moveHeader"}}" data-tooltip="{{localize "MistHUD.npcCard.moveHeader"}}">
+      {{#each move.headerOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+    <button type="button" class="mh-npc-icon-btn" data-action="moveHelp" data-tooltip="{{localize "MistHUD.npcCard.help.title"}}"
+      aria-label="{{localize "MistHUD.npcCard.help.title"}}"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button>
+  </div>
+  <div class="mh-npc-move-text-edit">
+    <div class="mh-npc-move-preview" data-action="editMoveText" role="button" tabindex="0" data-tooltip="{{localize "MistHUD.npcCard.editText"}}">
+      {{#if move.raw}}{{{move.html}}}{{else}}<span class="mh-npc-placeholder">{{localize "MistHUD.npcCard.writeText"}}</span>{{/if}}
+    </div>
+    <textarea class="mh-npc-autogrow" name="mh.move.{{move.id}}.text" data-npc-field="moveText" rows="2"
+      aria-label="{{localize "MistHUD.npcCard.moveText"}}" spellcheck="true">{{move.raw}}</textarea>
+  </div>
+  {{#if move.isThreat}}
+  <div class="mh-npc-consequence-list">
+    {{#each move.consequences}}{{> "modules/mist-hud/templates/npc-card/npc-move-edit.hbs" move=this}}{{/each}}
+  </div>
+  <button type="button" class="mh-npc-add-move mh-npc-add-consequence" data-action="addConsequence">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "MistHUD.npcCard.addConsequence"}}
+  </button>
+  {{/if}}
+  {{else}}
+  <div class="mh-npc-move-edit-head">
+    <i class="fa-solid fa-link mh-npc-template-mark" aria-hidden="true"></i>
+    <span class="mh-npc-inherited-name">{{#if move.showName}}{{move.name}}{{else}}{{localize "MistHUD.npcCard.unnamedMove"}}{{/if}}</span>
+    <button type="button" class="mh-npc-icon-btn" data-action="openTemplate" data-tooltip="{{localize "MistHUD.npcCard.editInTemplate" name=move.template}}"
+      aria-label="{{localize "MistHUD.npcCard.editInTemplate" name=move.template}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+  </div>
+  <div class="mh-npc-move-preview inherited">{{{move.html}}}</div>
+  {{#each move.consequences}}{{> "modules/mist-hud/templates/npc-card/npc-move-edit.hbs" move=this}}{{/each}}
+  {{/if}}
+</div>

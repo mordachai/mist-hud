@@ -4,11 +4,39 @@
 // and the move text from parseMoveText (npc-helpers.js), so the card shows
 // exactly what the HUD shows.
 
-import { groupNpcMoves } from "../npc-moves.js";
+import { COM_MOVE_GROUPS, groupNpcMoves, npcMoves } from "../npc-moves.js";
 import { moveMarkerHtml, parseMoveText } from "../npc-helpers.js";
 import { getSelectionDirection, isTagBurned, selectionInfluence } from "../hud-state.js";
+import { MODULE_ID } from "../constants.js";
 
 const loc = key => game.i18n.localize(key);
+
+/** The card's one module flag (plan § 2.4, user 2026-11-28): display-only rank and role. */
+export const NPC_CARD_FLAG = "npcCard";
+
+/** Rank goes 0–5. */
+export const RANK_MAX = 5;
+
+/** The rank's mark per game (Otherscape has no rank, only the role). */
+const RANK_ICONS = { "city-of-mist": "fa-star", legend: "fa-skull" };
+
+/** { rank, role } from the module flag, cleaned. */
+export function npcCardFlag(actor) {
+  const flag = actor.getFlag?.(MODULE_ID, NPC_CARD_FLAG) ?? {};
+  const rank = Math.max(0, Math.min(RANK_MAX, Math.trunc(Number(flag.rank) || 0)));
+  return { rank, role: String(flag.role ?? "").trim() };
+}
+
+/**
+ * The starting-entry rule of the system's threat sheet (#onDefaultTagChange,
+ * parseTieredName): "name-N" is a status of tier N, anything else a tag.
+ * @returns {{name: string, tier: number|undefined}}
+ */
+export function parseTieredName(value) {
+  const match = String(value ?? "").trim().match(/^(.*?)-(\d+)$/);
+  if (!match) return { name: String(value ?? "").trim(), tier: undefined };
+  return { name: match[1].trim(), tier: Number(match[2]) };
+}
 
 /** The core's placeholder portrait: the card uses the token image instead. */
 const DEFAULT_IMG = "icons/svg/mystery-man.svg";
@@ -46,19 +74,27 @@ function textContext(actor) {
 
 // ── Front ─────────────────────────────────────────────────────────────────────
 
+/** The max-tier picker of a spectrum / limit in edit mode: 1–6, "–" = 999 (no max). */
+const TIER_CHOICES = [1, 2, 3, 4, 5, 6, 999];
+
 /** Spectrums (City of Mist) or limits (Otherscape, Legend): own and inherited. */
-function spectrumChips(actor) {
+function spectrumChips(actor, { newId = null } = {}) {
   const list = typeof actor.getSpectrums === "function"
     ? [...actor.getSpectrums()]
     : actor.items.filter(i => i.type === "spectrum");
   return list.map(s => {
     const template = templateOf(s, actor);
     const max = Number(s.system.maxTier);
+    const value = !max || max >= 999 ? 999 : max;
     return {
       id: s.id,
       name: s.name,
-      tier: !max || max >= 999 ? "–" : max,
+      tier: value === 999 ? "–" : value,
       template: template?.name ?? "",
+      templateId: template?.id ?? "",
+      own: !template,
+      isNew: s.id === newId,
+      tierOptions: TIER_CHOICES.map(v => ({ value: v, label: v === 999 ? "–" : String(v), selected: v === value })),
     };
   });
 }
@@ -68,14 +104,14 @@ function spectrumChips(actor) {
  * marker. A list move whose name is hidden gets its subtype's marker
  * (`marker`, HTML) instead: in play, the name or the marker posts the move.
  */
-function moveView(move, actor, { marked = false } = {}) {
+function moveView(move, actor, { marked = false, edit = null } = {}) {
   const id = move._id ?? move.id;
   const own = actor.ownsMove?.(id) ?? true;
   const template = own ? null : actor.getGMMoves?.().find(m => m.id === id)?.parent;
   const showName = !move.system?.hideName;
   const subtype = move.system?.subtype ?? "";
   const ownMarker = !marked && !showName;
-  return {
+  const view = {
     id,
     name: move.name,
     showName,
@@ -84,56 +120,142 @@ function moveView(move, actor, { marked = false } = {}) {
     html: parseMoveText(move.system?.description ?? "", { ...textContext(actor), move, marked: marked || ownMarker }),
     template: template?.name ?? (own ? "" : "?"),
   };
+  if (edit) Object.assign(view, moveEditView(move, { own, template, game: edit.game, newId: edit.newId }));
+  return view;
 }
 
 /** A threat (soft move) with its consequences. */
-function threatView(threat, actor) {
+function threatView(threat, actor, edit = null) {
   return {
-    ...moveView(threat, actor, { marked: true }),
-    consequences: (threat.consequences ?? []).map(c => moveView(c, actor, { marked: true })),
+    ...moveView(threat, actor, { marked: true, edit }),
+    consequences: (threat.consequences ?? []).map(c => moveView(c, actor, { marked: true, edit })),
   };
+}
+
+// ── The move editor (plan § 3.2) ──────────────────────────────────────────────
+
+/** The kind pick list's words per game: [value, label key]. Consequence = hard with a threat. */
+const MOVE_KINDS = {
+  "city-of-mist": [
+    ["soft", "CityOfMist.terms.softMove"], ["hard", "CityOfMist.terms.hardMove"],
+    ["intrusion", "CityOfMist.terms.intrusion"], ["custom", "CityOfMist.terms.customMove"],
+    ["entrance", "CityOfMist.terms.enterScene"], ["downtime", "CityOfMist.terms.downtimeMoves"],
+  ],
+  otherscape: [
+    ["soft", "MistHUD.npcCard.kind.threat"], ["consequence", "MistHUD.npcCard.kind.consequence"],
+    ["hard", "MistHUD.npcCard.kind.special"], ["intrusion", "MistHUD.npcCard.kind.limit"],
+    ["custom", "CityOfMist.terms.customMove"], ["entrance", "CityOfMist.terms.enterScene"],
+  ],
+  legend: [
+    ["soft", "MistHUD.npcCard.kind.threat"], ["consequence", "MistHUD.npcCard.kind.consequence"],
+    ["hard", "MistHUD.npcCard.kind.specialFeature"], ["intrusion", "MistHUD.npcCard.kind.limit"],
+    ["custom", "MistHUD.npcCard.might"], ["entrance", "CityOfMist.terms.enterScene"],
+  ],
+};
+
+/** The header pick list (the system's gmmove `header` field). */
+const MOVE_HEADERS = [
+  ["default", "MistHUD.npcCard.header.default"],
+  ["none", "CityOfMist.settings.gmmoveheaders.choice0"],
+  ["symbols", "CityOfMist.settings.gmmoveheaders.choice1"],
+  ["text", "CityOfMist.settings.gmmoveheaders.choice2"],
+];
+
+/** The kind pick list's value of a move: its subtype, or "consequence" (Otherscape, Legend). */
+export function moveKindOf(move, game) {
+  const subtype = move.system?.subtype || "soft";
+  if (game !== "city-of-mist" && subtype === "hard" && move.system?.superMoveId) return "consequence";
+  return subtype;
+}
+
+/** What the move editor needs on top of the play view. */
+function moveEditView(move, { own, template, game, newId }) {
+  const id = move._id ?? move.id;
+  const kind = moveKindOf(move, game);
+  const kinds = [...(MOVE_KINDS[game] ?? MOVE_KINDS["city-of-mist"])];
+  // A kind this game's list doesn't name (Downtime in Otherscape / Legend) stays visible.
+  if (!kinds.some(([value]) => value === kind)) kinds.push([kind, kind === "downtime" ? "CityOfMist.terms.downtimeMoves" : kind]);
+  const header = move.system?.header || "default";
+  return {
+    own,
+    templateId: template?.id ?? "",
+    raw: move.system?.description ?? "",
+    hideName: !!move.system?.hideName,
+    isNew: id === newId,
+    isThreat: game !== "city-of-mist" && kind === "soft",
+    kindOptions: kinds.map(([value, label]) => ({ value, label: loc(label), selected: value === kind })),
+    headerOptions: MOVE_HEADERS.map(([value, label]) => ({ value, label: loc(label), selected: value === header })),
+  };
+}
+
+/** Own moves by their `sort` (dragged in edit mode), then the templates' moves. */
+function sortedMoves(actor) {
+  const own = m => (m.parent === actor || m.parent?.id === actor.id ? 0 : 1);
+  return [...npcMoves(actor)].sort((a, b) => own(a) - own(b) || (a.sort ?? 0) - (b.sort ?? 0));
 }
 
 /**
  * The move sections of the front, in the game's order (plan § 2.5):
- * [{ key, label, kind: "list" | "threats" | "might", moves }].
+ * [{ key, label, kind: "list" | "threats" | "might", moves, add }].
  * Otherscape and Legend limit moves are returned apart (`limitMoves`): they
- * go under the limit chips.
+ * go under the limit chips. In edit mode every group shows, even empty,
+ * with its "+ move" (`add`: the subtype a new move gets), and the moves no
+ * group shows (Enter Scene, downtime, a consequence whose threat is gone)
+ * get a last "other" group, so they can be fixed.
+ * @param {object} [edit]  { game, newId } in edit mode
  */
-function moveSections(actor, game) {
-  const groups = groupNpcMoves(actor, game);
+function moveSections(actor, game, edit = null) {
+  const moves = sortedMoves(actor);
+  const groups = groupNpcMoves(actor, game, { moves });
   const sections = [];
-  const add = (key, label, kind, moves) => {
-    if (moves?.length) sections.push({ key, label, kind, moves });
+  const add = (key, label, kind, list, addKind) => {
+    if (list?.length || edit) sections.push({ key, label, kind, moves: list ?? [], add: edit ? addKind : null });
+  };
+  const view = m => moveView(m, actor, { edit });
+  const shown = new Set();
+  const mark = list => {
+    for (const m of list ?? []) {
+      shown.add(m._id ?? m.id);
+      for (const c of m.consequences ?? []) shown.add(c._id ?? c.id);
+    }
   };
 
   if (game === "otherscape" || game === "legend") {
-    const limitMoves = (groups.Limits ?? []).map(m => moveView(m, actor, { marked: true }));
-    const threats = (groups.Threats ?? []).map(t => threatView(t, actor));
-    const specials = (groups.Specials ?? []).map(m => moveView(m, actor));
+    for (const key of ["Limits", "Threats", "Specials", "Custom"]) mark(groups[key]);
+    const limitMoves = (groups.Limits ?? []).map(m => moveView(m, actor, { marked: true, edit }));
+    const threats = (groups.Threats ?? []).map(t => threatView(t, actor, edit));
+    const specials = (groups.Specials ?? []).map(view);
     if (game === "legend") {
       // Might lines: the -G- / -O- / -A- markers are already icons (npc-moves.js).
-      add("might", loc("MistHUD.npcCard.might"), "might", (groups.Custom ?? []).map(m => ({
-        id: m._id ?? m.id, name: m.name, html: m.legendCustom?.processedDescription ?? "",
-      })));
-      add("specials", loc("MistHUD.npcCard.specialFeatures"), "list", specials);
-      add("threats", loc("MistHUD.npcCard.threatsConsequences"), "threats", threats);
+      add("might", loc("MistHUD.npcCard.might"), edit ? "list" : "might", (groups.Custom ?? []).map(m => {
+        const might = { id: m._id ?? m.id, name: m.name, html: m.legendCustom?.processedDescription ?? "" };
+        return edit ? { ...view(actor.items.get(might.id) ?? m), html: might.html } : might;
+      }), "custom");
+      add("specials", loc("MistHUD.npcCard.specialFeatures"), "list", specials, "hard");
+      add("threats", loc("MistHUD.npcCard.threatsConsequences"), "threats", threats, "soft");
     } else {
-      add("specials", loc("MistHUD.npcHud.specials"), "list", specials);
-      add("threats", loc("MistHUD.npcCard.threatsConsequences"), "threats", threats);
-      add("custom", loc("MistHUD.npcHud.customMoves"), "list",
-        (groups.Custom ?? []).map(m => moveView(m, actor)));
+      add("specials", loc("MistHUD.npcHud.specials"), "list", specials, "hard");
+      add("threats", loc("MistHUD.npcCard.threatsConsequences"), "threats", threats, "soft");
+      add("custom", loc("MistHUD.npcHud.customMoves"), "list", (groups.Custom ?? []).map(view), "custom");
     }
-    return { sections, limitMoves };
+    const other = moves.filter(m => !shown.has(m.id));
+    if (other.length || edit) {
+      sections.push({ key: "other", label: loc("MistHUD.npcCard.enterSceneOther"), kind: "list",
+        moves: other.map(view), add: edit ? "entrance" : null });
+    }
+    return { sections, limitMoves, limitAdd: edit ? "intrusion" : null };
   }
 
-  // City of Mist: one section per subtype, in npc-moves.js's fixed order.
-  for (const [label, moves] of Object.entries(groups)) {
-    const subtype = moves[0]?.system?.subtype || "default";
-    add(subtype, label === "default" ? loc("MistHUD.npcCard.otherMoves") : label, "list",
-      moves.map(m => moveView(m, actor)));
+  // City of Mist: one section per subtype, in npc-moves.js's fixed order
+  // (edit mode: every subtype, empty ones too).
+  const bySubtype = new Map(Object.values(groups).map(list => [list[0]?.system?.subtype || "default", list]));
+  for (const { subtype, label } of COM_MOVE_GROUPS) {
+    add(subtype, loc(label), "list", (bySubtype.get(subtype) ?? []).map(view), subtype);
+    bySubtype.delete(subtype);
   }
-  return { sections, limitMoves: [] };
+  const rest = [...bySubtype.values()].flat();
+  if (rest.length) sections.push({ key: "default", label: loc("MistHUD.npcCard.otherMoves"), kind: "list", moves: rest.map(view), add: null });
+  return { sections, limitMoves: [], limitAdd: null };
 }
 
 /**
@@ -149,6 +271,18 @@ function tagsAndStatuses(actor, isGM) {
   ];
   const startingOf = (kind, name) =>
     defaults.find(d => ("tier" in d ? "status" : "tag") === kind && d.name === name);
+  // Where a starting entry lives: its index in the NPC's own list, or the
+  // template it comes from (read-only here, plan § 3.4).
+  const ownTags = [...(actor.system.defaultTags ?? [])];
+  const ownStatuses = [...(actor.system.defaultStatuses ?? [])];
+  const origin = (entry, kind) => {
+    if (!entry) return { startIndex: -1, template: "", templateId: "" };
+    const index = (kind === "status" ? ownStatuses : ownTags).indexOf(entry);
+    if (index >= 0) return { startIndex: index, template: "", templateId: "" };
+    const template = entry.parent?.parent;
+    const inherited = template && template !== actor && template.id !== actor.id ? template : null;
+    return { startIndex: -1, template: inherited?.name ?? "", templateId: inherited?.id ?? "" };
+  };
   const used = new Set();
   const entries = [];
 
@@ -168,10 +302,13 @@ function tagsAndStatuses(actor, isGM) {
       tier: kind === "status" ? item.system.tier : "",
       label: kind === "status" ? `${item.name}-${item.system.tier}` : item.name,
       selection: burned ? "burned" : selectionClass(item),
+      burned: kind === "tag" && Number(item.system.burn_state) > 0,
+      burnable: kind === "tag" && (Number(item.system.burn_state) > 0 || !!item.isBurnable),
       temporary: !!item.system.temporary,
       permanent: !!item.system.permanent,
       hidden,
       starting: !!starting,
+      ...origin(starting, kind),
       collective: item.system.specialType === "collective",
       sort: kind === "tag" ? 0 : 1,
     });
@@ -181,7 +318,6 @@ function tagsAndStatuses(actor, isGM) {
     if (used.has(entry)) continue;
     if (entry.hidden && !isGM) continue;
     const kind = "tier" in entry ? "status" : "tag";
-    const template = entry.parent?.parent;
     entries.push({
       kind,
       name: entry.name,
@@ -190,10 +326,12 @@ function tagsAndStatuses(actor, isGM) {
       missing: true,
       starting: true,
       hidden: !!entry.hidden,
-      template: template && template !== actor && template.id !== actor.id ? template.name : "",
+      ...origin(entry, kind),
       sort: kind === "tag" ? 0 : 1,
     });
   }
+  // The key a field of the edit row is known by across re-renders (focus kept).
+  for (const e of entries) e.key = e.id ?? `${e.kind}-${e.startIndex >= 0 ? e.startIndex : `${e.templateId}-${e.name}`}`;
 
   // Tags first, then statuses; each in its order.
   return entries.sort((a, b) => a.sort - b.sort);
@@ -260,16 +398,32 @@ function themeViews(actor, game) {
 }
 
 /** The front face (play): everything the MC needs at the table. */
-export function buildFrontContext(actor, { game, isGM }) {
+export function buildFrontContext(actor, { game, isGM, edit = false, newId = null, tsDraft = false }) {
   const sys = actor.system;
   const limitsGame = game === "otherscape" || game === "legend";
-  const { sections, limitMoves } = isGM ? moveSections(actor, game) : { sections: [], limitMoves: [] };
+  // Editing needs ownership; the moves are the GM's (plan § 3.5).
+  edit = edit && actor.isOwner;
+  const moveEdit = edit && isGM ? { game, newId } : null;
+  const { sections, limitMoves, limitAdd } = isGM
+    ? moveSections(actor, game, moveEdit)
+    : { sections: [], limitMoves: [], limitAdd: null };
   const collective = Math.max(0, Math.min(COLLECTIVE_MAX, Number(sys.collectiveSize) || 0));
+  const { rank, role } = npcCardFlag(actor);
+  const rankIcon = RANK_ICONS[game] ?? "";
   return {
+    edit,
+    rankIcon,
+    rank,
+    role,
+    rankMarks: rankIcon ? Array.from({ length: RANK_MAX }, (_, i) => ({ value: i + 1, active: i < rank })) : [],
+    showRankRole: (!!rankIcon && rank > 0) || !!role,
+    rawShortDescription: sys.short_description ?? "",
     shortDescription: (sys.short_description ?? "").trim(),
     spectrumLabel: loc(limitsGame ? "MistHUD.moveTerms.limits" : "CityOfMist.terms.spectrums"),
-    spectrums: spectrumChips(actor),
+    spectrums: spectrumChips(actor, { newId }),
     limitMoves,
+    limitAdd,
+    tsDraft: edit && tsDraft,
     showCollective: game !== "legend",
     collectiveLabel: loc(game === "otherscape" ? "Otherscape.terms.collective" : "CityOfMist.terms.collectiveSize"),
     collectiveShape: game === "otherscape" ? "circle" : "square",
@@ -287,8 +441,9 @@ export function buildFrontContext(actor, { game, isGM }) {
 // ── Back ──────────────────────────────────────────────────────────────────────
 
 /** The back face (story): portrait, identity lines, description and biography. */
-export async function buildBackContext(actor, { game, isGM }) {
+export async function buildBackContext(actor, { game, isGM, edit = false }) {
   const sys = actor.system;
+  edit = edit && actor.isOwner;
   const enrich = html => (html?.trim()
     ? foundry.applications.ux.TextEditor.implementation.enrichHTML(html, {
       secrets: actor.isOwner, relativeTo: actor, rollData: actor.getRollData?.() ?? {},
@@ -305,7 +460,8 @@ export async function buildBackContext(actor, { game, isGM }) {
     enrich(sys.biography),
     isGM ? enrich(sys.gmnotes) : "",
   ]);
-  return {
+  const back = {
+    edit,
     identity,
     shortDescription: (sys.short_description ?? "").trim(),
     description,
@@ -314,4 +470,37 @@ export async function buildBackContext(actor, { game, isGM }) {
     gmnotesLabel: loc("MistHUD.npcCard.gmNotes"),
     hasText: !!(description || biography || gmnotes),
   };
+  if (!edit) return back;
+
+  // Edit mode (plan § 3.1): what the back holds only while unlocked.
+  let templates = [];
+  try { templates = actor.getAttachedTemplates?.() ?? []; } catch { templates = []; }
+  const ownIds = sys.template_ids ?? [];
+  const tokenImg = actor.token?.texture?.src ?? actor.prototypeToken?.texture?.src ?? "";
+  return Object.assign(back, {
+    alias: actor.token ? actor.token.name : (actor.prototypeToken?.name ?? ""),
+    pronouns: sys.pronouns ?? "",
+    tokenImg: tokenImg && tokenImg !== actor.img ? tokenImg : "",
+    identityEdit: [
+      { field: "system.mythos", label: identityLabel(game, "mythos"), icon: "modules/mist-hud/ui/icons/mythos_icn.svg", value: sys.mythos ?? "" },
+      { field: "system.logos", label: identityLabel(game, "logos"), icon: "modules/mist-hud/ui/icons/logos_icn.svg", value: sys.logos ?? "" },
+    ],
+    editors: [
+      { field: "system.description", label: loc("CityOfMist.terms.description"), raw: sys.description ?? "", html: description },
+      { field: "system.biography", label: loc("CityOfMist.terms.biography"), raw: sys.biography ?? "", html: biography },
+      ...(isGM ? [{ field: "system.gmnotes", label: loc("MistHUD.npcCard.gmNotes"), raw: sys.gmnotes ?? "", html: gmnotes }] : []),
+    ],
+    isTemplate: !!sys.is_template,
+    // The danger templates (GM): those this NPC names, the missing ones too, so they can be removed.
+    templates: isGM ? ownIds.map(id => {
+      const t = templates.find(x => x.id === id);
+      return { id, name: t?.name ?? id, missing: !t };
+    }) : [],
+  });
+}
+
+/** Mythos / Logos, in the game's words. */
+function identityLabel(game, key) {
+  if (game === "city-of-mist") return loc(key === "mythos" ? "CityOfMist.terms.mythos" : "CityOfMist.terms.logos");
+  return loc(key === "mythos" ? "MistHUD.npcCard.mythosOther" : "MistHUD.npcCard.logosOther");
 }

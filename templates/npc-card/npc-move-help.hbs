@@ -1,0 +1,24 @@
+{{!-- The move text's notation cheat sheet (the "?" of the move editor, plan
+     § 3.2): what parseMoveText (npc-helpers.js) understands. Takes: legend
+     (the Might markers are Legend only). --}}
+<div class="mh-npc-help">
+  <p class="mh-npc-help-intro">{{localize "MistHUD.npcCard.help.intro"}}</p>
+  <table class="mh-npc-help-table">
+    <tbody>
+      <tr><td><code>[shadowy]</code></td><td>{{localize "MistHUD.npcCard.help.tag"}}</td></tr>
+      <tr><td><code>[scared-2]</code></td><td>{{localize "MistHUD.npcCard.help.status"}}</td></tr>
+      <tr><td><code>[hurt:4]</code></td><td>{{localize "MistHUD.npcCard.help.limit"}}</td></tr>
+      <tr><td><code>[t:scared-2]</code></td><td>{{localize "MistHUD.npcCard.help.modifiers"}}</td></tr>
+      <tr><td><code>||scared-2||</code></td><td>{{localize "MistHUD.npcCard.help.auto"}}</td></tr>
+      <tr><td><code>|scared-2|</code></td><td>{{localize "MistHUD.npcCard.help.pipe"}}</td></tr>
+      <tr><td><code>(gain scared-2)</code></td><td>{{localize "MistHUD.npcCard.help.gain"}}</td></tr>
+      <tr><td><code>{…}</code></td><td>{{localize "MistHUD.npcCard.help.gmOnly"}}</td></tr>
+      <tr><td><code>$name</code></td><td>{{localize "MistHUD.npcCard.help.name"}}</td></tr>
+      <tr><td><code>$pr0 $pr1 $pr2</code></td><td>{{localize "MistHUD.npcCard.help.pronouns"}}</td></tr>
+      {{#if legend}}
+      <tr><td><code>-G- … -O- … -A- …</code></td><td>{{localize "MistHUD.npcCard.help.might"}}</td></tr>
+      {{/if}}
+    </tbody>
+  </table>
+  <p class="mh-npc-help-note">{{localize "MistHUD.npcCard.help.header"}}</p>
+</div>
