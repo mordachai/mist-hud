@@ -1,6 +1,12 @@
+{{#*inline "npcMovePlay"}}
+{{#if showName}}<span class="mh-npc-move-name" data-action="playMove" role="button" tabindex="0" data-tooltip="{{localize "MistHUD.npcCard.postMove"}}">{{name}}</span>
+{{else}}<span class="mh-npc-marker mh-npc-move-marker" data-action="playMove" role="button" tabindex="0" data-tooltip="{{localize "MistHUD.npcCard.postMove"}}">{{{marker}}}</span>{{/if}}
+{{/inline}}
 {{!-- The NPC card's front (play face, plan § 2.1): name band, short
      description, spectrums / limits, collective and influence, Tags &
-     Statuses, the moves (GM only) and the Themes accordion. Read-only. --}}
+     Statuses, the moves (GM only) and the Themes accordion. Play (phase 2):
+     a chip cycles its selection, a faded starting chip comes back, the
+     move's name (or its marker) posts it, the pips set the collective. --}}
 <section class="mh-cs-face mh-cs-front mh-npc-face">
   <div class="mh-npc-bg" aria-hidden="true"></div>
   <header class="mh-npc-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
@@ -30,8 +36,8 @@
       {{#if limitMoves.length}}
       <ul class="mh-npc-limit-moves">
         {{#each limitMoves}}
-        <li class="mh-npc-move"{{#if template}} data-tooltip="{{template}}"{{/if}}>
-          {{#if showName}}<span class="mh-npc-move-name">{{name}}</span>{{/if}}
+        <li class="mh-npc-move" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+          {{> npcMovePlay}}
           <span class="mh-npc-move-text">{{{html}}}</span>
         </li>
         {{/each}}
@@ -43,10 +49,19 @@
     <div class="mh-npc-collective-row">
       {{#if showCollective}}
       <div class="mh-npc-collective" data-shape="{{collectiveShape}}">
+        {{#if canPlay}}
+        <button type="button" class="mh-npc-collective-label" data-action="resetCollective"
+          data-tooltip="{{localize "MistHUD.npcCard.resetCollective"}}">{{collectiveLabel}}</button>
+        <span class="mh-npc-collective-bar">
+          {{#each collectiveBar}}<button type="button" class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-action="setCollective" data-value="{{value}}"
+            aria-label="{{../collectiveLabel}} {{value}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}"></button>{{/each}}
+        </span>
+        {{else}}
         <span class="mh-npc-collective-label">{{collectiveLabel}}</span>
         <span class="mh-npc-collective-bar">
           {{#each collectiveBar}}<span class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-value="{{value}}"></span>{{/each}}
         </span>
+        {{/if}}
       </div>
       {{/if}}
       <span class="mh-npc-influence{{#if influence}} active{{/if}}" data-tooltip="{{localize "MistHUD.npcCard.influence"}}">
@@ -67,9 +82,12 @@
       {{#if tagsStatuses.length}}
       <ul class="mh-npc-tag-list">
         {{#each tagsStatuses}}
-        <li class="mh-npc-ts {{#if (eq kind "tag")}}npc-story-tag{{else}}npc-status{{/if}} {{selection}}{{#if missing}} missing{{/if}}"
+        <li class="mh-npc-ts {{#if (eq kind "tag")}}npc-story-tag{{else}}npc-status{{/if}} {{selection}}{{#if missing}} missing not-clickable{{/if}}"
           {{#if id}}data-item-id="{{id}}"{{/if}} data-kind="{{kind}}"
-          {{#if missing}}data-tooltip="{{localize "MistHUD.npcCard.startingRemoved"}}{{#if template}} ({{template}}){{/if}}"{{else if starting}}data-tooltip="{{localize "MistHUD.npcCard.starting"}}"{{/if}}>
+          {{#if (eq kind "status")}}data-status-name="{{name}}" data-tier="{{tier}}"{{else}}data-tag-name="{{name}}"{{/if}}
+          data-temporary="{{#if temporary}}true{{else}}false{{/if}}" data-permanent="{{#if permanent}}true{{else}}false{{/if}}"
+          {{#if missing}}{{#if ../canPlay}}data-action="restoreStarting" role="button" tabindex="0"{{/if}}{{else}}data-action="cycleSelection" role="button" tabindex="0"{{/if}}
+          {{#if missing}}data-tooltip="{{localize "MistHUD.npcCard.startingRemoved"}}{{#if template}} ({{template}}){{/if}}{{#if ../canPlay}}<br>{{localize "MistHUD.npcCard.restoreStarting"}}{{/if}}"{{else if starting}}data-tooltip="{{localize "MistHUD.npcCard.starting"}}"{{/if}}>
           {{label}}
           {{#if starting}}<i class="fa-solid fa-thumbtack mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if hidden}}<i class="fa-solid fa-eye-slash mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
@@ -91,23 +109,23 @@
         <h3 class="mh-npc-heading"><span>{{label}}</span></h3>
         {{#if (eq kind "threats")}}
         {{#each moves}}
-        <div class="mh-npc-threat"{{#if template}} data-tooltip="{{template}}"{{/if}}>
-          {{#if (and showName (eq ../../game "legend"))}}<span class="mh-npc-threat-name">{{name}}</span>{{/if}}
-          <p class="mh-npc-threat-text">{{#unless (eq ../../game "legend")}}<span class="mh-npc-marker">›</span>{{/unless}}{{{html}}}</p>
+        <div class="mh-npc-threat" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+          {{#if (and showName (eq ../../game "legend"))}}<span class="mh-npc-threat-name" data-action="playMove" role="button" tabindex="0" data-tooltip="{{localize "MistHUD.npcCard.postMove"}}">{{name}}</span>{{/if}}
+          <p class="mh-npc-threat-text">{{#unless (and showName (eq ../../game "legend"))}}<span class="mh-npc-marker" data-action="playMove" role="button" tabindex="0" data-tooltip="{{#if showName}}{{name}}{{else}}{{localize "MistHUD.npcCard.postMove"}}{{/if}}">›</span>{{/unless}}{{{html}}}</p>
           {{#each consequences}}
-          <p class="mh-npc-consequence"><span class="mh-npc-marker">{{#if (eq ../../../game "legend")}}&gt;&gt;{{else}}»{{/if}}</span>{{{html}}}</p>
+          <p class="mh-npc-consequence" data-move-id="{{id}}"><span class="mh-npc-marker" data-action="playMove" role="button" tabindex="0" data-tooltip="{{#if showName}}{{name}}{{else}}{{localize "MistHUD.npcCard.postMove"}}{{/if}}">{{#if (eq ../../../game "legend")}}&gt;&gt;{{else}}»{{/if}}</span>{{{html}}}</p>
           {{/each}}
         </div>
         {{/each}}
         {{else if (eq kind "might")}}
         <ul class="mh-npc-might">
-          {{#each moves}}<li>{{{html}}}</li>{{/each}}
+          {{#each moves}}<li data-move-id="{{id}}" data-tooltip="{{name}}">{{{html}}}</li>{{/each}}
         </ul>
         {{else}}
         <ul class="mh-npc-move-list">
           {{#each moves}}
-          <li class="mh-npc-move"{{#if template}} data-tooltip="{{template}}"{{/if}}>
-            {{#if showName}}<span class="mh-npc-move-name">{{name}}</span>{{/if}}
+          <li class="mh-npc-move" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+            {{> npcMovePlay}}
             <span class="mh-npc-move-text">{{{html}}}</span>
             {{#if template}}<i class="fa-solid fa-link mh-npc-template-mark" aria-hidden="true"></i>{{/if}}
           </li>

@@ -5,7 +5,7 @@
 // exactly what the HUD shows.
 
 import { groupNpcMoves } from "../npc-moves.js";
-import { parseMoveText } from "../npc-helpers.js";
+import { moveMarkerHtml, parseMoveText } from "../npc-helpers.js";
 import { getSelectionDirection, isTagBurned, selectionInfluence } from "../hud-state.js";
 
 const loc = key => game.i18n.localize(key);
@@ -63,17 +63,25 @@ function spectrumChips(actor) {
   });
 }
 
-/** One move, as the card shows it. `marked`: the template draws the › / » marker. */
+/**
+ * One move, as the card shows it. `marked`: the template draws the › / »
+ * marker. A list move whose name is hidden gets its subtype's marker
+ * (`marker`, HTML) instead: in play, the name or the marker posts the move.
+ */
 function moveView(move, actor, { marked = false } = {}) {
   const id = move._id ?? move.id;
   const own = actor.ownsMove?.(id) ?? true;
   const template = own ? null : actor.getGMMoves?.().find(m => m.id === id)?.parent;
+  const showName = !move.system?.hideName;
+  const subtype = move.system?.subtype ?? "";
+  const ownMarker = !marked && !showName;
   return {
     id,
     name: move.name,
-    showName: !move.system?.hideName,
-    subtype: move.system?.subtype ?? "",
-    html: parseMoveText(move.system?.description ?? "", { ...textContext(actor), move, marked }),
+    showName,
+    subtype,
+    marker: ownMarker ? moveMarkerHtml(subtype) : "",
+    html: parseMoveText(move.system?.description ?? "", { ...textContext(actor), move, marked: marked || ownMarker }),
     template: template?.name ?? (own ? "" : "?"),
   };
 }
@@ -106,7 +114,7 @@ function moveSections(actor, game) {
     if (game === "legend") {
       // Might lines: the -G- / -O- / -A- markers are already icons (npc-moves.js).
       add("might", loc("MistHUD.npcCard.might"), "might", (groups.Custom ?? []).map(m => ({
-        id: m._id, name: m.name, html: m.legendCustom?.processedDescription ?? "",
+        id: m._id ?? m.id, name: m.name, html: m.legendCustom?.processedDescription ?? "",
       })));
       add("specials", loc("MistHUD.npcCard.specialFeatures"), "list", specials);
       add("threats", loc("MistHUD.npcCard.threatsConsequences"), "threats", threats);
@@ -156,6 +164,8 @@ function tagsAndStatuses(actor, isGM) {
     entries.push({
       id: item.id,
       kind,
+      name: item.name,
+      tier: kind === "status" ? item.system.tier : "",
       label: kind === "status" ? `${item.name}-${item.system.tier}` : item.name,
       selection: burned ? "burned" : selectionClass(item),
       temporary: !!item.system.temporary,
@@ -174,6 +184,8 @@ function tagsAndStatuses(actor, isGM) {
     const template = entry.parent?.parent;
     entries.push({
       kind,
+      name: entry.name,
+      tier: kind === "status" ? entry.tier : "",
       label: kind === "status" ? `${entry.name}-${entry.tier}` : entry.name,
       missing: true,
       starting: true,
@@ -265,6 +277,7 @@ export function buildFrontContext(actor, { game, isGM }) {
     influence: selectionInfluence(actor).totalInfluence,
     tagsStatuses: tagsAndStatuses(actor, isGM),
     canRefresh: actor.isOwner,
+    canPlay: actor.isOwner,
     showMoves: isGM,
     moveSections: sections,
     themes: themeViews(actor, game),

@@ -502,6 +502,27 @@ export async function dropDraggableOnActor(dragging, actor) {
 }
 
 /**
+ * Post a GM move for `actor` (the threat sheet's `.gmmove-select`): the
+ * system's preview box, then the move in chat with its tags and statuses
+ * applied (CityItem#GMMovePopUp → actor.executeGMMove). A template's move
+ * is posted for this actor.
+ */
+export async function postGMMove(move, actor) {
+  if (typeof move?.GMMovePopUp !== "function") return;
+  return move.GMMovePopUp(actor);
+}
+
+/**
+ * Apply an auto-apply status of a move text (`||name-N||`) to the actor, as
+ * the system does when the move runs (CityHelpers.processTextTagsStatuses:
+ * actor.addOrCreateStatus with `autoApply`).
+ */
+export async function applyAutoStatus(actor, name, tier) {
+  if (typeof actor?.addOrCreateStatus !== "function") return;
+  return actor.addOrCreateStatus(name, { autoApply: true, tier });
+}
+
+/**
  * The active game's own terms for the build-up track, localized
  * (SystemModule.active.gameTerms(): City of Mist "Moment of Evolution",
  * "Build Up Points"; Otherscape "Evolution Points"…).

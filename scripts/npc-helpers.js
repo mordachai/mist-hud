@@ -162,6 +162,11 @@ const HEADER_SYMBOLS = {
   entrance:  { label: "CityOfMist.terms.enterScene",    html: '<i class="fa-solid fa-door-open"></i>' },
 };
 
+/** The symbol of a move subtype (› soft, » hard, an icon for the others), as HTML. */
+export function moveMarkerHtml(subtype) {
+  return HEADER_SYMBOLS[subtype]?.html ?? "›";
+}
+
 /**
  * The header mode of a GM move: its own `system.header` when set to
  * "text" / "symbols" / "none", otherwise the system's world setting.
@@ -202,6 +207,63 @@ export function moveHeaderPrefix(move, { skipSymbol = false } = {}) {
   }
 
   return "";
+}
+
+/**
+ * Make the NPC tag and status chips and the move-text spans draggable onto
+ * a token (the drop is init.js's dropCanvasData). Shared by the NPC HUD and
+ * the NPC card. Statuses: `.npc-status` (data-status-name / data-tier) and
+ * `.npc-status-moves`; story tags: `.npc-story-tag` and
+ * `.npc-story-tag-moves`, not `.not-clickable`. Each element is bound once.
+ *
+ * @param {HTMLElement} root
+ * @param {() => Actor|null} getActor  the NPC the chips belong to
+ * @param {object} [options]
+ * @param {string} [options.exclude]  a selector of elements to leave alone
+ */
+export function bindNpcDragSources(root, getActor, { exclude = "" } = {}) {
+  const not = exclude ? `:not(${exclude})` : "";
+  const bindOnce = (selector, payload) => {
+    for (const el of root.querySelectorAll(selector)) {
+      if (el.dataset.mhNpcDrag) continue;
+      el.dataset.mhNpcDrag = "1";
+      el.setAttribute("draggable", "true");
+      el.addEventListener("dragstart", event => {
+        event.dataTransfer.setData("text/plain", JSON.stringify(payload(el)));
+      });
+    }
+  };
+
+  bindOnce(`:is(.npc-status, .npc-status-moves)${not}`, el => {
+    const text = el.textContent.trim();
+    let name = text;
+    let tier = 1;
+    const match = text.match(/^(.*?)-(\d+)$/);
+    if (match) {
+      name = match[1];
+      tier = parseInt(match[2], 10);
+    }
+    // Prefer the data attributes ("name-X" has no numeric tier in its text)
+    if (el.dataset.statusName) {
+      name = el.dataset.statusName;
+      tier = parseInt(el.dataset.tier, 10) || 1;
+    }
+    const data = { type: "status", name, tier, actorId: getActor()?.id || null };
+    // temp / perm only when they are set
+    if (el.dataset.temporary === "true") data.temporary = true;
+    if (el.dataset.permanent === "true") data.permanent = true;
+    return data;
+  });
+
+  bindOnce(`:is(.npc-story-tag:not(.not-clickable), .npc-story-tag-moves:not(.not-clickable))${not}`, el => ({
+    type: "story-tag",
+    name: el.dataset.tagName || el.textContent.trim(),
+    isInverted: el.classList.contains("inverted"),
+    actorId: getActor()?.id || null,
+    cssClass: el.classList.contains("positive") ? "positive" : el.classList.contains("negative") ? "negative" : "",
+    temporary: el.dataset.temporary === "true",
+    permanent: el.dataset.permanent === "true",
+  }));
 }
 
 /**

@@ -12,7 +12,7 @@ import { StatusScreen }              from "./status-screen.js";
 import { openNPCInfluenceManager }   from "./npc-influence.js";
 import { TokenStatusNotification, TokenTagNotification } from "./notifications.js";
 import { MistCardSheet, CARD_SHEET_TEMPLATES, refreshCardSheets, refreshCardSheetsOnDBLoad, refreshCardSheetsForOwner, refreshCardSheetTotals, refreshCardSheetLook } from "./card-sheet/card-sheet.js";
-import { MistNpcCardSheet, NPC_CARD_TEMPLATES } from "./npc-card/npc-card-sheet.js";
+import { MistNpcCardSheet, NPC_CARD_TEMPLATES, refreshNpcCardSelection, refreshNpcCardsForTemplate } from "./npc-card/npc-card-sheet.js";
 import { refreshDeckWindow } from "./card-sheet/tags-deck.js";
 import { syncSelectedStatusTier } from "./card-sheet/system-adapter.js";
 import { bindCanvasRelay } from "./drop-relay.js";
@@ -234,6 +234,14 @@ Hooks.on("cityDBLoaded", refreshCardSheetsOnDBLoad);
 Hooks.on("updateActor", actor => refreshCardSheetsForOwner(actor));
 for (const hook of ["createItem", "updateItem", "deleteItem"]) {
   Hooks.on(hook, item => refreshCardSheetsForOwner(item.parent));
+}
+// The NPC card shows the system's selection (chip states, influence) and the
+// moves, limits and starting tags of the danger templates its NPC uses.
+Hooks.on("TagOrStatusSelected",     refreshNpcCardSelection);
+Hooks.on("TagOrStatusSelectChange", refreshNpcCardSelection);
+Hooks.on("updateActor", actor => refreshNpcCardsForTemplate(actor));
+for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+  Hooks.on(hook, item => refreshNpcCardsForTemplate(item.parent));
 }
 // The detached tags-deck window is not the actor's sheet: it follows the
 // actor's items (statuses, story tags, juice, clues) and its lock itself.

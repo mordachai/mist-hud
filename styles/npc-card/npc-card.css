@@ -30,20 +30,62 @@
   --mh-npc-back-slice-bottom: 60;
   --mh-npc-back-top: 85.3cqw;
   --mh-npc-back-bottom: 8.8cqw;
-  /* The back's portrait window (behind the art) and where the band starts. */
+  /* The back's portrait window (behind the art). */
   --mh-npc-portrait-h: 85.3cqw;
-  --mh-npc-back-band-top: 67cqw;
   /* Room kept for the footer art at the bottom of each face. */
   --mh-npc-footer-h: 4.4cqw;
   --mh-npc-footer-img: none;
+  /* The header controls inside the card's top area (window px: the window
+     has a fixed width, the card is 340 px in it): where the row sits, its
+     side padding, and the room the front keeps for it above the band. */
+  --mh-npc-ctl-top: 4px;
+  --mh-npc-ctl-pad: 10px;
+  --mh-npc-ctl-ink: var(--mh-npc-ink);
+  --mh-npc-ctl-shadow: none;
+  --mh-npc-front-top: 9.4cqw;
+  /* The back: where the paper (body) starts under the portrait's edge. */
+  --mh-npc-back-name-top: 80cqw;
 }
 
 .application.mh-npc-card.mh-npc-card > .window-content {
   display: block;
-  margin-top: 4px;
+  margin-top: 0;
   /* Room for the card's shadow. */
   padding: 0 6px 12px;
   overflow: visible;
+}
+
+/* ── The header controls inside the card (user, 2026-11-28) ─────────────
+   The window header (the drag handle, with ⋮, the system sheet, the lock
+   and ×) lies over the card's top area instead of a strip above it. It is
+   not part of a face, so the flip never turns or hides it; its ink follows
+   the face showing (data-face on the window, set by the sheet). */
+.application.mh-npc-card.mh-npc-card > .window-header {
+  position: absolute;
+  top: var(--mh-npc-ctl-top);
+  left: 6px;
+  right: 6px;
+  z-index: 2;
+  padding: 0 var(--mh-npc-ctl-pad);
+  border-radius: 0;
+  background: none;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .header-control {
+  color: var(--mh-npc-ctl-ink);
+  -webkit-text-fill-color: var(--mh-npc-ctl-ink);
+  text-shadow: var(--mh-npc-ctl-shadow);
+  opacity: 0.7;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .header-control:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Over a portrait (the Legend and Otherscape backs): light, with a shadow. */
+.mh-npc-card {
+  --mh-npc-ctl-photo-ink: whitesmoke;
+  --mh-npc-ctl-photo-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
 .mh-npc-card .mh-cs-card {
@@ -111,7 +153,7 @@
   align-items: center;
   gap: 2.4cqw;
   min-height: 12.9cqw;
-  margin: 2.4cqw 2.4cqw 0;
+  margin: var(--mh-npc-front-top) 2.4cqw 0;
   padding: 1cqw 3.5cqw;
   border-radius: 1.2cqw;
   background: var(--mh-npc-band-bg);
@@ -323,6 +365,91 @@
 
 .mh-npc-card .mh-npc-collective-pip.active {
   background: var(--mh-npc-accent);
+}
+
+/* In play the label and the pips are buttons: no window-theme button look. */
+.mh-npc-card button:is(.mh-npc-collective-label, .mh-npc-collective-pip) {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin: 0;
+  box-shadow: none;
+  font-family: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.mh-npc-card button.mh-npc-collective-label {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.mh-npc-card button.mh-npc-collective-pip {
+  padding: 0;
+}
+
+.mh-npc-card button.mh-npc-collective-pip:not(.active) {
+  background: none;
+}
+
+.mh-npc-card button:is(.mh-npc-collective-label, .mh-npc-collective-pip):hover {
+  filter: brightness(1.25);
+}
+
+.mh-npc-card button.mh-npc-collective-label:hover {
+  text-decoration: underline;
+}
+
+.mh-npc-card button:is(.mh-npc-collective-label, .mh-npc-collective-pip):focus-visible {
+  outline: 2px solid var(--mh-npc-accent);
+  outline-offset: 1px;
+}
+
+/* ── Play: what can be clicked ─────────────────────────────────────────── */
+.mh-npc-card :is(.mh-npc-ts[data-action], .npc-status-moves.auto-status[role="button"],
+  .mh-npc-move-name[data-action], .mh-npc-marker[data-action], .mh-npc-threat-name[data-action],
+  .mh-npc-might .mighty-icon) {
+  cursor: pointer;
+}
+
+.mh-npc-card :is(.mh-npc-ts, .npc-status-moves, .npc-story-tag-moves)[draggable="true"] {
+  cursor: grab;
+}
+
+.mh-npc-card :is(.mh-npc-ts[data-action], .npc-status-moves[draggable="true"], .npc-story-tag-moves[draggable="true"]):hover {
+  filter: brightness(1.1) saturate(1.2);
+}
+
+.mh-npc-card .mh-npc-ts.missing[data-action]:hover {
+  opacity: 0.8;
+}
+
+.mh-npc-card :is(.mh-npc-move-name, .mh-npc-marker, .mh-npc-threat-name)[data-action]:hover {
+  text-decoration: underline;
+  filter: brightness(1.2);
+}
+
+.mh-npc-card :is(.mh-npc-ts, .mh-npc-move-name, .mh-npc-marker, .mh-npc-threat-name, .npc-status-moves)[role="button"]:focus-visible {
+  outline: 2px solid var(--mh-npc-accent);
+  outline-offset: 1px;
+}
+
+/* An ||auto|| span: a small mark that it can be given to the NPC. */
+.mh-npc-card .npc-status-moves.auto-status[role="button"]::after {
+  content: "\f067";
+  margin-left: 0.6cqw;
+  font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free", sans-serif;
+  font-size: 0.7em;
+  font-weight: 900;
+  opacity: 0.7;
+}
+
+/* A hidden-name move's marker (its subtype's symbol). */
+.mh-npc-card .mh-npc-move-marker i {
+  font-size: 0.85em;
 }
 
 .mh-npc-card .mh-npc-influence {
@@ -623,14 +750,35 @@
   pointer-events: none;
 }
 
+/* The back's name: on the paper under the portrait's edge, no band
+   (user, 2026-11-28). It still flips the card. */
 .mh-npc-card .mh-npc-back-band {
   justify-content: center;
-  margin-top: var(--mh-npc-back-band-top);
+  min-height: 0;
+  margin: var(--mh-npc-back-name-top) 4.1cqw 0;
+  padding: 0.6cqw 1.2cqw;
+  background: none;
+  color: var(--mh-npc-ink);
   text-align: center;
+}
+
+.mh-npc-card .mh-npc-back-band:hover {
+  filter: none;
+  color: var(--mh-npc-accent);
+}
+
+.mh-npc-card .mh-npc-back-band:focus-visible {
+  outline-color: var(--mh-npc-accent);
 }
 
 .mh-npc-card .mh-npc-back-band .mh-npc-name {
   font-size: calc(6.5cqw * var(--mh-fit, 1));
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+.mh-npc-card .mh-npc-back-body {
+  padding-top: 0.6cqw;
 }
 
 .mh-npc-card .mh-npc-identity {
@@ -710,7 +858,12 @@
   --mh-npc-back-slice-top: 580;
   --mh-npc-back-top: 85.3cqw;
   --mh-npc-portrait-h: 80cqw;
-  --mh-npc-back-band-top: 66cqw;
+  /* The paper is whole from y 540. */
+  --mh-npc-back-name-top: 79.4cqw;
+  /* The controls: on the torn paper at the top of both faces (back: the
+     strip y 0–80 = 40 px). */
+  --mh-npc-ctl-top: 7px;
+  --mh-npc-front-top: 10cqw;
 }
 
 .mh-npc-card[data-game="legend"] {
@@ -728,8 +881,19 @@
   --mh-npc-back-slice-top: 600;
   --mh-npc-back-top: 88.2cqw;
   --mh-npc-portrait-h: 85cqw;
-  --mh-npc-back-band-top: 70cqw;
+  /* The fade is parchment from y 585. */
+  --mh-npc-back-name-top: 86cqw;
   --mh-npc-footer-h: 4.4cqw;
+  /* The controls inside the double border. */
+  --mh-npc-ctl-top: 9px;
+  --mh-npc-ctl-pad: 14px;
+  --mh-npc-front-top: 11.2cqw;
+}
+
+/* The Legend and Otherscape backs have the portrait at the top. */
+.mh-npc-card:is([data-game="legend"], [data-game="otherscape"])[data-face="back"] {
+  --mh-npc-ctl-ink: var(--mh-npc-ctl-photo-ink);
+  --mh-npc-ctl-shadow: var(--mh-npc-ctl-photo-shadow);
 }
 
 .mh-npc-card[data-game="otherscape"] {
@@ -747,7 +911,10 @@
   --mh-npc-back-slice-bottom: 140;
   --mh-npc-back-bottom: 20.6cqw;
   --mh-npc-portrait-h: 78cqw;
-  --mh-npc-back-band-top: 64cqw;
+  /* The navy is opaque from y 520, its glitch streaks clear by ~555. */
+  --mh-npc-back-name-top: 82cqw;
+  /* The controls clear the cut corner. */
+  --mh-npc-ctl-pad: 16px;
   /* The footer (680 × 125) goes on top of the front's plain navy. */
   --mh-npc-footer-h: 18.4cqw;
   --mh-npc-footer-img: url("../../ui/card-sheet/os/npc-os-footer.webp");

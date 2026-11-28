@@ -1,10 +1,10 @@
-import { initializeAccordions, registerNpcHelpers } from './npc-helpers.js';
+import { bindNpcDragSources, initializeAccordions, registerNpcHelpers } from './npc-helpers.js';
 import { groupNpcMoves } from './npc-moves.js';
 import { detectActiveSystem } from './settings.js';
 import { attachFoldBehaviour, scheduleFold, cancelFold, foldAway } from './hud-fold.js';
 import { bindDropTarget } from './drop-relay.js';
 import { HudSettingsForm } from './settings-forms.js';
-import { getSelectionDirection, setSelectionDirection, selectionInfluence } from './hud-state.js';
+import { cycleNpcStatus, cycleNpcTag, getSelectionDirection, selectionInfluence } from './hud-state.js';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 import { CityDialogs } from "/systems/city-of-mist/module/city-dialogs.js";
 
@@ -425,22 +425,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     async _toggleTagState(tagElement) {
         const tag = this.actor?.items.get(tagElement.data('id'));
         if (!tag) return;
-
-        try {
-            if (tag.isBurned()) {
-                await tag.burnTag(0);
-            } else {
-                const direction = getSelectionDirection(tag);
-                if (direction === 0) setSelectionDirection(tag, -1);
-                else if (direction < 0) setSelectionDirection(tag, 1);
-                else {
-                    setSelectionDirection(tag, 0);
-                    await tag.burnTag(1);
-                }
-            }
-        } catch (error) {
-            console.error("Error updating tag state:", error);
-        }
+        await cycleNpcTag(tag);
         this._afterSelectionChange();
     }
 
@@ -448,9 +433,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     async _toggleStatusState(statusElement) {
         const status = this.actor?.items.get(statusElement.data('status-id'));
         if (!status) return;
-
-        const direction = getSelectionDirection(status);
-        setSelectionDirection(status, direction === 0 ? -1 : direction < 0 ? 1 : 0);
+        cycleNpcStatus(status);
         this._afterSelectionChange();
     }
 
@@ -555,78 +538,9 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
                 this.render();
             }); 
             
-            // STATUSES AND STORY TAGS DRAGGABLE    
-            
-            html.find('.npc-status, .npc-status-moves').each((i, el) => {
-                el.setAttribute('draggable', 'true');
-                el.addEventListener('dragstart', (ev) => {
-                const text = el.textContent.trim();
-                let name = text;
-                let tier = 1;
+            // Statuses and story tags (chips and move-text spans) drag onto tokens.
+            bindNpcDragSources(this.element, () => this.actor);
 
-                const match = text.match(/^(.*?)-(\d+)$/);
-                if (match) {
-                    name = match[1];
-                    tier = parseInt(match[2], 10);
-                }
-                // Prefer the data attributes ("name-X" has no numeric tier in its text)
-                if (el.dataset.statusName) {
-                    name = el.dataset.statusName;
-                    tier = parseInt(el.dataset.tier, 10) || 1;
-                }
-
-                // Get temp/perm flags directly from the element
-                const element = $(el);
-                const isTemporary = element.attr('data-temporary') === 'true';
-                const isPermanent = element.attr('data-permanent') === 'true';
-
-                // Only add these properties if they are true
-                const statusData = {
-                    type: "status",
-                    name,
-                    tier,
-                    actorId: this.actor?.id || null
-                };
-                
-                // Add temp/perm only if they're true
-                if (isTemporary) statusData.temporary = true;
-                if (isPermanent) statusData.permanent = true;
-
-                ev.dataTransfer.setData("text/plain", JSON.stringify(statusData));
-                });
-            });
-
-            html.find('.npc-story-tag:not(.not-clickable), .npc-story-tag-moves:not(.not-clickable)').each((i, el) => {
-                el.setAttribute('draggable', 'true');
-                el.addEventListener('dragstart', (ev) => {
-                  // Get tag data
-                  const tagElement = $(el);
-                  const name = tagElement.text().trim();
-                  const tagId = tagElement.data('id');
-                  const isInverted = tagElement.hasClass('inverted');
-                  const cssClass = tagElement.hasClass('positive') ? 'positive' : 
-                                  tagElement.hasClass('negative') ? 'negative' : '';
-                  const actorId = this.actor?.id || null;
-                  const temporary = tagElement.data('temporary') || false;
-                  const permanent = tagElement.data('permanent') || false;
-                  
-                  // Build a data object
-                  const tagData = {
-                    type: "story-tag",
-                    name,
-                    isInverted,
-                    actorId,
-                    cssClass,
-                    temporary,
-                    permanent
-                  };
-                  
-                  // Store it in the dataTransfer
-                  ev.dataTransfer.setData("text/plain", JSON.stringify(tagData));
-                });
-            });
-
-    
             // Create NPC Story Tag
             html.find('.create-npc-tag').on("click", async (event) => {
                 await this._createStoryTagFromHUD(event);

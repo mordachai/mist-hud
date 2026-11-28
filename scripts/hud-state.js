@@ -196,6 +196,40 @@ export function setSelectionDirection(item, direction) {
 }
 
 /**
+ * A click on an NPC's story tag (the NPC HUD and the NPC card): neutral →
+ * negative → positive → burned → neutral, through the system's selection and
+ * tag.burnTag(), so the token tooltip, the sheets and the influence viewer
+ * all show the same state. Burning writes the tag: a user who doesn't own
+ * it skips the burned step.
+ */
+export async function cycleNpcTag(tag) {
+  if (!tag) return;
+  const canBurn = tag.isOwner;
+  try {
+    if (tag.isBurned()) {
+      if (canBurn) await tag.burnTag(0);
+    } else {
+      const direction = getSelectionDirection(tag);
+      if (direction === 0) setSelectionDirection(tag, -1);
+      else if (direction < 0) setSelectionDirection(tag, 1);
+      else {
+        setSelectionDirection(tag, 0);
+        if (canBurn) await tag.burnTag(1);
+      }
+    }
+  } catch (error) {
+    console.error("mist-hud | Error updating tag state:", error);
+  }
+}
+
+/** A click on an NPC's status: neutral → negative → positive → neutral (the system's selection). */
+export function cycleNpcStatus(status) {
+  if (!status) return;
+  const direction = getSelectionDirection(status);
+  setSelectionDirection(status, direction === 0 ? -1 : direction < 0 ? 1 : 0);
+}
+
+/**
  * Influence of one threat in this client: the sum of its selected tags (±1)
  * and statuses (±tier), as the system will put them in the roll.
  * @returns {{tagInfluence: number, statusInfluence: number, totalInfluence: number}}
