@@ -2846,6 +2846,24 @@
 /* ── The back: the name in big rust Fell capitals over the divider, the
    identity lines centred, the story in Labrada (justified), the biography
    a centred italic quote. The art's mist is the portrait's mask. ─────── */
+
+/* The portrait (and its dark background, behind cut-out portraits) is
+   cropped inside the parchment's torn sides, so it never shows past them
+   (user, 2026-11-28, new back art npc-litm-back.webp). The parchment's edge
+   fades over 1–2 art px, and the dark background showed through that fade:
+   the crop goes to where each row reaches 80% of the parchment's opacity.
+   Measured on the art's alpha (the portrait is the art's top 578 px, 85cqw):
+   the right side up to 12 px in at y 460 (79.5%), then 9 px from y 466
+   (80.5%); the left side 5 px from y 496 (85.5%). Above that the art is
+   clear and the portrait runs to the edge. Measure again if the back art
+   changes. */
+.mh-npc-card[data-game="legend"] .mh-npc-portrait {
+  clip-path: polygon(
+    0 0, 100% 0,
+    100% 79.5%, 98.2% 79.5%, 98.2% 80.5%, 98.68% 80.5%, 98.68% 100%,
+    0.74% 100%, 0.74% 85.5%, 0 85.5%);
+}
+
 .mh-npc-card[data-game="legend"] .mh-npc-back-band {
   padding: 0.3cqw 1.2cqw 4.4cqw;
   background: var(--mh-npc-trio) center bottom 0.3cqw / 30cqw 3.5cqw no-repeat;
@@ -2970,4 +2988,494 @@
    lines). */
 .mh-npc-card[data-game="legend"] .mh-npc-field {
   grid-template-columns: 31cqw 1fr;
+}
+
+/* ══ Otherscape look (phase 6, 2026-11-28) ═════════════════════════════════
+   The printed Otherscape threat cards (docs/NPC-OS-Front.png, Computer
+   Virus; docs/NPC-Otherscape-needs separation.png, Source Worshipper) on
+   the navy backgrounds, in the External Style's NPC-sheet language: the
+   name on dark glass (navy, a cyan hairline, the bottom-right corner cut)
+   in spectrum-lime Rift italic capitals, the rank and role on the printed
+   card's lime tab above it, section rules with the label at the right
+   (grey Rift capitals), the limits as the printed lime chips (ours:
+   ui/npc-card/os/limit-chip.svg, a dark hairline inset) with the tier box,
+   lime › / » markers, italic threats and bold consequences split by faint
+   rules, Scale in lime. Roboto Condensed for the text, Rift for titles
+   (phase 3's decisions, kept above). The back's portrait melts into the
+   art's glitch band through the user's glitch streaks (glitch-os.webp). */
+.mh-npc-card[data-game="otherscape"] {
+  --mh-npc-ink: #e8eef5;
+  --mh-npc-ink-soft: rgba(215, 229, 245, 0.72);
+  --mh-npc-rule: rgba(0, 222, 246, 0.35);
+  --mh-npc-accent: #00def6;
+  --mh-npc-chip-bg: rgba(0, 222, 246, 0.12);
+  --mh-npc-band-ink: var(--mh-npc-os-lime);
+  /* The External Style's glass and hairline, the HUD's subtitle grey. */
+  --mh-npc-os-glass: rgba(3, 13, 33, 0.62);
+  --mh-npc-os-hairline: rgba(0, 222, 246, 0.5);
+  --mh-npc-os-cyan: #00def6;
+  --mh-npc-os-grey: var(--text-hud-subtitles-color, #b4b9c0);
+  --mh-npc-os-navy: #0b1626;
+  --mh-npc-os-cut: 3cqw;
+  --mh-npc-field-bg: rgba(3, 13, 33, 0.55);
+  --mh-npc-field-bg-focus: rgba(3, 13, 33, 0.85);
+  /* The white Mythos / Logos icons in cyan. */
+  --mh-npc-icon-filter: brightness(0) saturate(100%) invert(77%) sepia(62%) saturate(2400%) hue-rotate(141deg) brightness(101%);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-cs-face {
+  font-family: var(--mh-npc-font);
+}
+
+/* ── Name band: dark glass, a cyan hairline, the bottom-right corner cut
+   (drawn on ::before so the rank tab can stand out of it) ─────────────── */
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:not(.mh-npc-back-band) {
+  min-height: 14.7cqw;
+  padding: 1.5cqw 3.5cqw 1.5cqw 2.4cqw;
+  border-radius: 0;
+  background: none;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:not(.mh-npc-back-band)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: max(1px, 0.3cqw) solid var(--mh-npc-os-hairline);
+  background:
+    linear-gradient(to top left, transparent calc(50% - max(0.5px, 0.15cqw)), var(--mh-npc-os-hairline) 0, var(--mh-npc-os-hairline) calc(50% + max(0.5px, 0.15cqw)), transparent 0)
+      right -1px bottom -1px / calc(var(--mh-npc-os-cut) + 1px) calc(var(--mh-npc-os-cut) + 1px) no-repeat border-box,
+    var(--mh-npc-os-glass);
+  box-shadow: inset 0 0 3cqw rgba(0, 222, 246, 0.1);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--mh-npc-os-cut)), calc(100% - var(--mh-npc-os-cut)) 100%, 0 100%);
+  pointer-events: none;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:not(.mh-npc-back-band, .mh-npc-band-edit):hover {
+  filter: none;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:not(.mh-npc-back-band, .mh-npc-band-edit):hover::before {
+  border-color: var(--mh-npc-os-cyan);
+  box-shadow: inset 0 0 3cqw rgba(0, 222, 246, 0.22);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:focus-visible {
+  outline-color: var(--mh-npc-os-cyan);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band .mh-npc-avatar {
+  width: 10.6cqw;
+  height: 10.6cqw;
+  border: max(1px, 0.45cqw) solid var(--mh-npc-os-cyan);
+  box-shadow: 0 0 1.2cqw rgba(0, 222, 246, 0.45);
+}
+
+/* The name: spectrum lime, Rift Bold italic capitals, a glow and a drop
+   shadow, as printed. Rift's glyph boxes are taller than its line: room
+   above and under for card-fit.js (lesson from phase 4). */
+.mh-npc-card[data-game="otherscape"] .mh-npc-name {
+  font-family: var(--mh-npc-os-title);
+  font-size: calc(7.6cqw * var(--mh-fit, 1));
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding-block: 0.17em;
+  padding-right: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-face .mh-npc-name {
+  text-shadow: 0 0 1.4cqw rgba(171, 255, 0, 0.35), 0.4cqw 0.4cqw 0.5cqw rgba(0, 0, 0, 0.9);
+}
+
+/* Rank and role (play): the printed card's lime tab on top of the glass,
+   the crosshairs and the role in navy. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:not(.mh-npc-back-band, .mh-npc-band-edit) .mh-npc-rank-role {
+  position: absolute;
+  bottom: calc(100% - max(1px, 0.3cqw));
+  left: 0;
+  gap: 1.5cqw;
+  max-width: 70%;
+  height: 5.6cqw;
+  padding: 0 4.7cqw 0 2.4cqw;
+  background: var(--mh-npc-os-lime);
+  color: var(--mh-npc-os-navy);
+  -webkit-text-fill-color: currentColor;
+  clip-path: polygon(0 0, calc(100% - 3cqw) 0, 100% 100%, 0 100%);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band:not(.mh-npc-back-band, .mh-npc-band-edit) .mh-npc-rank {
+  gap: 0.6cqw;
+  color: var(--mh-npc-os-navy);
+  font-size: 3.8cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-role {
+  font-size: 3.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* The tab stands in the room above the glass. */
+.mh-npc-card[data-game="otherscape"] .mh-cs-front .mh-npc-band:not(.mh-npc-band-edit):has(.mh-npc-rank-role) {
+  --mh-npc-front-top: 13.5cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band .mh-npc-influence {
+  color: var(--mh-npc-os-grey);
+  font-family: var(--mh-npc-os-title);
+  font-size: 4.7cqw;
+  font-weight: 700;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band .mh-npc-influence.active {
+  color: var(--mh-npc-os-lime);
+  text-shadow: 0 0 1cqw rgba(171, 255, 0, 0.5);
+}
+
+/* ── Section rules: the line first, the label at the right in grey Rift
+   capitals, the buttons after it (as printed: ───── LIMITS) ───────────── */
+.mh-npc-card[data-game="otherscape"] .mh-npc-heading {
+  gap: 1.5cqw;
+  margin: 0 0 1.5cqw;
+  color: var(--mh-npc-os-grey);
+  -webkit-text-fill-color: currentColor;
+  font-size: 3.2cqw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-heading::after {
+  flex: 1 0 8cqw;
+  order: -1;
+  height: max(1px, 0.5cqw);
+  background: linear-gradient(to right, rgba(180, 185, 192, 0.35), rgba(180, 185, 192, 0.75));
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-heading > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh, .mh-npc-chevron) {
+  color: var(--mh-npc-os-cyan);
+  -webkit-text-fill-color: currentColor;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-section {
+  margin-bottom: 2.4cqw;
+}
+
+/* ── Scale: lime Rift label, lime circles, a lime rule on to the edge ─── */
+.mh-npc-card[data-game="otherscape"] .mh-npc-collective {
+  flex: 1 1 auto;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-collective::after {
+  content: "";
+  flex: 1 1 auto;
+  height: max(1px, 0.5cqw);
+  background: linear-gradient(to right, rgba(171, 255, 0, 0.7), rgba(171, 255, 0, 0.15));
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-collective-label {
+  color: var(--mh-npc-os-lime);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-os-title);
+  font-size: 4.1cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-collective-pip {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  border: max(1px, 0.45cqw) solid var(--mh-npc-os-lime);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-collective-pip.active {
+  background: var(--mh-npc-os-lime);
+  box-shadow: 0 0 1cqw rgba(171, 255, 0, 0.55);
+}
+
+/* ── Short description ─────────────────────────────────────────────────── */
+.mh-npc-card[data-game="otherscape"] .mh-npc-short {
+  font-size: 3.7cqw;
+}
+
+/* ── Limits (play): the printed lime chip (corner cut, dark hairline
+   inset), navy Rift capitals, the tier in its navy box. ─────────────── */
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrums .mh-npc-chips {
+  gap: 1.8cqw 2.4cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum {
+  gap: 1.5cqw;
+  padding: 0.3cqw 0.6cqw 0.3cqw 1.8cqw;
+  border: 0.9cqw solid transparent;
+  border-image: url("../../ui/npc-card/os/limit-chip.svg") 10 fill / 2.9cqw stretch;
+  background: none;
+  clip-path: none;
+  filter: drop-shadow(0.3cqw 0.3cqw 0.4cqw rgba(0, 0, 0, 0.55));
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum-name {
+  font-size: 4.1cqw;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum :is(.mh-npc-spectrum-tier, .mh-npc-tier-value) {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 5.9cqw;
+  height: 5.9cqw;
+  padding: 0.3cqw 0.6cqw 0;
+  border-radius: 0;
+  background: var(--mh-npc-os-navy);
+  font-family: var(--mh-npc-os-title);
+  font-size: 5cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Limit moves: the HUD's mark, the name in lime Rift capitals. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-limit-moves {
+  margin-top: 1.8cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-limit-moves .mh-npc-move-name {
+  color: var(--mh-npc-os-lime);
+}
+
+/* ── Moves: names in white Rift capitals with a colon; threats in
+   italics behind a lime ›, consequences bold behind a lime », each threat
+   under a faint rule, as printed. ────────────────────────────────────── */
+.mh-npc-card[data-game="otherscape"] :is(.mh-npc-move, .mh-npc-threat) {
+  margin-bottom: 1.5cqw;
+  font-size: 3.8cqw;
+  line-height: 1.35;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-move-name {
+  margin-right: 0.9cqw;
+  color: #fff;
+  -webkit-text-fill-color: currentColor;
+  font-size: 4.2cqw;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-move-list .mh-npc-move-name::after {
+  content: ":";
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-move:has(> .mh-npc-move-marker) {
+  padding-left: 3.8cqw;
+  text-indent: -3.8cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-marker {
+  min-width: 3.8cqw;
+  margin-right: 0;
+  color: var(--mh-npc-os-lime);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-os-title);
+  font-size: 1.25em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mh-npc-card[data-game="otherscape"] .npc-move-header.npc-tc-marker {
+  color: var(--mh-npc-os-lime);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-threat + .mh-npc-threat {
+  padding-top: 1.5cqw;
+  border-top: 1px solid rgba(215, 229, 245, 0.16);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-threat-text {
+  font-style: italic;
+}
+
+.mh-npc-card[data-game="otherscape"] :is(.mh-npc-threat-text, .mh-npc-consequence) {
+  margin-bottom: 0.6cqw;
+  padding-left: 3.8cqw;
+  text-indent: -3.8cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-consequence {
+  margin-left: 2.4cqw;
+  font-weight: 700;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-consequence > .mh-npc-marker {
+  letter-spacing: -0.06em;
+}
+
+/* ── The back: the portrait's glitch mask. The art's glitch band starts on
+   a hard line (art y 478 = 70.3cqw); above it the portrait fades out and
+   breaks into the user's streaks (glitch-os.webp, 678 × 97: the art's
+   band cut out), over a strip of the band's navy, so it melts into the
+   band. Then the name in lime Rift italic on the navy, the identity lines
+   in cyan, the story in Roboto Condensed. ───────────────────────────── */
+.mh-npc-card[data-game="otherscape"] .mh-cs-back {
+  background: linear-gradient(#283a4b, #283a4b) left 0 top 50cqw / 100% 32cqw no-repeat;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-portrait {
+  --mh-npc-os-mask:
+    linear-gradient(#000 0, #000 58cqw, transparent 71cqw) top / 100% 100% no-repeat,
+    url("../../ui/card-sheet/os/glitch-os.webp") left 0 top 57cqw / 100% 14.3cqw no-repeat;
+  -webkit-mask: var(--mh-npc-os-mask);
+  mask: var(--mh-npc-os-mask);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-back-band {
+  justify-content: flex-start;
+  margin-inline: 3.5cqw;
+  padding-inline: 0.6cqw;
+  color: var(--mh-npc-os-lime);
+  text-align: left;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-back-band:hover {
+  color: #c8ff5c;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-back-band .mh-npc-name {
+  font-size: calc(9.4cqw * var(--mh-fit, 1));
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-identity {
+  gap: 0.6cqw;
+  margin: 0.3cqw 0 2.4cqw;
+  padding: 1.2cqw 2.4cqw;
+  border-left: max(1px, 0.6cqw) solid var(--mh-npc-os-cyan);
+  background: linear-gradient(to right, rgba(3, 13, 33, 0.55), rgba(3, 13, 33, 0));
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-identity dt {
+  min-width: 18cqw;
+  color: var(--mh-npc-os-cyan);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-os-title);
+  font-size: 3.5cqw;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-identity dd {
+  font-size: 3.9cqw;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-story {
+  font-size: 3.8cqw;
+  line-height: 1.38;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-short-back {
+  color: var(--mh-npc-ink-soft);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-biography {
+  margin: 2.4cqw 0 1.8cqw;
+  padding: 0.3cqw 0 0.3cqw 2.4cqw;
+  border-left: max(1px, 0.6cqw) solid var(--mh-npc-os-lime);
+  color: var(--mh-npc-ink-soft);
+}
+
+/* ── Edit mode: glass fields with a cyan edge (the External Style's item
+   sheets), the moves on glass with the corner cut, the name field in lime
+   Rift italic. ────────────────────────────────────────────────────────── */
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing :is(input[type="text"], textarea, select) {
+  border-color: rgba(0, 222, 246, 0.3);
+  border-radius: 0;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing :is(input[type="text"], textarea, select):focus {
+  border-color: var(--mh-npc-os-cyan);
+  box-shadow: 0 0 0.9cqw rgba(0, 222, 246, 0.35);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing select option {
+  background: #0d1a2b;
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-band .mh-npc-name-input {
+  color: var(--mh-npc-os-lime);
+  -webkit-text-fill-color: var(--mh-npc-os-lime);
+  font-family: var(--mh-npc-os-title);
+  font-size: 5.9cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-role-input {
+  font-family: var(--mh-npc-os-title);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-band-edit .mh-npc-avatar:is(:hover, :focus-visible) {
+  outline-color: var(--mh-npc-os-cyan);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-move-edit {
+  border-color: rgba(0, 222, 246, 0.3);
+  border-radius: 0;
+  background: var(--mh-npc-os-glass);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4cqw), calc(100% - 2.4cqw) 100%, 0 100%);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-move-edit.inherited {
+  background: rgba(3, 13, 33, 0.3);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-move-name-input {
+  font-family: var(--mh-npc-os-title);
+  font-size: 3.9cqw;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-add-move {
+  border-color: rgba(0, 222, 246, 0.45);
+  border-radius: 0;
+  color: var(--mh-npc-os-cyan);
+  font-family: var(--mh-npc-os-title);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-ts-edit .mh-npc-ts-kind {
+  color: var(--mh-npc-os-cyan);
+}
+
+/* The back's labels in cyan Rift capitals, as the identity lines. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-field > span:first-child {
+  color: var(--mh-npc-os-cyan);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-os-title);
+  font-size: 3.4cqw;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }

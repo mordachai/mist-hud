@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30">
+  <!-- Otherscape NPC card: a limit chip, as printed (docs/NPC-OS-Front.png).
+       Spectrum lime, the bottom-left corner cut, a dark hairline inset all
+       round (the cut too). npc-card.css uses it as a 9-slice border-image
+       (slice 10), so the corners keep their size whatever the chip's width. -->
+  <path d="M0 0H30V30H9L0 21Z" fill="#abff00"/>
+  <path d="M2.5 2.5H27.5V27.5H10.1L2.5 19.9Z" fill="none" stroke="#0b1626" stroke-width="1" stroke-opacity="0.8"/>
+</svg>
