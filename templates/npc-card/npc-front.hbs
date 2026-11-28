@@ -12,9 +12,32 @@
   <header class="mh-npc-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
     <img class="mh-npc-avatar" src="{{img}}" alt="" draggable="false">
     <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>
+    <span class="mh-npc-influence{{#if influence}} active{{/if}}" data-tooltip="{{localize "MistHUD.npcCard.influence"}}">
+      <i class="{{#if influence}}fa-solid{{else}}fa-regular{{/if}} fa-skull" aria-hidden="true"></i> {{influence}}
+    </span>
   </header>
 
   <div class="mh-npc-front-body">
+    {{#if showCollective}}
+    <div class="mh-npc-collective-row">
+      <div class="mh-npc-collective" data-shape="{{collectiveShape}}">
+        {{#if canPlay}}
+        <button type="button" class="mh-npc-collective-label" data-action="resetCollective"
+          data-tooltip="{{localize "MistHUD.npcCard.resetCollective"}}">{{collectiveLabel}}</button>
+        <span class="mh-npc-collective-bar">
+          {{#each collectiveBar}}<button type="button" class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-action="setCollective" data-value="{{value}}"
+            aria-label="{{../collectiveLabel}} {{value}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}"></button>{{/each}}
+        </span>
+        {{else}}
+        <span class="mh-npc-collective-label">{{collectiveLabel}}</span>
+        <span class="mh-npc-collective-bar">
+          {{#each collectiveBar}}<span class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-value="{{value}}"></span>{{/each}}
+        </span>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+
     {{#if shortDescription}}
     <p class="mh-npc-short" data-tooltip="{{shortDescription}}">{{shortDescription}}</p>
     {{/if}}
@@ -45,29 +68,6 @@
       {{/if}}
     </section>
     {{/if}}
-
-    <div class="mh-npc-collective-row">
-      {{#if showCollective}}
-      <div class="mh-npc-collective" data-shape="{{collectiveShape}}">
-        {{#if canPlay}}
-        <button type="button" class="mh-npc-collective-label" data-action="resetCollective"
-          data-tooltip="{{localize "MistHUD.npcCard.resetCollective"}}">{{collectiveLabel}}</button>
-        <span class="mh-npc-collective-bar">
-          {{#each collectiveBar}}<button type="button" class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-action="setCollective" data-value="{{value}}"
-            aria-label="{{../collectiveLabel}} {{value}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}"></button>{{/each}}
-        </span>
-        {{else}}
-        <span class="mh-npc-collective-label">{{collectiveLabel}}</span>
-        <span class="mh-npc-collective-bar">
-          {{#each collectiveBar}}<span class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-value="{{value}}"></span>{{/each}}
-        </span>
-        {{/if}}
-      </div>
-      {{/if}}
-      <span class="mh-npc-influence{{#if influence}} active{{/if}}" data-tooltip="{{localize "MistHUD.npcCard.influence"}}">
-        <i class="{{#if influence}}fa-solid{{else}}fa-regular{{/if}} fa-skull" aria-hidden="true"></i> {{influence}}
-      </span>
-    </div>
 
     <section class="mh-npc-section mh-npc-tags">
       <h3 class="mh-npc-heading">

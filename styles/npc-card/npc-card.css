@@ -43,6 +43,9 @@
   --mh-npc-ctl-ink: var(--mh-npc-ink);
   --mh-npc-ctl-shadow: none;
   --mh-npc-front-top: 9.4cqw;
+  /* The front's side room: the band, and the body under it. */
+  --mh-npc-band-side: 2.4cqw;
+  --mh-npc-front-side: 4.1cqw;
   /* The back: where the paper (body) starts under the portrait's edge. */
   --mh-npc-back-name-top: 80cqw;
 }
@@ -153,7 +156,7 @@
   align-items: center;
   gap: 2.4cqw;
   min-height: 12.9cqw;
-  margin: var(--mh-npc-front-top) 2.4cqw 0;
+  margin: var(--mh-npc-front-top) var(--mh-npc-band-side) 0;
   padding: 1cqw 3.5cqw;
   border-radius: 1.2cqw;
   background: var(--mh-npc-band-bg);
@@ -211,6 +214,10 @@
   flex-direction: column;
   min-height: 0;
   padding: 1.8cqw 4.1cqw 0;
+}
+
+.mh-npc-card .mh-npc-front-body {
+  padding-inline: var(--mh-npc-front-side);
 }
 
 .mh-npc-card .mh-npc-section {
@@ -295,6 +302,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The window themes give every li but the last a bottom margin: in the
+   wrapping row that made the last chip taller than the others. */
+.mh-npc-card .mh-npc-chips > li {
+  margin: 0;
 }
 
 .mh-npc-card .mh-npc-spectrum {
@@ -461,6 +474,19 @@
 
 .mh-npc-card .mh-npc-influence.active {
   color: var(--mh-npc-accent);
+}
+
+/* In the name band, at the right of the name (user, 2026-11-28). */
+.mh-npc-card .mh-npc-band .mh-npc-influence {
+  flex: 0 0 auto;
+  color: var(--mh-npc-band-ink);
+  -webkit-text-fill-color: currentColor;
+  font-size: 4.1cqw;
+  opacity: 0.7;
+}
+
+.mh-npc-card .mh-npc-band .mh-npc-influence.active {
+  opacity: 1;
 }
 
 /* ── Tags & Statuses: one list (starting and assigned), the HUD's chips ─ */
@@ -888,6 +914,9 @@
   --mh-npc-ctl-top: 9px;
   --mh-npc-ctl-pad: 14px;
   --mh-npc-front-top: 11.2cqw;
+  /* More room inside the double border (user, 2026-11-28). */
+  --mh-npc-band-side: 4.4cqw;
+  --mh-npc-front-side: 6.8cqw;
 }
 
 /* The Legend and Otherscape backs have the portrait at the top. */
@@ -920,9 +949,10 @@
   --mh-npc-footer-img: url("../../ui/card-sheet/os/npc-os-footer.webp");
 }
 
-/* The torn bottom edge of the City of Mist paper. */
+/* The torn bottom edge of the City of Mist paper, with room above it
+   (user, 2026-11-28). */
 .mh-npc-card[data-game="city-of-mist"] {
-  --mh-npc-footer-h: 6.5cqw;
+  --mh-npc-footer-h: 10cqw;
 }
 
 /* ── The mini theme frames (City of Mist, Legend): the art, 563 × 591, with
