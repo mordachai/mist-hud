@@ -12,6 +12,7 @@ import { StatusScreen }              from "./status-screen.js";
 import { openNPCInfluenceManager }   from "./npc-influence.js";
 import { TokenStatusNotification, TokenTagNotification } from "./notifications.js";
 import { MistCardSheet, CARD_SHEET_TEMPLATES, refreshCardSheets, refreshCardSheetsOnDBLoad, refreshCardSheetsForOwner, refreshCardSheetTotals, refreshCardSheetLook } from "./card-sheet/card-sheet.js";
+import { MistNpcCardSheet, NPC_CARD_TEMPLATES } from "./npc-card/npc-card-sheet.js";
 import { refreshDeckWindow } from "./card-sheet/tags-deck.js";
 import { syncSelectedStatusTier } from "./card-sheet/system-adapter.js";
 import { bindCanvasRelay } from "./drop-relay.js";
@@ -214,6 +215,13 @@ Hooks.once("init", () => {
     label:       "MistHUD.cardSheet.label",
   });
   foundry.applications.handlebars.loadTemplates(CARD_SHEET_TEMPLATES);
+  // The NPC card (docs/npc-card-plan.md): the same, for threats.
+  foundry.documents.collections.Actors.registerSheet(MODULE_ID, MistNpcCardSheet, {
+    types:       ["threat"],
+    makeDefault: false,
+    label:       "MistHUD.npcCard.label",
+  });
+  foundry.applications.handlebars.loadTemplates(NPC_CARD_TEMPLATES);
 });
 // It shows the system's selection, so it follows it.
 Hooks.on("TagOrStatusSelected",     refreshCardSheets);

@@ -1,0 +1,142 @@
+/* floating-sheet.css — what the frameless, floating sheets share: the
+   character card sheet (MistCardSheet, its detached tags-deck window) and
+   the NPC card (MistNpcCardSheet). Loaded before their own files, which add
+   the layout and the look (card-sheet.css, npc-card/npc-card.css) and may
+   override any rule here at the same specificity.
+
+   No window background, border, shadow or title: only the cards and the
+   header strip show over the canvas. The window header is a dark
+   translucent strip, the drag handle, with the header controls at the
+   right; its height is --mh-fs-strip. Empty areas of the window are
+   click-through. The doubled class beats the core, system and External
+   Style window themes. */
+
+.application.mh-floating-sheet.mh-floating-sheet {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  outline: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet::before,
+.application.mh-floating-sheet.mh-floating-sheet::after {
+  display: none;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-header {
+  position: relative;
+  z-index: 0;
+  flex: 0 0 var(--mh-fs-strip, 28px);
+  height: var(--mh-fs-strip, 28px);
+  margin: 0;
+  padding: 0 10px;
+  gap: 4px;
+  border: none;
+  border-radius: calc(var(--mh-fs-strip, 28px) / 2);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: none;
+  color: whitesmoke;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-header:active {
+  cursor: grabbing;
+}
+
+/* No title text; it stays in the DOM for screen readers. */
+.application.mh-floating-sheet.mh-floating-sheet > .window-header .window-title {
+  flex: 1 1 auto;
+  visibility: hidden;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-header .window-icon {
+  display: none;
+}
+
+/* Header controls: small floating icons at the right of the strip. */
+.application.mh-floating-sheet.mh-floating-sheet > .window-header .header-control {
+  position: relative;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: whitesmoke;
+  font-size: 13px;
+  opacity: 0.75;
+  text-shadow: 0 0 3px #000;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-header .header-control:hover,
+.application.mh-floating-sheet.mh-floating-sheet > .window-header .header-control:focus-visible {
+  opacity: 1;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-content {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: inherit;
+  pointer-events: none;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-resize-handle {
+  opacity: 0.25;
+  pointer-events: auto;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet > .window-resize-handle:hover {
+  opacity: 0.8;
+}
+
+/* ── The flip ────────────────────────────────────────────────────────────────
+   A .mh-cs-card holds a .mh-cs-card-inner with a front and a back
+   .mh-cs-face; .flipped turns it over (.flipping while it turns). The size
+   and the look of the card and its faces are each sheet's own. */
+
+.mh-floating-sheet .mh-cs-card {
+  perspective: 1600px;
+}
+
+.mh-floating-sheet .mh-cs-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.mh-floating-sheet .mh-cs-card.flipped .mh-cs-card-inner {
+  transform: rotateY(180deg);
+}
+
+.mh-floating-sheet .mh-cs-card.flipping .mh-cs-card-inner {
+  will-change: transform;
+}
+
+.mh-floating-sheet .mh-cs-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mh-floating-sheet .mh-cs-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-floating-sheet .mh-cs-card-inner { transition: none; }
+}

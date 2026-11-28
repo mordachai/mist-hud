@@ -1154,7 +1154,7 @@ export function refreshAllDeckWindows() {
  */
 export class TagsDeck extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["mh-card-sheet", "mh-cs-deck-window"],
+    classes: ["mh-floating-sheet", "mh-card-sheet", "mh-cs-deck-window"],
     position: { width: 900, height: 560 },
     window: { resizable: true, minimizable: false },
     actions: { ...DECK_ACTIONS },

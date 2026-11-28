@@ -366,6 +366,7 @@
 "MistHUD.essence.undefined": "<p class='mh-essence-text'>A Essência não está definida para este personagem.</p>",
 
 "MistHUD.cardSheet.label": "Ficha de Cartas do Mist HUD",
+"MistHUD.npcCard.label": "Carta de PdM do Mist HUD",
 "MistHUD.cardSheet.openSystemSheet": "Abrir ficha do sistema",
 "MistHUD.cardSheet.largeSheet": "Ficha maior",
 "MistHUD.cardSheet.normalSheet": "Ficha em tamanho normal",

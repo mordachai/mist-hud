@@ -18,6 +18,7 @@ const SYSTEM_FILES = {
   CityDialogs:           "city-dialogs.js",
   SelectedTagsAndStatus: "selected-tags.js",
   CityCharacterSheet:    "city-character-sheet.js",
+  CityThreatSheet:       "city-threat-sheet.js",
   HTMLTools:             "tools/HTMLTools.js",
   CitySettings:          "settings.js",
   DragAndDrop:           "dragAndDrop.js",
@@ -631,16 +632,20 @@ export async function deleteClueJournalEntry(actor, id) {
   return actor?.deleteClue?.(id);
 }
 
+/** The system's own sheet class per actor type (the NPC card: threats). */
+const SYSTEM_SHEET_CLASS = { character: "CityCharacterSheet", threat: "CityThreatSheet" };
+
 /**
- * Open the system's own character sheet for this actor, whatever sheet is
- * set as the actor's default. One instance per actor, reused.
+ * Open the system's own sheet for this actor (character or threat), whatever
+ * sheet is set as the actor's default. One instance per actor, reused.
  */
 export async function openSystemSheet(actor) {
   const sys = await systemApi();
   if (!sys) return;
   let sheet = systemSheets.get(actor);
   if (!sheet) {
-    sheet = new sys.CityCharacterSheet(actor);
+    const SheetClass = sys[SYSTEM_SHEET_CLASS[actor.type] ?? "CityCharacterSheet"];
+    sheet = new SheetClass(actor);
     systemSheets.set(actor, sheet);
   }
   // Already open: bring it forward. A first render has no element yet

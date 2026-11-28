@@ -366,6 +366,7 @@
 "MistHUD.essence.undefined": "<p class='mh-essence-text'>Essence is not defined for this character.</p>",
 
 "MistHUD.cardSheet.label": "Mist HUD Card Sheet",
+"MistHUD.npcCard.label": "Mist HUD NPC Card",
 "MistHUD.cardSheet.openSystemSheet": "Open system sheet",
 "MistHUD.cardSheet.largeSheet": "Larger sheet",
 "MistHUD.cardSheet.normalSheet": "Normal-size sheet",

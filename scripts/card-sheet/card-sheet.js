@@ -143,7 +143,7 @@ const THEME_TEXT_FIELDS = new Set(["name", "system.mystery"]);
 
 export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["mh-card-sheet"],
+    classes: ["mh-floating-sheet", "mh-card-sheet"],
     // Reference size (user, 2026-11-18): four ~204 x 520 City of Mist cards
     // (art 473 x 1203) with 12px gaps, under the 56px band and the 8px gap,
     // plus the back layer's header bands peeking out above (0.2 card widths

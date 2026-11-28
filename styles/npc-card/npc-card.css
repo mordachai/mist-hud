@@ -1,0 +1,141 @@
+/* npc-card.css — the NPC card (MistNpcCardSheet, docs/npc-card-plan.md).
+   The frameless window, the header strip and the 3D flip are shared with
+   the character card sheet (styles/floating-sheet.css). Every rule here is
+   rooted under .mh-npc-card, so the card looks the same whatever Visual
+   Style is chosen. Phase 0: one blank card, 340 × 640, with a data dump;
+   the card's sizes are in card widths (cqw: 1 px = 100/340 cqw). */
+
+.mh-npc-card {
+  --mh-fs-strip: 28px;
+  --mh-npc-ink: #1d1b18;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-content {
+  display: block;
+  margin-top: 4px;
+  /* Room for the card's shadow. */
+  padding: 0 6px 12px;
+  overflow: visible;
+}
+
+.mh-npc-card .mh-cs-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 340 / 640;
+  container-type: inline-size;
+  container-name: mh-npc-card;
+  pointer-events: auto;
+}
+
+.mh-npc-card .mh-cs-face {
+  display: flex;
+  flex-direction: column;
+  border-radius: 2.4cqw;
+  background: #e6e1d6;
+  box-shadow: 0 0.8cqw 3cqw rgba(0, 0, 0, 0.55);
+  color: var(--mh-npc-ink);
+  font-size: 3.7cqw;
+  line-height: 1.3;
+}
+
+.mh-npc-card .mh-cs-back {
+  background: #d6d0c3;
+}
+
+/* The band: a small round portrait and the name. It flips the card. */
+.mh-npc-card .mh-npc-band {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2.4cqw;
+  min-height: 12.9cqw;
+  padding: 0 3.5cqw;
+  background: rgba(0, 0, 0, 0.78);
+  color: whitesmoke;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-band:hover {
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.mh-npc-card .mh-npc-band:focus-visible {
+  outline: 2px solid whitesmoke;
+  outline-offset: -3px;
+}
+
+.mh-npc-card .mh-npc-avatar {
+  flex: 0 0 auto;
+  width: 9.4cqw;
+  height: 9.4cqw;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mh-npc-card .mh-npc-name {
+  overflow: hidden;
+  font-size: 5.3cqw;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The data dump (phase 0): scrolls inside the face. */
+.mh-npc-card .mh-npc-dump {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2.4cqw 3.5cqw 3.5cqw;
+  scrollbar-width: thin;
+}
+
+/* The window themes colour headings and definition lists for a dark
+   window; the card is light. text-fill-color too: the system's !important
+   is layered and can't be beaten on color. */
+.mh-npc-card .mh-npc-dump :is(dt, dd, h4, p, pre, li) {
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+  font-family: inherit;
+  text-shadow: none;
+}
+
+.mh-npc-card .mh-npc-dump dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6cqw 2.4cqw;
+  margin: 0;
+}
+
+.mh-npc-card .mh-npc-dump dt {
+  font-weight: bold;
+  opacity: 0.7;
+}
+
+.mh-npc-card .mh-npc-dump dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mh-npc-card .mh-npc-dump h4 {
+  margin: 2.4cqw 0 0.6cqw;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+  font-size: 3.7cqw;
+  text-transform: uppercase;
+}
+
+.mh-npc-card .mh-npc-dump ul {
+  margin: 0;
+  padding-left: 4.7cqw;
+}
+
+.mh-npc-card .mh-npc-dump small {
+  opacity: 0.6;
+}
+
+.mh-npc-card .mh-npc-dump pre {
+  margin: 0;
+  font-size: 2.9cqw;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

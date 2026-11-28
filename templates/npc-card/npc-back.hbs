@@ -1,0 +1,16 @@
+{{!-- The NPC card's back (story face). Phase 0: the band and a data dump. --}}
+<section class="mh-cs-face mh-cs-back mh-npc-face">
+  <header class="mh-npc-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
+    <img class="mh-npc-avatar" src="{{img}}" alt="" draggable="false">
+    <span class="mh-npc-name">{{name}}</span>
+  </header>
+  <div class="mh-npc-dump">
+    <dl>
+      {{#each fields}}<dt>{{this.[0]}}</dt><dd>{{this.[1]}}</dd>{{/each}}
+    </dl>
+    <h4>items</h4>
+    <p>{{itemCounts}}</p>
+    <h4>system</h4>
+    <pre>{{systemJson}}</pre>
+  </div>
+</section>

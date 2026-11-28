@@ -3,91 +3,19 @@
    whatever Visual Style is chosen. Per-system art goes in card-sheet-{com,os,litm}.css. */
 
 /* ── Frameless, floating sheet (plan § 7) ────────────────────────────────────
-   No window background, border, shadow or title: only the cards, the top
-   band and (later) the deck show over the canvas. The window header is the
-   band: a dark translucent strip that is the drag handle and holds the
-   header controls at the right. The move bar row is laid over it (content
-   pulled up by the band's height); the move bar lets pointer events through
-   except on its buttons, so pressing an empty part of the band reaches the
-   header and drags the sheet. Empty areas of the window are click-through.
-   The doubled class beats the core, system and External Style window themes. */
+   The frameless window, the header strip and its controls are shared with
+   the NPC card (styles/floating-sheet.css, .mh-floating-sheet). Here: the
+   strip is the band (--mh-cs-band-row), and the move bar row is laid over it
+   (content pulled up by the band's height); the move bar lets pointer events
+   through except on its buttons, so pressing an empty part of the band
+   reaches the header and drags the sheet. */
 
 .mh-card-sheet {
   --mh-cs-band-row: 56px;
-}
-
-.application.mh-card-sheet.mh-card-sheet {
-  background: none;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  outline: none;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.application.mh-card-sheet.mh-card-sheet::before,
-.application.mh-card-sheet.mh-card-sheet::after {
-  display: none;
-}
-
-.application.mh-card-sheet.mh-card-sheet > .window-header {
-  position: relative;
-  z-index: 0;
-  flex: 0 0 var(--mh-cs-band-row);
-  height: var(--mh-cs-band-row);
-  margin: 0;
-  padding: 0 10px;
-  gap: 4px;
-  border: none;
-  border-radius: calc(var(--mh-cs-band-row) / 2);
-  background: rgba(0, 0, 0, 0.45);
-  box-shadow: none;
-  color: whitesmoke;
-  cursor: grab;
-  pointer-events: auto;
-}
-
-.application.mh-card-sheet.mh-card-sheet > .window-header:active {
-  cursor: grabbing;
-}
-
-/* No title text; it stays in the DOM for screen readers. */
-.application.mh-card-sheet.mh-card-sheet > .window-header .window-title {
-  flex: 1 1 auto;
-  visibility: hidden;
-}
-
-.application.mh-card-sheet.mh-card-sheet > .window-header .window-icon {
-  display: none;
-}
-
-/* Header controls: small floating icons at the right of the band. */
-.application.mh-card-sheet.mh-card-sheet > .window-header .header-control {
-  position: relative;
-  z-index: 2;
-  width: 24px;
-  height: 24px;
-  min-height: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  box-shadow: none;
-  color: whitesmoke;
-  font-size: 13px;
-  opacity: 0.75;
-  text-shadow: 0 0 3px #000;
-}
-
-.application.mh-card-sheet.mh-card-sheet > .window-header .header-control:hover,
-.application.mh-card-sheet.mh-card-sheet > .window-header .header-control:focus-visible {
-  opacity: 1;
+  --mh-fs-strip: var(--mh-cs-band-row);
 }
 
 .application.mh-card-sheet.mh-card-sheet > .window-content {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -96,12 +24,6 @@
   /* Room for the cards' shadows. */
   padding: 0 6px 12px;
   overflow: hidden;
-  border: none;
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
-  color: inherit;
-  pointer-events: none;
   /* The two card layers are laid out against the content's size. */
   container-type: size;
   container-name: mh-cs-content;
@@ -129,15 +51,6 @@
 
 .application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window) > .window-content {
   margin-top: 0;
-}
-
-.application.mh-card-sheet.mh-card-sheet > .window-resize-handle {
-  opacity: 0.25;
-  pointer-events: auto;
-}
-
-.application.mh-card-sheet.mh-card-sheet > .window-resize-handle:hover {
-  opacity: 0.8;
 }
 
 /* What can be clicked: the cards and the buttons (the back layer's cards
@@ -797,6 +710,8 @@
 
 /* ── Card + flip ─────────────────────────────────────────────────────────── */
 
+/* The 3D flip itself (card-inner, faces, .flipped) is in floating-sheet.css. */
+
 .mh-card-sheet .mh-cs-card {
   position: relative;
   flex: 0 0 auto;
@@ -804,43 +719,13 @@
   aspect-ratio: var(--mh-cs-aspect);
   container-type: inline-size;
   container-name: mh-cs-card;
-  perspective: 1600px;
-}
-
-.mh-card-sheet .mh-cs-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.6s ease;
-}
-
-.mh-card-sheet .mh-cs-card.flipped .mh-cs-card-inner {
-  transform: rotateY(180deg);
-}
-
-.mh-card-sheet .mh-cs-card.flipping .mh-cs-card-inner {
-  will-change: transform;
 }
 
 .mh-card-sheet .mh-cs-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   border-radius: var(--mh-cs-radius);
   background: #d8d4cc center / 100% 100% no-repeat;
   box-shadow: 0 0.8cqw 3cqw rgba(0, 0, 0, 0.55);
   color: var(--mh-cs-ink);
-}
-
-.mh-card-sheet .mh-cs-back {
-  transform: rotateY(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mh-card-sheet .mh-cs-card-inner { transition: none; }
 }
 
 /* ── Bands ───────────────────────────────────────────────────────────────── */

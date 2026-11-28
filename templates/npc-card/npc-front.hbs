@@ -1,0 +1,36 @@
+{{!-- The NPC card's front (play face). Phase 0: the band and a data dump. --}}
+<section class="mh-cs-face mh-cs-front mh-npc-face">
+  <header class="mh-npc-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
+    <img class="mh-npc-avatar" src="{{img}}" alt="" draggable="false">
+    <span class="mh-npc-name">{{name}}</span>
+  </header>
+  <div class="mh-npc-dump">
+    <dl>
+      {{#each fields}}<dt>{{this.[0]}}</dt><dd>{{this.[1]}}</dd>{{/each}}
+    </dl>
+    <h4>spectrums / limits</h4>
+    <ul>
+      {{#each spectrums}}<li>{{name}}: {{tier}}{{#if inherited}} <i class="fa-solid fa-link" data-tooltip="template"></i>{{/if}}</li>{{else}}<li>—</li>{{/each}}
+    </ul>
+    <h4>starting tags &amp; statuses</h4>
+    <ul>
+      {{#each defaults}}<li>{{label}}{{#if hidden}} <i class="fa-solid fa-eye-slash"></i>{{/if}}</li>{{else}}<li>—</li>{{/each}}
+    </ul>
+    <h4>assigned tags &amp; statuses</h4>
+    <ul>
+      {{#each assigned}}<li>{{this}}</li>{{else}}<li>—</li>{{/each}}
+    </ul>
+    {{#if isGM}}
+    {{#each moveGroups}}
+    <h4>{{label}}</h4>
+    <ul>
+      {{#each moves}}
+      <li>{{#if hidden}}<em>(hidden name)</em> {{/if}}{{name}} <small>{{subtype}}</small>{{#if inherited}} <i class="fa-solid fa-link" data-tooltip="template"></i>{{/if}}
+        {{#if consequences.length}}<ul>{{#each consequences}}<li>» {{this}}</li>{{/each}}</ul>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/each}}
+    {{/if}}
+  </div>
+</section>
