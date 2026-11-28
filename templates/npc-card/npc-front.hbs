@@ -93,10 +93,11 @@
         <li class="mh-npc-spectrum mh-npc-spectrum-edit" data-spectrum-id="{{id}}"{{#if isNew}} data-new="true"{{/if}}>
           <input type="text" class="mh-npc-spectrum-input" name="mh.spectrum.{{id}}.name" data-npc-field="spectrumName" value="{{name}}"
             aria-label="{{localize "MistHUD.npcCard.spectrumName"}}">
-          <select class="mh-npc-spectrum-select" name="mh.spectrum.{{id}}.tier" data-npc-field="spectrumTier"
-            aria-label="{{localize "MistHUD.npcCard.spectrumTier"}}" data-tooltip="{{localize "MistHUD.npcCard.spectrumTier"}}">
-            {{#each tierOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-          </select>
+          <span class="mh-npc-tier-step" role="group" aria-label="{{localize "MistHUD.npcCard.spectrumTier"}}" data-tooltip="{{localize "MistHUD.npcCard.spectrumTier"}}">
+            <button type="button" class="mh-npc-tier-btn" data-action="stepTier" data-step="-1" aria-label="−1"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <span class="mh-npc-tier-value" data-value="{{tierValue}}">{{#if tierValue}}{{tierValue}}{{else}}–{{/if}}</span>
+            <button type="button" class="mh-npc-tier-btn" data-action="stepTier" data-step="1" aria-label="+1"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          </span>
           <button type="button" class="mh-npc-icon-btn danger" data-action="deleteSpectrum" data-tooltip="{{localize "MistHUD.npcCard.deleteSpectrum"}}"
             aria-label="{{localize "MistHUD.npcCard.deleteSpectrum"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
         </li>
@@ -153,7 +154,7 @@
           {{#if id}}data-item-id="{{id}}"{{/if}}{{#if templateId}} data-template-id="{{templateId}}"{{/if}}>
           <i class="fa-solid {{#if (eq kind "status")}}fa-kit-medical{{else}}fa-tag{{/if}} mh-npc-ts-kind" aria-hidden="true"
             data-tooltip="{{#if (eq kind "status")}}{{localize "CityOfMist.terms.status"}}{{else}}{{localize "MistHUD.npcCard.storyTag"}}{{/if}}"></i>
-          {{#if (or collective (and missing template))}}
+          {{#if (and missing template)}}
           <span class="mh-npc-ts-label {{#if (eq kind "tag")}}npc-story-tag{{else}}npc-status{{/if}}">{{label}}</span>
           {{#if template}}<i class="fa-solid fa-link mh-npc-template-mark" aria-hidden="true" data-tooltip="{{template}}"></i>
           <button type="button" class="mh-npc-icon-btn" data-action="openTemplate" data-tooltip="{{localize "MistHUD.npcCard.editInTemplate" name=template}}"

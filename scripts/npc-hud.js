@@ -339,7 +339,9 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
         const statusMap = new Map();
       
         this.actor.items
-          .filter((item) => item.type === 'status')
+          // Not the system's collective / Scale status: the collective bar
+          // shows it, and its tier already adds to the move text.
+          .filter((item) => item.type === 'status' && item.system.specialType !== 'collective')
           .forEach((status) => {
             // Selected for or against in the system's selection
             const statusType = directionClass(getSelectionDirection(status)) || 'neutral';

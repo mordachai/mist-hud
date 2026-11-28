@@ -111,6 +111,11 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     back:  { template: NPC_CARD_TEMPLATES[1] },
   };
 
+  /** The window's title (shown only while minimised): just the NPC's name. */
+  get title() {
+    return this.actor?.name ?? super.title;
+  }
+
   /** The system treats `actor.sheet` as its V1 sheet in places (render state). */
   get _state() {
     return this.state;
@@ -723,3 +728,16 @@ export function refreshNpcCardsForTemplate(actor) {
     if (app.usesTemplate(actor)) app.render({ parts: ["front"] });
   }
 }
+
+// The back's text editors (user, 2026-11-28): the card is narrow, so its
+// editors keep only the Format menu, the lists, link, clear and save.
+const EDITOR_ITEMS = new Set(["bullet-list", "number-list", "link", "clear-formatting", "save", "cancel-html"]);
+const onCardEditor = menu => !!menu?.view?.dom?.closest?.(".mh-npc-card .mh-npc-editor");
+Hooks.on("getProseMirrorMenuDropDowns", (menu, dropdowns) => {
+  if (!onCardEditor(menu)) return;
+  for (const key of Object.keys(dropdowns)) if (key !== "format") delete dropdowns[key];
+});
+Hooks.on("getProseMirrorMenuItems", (menu, items) => {
+  if (!onCardEditor(menu)) return;
+  for (let i = items.length - 1; i >= 0; i--) if (!EDITOR_ITEMS.has(items[i].action)) items.splice(i, 1);
+});

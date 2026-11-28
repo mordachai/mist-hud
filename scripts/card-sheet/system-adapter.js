@@ -711,6 +711,8 @@ const SYSTEM_SHEET_CLASS = { character: "CityCharacterSheet", threat: "CityThrea
 export async function openSystemSheet(actor) {
   const sys = await systemApi();
   if (!sys) return;
+  actor = liveActor(actor);
+  if (!actor) return;
   let sheet = systemSheets.get(actor);
   if (!sheet) {
     const SheetClass = sys[SYSTEM_SHEET_CLASS[actor.type] ?? "CityCharacterSheet"];
@@ -723,3 +725,32 @@ export async function openSystemSheet(actor) {
   sheet.render(true);
   if (open) sheet.bringToTop?.();
 }
+
+/**
+ * The actor a sheet should work on now: a token actor whose token was since
+ * linked to its actor (its delta gone) is stale, the world actor is the live one.
+ */
+export function liveActor(actor) {
+  const token = actor?.parent;
+  if (token?.documentName === "Token" && !token.delta) return game.actors.get(actor.id) ?? null;
+  return actor;
+}
+
+// A token switched to "Link Actor Data" (or to another actor): Foundry closes
+// the world actor's sheets but not the old token actor's. Those windows (the
+// system's threat sheet, the cards) would save to a token that no longer has
+// its own data when closed ("Cannot read properties of null (reading 'id')"
+// in #adjustActorDeltaRequest). Close them without saving.
+Hooks.on("updateToken", (token, changed) => {
+  if (!("actorLink" in changed) && !("actorId" in changed)) return;
+  const stale = app => {
+    const doc = app.document ?? app.object;
+    return doc?.documentName === "Actor" && doc.parent === token && doc !== token.actor;
+  };
+  for (const app of Object.values(ui.windows)) {
+    if (stale(app)) app.close({ submit: false });
+  }
+  for (const app of foundry.applications.instances.values()) {
+    if (stale(app)) app.close({ submit: false });
+  }
+});

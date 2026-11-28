@@ -85,6 +85,41 @@
   opacity: 1;
 }
 
+/* Minimised: a plain window bar, the name and × only (user, 2026-11-28). */
+.application.mh-npc-card.mh-npc-card.minimized > .window-content {
+  display: none;
+}
+
+.application.mh-npc-card.mh-npc-card.minimized > .window-header {
+  position: relative;
+  inset: auto;
+  padding: 0 4px 0 12px;
+  border-radius: 6px;
+  background: rgba(12, 12, 14, 0.88);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.application.mh-npc-card.mh-npc-card.minimized > .window-header .window-title {
+  overflow: hidden;
+  visibility: visible;
+  color: whitesmoke;
+  -webkit-text-fill-color: whitesmoke;
+  font-size: 14px;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.application.mh-npc-card.mh-npc-card.minimized > .window-header .header-control:not([data-action="close"]) {
+  display: none;
+}
+
+.application.mh-npc-card.mh-npc-card.minimized > .window-header .header-control[data-action="close"] {
+  color: whitesmoke;
+  -webkit-text-fill-color: whitesmoke;
+  text-shadow: none;
+}
+
 /* Over a portrait (the Legend and Otherscape backs): light, with a shadow. */
 .mh-npc-card {
   --mh-npc-ctl-photo-ink: whitesmoke;
@@ -545,6 +580,23 @@
   opacity: 0.7;
 }
 
+/* Burning (the system's burn_state 1): in the game CSS files
+   (mh-city-of-mist.css …), which are unlayered and set the chips' background. */
+
+/* Burned (2): struck through and faded, no fill (the HUDs' red fill would
+   read as burning). */
+.mh-npc-card .mh-npc-ts.burned {
+  border: none;
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed currentColor;
+  outline-offset: -1px;
+  opacity: 0.6;
+  text-decoration-line: line-through;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
 /* ── Moves (GM only) and the Themes accordion: the scrolling area ─────── */
 .mh-npc-card .mh-npc-scroll {
   flex: 1 1 auto;
@@ -885,7 +937,8 @@
   --mh-npc-back-top: 85.3cqw;
   --mh-npc-portrait-h: 80cqw;
   /* The paper is whole from y 540. */
-  --mh-npc-back-name-top: 79.4cqw;
+  /* The name 10 px lower, clear of the torn edge (user, 2026-11-28). */
+  --mh-npc-back-name-top: calc(79.4cqw + 10px);
   /* The controls: on the torn paper at the top of both faces (back: the
      strip y 0–80 = 40 px). */
   --mh-npc-ctl-top: 7px;
@@ -1360,9 +1413,53 @@
   font-weight: bold;
 }
 
-.mh-npc-card .mh-npc-editing .mh-npc-spectrum-select {
-  width: auto;
+/* The max tier: a number between two chevrons, 0 = "–" (no max). */
+.mh-npc-card .mh-npc-tier-step {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3cqw;
+}
+
+.mh-npc-card .mh-npc-tier-value {
+  min-width: 4.7cqw;
+  padding: 0 0.9cqw;
+  border-radius: 0.9cqw;
+  background: var(--mh-npc-accent);
+  color: white;
+  -webkit-text-fill-color: white;
   font-weight: bold;
+  text-align: center;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-tier-value {
+  color: #0b1626;
+  -webkit-text-fill-color: #0b1626;
+}
+
+.mh-npc-card .mh-npc-tier-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 3.5cqw;
+  height: 4.7cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-npc-accent);
+  -webkit-text-fill-color: currentColor;
+  font-size: 2.6cqw;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-tier-btn:is(:hover, :focus-visible) {
+  outline: none;
+  transform: scale(1.25);
 }
 
 .mh-npc-card .mh-npc-spectrum .mh-npc-icon-btn {
@@ -1626,7 +1723,8 @@
 .mh-npc-card .mh-npc-field {
   display: grid;
   grid-template-columns: 24cqw 1fr;
-  align-items: center;
+  /* Labels on the field's text line (a two-line label starts at the top). */
+  align-items: baseline;
   gap: 1.8cqw;
   margin: 0;
   font-size: 3.3cqw;
@@ -1654,22 +1752,50 @@
   gap: 1.2cqw;
 }
 
+/* Mythos and Logos side by side, Logos last; each label before its field. */
+.mh-npc-card .mh-npc-field-pair {
+  display: flex;
+  gap: 2.4cqw;
+}
+
+.mh-npc-card .mh-npc-field-pair > .mh-npc-field-identity {
+  display: flex;
+  flex: 1 1 0;
+  align-items: baseline;
+  gap: 1.2cqw;
+  min-width: 0;
+}
+
+.mh-npc-card .mh-npc-field-identity > span:first-child {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.mh-npc-card .mh-npc-field-identity > input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+}
+
+/* "Is a template": at the end of its row, the box centred on the text. */
 .mh-npc-card .mh-npc-field-check {
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.2cqw;
   cursor: pointer;
 }
 
+.mh-npc-card .mh-npc-field-check > span:first-child {
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: currentColor;
+}
+
 .mh-npc-card .mh-npc-field-check input {
+  flex: 0 0 auto;
   width: 3.8cqw;
   height: 3.8cqw;
   margin: 0;
-}
-
-.mh-npc-card .mh-npc-field-check > span:last-child {
-  color: var(--mh-npc-ink);
-  -webkit-text-fill-color: currentColor;
-  font-weight: bold;
-  text-transform: none;
 }
 
 .mh-npc-card .mh-npc-templates {
@@ -1748,10 +1874,36 @@
   color: var(--mh-npc-ink);
 }
 
-/* Its toolbar wraps inside the card's width. */
+/* Its toolbar (Format, lists, link, clear, save: npc-card-sheet.js trims
+   it) is one small row in the box, not a bar floating over the text. */
 .mh-npc-card .mh-npc-editor .editor-menu {
+  position: static !important;
+  display: flex;
   flex-wrap: wrap;
+  gap: 0.6cqw;
+  height: auto !important;
+  min-height: 0;
+  margin: 0 0 0.9cqw;
+  padding: 0 0 0.6cqw;
+  border-bottom: 1px solid var(--mh-npc-rule);
+  background: none;
+  box-shadow: none;
+}
+
+.mh-npc-card .mh-npc-editor .editor-menu > li {
   height: auto;
+  margin: 0;
+}
+
+.mh-npc-card .mh-npc-editor .editor-menu button {
+  width: auto;
+  min-width: 6.5cqw;
+  height: 6.5cqw;
+  min-height: 0;
+  padding: 0 1.2cqw;
+  border-radius: 0.9cqw;
+  font-size: 3.1cqw;
+  line-height: 1;
 }
 
 .mh-npc-card .mh-npc-editor :is(p, li, span, div, h1, h2, h3, h4) {
@@ -1788,4 +1940,131 @@
 .mh-npc-help-dialog .mh-npc-help-note {
   font-size: 0.9em;
   opacity: 0.8;
+}
+
+/* ══ Game looks from the HUDs (user, 2026-11-28) ═══════════════════════════ */
+
+/* Scrollbars in the card's own colour. */
+.mh-npc-card .mh-cs-face,
+.mh-npc-card .mh-cs-face * {
+  scrollbar-color: var(--mh-npc-accent) transparent;
+}
+
+/* ── Otherscape: the HUD's fonts, the lime rating, chamfered limits ────── */
+.mh-npc-card[data-game="otherscape"] {
+  --mh-npc-font: var(--font-family-hud, "Roboto Condensed"), "Roboto Condensed", sans-serif;
+  --mh-npc-os-title: var(--font-family-main1, "Rift"), "Rift", "Rajdhani", sans-serif;
+  --mh-npc-os-lime: var(--spectrum-color, #abff00);
+}
+
+.mh-npc-card[data-game="otherscape"] :is(.mh-npc-heading, .mh-npc-collective-label, .mh-npc-name,
+  .mh-npc-role, .mh-npc-move-name, .mh-npc-threat-name, .mh-npc-spectrum) {
+  font-family: var(--mh-npc-os-title);
+}
+
+/* The system's Otherscape windows set uppercase and wide spacing on
+   everything (inherited): the card's text is mixed case, like the HUD's move
+   text; names and headings stay uppercase. */
+.mh-npc-card[data-game="otherscape"] .mh-cs-face {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.mh-npc-card[data-game="otherscape"] :is(.mh-npc-name, .mh-npc-move-name, .mh-npc-threat-name) {
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] :is(.mh-npc-rank, .mh-npc-rank-mark.active) {
+  color: var(--mh-npc-os-lime);
+  -webkit-text-fill-color: currentColor;
+}
+
+/* The limits: the HUD's lime chip, its bottom-left corner cut. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum {
+  padding: 0.6cqw 1.2cqw 0.6cqw 2.4cqw;
+  border: none;
+  border-radius: 0;
+  background: var(--mh-npc-os-lime);
+  color: #0b1626;
+  -webkit-text-fill-color: #0b1626;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 2.9cqw 100%, 0 calc(100% - 2.9cqw));
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum :is(.mh-npc-spectrum-tier, .mh-npc-tier-value) {
+  background: #0b1626;
+  color: var(--mh-npc-os-lime);
+  -webkit-text-fill-color: var(--mh-npc-os-lime);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum :is(.mh-npc-icon-btn, .mh-npc-tier-btn, .mh-npc-template-mark) {
+  color: #0b1626;
+  -webkit-text-fill-color: #0b1626;
+}
+
+/* The system keeps its dark field (layered !important): light ink on it. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-editing .mh-npc-spectrum input[type="text"] {
+  border-color: rgba(11, 22, 38, 0.6);
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+}
+
+/* ── Legend: the HUD's scooped name plates and the limit shield ────────── */
+.mh-npc-card[data-game="legend"] :is(.mh-npc-threat-name, .mh-npc-move-section .mh-npc-move-name) {
+  display: inline-block;
+  margin-left: -1.2cqw;
+  padding: 0 0.6cqw;
+  border: 1.8cqw solid transparent;
+  border-block-width: 0;
+  border-radius: 0;
+  border-image: url("../../ui/litm-threat-name-bg.svg") 0 6 0 6 fill / 0 1.8cqw 0 1.8cqw stretch;
+  background: none;
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+  font-weight: bold;
+  text-transform: uppercase;
+  filter: drop-shadow(0.3cqw 0.3cqw 0.3cqw rgba(0, 0, 0, 0.45));
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-spectrum {
+  gap: 0.9cqw;
+  padding: 0.3cqw 0.6cqw;
+  border: none;
+  background: none;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-spectrum :is(.mh-npc-spectrum-tier, .mh-npc-tier-value) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 5.6cqw;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 40.68 / 50;
+  padding: 0 0 0.9cqw;
+  border-radius: 0;
+  background: url("../../ui/icons/litm-limit-shield.svg") center / 100% 100% no-repeat;
+  color: var(--limit-tier-color, #ffe5e5);
+  -webkit-text-fill-color: var(--limit-tier-color, #ffe5e5);
+  line-height: 1;
+}
+
+/* ── Limit moves: the HUD's mark before the name (Otherscape, Legend) ──── */
+.mh-npc-card:is([data-game="otherscape"], [data-game="legend"]) .mh-npc-limit-moves .mh-npc-move-name::before {
+  content: "";
+  display: inline-block;
+  width: 5.3cqw;
+  height: 3.5cqw;
+  margin-right: 0.6cqw;
+  background: url("../../ui/icons/limit_icn.svg") center / contain no-repeat;
+  vertical-align: -0.3cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-limit-moves .mh-npc-move-name::before {
+  width: 4.1cqw;
+  height: 4.1cqw;
+  background-image: url("../../ui/icons/limit-arrow.svg");
+  vertical-align: -0.6cqw;
 }

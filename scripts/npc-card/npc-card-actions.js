@@ -128,6 +128,27 @@ async function deleteSpectrum(event, target) {
   await once(this, () => actor.deleteSpectrum(id));
 }
 
+/** The highest max tier the chevrons reach. */
+const TIER_STEP_MAX = 9;
+
+/**
+ * A chevron by a spectrum / limit: its max tier one down or up. 0 is "–" (no
+ * max; the system's 999). The number changes at once, so quick clicks add up.
+ */
+async function stepTier(event, target) {
+  const actor = ownedNpc(this);
+  const chip = target.closest("[data-spectrum-id]");
+  const spectrum = actor?.items.get(chip?.dataset.spectrumId);
+  const out = chip?.querySelector(".mh-npc-tier-value");
+  if (!spectrum || !out) return;
+  const current = Number(out.dataset.value) || 0;
+  const next = Math.max(0, Math.min(TIER_STEP_MAX, current + Number(target.dataset.step || 0)));
+  if (next === current) return;
+  out.dataset.value = String(next);
+  out.textContent = next ? String(next) : "–";
+  await spectrum.update({ "system.maxTier": next || 999 });
+}
+
 // ── Tags & Statuses ──────────────────────────────────────────────────────────
 
 /** "+" by the heading: a blank row (no item yet); typing "name" or "name-N" makes it. */
@@ -546,6 +567,7 @@ export const NPC_EDIT_ACTIONS = {
   addSpectrum,
   // Right click deletes at once, like the system sheet's context delete.
   deleteSpectrum: { handler: deleteSpectrum, buttons: [0, 2] },
+  stepTier,
   addTagStatus,
   toggleStarting,
   toggleHidden,

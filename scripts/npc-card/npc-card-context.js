@@ -17,8 +17,8 @@ export const NPC_CARD_FLAG = "npcCard";
 /** Rank goes 0–5. */
 export const RANK_MAX = 5;
 
-/** The rank's mark per game (Otherscape has no rank, only the role). */
-const RANK_ICONS = { "city-of-mist": "fa-star", legend: "fa-skull" };
+/** The rank's mark per game (Otherscape: its rating, lime crosshairs, user 2026-11-28). */
+const RANK_ICONS = { "city-of-mist": "fa-star", legend: "fa-skull", otherscape: "fa-crosshairs" };
 
 /** { rank, role } from the module flag, cleaned. */
 export function npcCardFlag(actor) {
@@ -74,9 +74,6 @@ function textContext(actor) {
 
 // ── Front ─────────────────────────────────────────────────────────────────────
 
-/** The max-tier picker of a spectrum / limit in edit mode: 1–6, "–" = 999 (no max). */
-const TIER_CHOICES = [1, 2, 3, 4, 5, 6, 999];
-
 /** Spectrums (City of Mist) or limits (Otherscape, Legend): own and inherited. */
 function spectrumChips(actor, { newId = null } = {}) {
   const list = typeof actor.getSpectrums === "function"
@@ -94,7 +91,8 @@ function spectrumChips(actor, { newId = null } = {}) {
       templateId: template?.id ?? "",
       own: !template,
       isNew: s.id === newId,
-      tierOptions: TIER_CHOICES.map(v => ({ value: v, label: v === 999 ? "–" : String(v), selected: v === value })),
+      // The edit chevrons' number: 0 is "–" (no max, the system's 999).
+      tierValue: value === 999 ? 0 : value,
     };
   });
 }
@@ -290,18 +288,23 @@ function tagsAndStatuses(actor, isGM) {
     const kind = item.type === "status" ? "status"
       : item.type === "tag" && item.system.subtype === "story" ? "tag" : null;
     if (!kind) continue;
+    // The system's collective / Scale status (mist-engine rules) is the pips'
+    // job: its tier already adds to the move text (user, 2026-11-28).
+    if (item.system.specialType === "collective") continue;
     const hidden = !!item.system.hidden;
     if (hidden && !isGM) continue;
     const starting = startingOf(kind, item.name);
     if (starting) used.add(starting);
+    // The system's burn_state: 1 = to burn (picked for the next roll), 2 = burned.
     const burned = kind === "tag" && isTagBurned(item);
+    const burnClass = burned ? (Number(item.system.burn_state) === 1 ? "to-burn" : "burned") : "";
     entries.push({
       id: item.id,
       kind,
       name: item.name,
       tier: kind === "status" ? item.system.tier : "",
       label: kind === "status" ? `${item.name}-${item.system.tier}` : item.name,
-      selection: burned ? "burned" : selectionClass(item),
+      selection: burnClass || selectionClass(item),
       burned: kind === "tag" && Number(item.system.burn_state) > 0,
       burnable: kind === "tag" && (Number(item.system.burn_state) > 0 || !!item.isBurnable),
       temporary: !!item.system.temporary,
@@ -309,7 +312,6 @@ function tagsAndStatuses(actor, isGM) {
       hidden,
       starting: !!starting,
       ...origin(starting, kind),
-      collective: item.system.specialType === "collective",
       sort: kind === "tag" ? 0 : 1,
     });
   }

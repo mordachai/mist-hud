@@ -1901,3 +1901,15 @@
 .mh-quint-pip:hover {
   filter: drop-shadow(0 0 2px var(--origin-light-color));
 }
+
+/* NPC card: a tag picked to burn (burn_state 1): flames from the bottom,
+   orange into red (user, 2026-11-28). Here, not in npc-card.css: this file
+   is unlayered and sets the chips' background. */
+.mh-npc-card .mh-npc-ts.npc-story-tag.to-burn {
+  border: none;
+  background: linear-gradient(to top, #b3170f 0%, #e2461b 55%, #f59a2c 100%);
+  box-shadow: 0 0 0.9cqw rgba(226, 70, 27, 0.7);
+  color: #fff8e6;
+  -webkit-text-fill-color: #fff8e6;
+  text-shadow: 0 1px 1px rgba(80, 10, 0, 0.6);
+}
