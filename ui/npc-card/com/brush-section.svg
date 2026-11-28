@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 48" preserveAspectRatio="none">
+  <!-- City of Mist NPC card: the section band (SPECTRUMS, CUSTOM MOVES …),
+       purple at the left, lighter and fading out to the right (npc-card.css). -->
+  <defs>
+    <filter id="rough" x="-3%" y="-25%" width="106%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.3" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="streaks" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.002 0.08" numOctaves="2" seed="14"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.82  0 0 0 0 0.95  0 0 0 1.2 -0.6"/>
+    </filter>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6a5a99"/>
+      <stop offset="0.55" stop-color="#7a6ca8"/>
+      <stop offset="1" stop-color="#a89dc4"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.6" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.15"/>
+    </linearGradient>
+    <mask id="shape" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="48">
+      <g filter="url(#rough)"><rect x="4" y="5" width="632" height="38" fill="url(#fade)"/></g>
+    </mask>
+  </defs>
+  <g mask="url(#shape)">
+    <rect width="640" height="48" fill="url(#base)"/>
+    <rect width="640" height="48" filter="url(#streaks)"/>
+  </g>
+</svg>

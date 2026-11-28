@@ -2068,3 +2068,406 @@
   background-image: url("../../ui/icons/limit-arrow.svg");
   vertical-align: -0.6cqw;
 }
+
+/* ══ City of Mist look (phase 4, 2026-11-28) ════════════════════════════════
+   The printed CoM danger card (docs/NPC-CoM-Front.png / -Back.png) on the
+   torn paper backgrounds: a purple brush band for the name, lighter brush
+   bands for the section headings (fading to the right), round magenta
+   spectrum badges in equal columns, Rift Bold capitals for names and
+   headings, Roboto for the move text, magenta › / » markers and move names,
+   the HUD's book highlighters for tags and statuses (mh-city-of-mist.css).
+   The brushes are ours (ui/npc-card/com/*.svg, stretched to the band). */
+.mh-npc-card[data-game="city-of-mist"] {
+  --mh-npc-ink: #26222d;
+  --mh-npc-ink-soft: rgba(38, 34, 45, 0.7);
+  --mh-npc-rule: rgba(107, 92, 153, 0.45);
+  --mh-npc-accent: #5d4c87;
+  --mh-npc-chip-bg: rgba(107, 92, 153, 0.13);
+  --mh-npc-band-ink: #f7f3fb;
+  --mh-npc-font: "Roboto", "Signika", sans-serif;
+  --mh-npc-com-title: "Rift Bold", "Rift", "Fira Sans Extra Condensed", sans-serif;
+  --mh-npc-com-serif: "PT Serif", Georgia, serif;
+  /* The printed card's two purples: the badges / move names, the labels. */
+  --mh-npc-com-magenta: #722e6f;
+  --mh-npc-com-label: #66579a;
+  --mh-npc-field-bg: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Name band: the dark purple brush, white Rift capitals ─────────────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-band:not(.mh-npc-back-band) {
+  min-height: 14.7cqw;
+  padding: 1.5cqw 4.1cqw 1.5cqw 3.5cqw;
+  border-radius: 0;
+  background: url("../../ui/npc-card/com/brush-band.svg") center / 100% 100% no-repeat;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-band .mh-npc-avatar {
+  width: 10cqw;
+  height: 10cqw;
+  border: 0.6cqw solid rgba(247, 243, 251, 0.85);
+  box-shadow: 0 0 1cqw rgba(30, 18, 48, 0.6);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-name {
+  font-family: var(--mh-npc-com-title);
+  font-size: calc(7.1cqw * var(--mh-fit, 1));
+  font-weight: normal;
+  letter-spacing: 0.03em;
+  /* Rift's glyph boxes are ~1.42 em tall: the padding keeps them inside the
+     box, so card-fit.js doesn't read a tight line height as overflow. */
+  padding-block: 0.17em;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-band:not(.mh-npc-back-band) .mh-npc-name {
+  text-shadow: 0 0.3cqw 0.6cqw rgba(30, 18, 48, 0.55);
+}
+
+/* Rank: the printed card's white stars. Role: small Rift capitals. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-rank,
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-rank-mark.active {
+  color: var(--mh-npc-band-ink);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-rank-role {
+  font-family: var(--mh-npc-com-title);
+  font-size: 3.5cqw;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-band .mh-npc-influence {
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.7cqw;
+  font-weight: normal;
+}
+
+/* ── Section headings: the lighter brush band, white Rift capitals ─────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading {
+  min-height: 6.8cqw;
+  margin: 0 calc(var(--mh-npc-band-side) - var(--mh-npc-front-side)) 1.5cqw;
+  padding: 0.3cqw 1.8cqw 0 2.9cqw;
+  background: url("../../ui/npc-card/com/brush-section.svg") center / 100% 100% no-repeat;
+  color: var(--mh-npc-band-ink);
+  -webkit-text-fill-color: var(--mh-npc-band-ink);
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.4cqw;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-shadow: 0 0.2cqw 0.4cqw rgba(30, 18, 48, 0.35);
+}
+
+/* The rule after the text stays as the spacer, unseen on the band. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading::after {
+  background: none;
+}
+
+/* The heading's buttons (+, ↺, the Themes chevron) sit on the band's pale
+   end: purple, as the labels. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh, .mh-npc-chevron) {
+  color: var(--mh-npc-accent);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh):is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-section {
+  margin-bottom: 2.1cqw;
+}
+
+/* The bands overhang the body by the same amount in the scrolling area
+   (it would clip them). */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-scroll {
+  margin-left: calc(var(--mh-npc-band-side) - var(--mh-npc-front-side));
+  padding-left: calc(var(--mh-npc-front-side) - var(--mh-npc-band-side));
+}
+
+/* Edit mode: the whole front body scrolls, so the bands stay inside it. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-front-body > .mh-npc-scroll {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-cs-front.mh-npc-editing .mh-npc-heading {
+  margin-inline: 0;
+}
+
+/* ── Collective Size: Rift label, purple squares ───────────────────────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-collective-label {
+  color: var(--mh-npc-com-label);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.1cqw;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-collective-pip {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  border: 0.45cqw solid var(--mh-npc-com-label);
+  border-radius: 0.4cqw;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-collective-pip.active {
+  border-color: var(--mh-npc-com-magenta);
+  background: var(--mh-npc-com-magenta);
+}
+
+/* ── Short description ─────────────────────────────────────────────────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-short {
+  font-family: var(--mh-npc-com-serif);
+  font-size: 3.6cqw;
+}
+
+/* ── Spectrums (play): round magenta badges over Rift labels, in equal
+   columns split by thin purple rules, as printed. ──────────────────────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrums .mh-npc-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17cqw, 1fr));
+  row-gap: 2.4cqw;
+  padding: 0.6cqw 0 0;
+  /* The first column's rule is clipped (every row starts at the left). */
+  clip-path: inset(0 0 0 0.6cqw);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum {
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.9cqw;
+  min-width: 0;
+  padding: 0 1.2cqw;
+  border: none;
+  border-left: 0.45cqw solid var(--mh-npc-com-label);
+  border-radius: 0;
+  background: none;
+  text-align: center;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum-name {
+  order: 2;
+  max-width: 100%;
+  color: var(--mh-npc-com-label);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.3cqw;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-spectrum-tier,
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-tier-value {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 6.8cqw;
+  min-width: 0;
+  height: 6.8cqw;
+  padding: 0.3cqw 0 0;
+  border-radius: 50%;
+  background: var(--mh-npc-com-magenta);
+  color: white;
+  -webkit-text-fill-color: white;
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.9cqw;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum-tier {
+  order: 1;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum .mh-npc-template-mark {
+  position: absolute;
+  top: 0;
+  right: 1.2cqw;
+  margin: 0;
+  color: var(--mh-npc-com-label);
+}
+
+/* Edit mode: the chips keep their row, with the round badge between the
+   chevrons. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-spectrum {
+  border-color: var(--mh-npc-rule);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-spectrum-tier,
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-tier-value {
+  width: 5.6cqw;
+  height: 5.6cqw;
+  font-size: 4.1cqw;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-spectrum-name {
+  color: var(--mh-npc-com-label);
+  font-family: var(--mh-npc-com-title);
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Moves ─────────────────────────────────────────────────────────────── */
+.mh-npc-card[data-game="city-of-mist"] :is(.mh-npc-move, .mh-npc-threat) {
+  margin-bottom: 1.8cqw;
+  font-size: 3.7cqw;
+  line-height: 1.38;
+}
+
+/* A move with its name: magenta Rift capitals, a colon, the text on. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-move-name {
+  margin-right: 0.9cqw;
+  color: var(--mh-npc-com-magenta);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.3cqw;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-move-list .mh-npc-move-name::after {
+  content: ":";
+}
+
+/* A move shown by its marker (› soft, » hard): hanging, as printed. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-move:has(> .mh-npc-move-marker) {
+  padding-left: 4.1cqw;
+  text-indent: -4.1cqw;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-marker {
+  min-width: 4.1cqw;
+  margin-right: 0;
+  color: var(--mh-npc-com-magenta);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-com-title);
+  font-size: 1.2em;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .npc-move-header.npc-tc-marker {
+  color: var(--mh-npc-com-magenta);
+}
+
+/* ── The back: the name in Rift capitals on the paper, the identity lines
+   on pale purple strips, the story in PT Serif, the biography as the
+   printed card's centred italic quote. ──────────────────────────────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-back-band {
+  color: var(--mh-npc-com-label);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-back-band:hover {
+  color: var(--mh-npc-com-magenta);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-back-band .mh-npc-name {
+  font-size: calc(8.2cqw * var(--mh-fit, 1));
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-identity {
+  gap: 0.9cqw;
+  margin: 0.6cqw calc(var(--mh-npc-band-side) - 4.1cqw) 2.4cqw;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-identity-line {
+  align-items: center;
+  gap: 1.5cqw;
+  min-height: 6.5cqw;
+  padding: 0.3cqw 2.4cqw 0;
+  background: linear-gradient(to right, rgba(107, 92, 153, 0.3), rgba(107, 92, 153, 0.16) 60%, rgba(107, 92, 153, 0));
+}
+
+/* The printed card shows the icon and the value: the "Mythos" / "Logos"
+   word stays for screen readers. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-identity dt span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-identity dt img {
+  width: 4.4cqw;
+  height: 4.4cqw;
+  /* The white icons in the labels' purple. */
+  filter: brightness(0) saturate(100%) invert(36%) sepia(22%) saturate(1300%) hue-rotate(215deg) brightness(90%);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-identity dd {
+  color: var(--mh-npc-com-label);
+  -webkit-text-fill-color: var(--mh-npc-com-label);
+  font-family: var(--mh-npc-com-title);
+  font-size: 4.7cqw;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-story {
+  font-family: var(--mh-npc-com-serif);
+  font-size: 3.8cqw;
+  line-height: 1.4;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-biography {
+  margin: 2.4cqw 0 1.8cqw;
+  padding: 0 4.7cqw;
+  border: none;
+  text-align: center;
+}
+
+/* ── Edit mode: the name field in Rift on the band; the move names in the
+   printed magenta. ─────────────────────────────────────────────────────── */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-name-input {
+  font-family: var(--mh-npc-com-title);
+  font-size: 5.6cqw;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+}
+
+/* The back's field labels in the labels' Rift capitals; its icons purple. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-field > span:first-child {
+  color: var(--mh-npc-com-label);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-npc-com-title);
+  font-size: 3.8cqw;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-field img {
+  filter: brightness(0) saturate(100%) invert(36%) sepia(22%) saturate(1300%) hue-rotate(215deg) brightness(90%);
+}
+
+/* The Templates heading: a full band, as the others. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-templates > span.mh-npc-heading {
+  display: flex;
+  margin-inline: calc(var(--mh-npc-band-side) - 4.1cqw);
+  color: var(--mh-npc-band-ink);
+  -webkit-text-fill-color: var(--mh-npc-band-ink);
+  font-size: 4.4cqw;
+  letter-spacing: 0.05em;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-role-input {
+  font-family: var(--mh-npc-com-title);
+  letter-spacing: 0.04em;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-editing .mh-npc-move-edit {
+  border-color: var(--mh-npc-rule);
+  background: rgba(255, 255, 255, 0.32);
+}
