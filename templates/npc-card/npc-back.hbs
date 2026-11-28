@@ -2,7 +2,7 @@
      the name on the paper under its edge (no band; it flips the card), the
      identity lines (Mythos / Logos) and the description, biography and GM
      notes (GM only). Edit mode (phase 3): a click on the portrait picks it,
-     then the alias, Mythos / Logos (one row), "Use the token image", "Is a
+     then the alias, Mythos and Logos on separate rows, "Use the token image", "Is a
      template" and the danger templates (GM), and the core editors (compact
      menu). --}}
 <section class="mh-cs-face mh-cs-back mh-npc-face{{#if edit}} mh-npc-editing{{/if}}">
@@ -24,14 +24,12 @@
           <span>{{localize "CityOfMist.terms.alias"}}</span>
           <input type="text" name="mh.alias" data-npc-field="alias" value="{{alias}}">
         </label>
-        <div class="mh-npc-field-pair">
-          {{#each identityEdit}}
-          <label class="mh-npc-field mh-npc-field-identity">
-            <span><img src="{{icon}}" alt="" draggable="false">{{label}}</span>
-            <input type="text" name="mh.{{field}}" data-npc-field="{{field}}" value="{{value}}">
-          </label>
-          {{/each}}
-        </div>
+        {{#each identityEdit}}
+        <label class="mh-npc-field">
+          <span><img src="{{icon}}" alt="" draggable="false">{{label}}</span>
+          <input type="text" name="mh.{{field}}" data-npc-field="{{field}}" value="{{value}}">
+        </label>
+        {{/each}}
         {{#if tokenImg}}
         <div class="mh-npc-field mh-npc-field-buttons">
           <span>{{localize "MistHUD.npcCard.portrait"}}</span>
@@ -73,6 +71,7 @@
       {{/each}}
     </div>
     {{else}}
+    {{#if shortDescription}}<p class="mh-npc-short mh-npc-short-back" data-tooltip="{{shortDescription}}">{{shortDescription}}</p>{{/if}}
     {{#if identity.length}}
     <dl class="mh-npc-identity">
       {{#each identity}}
@@ -85,7 +84,6 @@
     {{/if}}
 
     <div class="mh-npc-scroll mh-npc-story" data-scroll-key="back-story">
-      {{#if shortDescription}}<p class="mh-npc-short mh-npc-short-back">{{shortDescription}}</p>{{/if}}
       {{#if description}}<div class="mh-npc-description">{{{description}}}</div>{{/if}}
       {{#if biography}}<div class="mh-npc-biography">{{{biography}}}</div>{{/if}}
       {{#if gmnotes}}

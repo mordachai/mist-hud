@@ -264,12 +264,12 @@ Hooks.once("init", () => {
     onChange: () => Hooks.callAll("mistHudCardSheetLook"),
   });
 
-  // Card sheet: the whole window a bit bigger, for readability (user,
-  // 2026-11-21; the ⋮ menu's "Larger sheet"). Open sheets follow at once.
+  // The same per-user preference drives both cards' "Larger sheet" menus.
+  // Open sheets follow at once.
   game.settings.register(MODULE_ID, SETTINGS.CARD_SHEET_LARGE, {
     name: K("cardSheetLarge.name"),
     hint: K("cardSheetLarge.hint"),
-    scope: "client", config: false, type: Boolean, default: false,
+    scope: "user", config: false, type: Boolean, default: false,
     onChange: () => {
       for (const app of foundry.applications.instances.values()) app.applySheetScale?.();
     },

@@ -919,7 +919,7 @@
   scrollbar-width: thin;
 }
 
-.mh-card-sheet .mh-cs-motivation.empty .mh-cs-motivation-text {
+.mh-card-sheet .mh-cs-motivation.empty p.mh-cs-motivation-text {
   font-style: italic;
   opacity: 0.55;
 }
@@ -1828,6 +1828,13 @@
   font-family: var(--mh-cs-hand-font);
   padding: 0.6cqw 1.2cqw;
   text-align: center;
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
+}
+
+.mh-card-sheet .mh-cs-card textarea.mh-cs-motivation-input::placeholder {
+  opacity: 0.8;
+  -webkit-text-fill-color: currentColor;
 }
 
 .mh-card-sheet .mh-cs-card .mh-cs-field input.mh-cs-field-input {

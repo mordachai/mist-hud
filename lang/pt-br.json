@@ -458,7 +458,6 @@
 "MistHUD.npcCard.noTemplates": "Não há outro modelo de perigo neste mundo.",
 "MistHUD.npcCard.chooseTemplate": "Escolha um modelo de perigo",
 "MistHUD.npcCard.templateMissing": "Esse modelo não foi encontrado.",
-"MistHUD.npcCard.deleteNpc": "Apagar PdM",
 "MistHUD.npcCard.notOwnMove": "Este movimento vem de um modelo: edite ou apague lá.",
 "MistHUD.npcCard.noThreatForConsequence": "Uma consequência fica sob uma ameaça: crie uma ameaça antes.",
 "MistHUD.npcCard.chooseThreat": "Sob qual ameaça?",

@@ -33,8 +33,8 @@ import { cycleNpcStatus, cycleNpcTag } from "../hud-state.js";
 import { bindNpcDragSources } from "../npc-helpers.js";
 import { bindDropTarget } from "../drop-relay.js";
 import { toggleLock } from "../card-sheet/edit-actions.js";
-import { readUiState, writeUiState } from "../card-sheet/ui-state.js";
-import { watchFit } from "../card-sheet/card-fit.js";
+import { largeSheet, readUiState, toggleLargeSheet, writeUiState } from "../card-sheet/ui-state.js";
+import { fitCards, watchFit } from "../card-sheet/card-fit.js";
 import { buildBackContext, buildFrontContext, npcPortrait } from "./npc-card-context.js";
 import { NPC_EDIT_ACTIONS, changeNpcField, dropTemplate, onNpcFieldKey } from "./npc-card-actions.js";
 import {
@@ -66,6 +66,9 @@ const THEMES_KEY = "npcThemes";
 const REF_W = 340;
 const MAX_H = 640;
 const MIN_H = 360;
+const SHADOW_SPACE = 12;
+const NORMAL_WIDTH = REF_W + SHADOW_SPACE;
+const LARGE_WIDTH = Math.round(REF_W * 1.3) + SHADOW_SPACE;
 
 /** The scrolling areas whose position is kept across a re-render. */
 const SCROLLERS = "[data-scroll-key]";
@@ -84,9 +87,8 @@ const TEMPLATE_DEPTH = 3;
 export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["mh-floating-sheet", "mh-npc-card"],
-    // The card (340 px wide at most) with 6 px each side and 12 px below
-    // for its shadow; the height follows the card (plan § 4).
-    position: { width: 352, height: "auto" },
+    // Six px each side and 12 px below the card for its shadow.
+    position: { width: NORMAL_WIDTH, height: "auto" },
     window: { resizable: false },
     // Every write goes through its own handler; a form submit writes nothing.
     form: { handler: MistNpcCardSheet.#onSubmitForm, submitOnChange: false, closeOnSubmit: false },
@@ -100,6 +102,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setCollective:   MistNpcCardSheet.#onSetCollective,
       resetCollective: MistNpcCardSheet.#onResetCollective,
       openSystemSheet: MistNpcCardSheet.#onOpenSystemSheet,
+      toggleLargeSheet,
       toggleLock,
       ...NPC_EDIT_ACTIONS,
       ...MOVE_EDIT_ACTIONS,
@@ -110,6 +113,29 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     front: { template: NPC_CARD_TEMPLATES[0] },
     back:  { template: NPC_CARD_TEMPLATES[1] },
   };
+
+  _initializeApplicationOptions(options) {
+    options = super._initializeApplicationOptions(options);
+    if (largeSheet()) options.position.width = LARGE_WIDTH;
+    return options;
+  }
+
+  /** Update both faces in place, keeping an open editor and its focus. */
+  applySheetScale() {
+    if (!this.rendered || this.minimized) return;
+    const large = largeSheet();
+    this.element.classList.toggle("mh-npc-large", large);
+    this.setPosition({ width: large ? LARGE_WIDTH : NORMAL_WIDTH, height: "auto" });
+    fitCards(this.element);
+    this.#fitHeight();
+    this.setPosition({ height: "auto" });
+  }
+
+  async maximize() {
+    const wasMinimized = this.minimized;
+    await super.maximize();
+    if (wasMinimized) this.applySheetScale();
+  }
 
   /** The window's title (shown only while minimised): just the NPC's name. */
   get title() {
@@ -408,6 +434,18 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     this.#bindEditListeners();
+    // Capture scrolls on either face, including after a part is replaced.
+    const scrollIdleTimers = new WeakMap();
+    this.element.addEventListener("scroll", event => {
+      const area = event.target;
+      if (!area.matches?.(`${SCROLLERS}, .mh-npc-tag-list`)) return;
+      area.classList.add("mh-npc-scrolling");
+      clearTimeout(scrollIdleTimers.get(area));
+      scrollIdleTimers.set(area, setTimeout(() => {
+        area.classList.remove("mh-npc-scrolling");
+        scrollIdleTimers.delete(area);
+      }, 600));
+    }, { capture: true });
     // Enter / Space on a face's band flips the card (the click is the
     // flipCard action), on the Themes heading opens or closes it; on any
     // other action that isn't a real button (chips, move names, markers,
@@ -516,6 +554,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _renderFrame(options) {
     const frame = await super._renderFrame(options);
     frame.dataset.mode = this.editMode ? "edit" : "play";
+    frame.classList.toggle("mh-npc-large", largeSheet());
     if (this.document.isOwner) {
       const header = frame.querySelector(".window-header");
       const close = header?.querySelector('[data-action="close"]');
@@ -532,7 +571,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return frame;
   }
 
-  /** The ⋮ menu: "Open system sheet". */
+  /** The ⋮ menu, including the shared reading-size preference. */
   _getHeaderControls() {
     const controls = super._getHeaderControls();
     if (this.document.isOwner || game.user.isGM) {
@@ -542,13 +581,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         action: "openSystemSheet",
       });
     }
-    if (game.user.isGM) {
-      controls.push({
-        icon:   "fa-solid fa-trash",
-        label:  "MistHUD.npcCard.deleteNpc",
-        action: "deleteNpc",
-      });
-    }
+    const large = largeSheet();
+    controls.push({
+      icon: large ? "fa-solid fa-magnifying-glass-minus" : "fa-solid fa-magnifying-glass-plus",
+      label: large ? "MistHUD.cardSheet.normalSheet" : "MistHUD.cardSheet.largeSheet",
+      action: "toggleLargeSheet",
+    });
     return controls;
   }
 
@@ -730,8 +768,8 @@ export function refreshNpcCardsForTemplate(actor) {
 }
 
 // The back's text editors (user, 2026-11-28): the card is narrow, so its
-// editors keep only the Format menu, the lists, link, clear and save.
-const EDITOR_ITEMS = new Set(["bullet-list", "number-list", "link", "clear-formatting", "save", "cancel-html"]);
+// editors keep the Format menu, lists, link, clear, save and HTML source.
+const EDITOR_ITEMS = new Set(["bullet-list", "number-list", "link", "clear-formatting", "save", "source-code", "cancel-html"]);
 const onCardEditor = menu => !!menu?.view?.dom?.closest?.(".mh-npc-card .mh-npc-editor");
 Hooks.on("getProseMirrorMenuDropDowns", (menu, dropdowns) => {
   if (!onCardEditor(menu)) return;

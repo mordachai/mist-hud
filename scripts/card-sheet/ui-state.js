@@ -13,6 +13,22 @@
 
 import { MODULE_ID, SETTINGS } from "../constants.js";
 
+/** The shared reading-size preference for character sheets and NPC cards. */
+export function largeSheet() {
+  try {
+    const setting = game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_LARGE, { document: true });
+    if (setting.id) return setting.value === true;
+    // Use the old browser preference as the default until this user chooses.
+    return game.settings.storage.get("client")?.getItem(setting.key) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function toggleLargeSheet() {
+  return game.settings.set(MODULE_ID, SETTINGS.CARD_SHEET_LARGE, !largeSheet());
+}
+
 export function readUiState(actor) {
   try { return game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_STATE)?.[actor.uuid] ?? {}; }
   catch { return {}; }

@@ -204,7 +204,7 @@
           {{!-- The theme's notes (system.description): its owner writes in it,
                 locked or not, like the notes window. --}}
           {{#if card.own}}
-          <textarea class="mh-cs-theme-notes" id="{{@root.uid}}-{{card.id}}-description" data-edit="themeField" data-field="description" data-multiline aria-label="{{localize 'MistHUD.cardSheet.themeNotes'}}" placeholder="{{localize 'MistHUD.cardSheet.themeNotesHint'}}">{{card.description}}</textarea>
+          <textarea class="mh-cs-theme-notes" id="{{@root.uid}}-{{card.id}}-description" data-edit="themeField" data-field="description" data-multiline aria-label="{{localize 'MistHUD.cardSheet.themeNotes'}}"{{#if card.edit}} placeholder="{{localize 'MistHUD.cardSheet.themeNotesHint'}}"{{/if}}>{{card.description}}</textarea>
           {{else}}
           <p class="mh-cs-theme-notes">{{card.description}}</p>
           {{/if}}

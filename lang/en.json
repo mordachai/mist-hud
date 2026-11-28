@@ -458,7 +458,6 @@
 "MistHUD.npcCard.noTemplates": "There is no other danger template in this world.",
 "MistHUD.npcCard.chooseTemplate": "Choose a danger template",
 "MistHUD.npcCard.templateMissing": "That template can't be found.",
-"MistHUD.npcCard.deleteNpc": "Delete NPC",
 "MistHUD.npcCard.notOwnMove": "This move comes from a template: edit or delete it there.",
 "MistHUD.npcCard.noThreatForConsequence": "A consequence goes under a threat: make a threat first.",
 "MistHUD.npcCard.chooseThreat": "Under which threat?",

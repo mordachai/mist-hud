@@ -36,7 +36,7 @@ import { CHARACTER_ACTIONS, changeHelpHurt } from "./character-actions.js";
 import { PLAY_ACTIONS, selectTagReversedByKey } from "./play-actions.js";
 import { LEGEND_ACTIONS, changeRelationshipTarget, toggleBackpack } from "./legend-actions.js";
 import { OTHERSCAPE_ACTIONS } from "./otherscape-actions.js";
-import { readUiState, writeUiState, cleanFlips, deckState, portraitMode } from "./ui-state.js";
+import { readUiState, writeUiState, cleanFlips, deckState, portraitMode, largeSheet, toggleLargeSheet } from "./ui-state.js";
 import {
   PORTRAIT_COLUMN, REF_CARD_W, nextPortraitMode, portraitContext, portraitBiography, applyPortraitMask, clearMaskChecks,
   applyLookFlags, applyCardTilts, barPosition,
@@ -48,7 +48,7 @@ import {
   openDeckWindow, deckWindowFor, refreshAllDeckWindows,
 } from "./tags-deck.js";
 import { SheetSettingsForm } from "../settings-forms.js";
-import { getActiveSystem, MODULE_ID, SETTINGS } from "../constants.js";
+import { getActiveSystem } from "../constants.js";
 
 /**
  * Extra window height per game, over the reference size. Legend (user,
@@ -71,11 +71,6 @@ const EXTRA_WINDOW_WIDTH = { otherscape: 110 };
 
 /** The ⋮ menu's "Larger sheet" (user, 2026-11-21): the window's scale. */
 const LARGE_SCALE = 1.15;
-
-function largeSheet() {
-  try { return game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_LARGE) === true; }
-  catch { return false; }
-}
 
 /**
  * The header bar at the top, in the room over the cards (Legend: the
@@ -166,7 +161,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       selectMoveGroup: MistCardSheet.#onSelectMoveGroup,
       openSystemSheet: MistCardSheet.#onOpenSystemSheet,
       openSheetSettings: () => SheetSettingsForm.open(),
-      toggleLargeSheet: () => game.settings.set(MODULE_ID, SETTINGS.CARD_SHEET_LARGE, !largeSheet()),
+      toggleLargeSheet,
       openNotes:       MistCardSheet.#onOpenNotes,
       openHud:         MistCardSheet.#onOpenHud,
       flipCard:        MistCardSheet.#onFlipCard,

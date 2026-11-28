@@ -379,6 +379,13 @@
   opacity: 1;
 }
 
+.mh-card-sheet .mh-cs-card:is(.mh-cs-type-origin, .mh-cs-type-adventure, .mh-cs-type-greatness) .mh-cs-front .mh-cs-lower textarea.mh-cs-motivation-input {
+  --mh-cs-input-bg: rgba(0, 0, 0, 0.24);
+  --mh-cs-input-bg-focus: rgba(0, 0, 0, 0.36);
+  color: var(--mh-cs-low-ink);
+  text-shadow: inherit;
+}
+
 .mh-card-sheet .mh-cs-card:is(.mh-cs-type-origin, .mh-cs-type-adventure, .mh-cs-type-greatness) .mh-cs-front .mh-cs-lower textarea.mh-cs-theme-notes::placeholder {
   color: rgba(255, 255, 255, 0.82);
   opacity: 1;
@@ -403,6 +410,12 @@
   font-size: var(--mh-cs-quest-size);
   line-height: 1.15;
   max-height: calc(var(--mh-cs-quest-size) * 1.15 * 4 + 0.8em);
+}
+
+.mh-card-sheet .mh-cs-card textarea.mh-cs-motivation-input {
+  font-family: var(--mh-cs-quest-font);
+  font-size: var(--mh-cs-quest-size, 7.2cqw);
+  line-height: 1.15;
 }
 
 .mh-card-sheet .mh-cs-motivation-label {
@@ -940,7 +953,11 @@
   background-image: url("../../ui/card-sheet/litm/leaf_green.webp");
 }
 
-/* The name on the patch, handwritten. */
+.mh-card-sheet .mh-cs-deck-kind-tag.burned .mh-cs-deck-face {
+  background-image: url("../../ui/card-sheet/litm/leaf_burned.webp");
+}
+
+/* The name on the patch, in thick felt-pen strokes. */
 .mh-card-sheet .mh-cs-deck-band {
   justify-content: center;
   color: var(--mh-cs-deck-ink);
@@ -949,7 +966,7 @@
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
-  text-shadow: 0 0 0.6cqw rgba(255, 255, 240, 0.5);
+  text-shadow: none;
 }
 
 .mh-card-sheet .mh-cs-deck-band::before {
@@ -961,9 +978,13 @@
   text-align: center;
 }
 
-.mh-card-sheet .mh-cs-deck-num {
-  font-family: "MH LitM Fell", "IM Fell English", serif;
-  font-weight: normal;
+.mh-card-sheet .mh-cs-deck-card :is(.mh-cs-deck-band-text, .mh-cs-deck-name) {
+  -webkit-text-stroke: 0.24cqw currentColor;
+}
+
+.mh-card-sheet .mh-cs-deck-card .mh-cs-deck-num {
+  font-family: inherit;
+  font-weight: inherit;
 }
 
 /* The tracking cards' counts on the deck toolbar and the column headings:
@@ -984,6 +1005,7 @@
 .mh-card-sheet .mh-cs-deck-name-line {
   font-family: var(--mh-cs-hand-font);
   font-size: 8cqw;
+  font-weight: 700;
 }
 
 /* The type marker: none (the leaf's colour), except the blank card's picker. */

@@ -935,14 +935,19 @@
     gap: 3px;
   }
 
-  .city-roll .me-effects .me-effect {
+  .chat-message .city-roll .me-effects .me-effect {
     margin: 0;
     height: auto;
-    min-height: 25px;
-    padding: 2px 4px;
-    font-size: 0.85em;
-    line-height: 1.1;
+    min-width: 0;
+    min-height: 28px;
+    padding: 4px;
+    font-family: var(--mhx-font-body);
+    font-size: max(1em, 0.8125rem);
+    font-variant: normal;
+    letter-spacing: normal;
+    line-height: 1.2;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .city-roll ul.created-items,
@@ -7747,6 +7752,12 @@
     --mhx-wood-field:  rgba(18, 10, 4, 0.55);
   }
 
+  /* File picker rows use the same theme ink as the surrounding form labels. */
+  #file-picker ul.directory > li:not(.picked) {
+    color: var(--color-form-label, var(--color-text-primary));
+    -webkit-text-fill-color: currentColor;
+  }
+
   /* ── System windows ──────────────────────────────────────────────────── */
 
   .app.window-app:where(
@@ -8489,6 +8500,16 @@
       background: none;
       box-shadow: none;
       text-shadow: none;
+    }
+
+    & button[data-action="soundRepeat"].inactive:not(:hover, :focus-visible) {
+      opacity: 0.55;
+    }
+
+    & button[data-action="soundRepeat"]:not(.inactive) {
+      --button-text-color: var(--mhx-wood-gold);
+      background: rgba(212, 175, 55, 0.16);
+      box-shadow: inset 0 0 0 1px var(--mhx-wood-gold);
     }
 
     & input[type=range] {

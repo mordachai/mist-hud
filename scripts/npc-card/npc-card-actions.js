@@ -4,8 +4,8 @@
 // One handler per thing the system's threat sheet edits, doing what it does
 // with the same document methods (§ 3.1, § 3.1.1, § 8): the fields, rank and
 // role (the one module flag), the spectrums / limits, the starting and the
-// assigned tags and statuses, the back's alias, portrait, templates, and
-// "Delete NPC". The change log gets the entries the system (and the card
+// assigned tags and statuses, and the back's alias, portrait and templates.
+// The change log gets the entries the system (and the card
 // sheet's deck) write for tags and statuses. The moves are in
 // npc-move-editor.js.
 //
@@ -428,12 +428,6 @@ async function openTemplate(event, target) {
   await template.sheet?.render(true);
 }
 
-/** ⋮ → Delete NPC (GM): the core's delete confirmation. */
-async function deleteNpc() {
-  if (!game.user.isGM) return;
-  await this.actor.deleteDialog();
-}
-
 /**
  * A threat dropped on the card: it becomes one of the NPC's danger
  * templates (the threat sheet's _onDropActor, which gets the drop data; the
@@ -579,5 +573,4 @@ export const NPC_EDIT_ACTIONS = {
   addTemplate,
   removeTemplate,
   openTemplate,
-  deleteNpc,
 };
