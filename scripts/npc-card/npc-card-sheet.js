@@ -2,20 +2,24 @@
 // (NPCs, dangers, challenges): one flip card, play front / story back
 // (docs/npc-card-plan.md).
 //
-// Phase 0 (spike): the frameless floating window (styles/floating-sheet.css)
-// with the header strip (lock, ⋮ menu with "Open system sheet", ×), one card
-// that flips, and a dump of the actor's data on its two faces. The move
-// groups come from npc-moves.js, the same code the NPC HUD uses.
+// The frameless floating window (styles/floating-sheet.css) with the header
+// strip (lock, ⋮ menu with "Open system sheet", ×) and one card that flips.
+// Phase 1: the read-only faces (npc-card-context.js): the front for play
+// (spectrums / limits, collective, Tags & Statuses, the moves, the Themes
+// accordion) and the back for the story (portrait, identity lines,
+// description, biography, GM notes). The card's height fits the taller face,
+// up to 640 px at the reference width.
 //
 // The system stays the source of truth: reads through its documents and
 // npc-moves.js, writes through document methods, everything else through
 // card-sheet/system-adapter.js.
 
 import { getActiveSystem } from "../constants.js";
-import { groupNpcMoves } from "../npc-moves.js";
 import { openSystemSheet } from "../card-sheet/system-adapter.js";
 import { toggleLock } from "../card-sheet/edit-actions.js";
 import { readUiState, writeUiState } from "../card-sheet/ui-state.js";
+import { watchFit } from "../card-sheet/card-fit.js";
+import { buildBackContext, buildFrontContext, npcPortrait } from "./npc-card-context.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -26,10 +30,22 @@ const TEMPLATE_DIR = "modules/mist-hud/templates/npc-card";
 export const NPC_CARD_TEMPLATES = [
   `${TEMPLATE_DIR}/npc-front.hbs`,
   `${TEMPLATE_DIR}/npc-back.hbs`,
+  `${TEMPLATE_DIR}/npc-theme.hbs`,
 ];
 
 /** The card's key in the card sheet's UI state (cardSheetState, per actor uuid). */
 const CARD_ID = "npc";
+
+/** The Themes accordion's key in the UI state's `open` map. */
+const THEMES_KEY = "npcThemes";
+
+/** The card's reference width and its height range, in px (plan § 10, "Card height"). */
+const REF_W = 340;
+const MAX_H = 640;
+const MIN_H = 360;
+
+/** The scrolling areas whose position is kept across a re-render. */
+const SCROLLERS = "[data-scroll-key]";
 
 export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -42,6 +58,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { handler: MistNpcCardSheet.#onSubmitForm, submitOnChange: false, closeOnSubmit: false },
     actions: {
       flipCard:        MistNpcCardSheet.#onFlipCard,
+      toggleThemes:    MistNpcCardSheet.#onToggleThemes,
+      refreshDefaults: MistNpcCardSheet.#onRefreshDefaults,
       openSystemSheet: MistNpcCardSheet.#onOpenSystemSheet,
       toggleLock,
     },
@@ -67,6 +85,30 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return !this.actor.system.locked;
   }
 
+  /** card-fit.js watcher for the names. */
+  #unwatchFit = null;
+  /** Refits the height when a web font arrives. */
+  #onFontsLoaded = null;
+
+  /**
+   * Limited view (plan § 3.5): a user with only Limited permission gets the
+   * system's limited sheet, as on the character card sheet. The GM is never
+   * limited.
+   */
+  get limitedView() {
+    return !game.user.isGM && !!this.actor?.limited;
+  }
+
+  async render(options = {}, _options = {}) {
+    if (this.limitedView) {
+      const force = options === true || options?.force;
+      if (force) await openSystemSheet(this.actor);
+      if (this.rendered) await this.close();
+      return this;
+    }
+    return super.render(options, _options);
+  }
+
   static async #onSubmitForm() {}
 
   // ── Context ─────────────────────────────────────────────────────────────────
@@ -81,7 +123,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.actor = actor;
     context.game = getActiveSystem();
     context.name = actor.name;
-    context.img = actor.img || actor.prototypeToken?.texture?.src || "icons/svg/mystery-man.svg";
+    context.img = npcPortrait(actor);
     context.isGM = game.user.isGM;
     context.flipLabel = game.i18n.format("MistHUD.cardSheet.flip", { name: actor.name });
     return context;
@@ -90,49 +132,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _preparePartContext(partId, context, options) {
     context = await super._preparePartContext(partId, context, options);
     const actor = this.actor;
-    const sys = actor.system;
+    const who = { game: context.game, isGM: context.isGM };
     if (partId === "front") {
-      context.fields = [
-        ["game", context.game],
-        ["type", actor.type],
-        ["locked", String(sys.locked)],
-        ["token name", actor.prototypeToken?.name ?? ""],
-        ["short_description", sys.short_description],
-        ["collectiveSize", sys.collectiveSize],
-        ["is_template", String(sys.is_template)],
-        ["templates", (actor.getAttachedTemplates?.() ?? []).map(t => t?.name).join(", ")],
-      ];
-      context.spectrums = (actor.getSpectrums?.() ?? []).map(s => ({
-        name: s.name,
-        tier: s.system.maxTier >= 999 ? "–" : s.system.maxTier,
-        inherited: s.parent !== actor,
-      }));
-      context.defaults = [
-        ...(sys.defaultTags ?? []).map(t => ({ label: t.name, hidden: t.hidden })),
-        ...(sys.defaultStatuses ?? []).map(s => ({ label: `${s.name}-${s.tier}`, hidden: s.hidden })),
-      ];
-      context.assigned = actor.items
-        .filter(i => (i.type === "tag" && i.system.subtype === "story") || i.type === "status")
-        .map(i => (i.type === "status" ? `${i.name}-${i.system.tier}` : i.name));
-      context.moveGroups = dumpMoveGroups(groupNpcMoves(actor, context.game), actor);
+      Object.assign(context, buildFrontContext(actor, who));
+      context.themesOpen = readUiState(actor).open?.[THEMES_KEY] === true;
     } else if (partId === "back") {
-      context.fields = [
-        ["mythos", sys.mythos],
-        ["logos", sys.logos],
-        ["pronouns", sys.pronouns],
-        ["img", actor.img],
-      ];
-      // The rest of the system data, without the long HTML fields.
-      const data = foundry.utils.deepClone(sys.toObject?.() ?? sys);
-      for (const key of ["description", "biography", "gmnotes"]) {
-        if (typeof data[key] === "string") data[key] = `(${data[key].length} chars)`;
-      }
-      if (!context.isGM) delete data.gmnotes;
-      context.systemJson = JSON.stringify(data, null, 1);
-      context.itemCounts = Object.entries(actor.items.contents.reduce((counts, i) => {
-        counts[i.type] = (counts[i.type] ?? 0) + 1;
-        return counts;
-      }, {})).map(([type, n]) => `${type}: ${n}`).join(" · ");
+      Object.assign(context, await buildBackContext(actor, who));
     }
     return context;
   }
@@ -164,18 +169,82 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.element.dataset.game = context.game ?? "";
     this.element.dataset.tooltipClass = "mh-cs-tooltip";
     this.#syncLockControl();
+    // The names are fitted, then the card takes the taller face's height.
+    this.#unwatchFit?.();
+    this.#unwatchFit = watchFit(card);
+    this.#fitHeight();
+    // An image in the story (enriched HTML) changes the back's height when it loads.
+    for (const img of card?.querySelectorAll(".mh-npc-story img") ?? []) {
+      if (!img.complete) img.addEventListener("load", () => this.#fitHeight(), { once: true });
+    }
+  }
+
+  _onClose(options) {
+    this.#unwatchFit?.();
+    this.#unwatchFit = null;
+    if (this.#onFontsLoaded) document.fonts?.removeEventListener?.("loadingdone", this.#onFontsLoaded);
+    this.#onFontsLoaded = null;
+    super._onClose(options);
+  }
+
+  /**
+   * The card fits its content (plan § 10, "Card height"): both faces take
+   * the height of the taller one, between MIN_H and MAX_H at the reference
+   * width, so the flip never changes the size. Past MAX_H the moves (front)
+   * and the story (back) scroll. Measured with the faces in their natural
+   * height (.mh-npc-measuring), then set as the card's aspect ratio, so it
+   * scales with the window like everything else in cqw.
+   */
+  #fitHeight() {
+    const card = this.element?.querySelector(".mh-cs-card");
+    const width = card?.clientWidth;
+    if (!width) return;
+    card.classList.add("mh-npc-measuring");
+    const natural = Math.max(...[...card.querySelectorAll(".mh-cs-face")].map(face => face.offsetHeight));
+    card.classList.remove("mh-npc-measuring");
+    const height = Math.min(MAX_H, Math.max(MIN_H, Math.ceil(natural * REF_W / width)));
+    card.style.aspectRatio = `${REF_W} / ${height}`;
+  }
+
+  /** Keep the scroll position of the moves and the story across a re-render. */
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState(partId, newElement, priorElement, state);
+    state.mhScroll = [...priorElement.querySelectorAll(SCROLLERS)]
+      .filter(el => el.scrollTop)
+      .map(el => [el.dataset.scrollKey, el.scrollTop]);
+  }
+
+  _syncPartState(partId, newElement, priorElement, state) {
+    super._syncPartState(partId, newElement, priorElement, state);
+    if (!state.mhScroll?.length) return;
+    // The card's height is fitted after the parts sync: restore again then.
+    const restore = () => {
+      for (const [key, top] of state.mhScroll) {
+        const el = newElement.querySelector(`[data-scroll-key="${CSS.escape(key)}"]`);
+        if (el) el.scrollTop = top;
+      }
+    };
+    restore();
+    requestAnimationFrame(restore);
   }
 
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
-    // Enter / Space on a face's band flips the card (the click is the flipCard action).
+    // Enter / Space on a face's band flips the card (the click is the
+    // flipCard action), on the Themes heading opens or closes it.
     this.element.addEventListener("keydown", event => {
       if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
-      if (!event.target.closest?.('[data-action="flipCard"]')) return;
+      const action = event.target.closest?.('[data-action="flipCard"], [data-action="toggleThemes"]')?.dataset.action;
+      if (!action) return;
       event.preventDefault();
       event.stopPropagation();
-      this.#flipCard({ focus: true });
+      if (action === "flipCard") this.#flipCard({ focus: true });
+      else this.#toggleThemes();
     });
+    // A web font changes the text's height: fit the card again.
+    this.#onFontsLoaded = () => requestAnimationFrame(() => this.#fitHeight());
+    document.fonts?.addEventListener?.("loadingdone", this.#onFontsLoaded);
+    document.fonts?.ready?.then(() => this.#onFontsLoaded?.());
   }
 
   /** The header strip: the lock before ×. */
@@ -243,6 +312,29 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return openSystemSheet(this.actor);
   }
 
+  static #onToggleThemes() {
+    return this.#toggleThemes();
+  }
+
+  /** ↺ in the Tags & Statuses title: back to the starting tags and statuses (the system's refresh). */
+  static async #onRefreshDefaults() {
+    if (!this.actor.isOwner) return;
+    await this.actor.refreshDefaultTagsAndStatus();
+  }
+
+  /** Open or close the Themes accordion in place, refit the card and remember it. */
+  async #toggleThemes() {
+    const section = this.element.querySelector(".mh-npc-themes");
+    if (!section) return;
+    const open = section.classList.toggle("open");
+    section.querySelector(".mh-npc-accordion")?.setAttribute("aria-expanded", String(open));
+    this.#fitHeight();
+    // Opened: scroll the moves so the themes come into view (only that list scrolls).
+    const scroller = section.closest(".mh-npc-scroll");
+    if (open && scroller) scroller.scrollTo({ top: section.offsetTop - scroller.offsetTop, behavior: "smooth" });
+    await writeUiState(this.actor, { open: { [THEMES_KEY]: open } });
+  }
+
   /**
    * Flip the card in place (no re-render) and remember it for this actor.
    * The face turned away is inert; from the keyboard, the focus follows to
@@ -265,20 +357,4 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     setTimeout(done, 1000);
     await writeUiState(this.actor, { flipped: { [CARD_ID]: flipped } });
   }
-}
-
-/** The move groups as plain lists for the dump: [{ label, moves: [{ name, subtype, inherited, consequences }] }]. */
-function dumpMoveGroups(groups, actor) {
-  // A threat is a copy of its soft move (npc-moves.js): ask the actor by id.
-  const own = move => actor.ownsMove?.(move._id ?? move.id) ?? true;
-  const row = move => ({
-    name: move.name,
-    subtype: move.system?.subtype ?? "",
-    hidden: !!move.system?.hideName,
-    inherited: !own(move),
-    consequences: (move.consequences ?? []).map(c => c.name),
-  });
-  return Object.entries(groups)
-    .filter(([, moves]) => moves?.length)
-    .map(([label, moves]) => ({ label, moves: moves.map(row) }));
 }

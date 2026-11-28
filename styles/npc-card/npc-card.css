@@ -2,12 +2,40 @@
    The frameless window, the header strip and the 3D flip are shared with
    the character card sheet (styles/floating-sheet.css). Every rule here is
    rooted under .mh-npc-card, so the card looks the same whatever Visual
-   Style is chosen. Phase 0: one blank card, 340 × 640, with a data dump;
-   the card's sizes are in card widths (cqw: 1 px = 100/340 cqw). */
+   Style is chosen. The card's sizes are in card widths (cqw: 1 px at the
+   340 px reference = 100/340 cqw). Its height fits the taller face, up to
+   640 px (npc-card-sheet.js #fitHeight sets the aspect ratio).
+
+   Phase 1: the read-only structure. Each game's background is on (stretched
+   in the middle only, its top and bottom edges kept: border-image), the
+   rest is plain CSS stand-ins until the game's look phase (4–6). */
 
 .mh-npc-card {
   --mh-fs-strip: 28px;
   --mh-npc-ink: #1d1b18;
+  --mh-npc-ink-soft: rgba(29, 27, 24, 0.72);
+  --mh-npc-rule: rgba(29, 27, 24, 0.35);
+  --mh-npc-accent: #5b3f78;
+  --mh-npc-band-bg: rgba(0, 0, 0, 0.78);
+  --mh-npc-band-ink: whitesmoke;
+  --mh-npc-chip-bg: rgba(91, 63, 120, 0.16);
+  --mh-npc-font: "Signika", sans-serif;
+  /* The backgrounds: image, its top / bottom slice in image px (the art is
+     680 px wide) and the same slices on the card (cqw). */
+  --mh-npc-front-img: none;
+  --mh-npc-back-img: none;
+  --mh-npc-front-slice: 60;
+  --mh-npc-front-edge: 8.8cqw;
+  --mh-npc-back-slice-top: 580;
+  --mh-npc-back-slice-bottom: 60;
+  --mh-npc-back-top: 85.3cqw;
+  --mh-npc-back-bottom: 8.8cqw;
+  /* The back's portrait window (behind the art) and where the band starts. */
+  --mh-npc-portrait-h: 85.3cqw;
+  --mh-npc-back-band-top: 67cqw;
+  /* Room kept for the footer art at the bottom of each face. */
+  --mh-npc-footer-h: 4.4cqw;
+  --mh-npc-footer-img: none;
 }
 
 .application.mh-npc-card.mh-npc-card > .window-content {
@@ -31,32 +59,68 @@
   display: flex;
   flex-direction: column;
   border-radius: 2.4cqw;
-  background: #e6e1d6;
-  box-shadow: 0 0.8cqw 3cqw rgba(0, 0, 0, 0.55);
+  filter: drop-shadow(0 0.8cqw 2cqw rgba(0, 0, 0, 0.55));
   color: var(--mh-npc-ink);
+  font-family: var(--mh-npc-font);
   font-size: 3.7cqw;
   line-height: 1.3;
 }
 
-.mh-npc-card .mh-cs-back {
-  background: #d6d0c3;
+/* The art: one layer under the content, stretched in the middle only. */
+.mh-npc-card .mh-npc-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-style: solid;
+  border-color: transparent;
 }
 
-/* The band: a small round portrait and the name. It flips the card. */
+.mh-npc-card .mh-cs-front .mh-npc-bg {
+  border-width: var(--mh-npc-front-edge) 0;
+  border-image: var(--mh-npc-front-img) var(--mh-npc-front-slice) 0 fill / var(--mh-npc-front-edge) 0 stretch;
+}
+
+.mh-npc-card .mh-cs-back .mh-npc-bg {
+  border-width: var(--mh-npc-back-top) 0 var(--mh-npc-back-bottom);
+  border-image: var(--mh-npc-back-img) var(--mh-npc-back-slice-top) 0 var(--mh-npc-back-slice-bottom) fill
+    / var(--mh-npc-back-top) 0 var(--mh-npc-back-bottom) stretch;
+}
+
+.mh-npc-card .mh-cs-face > :not(.mh-npc-bg, .mh-npc-portrait) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Measuring the natural height (#fitHeight): the faces and their scrolling
+   areas take the height of their content. */
+.mh-npc-card .mh-npc-measuring .mh-cs-face {
+  bottom: auto;
+  height: auto;
+}
+
+.mh-npc-card .mh-npc-measuring .mh-npc-scroll {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+/* ── The band: the small round portrait (front) and the name. It flips the card. */
 .mh-npc-card .mh-npc-band {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 2.4cqw;
   min-height: 12.9cqw;
-  padding: 0 3.5cqw;
-  background: rgba(0, 0, 0, 0.78);
-  color: whitesmoke;
+  margin: 2.4cqw 2.4cqw 0;
+  padding: 1cqw 3.5cqw;
+  border-radius: 1.2cqw;
+  background: var(--mh-npc-band-bg);
+  color: var(--mh-npc-band-ink);
   cursor: pointer;
 }
 
 .mh-npc-card .mh-npc-band:hover {
-  background: rgba(0, 0, 0, 0.88);
+  filter: brightness(1.15);
 }
 
 .mh-npc-card .mh-npc-band:focus-visible {
@@ -73,69 +137,744 @@
   object-fit: cover;
 }
 
+/* The name: fitted to at most 2 lines (card-fit.js, --mh-fit). */
 .mh-npc-card .mh-npc-name {
-  overflow: hidden;
-  font-size: 5.3cqw;
-  font-weight: bold;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The data dump (phase 0): scrolls inside the face. */
-.mh-npc-card .mh-npc-dump {
   flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 2.4cqw 3.5cqw 3.5cqw;
-  scrollbar-width: thin;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(5.6cqw * var(--mh-fit, 1));
+  font-weight: bold;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+  color: var(--mh-npc-band-ink);
+  -webkit-text-fill-color: var(--mh-npc-band-ink);
 }
 
-/* The window themes colour headings and definition lists for a dark
-   window; the card is light. text-fill-color too: the system's !important
-   is layered and can't be beaten on color. */
-.mh-npc-card .mh-npc-dump :is(dt, dd, h4, p, pre, li) {
-  color: var(--mh-npc-ink);
-  -webkit-text-fill-color: var(--mh-npc-ink);
-  font-family: inherit;
+.mh-npc-card .mh-npc-name[data-fit-clamped] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* ── Sections and headings ─────────────────────────────────────────────── */
+
+.mh-npc-card .mh-npc-front-body,
+.mh-npc-card .mh-npc-back-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.8cqw 4.1cqw 0;
+}
+
+.mh-npc-card .mh-npc-section {
+  flex: 0 0 auto;
+  margin-bottom: 1.8cqw;
+}
+
+/* The window themes colour headings, paragraphs and lists for a dark
+   window; the card sets its own ink. text-fill-color too: the system's
+   !important is layered and can't be beaten on color. */
+.mh-npc-card .mh-npc-face :is(h3, p, li, dt, dd, span, div, a) {
+  -webkit-text-fill-color: currentColor;
   text-shadow: none;
 }
 
-.mh-npc-card .mh-npc-dump dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.6cqw 2.4cqw;
-  margin: 0;
-}
-
-.mh-npc-card .mh-npc-dump dt {
+.mh-npc-card .mh-npc-heading {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  margin: 0 0 1.2cqw;
+  padding: 0;
+  border: none;
+  color: var(--mh-npc-accent);
+  font-family: inherit;
+  font-size: 3.3cqw;
   font-weight: bold;
-  opacity: 0.7;
-}
-
-.mh-npc-card .mh-npc-dump dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.mh-npc-card .mh-npc-dump h4 {
-  margin: 2.4cqw 0 0.6cqw;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
-  font-size: 3.7cqw;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
-.mh-npc-card .mh-npc-dump ul {
-  margin: 0;
-  padding-left: 4.7cqw;
+/* The rule after the heading's text. */
+.mh-npc-card .mh-npc-heading::after {
+  content: "";
+  flex: 1 1 auto;
+  order: 1;
+  height: 1px;
+  background: var(--mh-npc-rule);
 }
 
-.mh-npc-card .mh-npc-dump small {
+.mh-npc-card .mh-npc-heading > :is(button, .mh-npc-chevron) {
+  order: 2;
+}
+
+.mh-npc-card .mh-npc-empty {
+  margin: 0;
+  color: var(--mh-npc-ink-soft);
+  font-style: italic;
+}
+
+.mh-npc-card .mh-npc-template-mark {
+  margin-left: 0.6cqw;
+  font-size: 0.75em;
   opacity: 0.6;
 }
 
-.mh-npc-card .mh-npc-dump pre {
+/* ── Short description: at most 2 lines, the full text in the tooltip ─── */
+.mh-npc-card .mh-npc-short {
+  display: -webkit-box;
+  flex: 0 0 auto;
+  margin: 0 0 1.8cqw;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--mh-npc-ink-soft);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.mh-npc-card .mh-npc-short-back {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+/* ── Spectrums / limits: one chip each, the limit moves under them ───── */
+.mh-npc-card .mh-npc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2cqw;
   margin: 0;
-  font-size: 2.9cqw;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-npc-card .mh-npc-spectrum {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 0.6cqw 0.6cqw 0.6cqw 1.8cqw;
+  border: 1px solid var(--mh-npc-accent);
+  border-radius: 1.2cqw;
+  background: var(--mh-npc-chip-bg);
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-spectrum-tier {
+  min-width: 4.7cqw;
+  padding: 0 0.9cqw;
+  border-radius: 0.9cqw;
+  background: var(--mh-npc-accent);
+  color: white;
+  text-align: center;
+}
+
+.mh-npc-card .mh-npc-limit-moves {
+  margin: 1.2cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Collective / Scale and the influence ──────────────────────────────── */
+.mh-npc-card .mh-npc-collective-row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.4cqw;
+  margin-bottom: 1.8cqw;
+}
+
+.mh-npc-card .mh-npc-collective {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+}
+
+.mh-npc-card .mh-npc-collective-label {
+  color: var(--mh-npc-accent);
+  font-size: 3.3cqw;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card .mh-npc-collective-bar {
+  display: flex;
+  gap: 0.9cqw;
+}
+
+.mh-npc-card .mh-npc-collective-pip {
+  width: 3.5cqw;
+  height: 3.5cqw;
+  border: 1px solid var(--mh-npc-accent);
+  border-radius: 0.6cqw;
+}
+
+.mh-npc-card .mh-npc-collective[data-shape="circle"] .mh-npc-collective-pip {
+  border-radius: 50%;
+}
+
+.mh-npc-card .mh-npc-collective-pip.active {
+  background: var(--mh-npc-accent);
+}
+
+.mh-npc-card .mh-npc-influence {
+  margin-left: auto;
+  color: var(--mh-npc-ink-soft);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.mh-npc-card .mh-npc-influence.active {
+  color: var(--mh-npc-accent);
+}
+
+/* ── Tags & Statuses: one list (starting and assigned), the HUD's chips ─ */
+.mh-npc-card .mh-npc-refresh {
+  flex: 0 0 auto;
+  width: 5.3cqw;
+  height: 5.3cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-npc-accent);
+  font-size: 3.3cqw;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-refresh:hover,
+.mh-npc-card .mh-npc-refresh:focus-visible {
+  background: var(--mh-npc-chip-bg);
+}
+
+.mh-npc-card .mh-npc-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2cqw 1.5cqw;
+  max-height: 24cqw;
+  margin: 0;
+  padding: 0.6cqw 0.6cqw 0.6cqw 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.mh-npc-card .mh-npc-ts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6cqw;
+  margin: 0;
+  font-size: 3.7cqw;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* A starting tag or status not on the NPC now: faded. */
+.mh-npc-card .mh-npc-ts.missing {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.mh-npc-card .mh-npc-ts-mark {
+  font-size: 0.7em;
+  opacity: 0.7;
+}
+
+/* ── Moves (GM only) and the Themes accordion: the scrolling area ─────── */
+.mh-npc-card .mh-npc-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-right: -2.4cqw;
+  padding-right: 2.4cqw;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.mh-npc-card .mh-npc-move-list,
+.mh-npc-card .mh-npc-might {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-npc-card :is(.mh-npc-move, .mh-npc-might > li, .mh-npc-threat) {
+  margin: 0 0 1.2cqw;
+  font-size: 3.6cqw;
+  line-height: 1.35;
+}
+
+.mh-npc-card .mh-npc-move-name {
+  margin-right: 1.2cqw;
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-move-text p {
+  display: inline;
+  margin: 0;
+}
+
+.mh-npc-card :is(.mh-npc-threat-text, .mh-npc-consequence) {
+  margin: 0 0 0.6cqw;
+  padding-left: 3.5cqw;
+  text-indent: -3.5cqw;
+}
+
+.mh-npc-card .mh-npc-consequence {
+  margin-left: 3.5cqw;
+}
+
+.mh-npc-card .mh-npc-marker {
+  display: inline-block;
+  min-width: 3.5cqw;
+  margin-right: 0.6cqw;
+  color: var(--mh-npc-accent);
+  font-weight: bold;
+  text-indent: 0;
+}
+
+.mh-npc-card .mh-npc-threat-name {
+  display: inline-block;
+  margin-bottom: 0.6cqw;
+  padding: 0 1.8cqw;
+  border-radius: 0.6cqw;
+  background: var(--mh-npc-accent);
+  color: white;
+  font-weight: bold;
+}
+
+/* The move text's header symbol (› / »), from parseMoveText. */
+.mh-npc-card .npc-move-header.npc-tc-marker {
+  color: var(--mh-npc-accent);
+  font-size: 1em;
+  line-height: 1;
+}
+
+/* The HUD's move-text spans keep the game's look, at the card's size. */
+.mh-npc-card :is(.npc-story-tag-moves, .npc-status-moves, .npc-limit-moves) {
+  font-size: 1em;
+  text-indent: 0;
+}
+
+.mh-npc-card .gm-only-text {
+  color: var(--mh-npc-ink-soft);
+  font-style: italic;
+}
+
+/* Legend's Might icons, at the card's size. */
+.mh-npc-card .mighty-icon {
+  width: 4.1cqw;
+  height: 4.1cqw;
+  vertical-align: -0.8cqw;
+}
+
+/* The Themes accordion: closed shows only its heading. */
+.mh-npc-card .mh-npc-accordion {
+  cursor: pointer;
+}
+
+.mh-npc-card .mh-npc-accordion:focus-visible {
+  outline: 2px solid var(--mh-npc-accent);
+  outline-offset: 2px;
+}
+
+.mh-npc-card .mh-npc-chevron {
+  transition: transform 0.2s ease;
+}
+
+.mh-npc-card .mh-npc-themes.open .mh-npc-chevron {
+  transform: rotate(180deg);
+}
+
+.mh-npc-card .mh-npc-theme-list {
+  display: none;
+  flex-wrap: wrap;
+  gap: 2.4cqw;
+  justify-content: center;
+}
+
+.mh-npc-card .mh-npc-themes.open .mh-npc-theme-list {
+  display: flex;
+}
+
+/* One theme: a small square frame (the look phases put the art on). */
+.mh-npc-card .mh-npc-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  width: 100%;
+  min-height: 50cqw;
+  padding: 2.4cqw 3cqw 3cqw;
+  border: 1.5px solid var(--mh-npc-accent);
+  border-radius: 1.2cqw;
+  background: var(--mh-npc-chip-bg);
+  text-align: center;
+}
+
+.mh-npc-card .mh-npc-theme-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1.8cqw;
+}
+
+.mh-npc-card .mh-npc-theme-type {
+  grid-column: 1;
+  color: var(--mh-npc-accent);
+  font-size: 3cqw;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mh-npc-card .mh-npc-theme-name {
+  grid-column: 1;
+  font-size: 4.7cqw;
+  font-weight: bold;
+  line-height: 1.15;
+}
+
+.mh-npc-card .mh-npc-theme-icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 6cqw;
+  height: 6cqw;
+  margin: 0;
+  background-size: contain;
+}
+
+.mh-npc-card .mh-npc-theme-tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-npc-card .mh-npc-theme-tags li {
+  margin: 0 0 0.6cqw;
+}
+
+.mh-npc-card .mh-npc-theme-tags.power .mh-npc-theme-tag {
+  font-weight: bold;
+}
+
+.mh-npc-card .mh-npc-theme-tags li.burned .mh-npc-theme-tag {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.mh-npc-card .mh-npc-theme-tags.weakness {
+  font-style: italic;
+}
+
+.mh-npc-card .mh-npc-weak-mark {
+  margin-right: 0.9cqw;
+  color: var(--mh-npc-accent);
+  font-size: 0.8em;
+}
+
+.mh-npc-card .mh-npc-theme-note {
+  color: var(--mh-npc-ink-soft);
+}
+
+.mh-npc-card .mh-npc-theme-motivation {
+  margin: auto 0 0;
+  padding-top: 1.2cqw;
+  border-top: 1px solid var(--mh-npc-rule);
+}
+
+.mh-npc-card .mh-npc-theme-motivation-label {
+  display: block;
+  color: var(--mh-npc-accent);
+  font-size: 3cqw;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── The footer: room for the game's mark at the bottom of each face ─── */
+.mh-npc-card .mh-npc-footer {
+  flex: 0 0 var(--mh-npc-footer-h);
+  pointer-events: none;
+  background: var(--mh-npc-footer-img) center bottom / 100% auto no-repeat;
+}
+
+/* ── The back: the portrait under the art's window, the name over its
+   bottom edge, then the story (scrolls). */
+.mh-npc-card .mh-npc-portrait {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  width: 100%;
+  height: var(--mh-npc-portrait-h);
+  object-fit: cover;
+  object-position: center 20%;
+  background: #2a2a2e;
+  pointer-events: none;
+}
+
+.mh-npc-card .mh-npc-back-band {
+  justify-content: center;
+  margin-top: var(--mh-npc-back-band-top);
+  text-align: center;
+}
+
+.mh-npc-card .mh-npc-back-band .mh-npc-name {
+  font-size: calc(6.5cqw * var(--mh-fit, 1));
+}
+
+.mh-npc-card .mh-npc-identity {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.9cqw;
+  margin: 0 0 1.8cqw;
+}
+
+.mh-npc-card .mh-npc-identity-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1.8cqw;
+}
+
+.mh-npc-card .mh-npc-identity dt {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.9cqw;
+  color: var(--mh-npc-accent);
+  font-size: 3.3cqw;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.mh-npc-card .mh-npc-identity dt img {
+  width: 4.1cqw;
+  height: 4.1cqw;
+  border: none;
+  vertical-align: middle;
+  /* The icons are white: dark on the paper cards. */
+  filter: var(--mh-npc-icon-filter, brightness(0.3));
+}
+
+.mh-npc-card[data-game="otherscape"] {
+  --mh-npc-icon-filter: none;
+}
+
+/* The window themes colour dd for a dark window (layered !important). */
+.mh-npc-card .mh-npc-identity dd {
+  margin: 0;
+  color: var(--mh-npc-ink);
+  -webkit-text-fill-color: var(--mh-npc-ink);
+  font-style: italic;
+}
+
+.mh-npc-card .mh-npc-story :is(p, ul, ol) {
+  margin: 0 0 1.5cqw;
+}
+
+.mh-npc-card .mh-npc-story img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* The biography in the italic quote style of the City of Mist back. */
+.mh-npc-card .mh-npc-biography {
+  margin: 0 0 1.8cqw;
+  padding-left: 2.4cqw;
+  border-left: 2px solid var(--mh-npc-rule);
+  font-style: italic;
+}
+
+.mh-npc-card .mh-npc-gmnotes {
+  margin-top: 1.8cqw;
+}
+
+/* ── Per game: the backgrounds (ui/card-sheet/<game>/, 680 × 1280) and
+   the ink. Slice lines measured on the art (image px / card cqw). ────── */
+
+.mh-npc-card[data-game="city-of-mist"] {
+  --mh-npc-front-img: url("../../ui/card-sheet/com/npc_com_front_bg.webp");
+  --mh-npc-back-img: url("../../ui/card-sheet/com/npc_com_back_bg.webp");
+  /* Back: torn strip y 0–90, portrait window 90–520, torn edge to ~560. */
+  --mh-npc-back-slice-top: 580;
+  --mh-npc-back-top: 85.3cqw;
+  --mh-npc-portrait-h: 80cqw;
+  --mh-npc-back-band-top: 66cqw;
+}
+
+.mh-npc-card[data-game="legend"] {
+  --mh-npc-ink: #2b2118;
+  --mh-npc-ink-soft: rgba(43, 33, 24, 0.72);
+  --mh-npc-rule: rgba(122, 63, 24, 0.4);
+  --mh-npc-accent: #8a4a1c;
+  --mh-npc-chip-bg: rgba(138, 74, 28, 0.12);
+  --mh-npc-band-bg: rgba(60, 36, 20, 0.85);
+  --mh-npc-front-img: url("../../ui/card-sheet/litm/npc-litm-front.webp");
+  --mh-npc-back-img: url("../../ui/card-sheet/litm/npc-litm-back.webp");
+  --mh-npc-front-slice: 50;
+  --mh-npc-front-edge: 7.4cqw;
+  /* Back: transparent to ~520, misty fade into the parchment by ~580. */
+  --mh-npc-back-slice-top: 600;
+  --mh-npc-back-top: 88.2cqw;
+  --mh-npc-portrait-h: 85cqw;
+  --mh-npc-back-band-top: 70cqw;
+  --mh-npc-footer-h: 4.4cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] {
+  --mh-npc-ink: #e6edf5;
+  --mh-npc-ink-soft: rgba(230, 237, 245, 0.7);
+  --mh-npc-rule: rgba(84, 207, 230, 0.45);
+  --mh-npc-accent: #54cfe6;
+  --mh-npc-chip-bg: rgba(84, 207, 230, 0.12);
+  --mh-npc-band-bg: rgba(8, 18, 32, 0.85);
+  --mh-npc-front-img: url("../../ui/card-sheet/os/npc-os-bg.webp");
+  --mh-npc-back-img: url("../../ui/card-sheet/os/npc-os-back.webp");
+  /* Back: portrait window to ~460, glitch band ~460–520. */
+  --mh-npc-back-slice-top: 560;
+  --mh-npc-back-top: 82.4cqw;
+  --mh-npc-back-slice-bottom: 140;
+  --mh-npc-back-bottom: 20.6cqw;
+  --mh-npc-portrait-h: 78cqw;
+  --mh-npc-back-band-top: 64cqw;
+  /* The footer (680 × 125) goes on top of the front's plain navy. */
+  --mh-npc-footer-h: 18.4cqw;
+  --mh-npc-footer-img: url("../../ui/card-sheet/os/npc-os-footer.webp");
+}
+
+/* The torn bottom edge of the City of Mist paper. */
+.mh-npc-card[data-game="city-of-mist"] {
+  --mh-npc-footer-h: 6.5cqw;
+}
+
+/* ── The mini theme frames (City of Mist, Legend): the art, 563 × 591, with
+   a coloured band at the top for the heading. ──────────────────────────── */
+.mh-npc-card:is([data-game="city-of-mist"], [data-game="legend"]) .mh-npc-theme {
+  --mh-npc-theme-band: 14.5cqw;
+  width: 82%;
+  min-height: 0;
+  aspect-ratio: 563 / 591;
+  padding: 0 6.5cqw 6cqw;
+  border: none;
+  border-radius: 0;
+  background: center / 100% 100% no-repeat;
+  color: #2a2420;
+}
+
+.mh-npc-card:is([data-game="city-of-mist"], [data-game="legend"]) .mh-npc-theme-head {
+  min-height: var(--mh-npc-theme-band);
+  margin: 0 -3cqw 1.2cqw;
+  color: white;
+}
+
+.mh-npc-card:is([data-game="city-of-mist"], [data-game="legend"]) .mh-npc-theme-head :is(.mh-npc-theme-type, .mh-npc-theme-name) {
+  color: white;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme[data-type="mythos"] {
+  background-image: url("../../ui/card-sheet/com/mini-mythos-bg.webp");
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme:not([data-type="mythos"]) {
+  background-image: url("../../ui/card-sheet/com/mini-logos-bg.webp");
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme-head {
+  --mh-npc-theme-band: 13cqw;
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme-icon {
+  grid-row: 1;
+}
+
+/* Legend: the band is thinner; the type label sits in it, the title under it. */
+.mh-npc-card[data-game="legend"] .mh-npc-theme {
+  --mh-npc-theme-band: 8.5cqw;
+  background-image: url("../../ui/card-sheet/litm/mini-origin-bg.webp");
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-theme[data-type="adventure"] {
+  background-image: url("../../ui/card-sheet/litm/mini-adventure-bg.webp");
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-theme[data-type="greatness"] {
+  background-image: url("../../ui/card-sheet/litm/mini-greatness-bg.webp");
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-theme-head {
+  grid-template-rows: var(--mh-npc-theme-band) auto;
+  min-height: 0;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-theme-head .mh-npc-theme-name {
+  color: #2a2420;
+  font-style: italic;
+  text-shadow: none;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-theme-icon {
+  grid-row: 1;
+}
+
+/* Otherscape: the name at the left, the type and its icon at the right. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-theme {
+  text-align: left;
+  border-radius: 0 2.4cqw 0 0;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-theme-head {
+  grid-template-columns: 1fr auto auto;
+  padding-bottom: 1.2cqw;
+  border-bottom: 1px solid var(--mh-npc-rule);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-theme-type {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-theme-name {
+  grid-row: 1;
+  text-transform: uppercase;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-theme-icon {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* The title tag, big, in the cyan band of the printed theme. */
+.mh-npc-card .mh-npc-theme-title {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.3cqw 2.4cqw;
+  background: var(--mh-npc-accent);
+  color: #0b1626;
+  -webkit-text-fill-color: #0b1626;
+  font-size: 4.4cqw;
+  font-weight: bold;
+  text-transform: uppercase;
+  clip-path: polygon(1.2cqw 0, 100% 0, calc(100% - 1.2cqw) 100%, 0 100%);
+}
+
+/* The back art already has its footer (until the footer-less version comes). */
+.mh-npc-card[data-game="otherscape"] .mh-cs-back {
+  --mh-npc-footer-img: none;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum-tier,
+.mh-npc-card[data-game="otherscape"] .mh-npc-threat-name {
+  color: #0b1626;
 }

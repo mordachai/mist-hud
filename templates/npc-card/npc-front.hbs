@@ -1,36 +1,137 @@
-{{!-- The NPC card's front (play face). Phase 0: the band and a data dump. --}}
+{{!-- The NPC card's front (play face, plan § 2.1): name band, short
+     description, spectrums / limits, collective and influence, Tags &
+     Statuses, the moves (GM only) and the Themes accordion. Read-only. --}}
 <section class="mh-cs-face mh-cs-front mh-npc-face">
+  <div class="mh-npc-bg" aria-hidden="true"></div>
   <header class="mh-npc-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
     <img class="mh-npc-avatar" src="{{img}}" alt="" draggable="false">
-    <span class="mh-npc-name">{{name}}</span>
+    <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>
   </header>
-  <div class="mh-npc-dump">
-    <dl>
-      {{#each fields}}<dt>{{this.[0]}}</dt><dd>{{this.[1]}}</dd>{{/each}}
-    </dl>
-    <h4>spectrums / limits</h4>
-    <ul>
-      {{#each spectrums}}<li>{{name}}: {{tier}}{{#if inherited}} <i class="fa-solid fa-link" data-tooltip="template"></i>{{/if}}</li>{{else}}<li>—</li>{{/each}}
-    </ul>
-    <h4>starting tags &amp; statuses</h4>
-    <ul>
-      {{#each defaults}}<li>{{label}}{{#if hidden}} <i class="fa-solid fa-eye-slash"></i>{{/if}}</li>{{else}}<li>—</li>{{/each}}
-    </ul>
-    <h4>assigned tags &amp; statuses</h4>
-    <ul>
-      {{#each assigned}}<li>{{this}}</li>{{else}}<li>—</li>{{/each}}
-    </ul>
-    {{#if isGM}}
-    {{#each moveGroups}}
-    <h4>{{label}}</h4>
-    <ul>
-      {{#each moves}}
-      <li>{{#if hidden}}<em>(hidden name)</em> {{/if}}{{name}} <small>{{subtype}}</small>{{#if inherited}} <i class="fa-solid fa-link" data-tooltip="template"></i>{{/if}}
-        {{#if consequences.length}}<ul>{{#each consequences}}<li>» {{this}}</li>{{/each}}</ul>{{/if}}
-      </li>
-      {{/each}}
-    </ul>
-    {{/each}}
+
+  <div class="mh-npc-front-body">
+    {{#if shortDescription}}
+    <p class="mh-npc-short" data-tooltip="{{shortDescription}}">{{shortDescription}}</p>
     {{/if}}
+
+    {{#if (or spectrums.length limitMoves.length)}}
+    <section class="mh-npc-section mh-npc-spectrums">
+      <h3 class="mh-npc-heading"><span>{{spectrumLabel}}</span></h3>
+      {{#if spectrums.length}}
+      <ul class="mh-npc-chips">
+        {{#each spectrums}}
+        <li class="mh-npc-spectrum"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+          <span class="mh-npc-spectrum-name">{{name}}</span>
+          <span class="mh-npc-spectrum-tier">{{tier}}</span>
+          {{#if template}}<i class="fa-solid fa-link mh-npc-template-mark" aria-hidden="true"></i>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+      {{#if limitMoves.length}}
+      <ul class="mh-npc-limit-moves">
+        {{#each limitMoves}}
+        <li class="mh-npc-move"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+          {{#if showName}}<span class="mh-npc-move-name">{{name}}</span>{{/if}}
+          <span class="mh-npc-move-text">{{{html}}}</span>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </section>
+    {{/if}}
+
+    <div class="mh-npc-collective-row">
+      {{#if showCollective}}
+      <div class="mh-npc-collective" data-shape="{{collectiveShape}}">
+        <span class="mh-npc-collective-label">{{collectiveLabel}}</span>
+        <span class="mh-npc-collective-bar">
+          {{#each collectiveBar}}<span class="mh-npc-collective-pip{{#if active}} active{{/if}}" data-value="{{value}}"></span>{{/each}}
+        </span>
+      </div>
+      {{/if}}
+      <span class="mh-npc-influence{{#if influence}} active{{/if}}" data-tooltip="{{localize "MistHUD.npcCard.influence"}}">
+        <i class="{{#if influence}}fa-solid{{else}}fa-regular{{/if}} fa-skull" aria-hidden="true"></i> {{influence}}
+      </span>
+    </div>
+
+    <section class="mh-npc-section mh-npc-tags">
+      <h3 class="mh-npc-heading">
+        <span>{{localize "CityOfMist.terms.tags"}} &amp; {{localize "CityOfMist.terms.statuses"}}</span>
+        {{#if canRefresh}}
+        <button type="button" class="mh-npc-refresh" data-action="refreshDefaults"
+          data-tooltip="{{localize "MistHUD.npcCard.refreshDefaults"}}" aria-label="{{localize "MistHUD.npcCard.refreshDefaults"}}">
+          <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+      </h3>
+      {{#if tagsStatuses.length}}
+      <ul class="mh-npc-tag-list">
+        {{#each tagsStatuses}}
+        <li class="mh-npc-ts {{#if (eq kind "tag")}}npc-story-tag{{else}}npc-status{{/if}} {{selection}}{{#if missing}} missing{{/if}}"
+          {{#if id}}data-item-id="{{id}}"{{/if}} data-kind="{{kind}}"
+          {{#if missing}}data-tooltip="{{localize "MistHUD.npcCard.startingRemoved"}}{{#if template}} ({{template}}){{/if}}"{{else if starting}}data-tooltip="{{localize "MistHUD.npcCard.starting"}}"{{/if}}>
+          {{label}}
+          {{#if starting}}<i class="fa-solid fa-thumbtack mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
+          {{#if hidden}}<i class="fa-solid fa-eye-slash mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
+          {{#if temporary}}<i class="fa-regular fa-hourglass-half mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
+          {{#if permanent}}<i class="fa-solid fa-gem mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="mh-npc-empty">{{localize "MistHUD.npcCard.noTags"}}</p>
+      {{/if}}
+    </section>
+
+    {{!-- The moves and the themes scroll together, below the fixed sections. --}}
+    <div class="mh-npc-scroll mh-npc-moves" data-scroll-key="front-moves">
+      {{#if showMoves}}
+      {{#each moveSections}}
+      <section class="mh-npc-section mh-npc-move-section" data-section="{{key}}">
+        <h3 class="mh-npc-heading"><span>{{label}}</span></h3>
+        {{#if (eq kind "threats")}}
+        {{#each moves}}
+        <div class="mh-npc-threat"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+          {{#if (and showName (eq ../../game "legend"))}}<span class="mh-npc-threat-name">{{name}}</span>{{/if}}
+          <p class="mh-npc-threat-text">{{#unless (eq ../../game "legend")}}<span class="mh-npc-marker">›</span>{{/unless}}{{{html}}}</p>
+          {{#each consequences}}
+          <p class="mh-npc-consequence"><span class="mh-npc-marker">{{#if (eq ../../../game "legend")}}&gt;&gt;{{else}}»{{/if}}</span>{{{html}}}</p>
+          {{/each}}
+        </div>
+        {{/each}}
+        {{else if (eq kind "might")}}
+        <ul class="mh-npc-might">
+          {{#each moves}}<li>{{{html}}}</li>{{/each}}
+        </ul>
+        {{else}}
+        <ul class="mh-npc-move-list">
+          {{#each moves}}
+          <li class="mh-npc-move"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+            {{#if showName}}<span class="mh-npc-move-name">{{name}}</span>{{/if}}
+            <span class="mh-npc-move-text">{{{html}}}</span>
+            {{#if template}}<i class="fa-solid fa-link mh-npc-template-mark" aria-hidden="true"></i>{{/if}}
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+      </section>
+      {{/each}}
+      {{/if}}
+
+      {{#if themes.length}}
+      <section class="mh-npc-section mh-npc-themes{{#if themesOpen}} open{{/if}}">
+        <h3 class="mh-npc-heading mh-npc-accordion" data-action="toggleThemes" role="button" tabindex="0" aria-expanded="{{#if themesOpen}}true{{else}}false{{/if}}">
+          <span>{{localize "CityOfMist.terms.themes"}}</span>
+          <i class="fa-solid fa-chevron-down mh-npc-chevron" aria-hidden="true"></i>
+        </h3>
+        <div class="mh-npc-theme-list">
+          {{#each themes}}
+          {{> "modules/mist-hud/templates/npc-card/npc-theme.hbs" theme=this game=../game}}
+          {{/each}}
+        </div>
+      </section>
+      {{/if}}
+    </div>
   </div>
+  <div class="mh-npc-footer" aria-hidden="true"></div>
 </section>

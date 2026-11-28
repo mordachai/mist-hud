@@ -1,16 +1,37 @@
-{{!-- The NPC card's back (story face). Phase 0: the band and a data dump. --}}
+{{!-- The NPC card's back (story face, plan § 2.2): the portrait (top 256 px),
+     the name band over its bottom edge, the identity lines (Mythos / Logos)
+     and the description, biography and GM notes (GM only). Read-only. --}}
 <section class="mh-cs-face mh-cs-back mh-npc-face">
-  <header class="mh-npc-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
-    <img class="mh-npc-avatar" src="{{img}}" alt="" draggable="false">
-    <span class="mh-npc-name">{{name}}</span>
+  <img class="mh-npc-portrait" src="{{img}}" alt="" draggable="false">
+  <div class="mh-npc-bg" aria-hidden="true"></div>
+  <header class="mh-npc-band mh-npc-back-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
+    <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>
   </header>
-  <div class="mh-npc-dump">
-    <dl>
-      {{#each fields}}<dt>{{this.[0]}}</dt><dd>{{this.[1]}}</dd>{{/each}}
+
+  <div class="mh-npc-back-body">
+    {{#if identity.length}}
+    <dl class="mh-npc-identity">
+      {{#each identity}}
+      <div class="mh-npc-identity-line" data-key="{{key}}">
+        <dt><img src="{{icon}}" alt="" draggable="false"><span>{{label}}</span></dt>
+        <dd>{{text}}</dd>
+      </div>
+      {{/each}}
     </dl>
-    <h4>items</h4>
-    <p>{{itemCounts}}</p>
-    <h4>system</h4>
-    <pre>{{systemJson}}</pre>
+    {{/if}}
+
+    <div class="mh-npc-scroll mh-npc-story" data-scroll-key="back-story">
+      {{#if shortDescription}}<p class="mh-npc-short mh-npc-short-back">{{shortDescription}}</p>{{/if}}
+      {{#if description}}<div class="mh-npc-description">{{{description}}}</div>{{/if}}
+      {{#if biography}}<div class="mh-npc-biography">{{{biography}}}</div>{{/if}}
+      {{#if gmnotes}}
+      <section class="mh-npc-gmnotes">
+        <h3 class="mh-npc-heading"><span>{{gmnotesLabel}}</span></h3>
+        <div>{{{gmnotes}}}</div>
+      </section>
+      {{/if}}
+      {{#unless (or hasText shortDescription)}}<p class="mh-npc-empty">{{localize "MistHUD.npcCard.noStory"}}</p>{{/unless}}
+    </div>
   </div>
+  <div class="mh-npc-footer" aria-hidden="true"></div>
 </section>

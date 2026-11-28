@@ -7,6 +7,7 @@
 //                  hidden: bool (tucked behind the layers), top: itemId (the
 //                  card last brought forward, in front of the stack) },
 //       portrait: "hide" | "portrait" | "hero",   the portrait at the left
+//       open:    { [key]: true },      open accordions (the NPC card's Themes)
 //   } }
 // Shared by MistCardSheet and the detached TagsDeck window.
 
@@ -27,9 +28,10 @@ export function cleanFlips(flips) {
  * clears a card's flip (cleared keys are deleted by hand: in v14
  * mergeObject leaves a ForcedDeletion object for "-=key", which reads as
  * truthy); `front` sets the front layer; `deck` merges into the deck state
- * (detached, position); `portrait` sets the portrait mode.
+ * (detached, position); `portrait` sets the portrait mode; `open: { [key]:
+ * bool }` opens or closes an accordion (cleared like the flips).
  */
-export async function writeUiState(actor, { flipped, front, deck, portrait } = {}) {
+export async function writeUiState(actor, { flipped, front, deck, portrait, open } = {}) {
   let all;
   try { all = foundry.utils.deepClone(game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_STATE) ?? {}); }
   catch { return; }
@@ -45,6 +47,14 @@ export async function writeUiState(actor, { flipped, front, deck, portrait } = {
   if (front !== undefined) state.front = front;
   if (portrait !== undefined) state.portrait = portrait;
   if (deck) state.deck = { ...(state.deck ?? {}), ...deck };
+  if (open) {
+    const opened = cleanFlips(state.open);
+    for (const [key, on] of Object.entries(open)) {
+      if (on) opened[key] = true;
+      else delete opened[key];
+    }
+    state.open = opened;
+  }
   all[actor.uuid] = state;
   await game.settings.set(MODULE_ID, SETTINGS.CARD_SHEET_STATE, all);
 }

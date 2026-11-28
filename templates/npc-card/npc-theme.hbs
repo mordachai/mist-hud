@@ -1,0 +1,39 @@
+{{!-- One of the threat's themes in the front's Themes accordion (plan § 10
+     item 7): a small book-style square frame. City of Mist: the name and the
+     tags with their notes. Otherscape: themebook + type and icon, the title
+     tag, power tags, weakness tags, itch. Legend: themebook + icon, title,
+     power tags, weakness, quest (frame colour per type). Read-only. --}}
+<article class="mh-npc-theme" data-type="{{theme.typeKey}}">
+  <header class="mh-npc-theme-head">
+    {{#if (eq game "city-of-mist")}}
+    <span class="mh-npc-theme-name">{{theme.title}}</span>
+    {{else if (eq game "otherscape")}}
+    <span class="mh-npc-theme-name">{{theme.bookLabel}}</span>
+    <span class="mh-npc-theme-type">{{theme.typeLabel}}</span>
+    {{else}}
+    <span class="mh-npc-theme-type">{{theme.bookLabel}}</span>
+    <span class="mh-npc-theme-name">{{theme.title}}</span>
+    {{/if}}
+    <span class="{{theme.iconClass}} mh-npc-theme-icon" data-tooltip="{{theme.typeLabel}}"></span>
+  </header>
+  {{#if (eq game "otherscape")}}
+  <p class="mh-npc-theme-title">{{theme.title}}</p>
+  {{/if}}
+  {{#if theme.power.length}}
+  <ul class="mh-npc-theme-tags power">
+    {{#each theme.power}}
+    <li class="{{#if burned}}burned{{/if}}"><span class="mh-npc-theme-tag">{{name}}</span>{{#if note}} <span class="mh-npc-theme-note">({{note}})</span>{{/if}}</li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#if theme.weakness.length}}
+  <ul class="mh-npc-theme-tags weakness">
+    {{#each theme.weakness}}
+    <li><i class="fa-solid fa-angles-down mh-npc-weak-mark" aria-hidden="true"></i><span class="mh-npc-theme-tag">{{name}}</span>{{#if note}} <span class="mh-npc-theme-note">({{note}})</span>{{/if}}</li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#if theme.motivation}}
+  <p class="mh-npc-theme-motivation">{{#if theme.motivationLabel}}<span class="mh-npc-theme-motivation-label">{{theme.motivationLabel}}</span> {{/if}}{{theme.motivation}}</p>
+  {{/if}}
+</article>
