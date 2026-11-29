@@ -237,6 +237,9 @@
   letter-spacing: 0.08em;
   text-align: center;
   text-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.55);
+  /* IM Fell sits high in its line box: lowered to the band's middle. */
+  position: relative;
+  top: 0.8cqw;
 }
 
 .mh-card-sheet .mh-cs-band-top .mh-cs-type-icon {
@@ -766,10 +769,42 @@
   color: #5a4030;
 }
 
+/* The Quintessences heading on the red title band (adventure_title_bg),
+   white like the card's top band, the magic spiral at its end (user,
+   2026-11-29). */
+/* The front's scroll box reaches the card's frame (its content padded back
+   in), so the Quintessences band can run margin to margin without being
+   clipped (overflow-y: auto clips sideways too). */
+.mh-card-sheet .mh-cs-character-card .mh-cs-front .mh-cs-scroll {
+  margin-inline: -6cqw;
+  padding-inline: 6cqw;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-quint-head {
+  /* Margin to margin, like the top band: out to the card's frame. */
+  margin-inline: -6cqw;
+  /* Left: the right padding + the icon + the gap, so the label is centred. */
+  padding: 0 3cqw 0 11.6cqw;
+  /* The art's own proportions (538 x 79), so it is not squashed. */
+  box-sizing: border-box;
+  aspect-ratio: 538 / 79;
+  background: url("../../ui/card-sheet/litm/adventure_title_bg.webp") center / 100% 100% no-repeat;
+  color: var(--mh-cs-band-ink);
+  text-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.55);
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-quint-head .mh-cs-icon-btn {
+  color: inherit;
+}
+
+/* The label takes the room, so the spiral sits at the band's end. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-quint-head .mh-cs-section-label {
+  flex: 1 1 auto;
+}
+
 .mh-card-sheet .mh-cs-quint-icon {
-  /* No quintessence art yet: the marker X. */
-  background-image: url("../../ui/card-sheet/com/marker-x.svg");
-  opacity: 0.8;
+  background-image: url("../../ui/icons/special_icn.svg");
+  filter: drop-shadow(0 0 0.5cqw rgba(0, 0, 0, 0.5));
 }
 
 .mh-card-sheet .mh-cs-quintessences {
