@@ -21,6 +21,10 @@ import {
 } from "../card-sheet/system-adapter.js";
 import { editTagItem, once } from "../card-sheet/edit-actions.js";
 import { NPC_CARD_FLAG, RANK_MAX, parseTieredName } from "./npc-card-context.js";
+import {
+  ZOOM_STEP, canReadClipboard, canUploadImages, pastePortrait as pasteImage, readClipboardImage,
+  resetPortraitFrame as resetFrame, restorePreviousPortrait, setPortraitImage,
+} from "../portrait-frame.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -377,7 +381,10 @@ async function deleteTagStatus(event, target) {
 
 // ── Back ─────────────────────────────────────────────────────────────────────
 
-/** The portrait (edit mode): the core image picker (the system sheet's portrait). */
+// The portrait tools, in place on the back's portrait (templates/portrait-tools.hbs,
+// docs/portrait-framing-plan.md § 2.3). The framing itself is portrait-frame.js.
+
+/** Change image: the core image picker (the system sheet's portrait). */
 function pickPortrait() {
   const actor = ownedNpc(this);
   if (!actor) return;
@@ -385,7 +392,7 @@ function pickPortrait() {
   const picker = new FP({
     type: "image",
     current: actor.img,
-    callback: path => actor.update({ img: path }),
+    callback: path => (path && path !== actor.img ? setPortraitImage(actor, path) : null),
     position: { top: this.position.top + 40, left: this.position.left + 10 },
   });
   return picker.browse();
@@ -396,7 +403,76 @@ async function useTokenImage() {
   const actor = ownedNpc(this);
   const src = actor?.token?.texture?.src ?? actor?.prototypeToken?.texture?.src;
   if (!src || src === actor.img) return;
-  await actor.update({ img: src });
+  await setPortraitImage(actor, src);
+}
+
+/**
+ * Paste: the clipboard's first image becomes the portrait (plan § 2.4).
+ * Without file-upload permission, or a secure context for the Clipboard
+ * API, it says why (Ctrl+V over the portrait still works in the latter).
+ */
+async function pastePortrait() {
+  const actor = ownedNpc(this);
+  if (!actor) return;
+  if (!canUploadImages()) return ui.notifications.warn(L("MistHUD.portrait.noUpload"));
+  if (!canReadClipboard()) return ui.notifications.info(L("MistHUD.portrait.pasteKeyOnly"));
+  await once(this, async () => {
+    let blob = null;
+    try {
+      blob = await readClipboardImage();
+    } catch (err) {
+      // Permission refused, or nothing readable.
+      console.warn(`${MODULE_ID} | clipboard read`, err);
+      ui.notifications.warn(L("MistHUD.portrait.clipboardDenied"));
+      return;
+    }
+    await pasteImage(actor, blob);
+  });
+}
+
+/** ↶ Restore previous: the image before the last paste. */
+async function restorePortrait() {
+  const actor = ownedNpc(this);
+  if (actor) await restorePreviousPortrait(actor);
+}
+
+/** Frame: frame mode, in place on the portrait. */
+function framePortrait() {
+  if (!ownedNpc(this)) return;
+  const img = this.element.querySelector(".mh-cs-back .mh-pf-window .mh-pf-img")?.getAttribute("src");
+  return this.portraitFramer.start(img);
+}
+
+/** ↺ Reset framing (at rest): each view's defaults again. */
+async function resetPortraitFrame() {
+  const actor = ownedNpc(this);
+  if (actor) await resetFrame(actor);
+}
+
+/** Frame mode: zoom − / +. */
+function frameZoom(event, target) {
+  this.portraitFramer.zoom(Number(target.dataset.step) < 0 ? 1 / ZOOM_STEP : ZOOM_STEP);
+}
+
+/** Frame mode: ↺ back to the defaults. */
+function frameReset() {
+  this.portraitFramer.reset();
+}
+
+/** Frame mode: ✓ Done (one update of the flag). */
+function frameDone() {
+  if (!ownedNpc(this)) return;
+  return this.portraitFramer.done();
+}
+
+/** Frame mode: ✕ Cancel. */
+function frameCancel() {
+  return this.portraitFramer.cancel();
+}
+
+/** Token (phase 2 of the plan): not yet. */
+function makeToken() {
+  ui.notifications.info(L("MistHUD.portrait.tokenSoon"));
 }
 
 /**
@@ -604,6 +680,15 @@ export const NPC_EDIT_ACTIONS = {
   deleteTagStatus: { handler: deleteTagStatus, buttons: [0, 2] },
   pickPortrait,
   useTokenImage,
+  pastePortrait,
+  restorePortrait,
+  framePortrait,
+  resetPortraitFrame,
+  frameZoom,
+  frameReset,
+  frameDone,
+  frameCancel,
+  makeToken,
   addTemplate,
   removeTemplate,
   openTemplate,

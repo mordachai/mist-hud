@@ -46,6 +46,7 @@
     "scripts/npc-moves.js",
     "scripts/npc-hud.js",
     "scripts/mh-dice.js",
+    "scripts/portrait-frame.js",
     "scripts/card-sheet/system-adapter.js",
     "scripts/card-sheet/move-bar.js",
     "scripts/card-sheet/card-sheet-context.js",
@@ -60,6 +61,7 @@
     "styles/mh-npc-hud.css",
     "styles/npc-influence-manager.css",
     "styles/card-sheet/card-sheet.css",
+    "styles/portrait-frame.css",
     "styles/npc-card/npc-card.css"
   ],
   "socket": true,

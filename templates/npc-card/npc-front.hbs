@@ -41,7 +41,7 @@
   {{/unless}}
   <header class="mh-npc-band{{#if edit}} mh-npc-band-edit{{/if}}"{{#unless edit}} data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}"{{/unless}}>
     {{#if edit}}
-    <img class="mh-npc-avatar" src="{{img}}" alt="{{flipLabel}}" draggable="false" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}">
+    <span class="mh-npc-avatar mh-pf-window" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}"><img class="mh-pf-img" src="{{img}}" alt="" draggable="false" style="{{avatarFrame}}"></span>
     <div class="mh-npc-title">
       <input type="text" class="mh-npc-name-input" name="mh.name" data-npc-field="name" value="{{name}}"
         placeholder="{{localize "MistHUD.npcCard.name"}}" aria-label="{{localize "MistHUD.npcCard.name"}}">
@@ -58,7 +58,7 @@
       </div>
     </div>
     {{else}}
-    <img class="mh-npc-avatar" src="{{img}}" alt="" draggable="false">
+    <span class="mh-npc-avatar mh-pf-window"><img class="mh-pf-img" src="{{img}}" alt="" draggable="false" style="{{avatarFrame}}"></span>
     {{#if (and showRankRole (not (eq game "otherscape")))}}
     <div class="mh-npc-title">
       <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>

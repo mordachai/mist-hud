@@ -1,0 +1,129 @@
+/* portrait-frame.css — portrait framing and the in-place portrait tools
+   (docs/portrait-framing-plan.md § 2), shared by every sheet that frames a
+   portrait. Each sheet places the window and the tools area itself.
+
+   The framing: a window (.mh-pf-window) clips an <img class="mh-pf-img">
+   whose --mh-pf-x/-y (focal point, % of the image) and --mh-pf-z (zoom
+   relative to cover) come from the actor's portrait-frame flag. The image
+   is scaled about its focal point, so one framing works in any shape. */
+
+.mh-pf-window {
+  overflow: hidden;
+}
+
+.mh-pf-window > .mh-pf-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: var(--mh-pf-x, 50%) var(--mh-pf-y, 50%);
+  transform: scale(var(--mh-pf-z, 1));
+  transform-origin: var(--mh-pf-x, 50%) var(--mh-pf-y, 50%);
+  pointer-events: none;
+}
+
+/* Frame mode: the whole image at ~35% over the card, so what the window
+   crops shows (portrait-frame.js places it). */
+.mh-pf-ghost {
+  position: absolute;
+  z-index: 1;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ── The tools: a thin white rounded outline around the portrait area,
+   small white rounded-square buttons along its bottom edge (left: the
+   tools; right: the mode switch or confirm / cancel). ──────────────────── */
+.mh-pf-tools {
+  --mh-pf-btn: 6.5cqw;
+  --mh-pf-gap: 1.2cqw;
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  border: max(1px, 0.45cqw) solid rgba(255, 255, 255, 0.9);
+  border-radius: 2.4cqw;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.mh-pf-tools .mh-pf-group {
+  position: absolute;
+  bottom: var(--mh-pf-gap);
+  display: flex;
+  gap: var(--mh-pf-gap);
+}
+
+.mh-pf-tools .mh-pf-left {
+  left: var(--mh-pf-gap);
+}
+
+.mh-pf-tools .mh-pf-right {
+  right: var(--mh-pf-gap);
+}
+
+.mh-pf-tools .mh-pf-btn.mh-pf-btn {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--mh-pf-btn);
+  height: var(--mh-pf-btn);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 1.4cqw;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0.3cqw 1cqw rgba(0, 0, 0, 0.45);
+  color: #1d1d22;
+  -webkit-text-fill-color: #1d1d22;
+  font-size: calc(var(--mh-pf-btn) * 0.48);
+  line-height: 1;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.mh-pf-tools .mh-pf-btn.mh-pf-btn > i {
+  margin: 0;
+  font-size: inherit;
+}
+
+.mh-pf-tools .mh-pf-btn.mh-pf-btn:is(:hover, :focus-visible) {
+  background: #fff;
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 1px;
+}
+
+.mh-pf-tools .mh-pf-btn.mh-pf-off {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mh-pf-tools .mh-pf-btn.mh-pf-off:is(:hover, :focus-visible) {
+  outline: none;
+}
+
+.mh-pf-tools .mh-pf-btn.mh-pf-done {
+  color: #1f7a3a;
+  -webkit-text-fill-color: #1f7a3a;
+}
+
+/* Frame mode: the area is the editor (drag to move, wheel to zoom,
+   double-click to reset). */
+.mh-pf-tools.mh-pf-framing {
+  border-style: dashed;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mh-pf-tools.mh-pf-framing.mh-pf-dragging {
+  cursor: grabbing;
+}

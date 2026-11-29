@@ -12,6 +12,8 @@ export const FLAG_KEYS = {
   IS_COLLAPSED:        "isCollapsed",
   // On a relationship tag item: id of the character the relationship is with.
   RELATIONSHIP_TARGET: "relationship-target",
+  // Portrait framing (docs/portrait-framing-plan.md § 2.1): { src, x, y, z, previousImg }.
+  PORTRAIT_FRAME:      "portrait-frame",
 };
 
 export const SETTINGS = {

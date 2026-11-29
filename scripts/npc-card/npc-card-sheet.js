@@ -27,7 +27,7 @@
 // npc-moves.js, writes through document methods, everything else through
 // card-sheet/system-adapter.js.
 
-import { getActiveSystem } from "../constants.js";
+import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "../constants.js";
 import { applyAutoStatus, postGMMove, statusDrop } from "../card-sheet/system-adapter.js";
 import { cycleNpcStatus, cycleNpcTag } from "../hud-state.js";
 import { bindNpcDragSources } from "../npc-helpers.js";
@@ -43,6 +43,10 @@ import {
   MOVE_EDIT_ACTIONS, MOVE_HELP_TEMPLATE, bindMoveDrag, changeMoveField, growTextarea, leaveNewItem,
 } from "./npc-move-editor.js";
 import { focusSelector, restoreFocus } from "../card-sheet/focus-keep.js";
+import {
+  PortraitFrameEditor, canReadClipboard, canUploadImages, frameStyle, hasPortraitFrame, pastePortrait, pastedImage,
+  portraitFrameStyle, previousPortrait,
+} from "../portrait-frame.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -56,6 +60,7 @@ export const NPC_CARD_TEMPLATES = [
   `${TEMPLATE_DIR}/npc-themes.hbs`,
   `${TEMPLATE_DIR}/npc-move-edit.hbs`,
   MOVE_HELP_TEMPLATE,
+  "modules/mist-hud/templates/portrait-tools.hbs",
 ];
 
 /** The card's key in the card sheet's UI state (cardSheetState, per actor uuid). */
@@ -81,7 +86,17 @@ const COLLECTIVE_MAX = 6;
 /** Actor fields shown on the back only: a change to them re-renders only the back (plan § 4). */
 const BACK_ONLY = ["system.description", "system.biography", "system.gmnotes", "system.mythos", "system.logos", "system.is_template"];
 /** Actor fields shown on both faces (the lock: edit mode changes both). */
-const BOTH_FACES = ["name", "img", "system.short_description", "prototypeToken", "system.locked", "system.pronouns", "system.template_ids"];
+const BOTH_FACES = [
+  "name", "img", "system.short_description", "prototypeToken", "system.locked", "system.pronouns", "system.template_ids",
+  `flags.${MODULE_ID}.${FLAG_KEYS.PORTRAIT_FRAME}`,
+];
+
+/**
+ * The portrait's framing defaults (docs/portrait-framing-plan.md § 2.1): the
+ * back's window shows the top of the image, the round avatar its centre.
+ */
+const BACK_FRAME = { x: 50, y: 20, z: 1 };
+const AVATAR_FRAME = { x: 50, y: 50, z: 1 };
 
 /** How deep danger templates are followed (the system's MAX_TEMPLATE_DEPTH). */
 const TEMPLATE_DEPTH = 3;
@@ -194,8 +209,19 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.render({ parts: ["front"] });
   }
 
+  /** Frame mode on the back's portrait (in place, portrait-frame.js). */
+  portraitFramer = new PortraitFrameEditor({
+    actor: () => this.actor,
+    root: () => this.element?.querySelector(".mh-npc-face.mh-cs-back") ?? null,
+    render: () => this.render({ parts: ["back"] }),
+    defaults: BACK_FRAME,
+  });
+
   /** card-fit.js watcher for the names. */
   #unwatchFit = null;
+  /** Ctrl+V over the back's portrait (edit mode). */
+  #onPaste = null;
+  #onPasteKey = null;
   /** Refits the height when a web font arrives. */
   #onFontsLoaded = null;
 
@@ -224,6 +250,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.img = context.limited ? actor.img : npcPortrait(actor);
     context.isGM = game.user.isGM;
     context.flipLabel = game.i18n.format("MistHUD.cardSheet.flip", { name: actor.name });
+    // One framing for every view (plan § 2.1); frame mode ends with its image or edit mode.
+    this.portraitFramer.validate(context.img, this.editMode);
+    context.avatarFrame = portraitFrameStyle(actor, context.img, AVATAR_FRAME);
     return context;
   }
 
@@ -236,6 +265,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       Object.assign(context, buildFrontContext(actor, { ...who, newId: this.newId, tsDraft: this.tsDraft }));
     } else if (partId === "back") {
       Object.assign(context, await buildBackContext(actor, who));
+      context.portraitFrame = frameStyle(this.portraitFramer.frameFor(context.img));
+      if (who.edit) context.pf = this.#portraitTools(context.img);
     } else if (partId === "themes") {
       // The players' theme cards (theme-card.hbs uses @root.uid in field ids).
       context.uid = this.id;
@@ -276,6 +307,22 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const front = keys.some(k => !under(k, BACK_ONLY));
     if (back && front) return null;
     return back ? ["back"] : ["front"];
+  }
+
+  /** The portrait tools' state (templates/portrait-tools.hbs). */
+  #portraitTools(img) {
+    const upload = canUploadImages();
+    const clipboard = canReadClipboard();
+    let pasteHint = "MistHUD.portrait.pasteHint";
+    if (!upload) pasteHint = "MistHUD.portrait.noUpload";
+    else if (!clipboard) pasteHint = "MistHUD.portrait.pasteKeyOnly";
+    return {
+      framing: this.portraitFramer.active,
+      framed: hasPortraitFrame(this.actor, img),
+      canPaste: upload && clipboard,
+      pasteHint: game.i18n.localize(pasteHint),
+      canRestore: upload && !!previousPortrait(this.actor),
+    };
   }
 
   /** Whether this card's NPC uses `template` (a danger template), directly or through another template. */
@@ -342,6 +389,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     this.#preparePlay();
     this.#prepareEdit();
+    // Frame mode survives a re-render: the draft is drawn again, with its ghost.
+    if (this.portraitFramer.active) this.portraitFramer.paint();
   }
 
   /**
@@ -391,6 +440,10 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   _onClose(options) {
+    this.portraitFramer.destroy();
+    if (this.#onPaste) document.removeEventListener("paste", this.#onPaste);
+    if (this.#onPasteKey) document.removeEventListener("keydown", this.#onPasteKey, true);
+    this.#onPaste = this.#onPasteKey = null;
     this.#unwatchFit?.();
     this.#unwatchFit = null;
     if (this.#onFontsLoaded) document.fonts?.removeEventListener?.("loadingdone", this.#onFontsLoaded);
@@ -608,6 +661,39 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
     });
     bindMoveDrag(this);
+    this.portraitFramer.bind(el);
+    this.#bindPaste();
+  }
+
+  /** The pointer is over the back's portrait tools, in edit mode, and the back shows. */
+  #overPortrait() {
+    if (!this.rendered || !this.editMode || this.portraitFramer.active) return false;
+    if (this.element.dataset.face !== "back" || this.element.dataset.tab === "themes") return false;
+    return !!this.element.querySelector(".mh-cs-back > .mh-pf-tools")?.matches(":hover");
+  }
+
+  /**
+   * Ctrl+V over the portrait (edit mode) pastes the clipboard's image as
+   * the portrait (plan § 2.4): the paste event works without a secure
+   * context. Its keydown is kept from the core's canvas paste.
+   */
+  #bindPaste() {
+    const editable = target => target?.closest?.("input, textarea, [contenteditable], prose-mirror");
+    this.#onPasteKey = event => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "v" || editable(event.target)) return;
+      if (this.#overPortrait()) event.stopPropagation();
+    };
+    this.#onPaste = event => {
+      if (editable(event.target) || !this.#overPortrait()) return;
+      event.preventDefault();
+      if (!canUploadImages()) {
+        ui.notifications.warn(game.i18n.localize("MistHUD.portrait.noUpload"));
+        return;
+      }
+      void pastePortrait(this.actor, pastedImage(event));
+    };
+    document.addEventListener("keydown", this.#onPasteKey, true);
+    document.addEventListener("paste", this.#onPaste);
   }
 
   /** The header strip: the card / Themes tabs before the controls, the lock before ×. */

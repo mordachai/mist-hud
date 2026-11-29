@@ -1,0 +1,48 @@
+{{!-- The portrait tools, in place on a portrait in edit mode
+     (docs/portrait-framing-plan.md § 2.3, docs/portrait-tools-mockup.png):
+     a thin white outline around the portrait area, small white buttons
+     along its bottom edge. Left: the tools; right: the mode switch or the
+     confirm / cancel pair. Frame mode (framing): the area itself is the
+     editor (drag, wheel, double-click; portrait-frame.js).
+     Context: { framing, framed, canPaste, pasteHint, canRestore }. A button
+     that can't be used is aria-disabled (not disabled), so its tooltip
+     still says why. --}}
+<div class="mh-pf-tools{{#if framing}} mh-pf-framing{{/if}}">
+  <div class="mh-pf-group mh-pf-left">
+    {{#if framing}}
+    <button type="button" class="mh-pf-btn" data-action="frameZoom" data-step="-1"
+      data-tooltip="{{localize "MistHUD.portrait.zoomOut"}}" aria-label="{{localize "MistHUD.portrait.zoomOut"}}"><i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i></button>
+    <button type="button" class="mh-pf-btn" data-action="frameZoom" data-step="1"
+      data-tooltip="{{localize "MistHUD.portrait.zoomIn"}}" aria-label="{{localize "MistHUD.portrait.zoomIn"}}"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></button>
+    <button type="button" class="mh-pf-btn" data-action="frameReset"
+      data-tooltip="{{localize "MistHUD.portrait.frameReset"}}" aria-label="{{localize "MistHUD.portrait.frameReset"}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+    {{else}}
+    <button type="button" class="mh-pf-btn" data-action="pickPortrait"
+      data-tooltip="{{localize "MistHUD.portrait.change"}}" aria-label="{{localize "MistHUD.portrait.change"}}"><i class="fa-solid fa-image" aria-hidden="true"></i></button>
+    <button type="button" class="mh-pf-btn{{#unless canPaste}} mh-pf-off{{/unless}}" data-action="pastePortrait"
+      {{#unless canPaste}}aria-disabled="true"{{/unless}}
+      data-tooltip="{{pasteHint}}" aria-label="{{localize "MistHUD.portrait.paste"}}"><i class="fa-solid fa-paste" aria-hidden="true"></i></button>
+    {{#if canRestore}}
+    <button type="button" class="mh-pf-btn" data-action="restorePortrait"
+      data-tooltip="{{localize "MistHUD.portrait.restore"}}" aria-label="{{localize "MistHUD.portrait.restore"}}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>
+    {{/if}}
+    <button type="button" class="mh-pf-btn" data-action="framePortrait"
+      data-tooltip="{{localize "MistHUD.portrait.frame"}}" aria-label="{{localize "MistHUD.portrait.frame"}}"><i class="fa-solid fa-arrows-up-down-left-right" aria-hidden="true"></i></button>
+    {{/if}}
+  </div>
+  <div class="mh-pf-group mh-pf-right">
+    {{#if framing}}
+    <button type="button" class="mh-pf-btn mh-pf-done" data-action="frameDone"
+      data-tooltip="{{localize "MistHUD.portrait.done"}}" aria-label="{{localize "MistHUD.portrait.done"}}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+    <button type="button" class="mh-pf-btn" data-action="frameCancel"
+      data-tooltip="{{localize "MistHUD.portrait.cancel"}}" aria-label="{{localize "MistHUD.portrait.cancel"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    {{else}}
+    {{#if framed}}
+    <button type="button" class="mh-pf-btn" data-action="resetPortraitFrame"
+      data-tooltip="{{localize "MistHUD.portrait.resetFrame"}}" aria-label="{{localize "MistHUD.portrait.resetFrame"}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+    {{/if}}
+    <button type="button" class="mh-pf-btn mh-pf-off" data-action="makeToken" aria-disabled="true"
+      data-tooltip="{{localize "MistHUD.portrait.tokenSoon"}}" aria-label="{{localize "MistHUD.portrait.token"}}"><i class="fa-solid fa-circle-user" aria-hidden="true"></i></button>
+    {{/if}}
+  </div>
+</div>
