@@ -31,6 +31,7 @@
 
 import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "./constants.js";
 import { canUploadImages, ensureFolder, imageRect } from "./portrait-frame.js";
+import { coreRingBand } from "./foundry-ring.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -277,14 +278,29 @@ function renderMask(mask) {
  * grid sets the texture scale too.
  */
 async function setTokenImage(actor, src, fit, extra = {}) {
-  const data = { "texture.src": src };
-  if (fit) Object.assign(data, { "texture.scaleX": FIT_SCALE, "texture.scaleY": FIT_SCALE });
+  // Foundry's dynamic ring goes in the frame band (foundry-ring.js): its
+  // subject scale puts the ring's inner edge on the crop circle. Set whether
+  // the ring is on or not, so turning it on later just works.
+  const doc0 = actor.token ?? actor.prototypeToken;
+  const band = await coreRingBand(Math.min(doc0?.width ?? 1, doc0?.height ?? 1) || 1);
+  const subject = band ? round(clamp(band.inner / CROP, 0.5, 1), 3) : null;
+  // Fit to grid with the ring on: the ring's outer edge meets the grid's.
+  const ringFit = subject ? round(subject / band.outer, 3) : FIT_SCALE;
+  const dataFor = doc => {
+    const data = { "texture.src": src };
+    if (subject) data["ring.subject.scale"] = subject;
+    if (fit) {
+      const scale = doc?.ring?.enabled ? ringFit : FIT_SCALE;
+      Object.assign(data, { "texture.scaleX": scale, "texture.scaleY": scale });
+    }
+    return data;
+  };
   if (actor.token) {
     if (Object.keys(extra).length) await actor.update(extra);
-    await actor.token.update(data);
+    await actor.token.update(dataFor(actor.token));
     return;
   }
-  const proto = Object.fromEntries(Object.entries(data).map(([k, v]) => [`prototypeToken.${k}`, v]));
+  const proto = Object.fromEntries(Object.entries(dataFor(actor.prototypeToken)).map(([k, v]) => [`prototypeToken.${k}`, v]));
   await actor.update({ ...extra, ...proto });
   let tokens = [];
   try {
@@ -294,7 +310,7 @@ async function setTokenImage(actor, src, fit, extra = {}) {
   }
   for (const token of tokens) {
     const doc = token?.document ?? token;
-    if (doc?.actorLink && doc.isOwner) await doc.update(data);
+    if (doc?.actorLink && doc.isOwner) await doc.update(dataFor(doc));
   }
 }
 
