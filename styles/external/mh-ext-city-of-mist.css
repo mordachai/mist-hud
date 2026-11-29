@@ -9503,6 +9503,34 @@
       text-shadow: none;
     }
 
+    /* States. The rule above outranks core's own .inactive / :disabled /
+       stop colours, so they are restated here: off and disabled keys
+       fade back, the stop key of a playing track and a looping track's
+       repeat key light up as the neon sign */
+    & :is(.global-control, .directory-list) button.inactive:not(:disabled, :hover, :focus-visible) {
+      --button-text-color: var(--mhx-night-dim);
+      opacity: 0.7;
+    }
+
+    & :is(.global-control, .directory-list) button:disabled {
+      --button-text-color: var(--mhx-night-dim);
+      opacity: 0.35;
+    }
+
+    & :is(.global-control, .directory-list) button.fa-square:not(:disabled) {
+      --button-text-color: var(--mhx-neon-ink);
+      text-shadow: 0 0 4px var(--mhx-neon);
+    }
+
+    & :is(.global-control, .directory-list) button[data-action="soundRepeat"]:not(.inactive) {
+      --button-text-color: var(--mhx-neon-ink);
+      --button-hover-text-color: #fff;
+      text-shadow: 0 0 4px var(--mhx-neon), 0 0 10px rgba(255, 42, 166, 0.6);
+      background: #0c0616;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px var(--mhx-neon), 0 0 6px var(--mhx-neon-glow);
+    }
+
     & input[type=range] {
       appearance: none;
       height: 1.1em;

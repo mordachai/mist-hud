@@ -8485,14 +8485,32 @@
       text-shadow: none;
     }
 
-    & button[data-action="soundRepeat"].inactive:not(:hover, :focus-visible) {
-      opacity: 0.55;
+    /* States. The rule above outranks core's own .inactive / :disabled /
+       stop colours, so they are restated here: off and disabled keys
+       fade back, the stop key of a playing track goes gold, and a
+       looping track's repeat key is a lit brass key */
+    & :is(.global-control, .directory-list) button.inactive:not(:disabled, :hover, :focus-visible) {
+      --button-text-color: var(--mhx-wood-dim);
+      opacity: 0.7;
     }
 
-    & button[data-action="soundRepeat"]:not(.inactive) {
+    & :is(.global-control, .directory-list) button:disabled {
+      --button-text-color: var(--mhx-wood-dim);
+      opacity: 0.35;
+    }
+
+    & :is(.global-control, .directory-list) button.fa-square:not(:disabled) {
       --button-text-color: var(--mhx-wood-gold);
-      background: rgba(212, 175, 55, 0.16);
-      box-shadow: inset 0 0 0 1px var(--mhx-wood-gold);
+      text-shadow: 0 0 4px rgba(212, 175, 55, 0.6);
+    }
+
+    & :is(.global-control, .directory-list) button[data-action="soundRepeat"]:not(.inactive) {
+      --button-text-color: var(--mhx-wood-gold);
+      --button-hover-text-color: #fff2d6;
+      text-shadow: 0 0 6px rgba(212, 175, 55, 0.7);
+      background: rgba(212, 175, 55, 0.18);
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px var(--mhx-wood-gold), 0 0 6px rgba(212, 175, 55, 0.35);
     }
 
     & input[type=range] {

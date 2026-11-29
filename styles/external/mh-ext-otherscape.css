@@ -8114,6 +8114,34 @@
       text-shadow: none;
     }
 
+    /* States. The rule above outranks core's own .inactive / :disabled /
+       stop colours, so they are restated here: off and disabled keys
+       fade back, the stop key of a playing track goes cyan, and a
+       looping track's repeat key is lit like a pressed tab */
+    & :is(.global-control, .directory-list) button.inactive:not(:disabled, :hover, :focus-visible) {
+      --button-text-color: var(--mhx-text-dim);
+      opacity: 0.7;
+    }
+
+    & :is(.global-control, .directory-list) button:disabled {
+      --button-text-color: var(--mhx-text-dim);
+      opacity: 0.35;
+    }
+
+    & :is(.global-control, .directory-list) button.fa-square:not(:disabled) {
+      --button-text-color: var(--mhx-line);
+      text-shadow: 0 0 4px rgba(0, 222, 246, 0.6);
+    }
+
+    & :is(.global-control, .directory-list) button[data-action="soundRepeat"]:not(.inactive) {
+      --button-text-color: var(--mhx-line);
+      --button-hover-text-color: var(--mhx-bright);
+      text-shadow: var(--mhx-glow);
+      background: rgba(0, 222, 246, 0.16);
+      border-radius: 0;
+      box-shadow: inset 0 0 0 1px var(--mhx-line), 0 0 6px rgba(0, 222, 246, 0.35);
+    }
+
     & input[type=range] {
       appearance: none;
       height: 1.1em;
