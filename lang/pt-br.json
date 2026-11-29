@@ -175,9 +175,13 @@
 "MistHUD.settings.litmDiceType.acorn": "Rolar com Dados de Bolota",
 "MistHUD.settings.litmDiceType.litm": "Rolar com Dados LitM",
 
-"MistHUD.settings.externalSheetStyle.name": "Reestilizar fichas do sistema (Estilo Externo)",
-
-"MistHUD.settings.externalSheetStyle.hint": "Usa o visual deste módulo nas fichas, cartões de chat e diálogos. O mesmo que escolher Estilo Externo no Estilo Visual do sistema.",
+"MistHUD.settings.pcSheetMode.name": "Fichas dos personagens dos jogadores",
+"MistHUD.settings.pcSheetMode.hint": "Fichas alternativas: a ficha em cartas, com o visual temático. Só o CSS alternativo: a ficha do sistema com o visual temático. Só a ficha do sistema: sem mudanças. O visual também reestiliza o chat e os diálogos do jogo todo, então fica ativo enquanto qualquer uma das duas configurações de ficha o usar.",
+"MistHUD.settings.npcSheetMode.name": "Fichas de NPCs e perigos",
+"MistHUD.settings.npcSheetMode.hint": "Fichas alternativas: a carta de NPC, com o visual temático. Só o CSS alternativo: a ficha do sistema com o visual temático. Só a ficha do sistema: sem mudanças. O visual também reestiliza o chat e os diálogos do jogo todo, então fica ativo enquanto qualquer uma das duas configurações de ficha o usar.",
+"MistHUD.settings.sheetMode.cards": "Fichas alternativas",
+"MistHUD.settings.sheetMode.skin": "Só o CSS alternativo",
+"MistHUD.settings.sheetMode.system": "Só a ficha do sistema",
 
 "MistHUD.settings.dockSide.left": "Esquerda",
 
@@ -396,7 +400,14 @@
 "MistHUD.npcCard.rankHint": "Clique para definir o nível (o mesmo de novo limpa)",
 "MistHUD.npcCard.role": "Papel",
 "MistHUD.npcCard.shortDescription": "Descrição curta",
-"MistHUD.npcCard.addSpectrum": "Novo espectro / limite",
+"MistHUD.npcCard.addSpectrum": "Adicionar Espectro",
+"MistHUD.npcCard.addLimit": "Adicionar Limite",
+"MistHUD.npcCard.addTheme": "Adicionar Tema",
+"MistHUD.npcCard.chooseThemebook": "Escolha um livro de tema",
+"MistHUD.npcCard.editTagStatus": "Editar detalhes da tag ou do status",
+"MistHUD.npcCard.increaseStatus": "Somar ao status",
+"MistHUD.npcCard.decreaseStatus": "Subtrair do status",
+"MistHUD.npcCard.removeAssigned": "Remover de jogo e manter a entrada inicial",
 "MistHUD.npcCard.spectrumName": "Nome do espectro / limite",
 "MistHUD.npcCard.spectrumTier": "Nível máximo (– = nenhum)",
 "MistHUD.npcCard.deleteSpectrum": "Apagar este espectro / limite",

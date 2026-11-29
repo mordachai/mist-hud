@@ -17,9 +17,9 @@
 
 import { MODULE_ID } from "../constants.js";
 import {
-  dangerTemplateChoices, logModification, singleChoiceBox, threatById, updateDefaultEntry,
+  adjustStatus, dangerTemplateChoices, itemEditDialog, logModification, singleChoiceBox, threatById, updateDefaultEntry,
 } from "../card-sheet/system-adapter.js";
-import { once } from "../card-sheet/edit-actions.js";
+import { editTagItem, once } from "../card-sheet/edit-actions.js";
 import { NPC_CARD_FLAG, RANK_MAX, parseTieredName } from "./npc-card-context.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -325,6 +325,27 @@ async function burnStoryTag(event, target) {
   });
 }
 
+/** Open the system's item editor for fields beyond the row's name and tier. */
+async function editTagStatus(event, target) {
+  const actor = ownedNpc(this);
+  const item = rowOf(this, target)?.item;
+  if (!actor || !item) return;
+  await once(this, async () => {
+    if (item.type === "tag") return editTagItem(item);
+    const previous = statusString(item);
+    if (await itemEditDialog(item)) {
+      await logModification(actor, "Edited", item, `${previous} → ${statusString(item)}`);
+    }
+  });
+}
+
+async function stepStatus(event, target) {
+  const actor = ownedNpc(this);
+  const item = rowOf(this, target)?.item;
+  if (!actor || item?.type !== "status") return;
+  await once(this, () => adjustStatus(item, target.dataset.subtract === "true"));
+}
+
 /**
  * Trash on a row, after "Sure?" (a right click: at once): the tag or status
  * goes from the NPC, its starting entry too. One from a template stays
@@ -334,6 +355,9 @@ async function deleteTagStatus(event, target) {
   const ctx = rowOf(this, target);
   const actor = ownedNpc(this);
   if (!ctx || !actor || (!ctx.item && ctx.startIndex < 0)) return;
+  if (ctx.item?.type === "status" && ctx.item.system.specialType) return;
+  if (ctx.item?.subtags?.length) return;
+  const keepStarting = target.dataset.assignedOnly === "true";
   if (!sure(event, target)) return;
   await once(this, async () => {
     const item = ctx.item;
@@ -344,7 +368,7 @@ async function deleteTagStatus(event, target) {
       // actor.deleteTag logs it.
       await actor.deleteTag(item.id, { removeImprovement: false });
     }
-    if (ctx.startIndex >= 0) {
+    if (!keepStarting && ctx.startIndex >= 0) {
       if (ctx.kind === "status") await actor.deleteDefaultStatus(ctx.startIndex);
       else await actor.deleteDefaultTag(ctx.startIndex);
     }
@@ -567,6 +591,8 @@ export const NPC_EDIT_ACTIONS = {
   toggleHidden,
   toggleTagFlag,
   burnStoryTag,
+  editTagStatus,
+  stepStatus,
   deleteTagStatus: { handler: deleteTagStatus, buttons: [0, 2] },
   pickPortrait,
   useTokenImage,

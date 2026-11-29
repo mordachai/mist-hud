@@ -12,11 +12,11 @@
 /** The control's own data that tells it apart from its siblings (never a label or a state). */
 const OWN_KEYS = [
   "action", "moveId", "index", "direction", "box", "field", "kind", "subtype",
-  "step", "layer", "essence", "evolution", "track", "themeId", "targetId",
+  "step", "layer", "essence", "evolution", "track", "themeId", "targetId", "subtract", "assignedOnly",
 ];
 
 /** What the control sits on: its card, its item (tag, deck card, improvement…). */
-const SCOPE_KEYS = ["cardId", "itemId", "tagId", "improvementId", "journalId"];
+const SCOPE_KEYS = ["cardId", "themeId", "itemId", "tagId", "improvementId", "journalId"];
 
 const attrName = key => `data-${key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`;
 const attr = (key, value) => `[${attrName(key)}="${CSS.escape(String(value))}"]`;

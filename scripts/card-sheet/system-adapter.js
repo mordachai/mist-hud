@@ -11,6 +11,7 @@
 // reported once, the card sheet itself keeps working (the move bar does not).
 
 import { getSelectionDirection, setSelectionDirection } from "../hud-state.js";
+import { getActiveSystem } from "../constants.js";
 
 const SYSTEM_FILES = {
   CityRoll:              "city-roll.js",
@@ -179,7 +180,23 @@ export async function singleChoiceBox(list, header) {
 export async function themeBookSelector(actor) {
   const sys = await systemApi();
   if (!sys) return null;
-  return sys.CityDialogs.themeBookSelector(actor);
+  if (actor.type !== "threat") return sys.CityDialogs.themeBookSelector(actor);
+
+  // The native themebook dialog doesn't settle when dismissed from its header.
+  // Use the system's close-safe choice box and keep its book and kit rules.
+  const used = new Set(actor.getThemes().map(theme => theme.getThemebookOrTK()?.name));
+  const books = [...globalThis.CityDB.themebooks].sort((a, b) =>
+    a.displayedName.localeCompare(b.displayedName) || Number(!!b.system.free_content) - Number(!!a.system.free_content));
+  const choices = new Map();
+  for (const book of books) {
+    if (choices.has(book.name) || (used.has(book.name) && !book.name.includes("Crew"))) continue;
+    choices.set(book.name, book);
+  }
+  const entries = [...choices].map(([name, book]) => ({ id: `book:${name}`, data: [book.displayedName] }));
+  entries.push({ id: "kit", data: [game.i18n.localize("CityOfMist.dialog.themebook_select.themekit")] });
+  const choice = await sys.HTMLTools.singleChoiceBox(entries, game.i18n.localize("MistHUD.npcCard.chooseThemebook"));
+  if (choice === "kit") return sys.CityDialogs.createThemeKitDialog(actor);
+  return choices.get(choice?.slice(5)) ?? null;
 }
 
 /**
@@ -202,6 +219,32 @@ export async function itemEditDialog(item) {
   const sys = await systemApi();
   if (!sys) return null;
   return sys.CityDialogs.itemEditDialog(item);
+}
+
+/** The system's status addition/subtraction dialog, used by the NPC card. */
+export async function adjustStatus(status, subtract) {
+  const title = game.i18n.localize(subtract ? "MistHUD.npcCard.decreaseStatus" : "MistHUD.npcCard.increaseStatus");
+  const html = await foundry.applications.handlebars.renderTemplate(
+    "systems/city-of-mist/templates/dialogs/status-addition-dialog.html", { status, data: status.system });
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const result = await foundry.applications.api.DialogV2.wait({
+    window: { title },
+    classes: getActiveSystem() === "otherscape" ? ["mh-cs-dialog"] : [],
+    content: template.content.querySelector("form").innerHTML,
+    buttons: [
+      ...Array.from({ length: 6 }, (_, index) => ({
+        action: String(index + 1),
+        label: String(index + 1),
+        callback: (_event, button) => ({ name: button.form.querySelector(".status-name-input").value, tier: index + 1 }),
+      })),
+      { action: "cancel", label: "Cancel", default: true },
+    ],
+  });
+  if (!result?.tier) return;
+  const { name, tier } = result;
+  if (subtract) await status.subtractStatus(tier, name);
+  else await status.addStatus(tier, { newName: name, tier });
 }
 
 /** The system's item dialog for improvements (CityHelpers.itemDialog). */

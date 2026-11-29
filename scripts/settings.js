@@ -1,7 +1,7 @@
 // settings.js — Module settings registration and system CSS injection
 // (accordion logic is now inlined where needed; useHotbarForRolls removed)
 
-import { MODULE_ID, SETTINGS, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
+import { MODULE_ID, SETTINGS, SHEET_MODES, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
 import { rescheduleAllFolds } from "./hud-fold.js";
 import { HudSettingsForm, SheetSettingsForm } from "./settings-forms.js";
 
@@ -68,9 +68,32 @@ export function hasExternalStyle(system) {
   return Object.hasOwn(EXTERNAL_CSS_MAP, system);
 }
 
+const SHEET_MODE_KEYS = { pc: SETTINGS.PC_SHEET_MODE, npc: SETTINGS.NPC_SHEET_MODE };
+
+/** The world's sheet mode for player characters ("pc") or dangers ("npc"). */
+export function sheetMode(kind) {
+  try { return game.settings.get(MODULE_ID, SHEET_MODE_KEYS[kind]) ?? SHEET_MODES.CARDS; }
+  catch { return SHEET_MODES.CARDS; }
+}
+
+/** The themed skin is one Visual Style for the whole game: on when either mode wants it. */
 function externalStyleEnabled() {
-  try { return game.settings.get(MODULE_ID, SETTINGS.EXTERNAL_SHEET_STYLE); }
-  catch { return false; }
+  return sheetMode("pc") !== SHEET_MODES.SYSTEM || sheetMode("npc") !== SHEET_MODES.SYSTEM;
+}
+
+/**
+ * Set both modes that are `from` to `to` (the GM picked a Visual Style by
+ * hand). The modes' onChange leaves the Visual Style alone meanwhile, so a
+ * half-done change doesn't flip it back and forth; the caller settles it.
+ */
+let syncingModes = false;
+async function setSheetModes(from, to) {
+  syncingModes = true;
+  try {
+    for (const key of Object.values(SHEET_MODE_KEYS)) {
+      if (game.settings.get(MODULE_ID, key) === from) await game.settings.set(MODULE_ID, key, to);
+    }
+  } finally { syncingModes = false; }
 }
 
 export function applyExternalCSS(system) {
@@ -330,20 +353,32 @@ Hooks.once("init", () => {
 
   // ── World (GM, core list) ───────────────────────────────────────────────────
 
-  // Restyle system sheets/chat through the system's "External Style" visual style
-  game.settings.register(MODULE_ID, SETTINGS.EXTERNAL_SHEET_STYLE, {
-    name: K("externalSheetStyle.name"),
-    hint: K("externalSheetStyle.hint"),
-    scope: "world", config: true, type: Boolean, default: false,
-    onChange: async enabled => {
-      applyExternalCSS(getActiveSystem());
-      if (!isActiveGM()) return;
-      if (enabled) await enforceExternalStyle();
-      // Turned off: drop back to the system's own style, unless the GM already
-      // picked another style by hand.
-      else if (getVisualStyle() === "custom") await setVisualStyle("base");
-    },
-  });
+  // Which sheet players' characters and the GM's dangers open with: the
+  // card sheet (with the themed skin), the system sheet with the themed skin
+  // (the system's "External Style" Visual Style), or the system sheet as is.
+  const sheetModeChoices = {
+    [SHEET_MODES.CARDS]:  K("sheetMode.cards"),
+    [SHEET_MODES.SKIN]:   K("sheetMode.skin"),
+    [SHEET_MODES.SYSTEM]: K("sheetMode.system"),
+  };
+  for (const [kind, key] of Object.entries(SHEET_MODE_KEYS)) {
+    game.settings.register(MODULE_ID, key, {
+      name: K(`${key}.name`),
+      hint: K(`${key}.hint`),
+      scope: "world", config: true, type: String,
+      choices: sheetModeChoices,
+      default: SHEET_MODES.CARDS,
+      onChange: async () => {
+        Hooks.callAll("mistHudSheetMode", kind);
+        applyExternalCSS(getActiveSystem());
+        if (!isActiveGM() || syncingModes) return;
+        if (externalStyleEnabled()) await enforceExternalStyle();
+        // Skin no longer wanted: drop back to the system's own style, unless
+        // the GM already picked another style by hand.
+        else if (getVisualStyle() === "custom") await setVisualStyle("base");
+      },
+    });
+  }
 
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_STATUS_NOTIFICATIONS, {
     name: K("statusNotifications.name"),
@@ -473,8 +508,10 @@ Hooks.once("ready", async () => {
 // Changing Game System runs the system's onChangeTo(), which writes
 // baseSystem/system and then sets visualStyle to that system's own style.
 // A visualStyle change right after a system change is that reset (undo it).
-// Otherwise our setting follows the GM's own Visual Style choice both ways:
-// External Style turns it on (supported systems only), any other style off.
+// Otherwise the sheet modes follow the GM's own Visual Style choice:
+// External Style turns "system sheet only" into "themed skin" (supported
+// systems only); any other style turns "themed skin" into "system sheet only"
+// (the card sheets keep the skin).
 let lastSystemChange = 0;
 const SYSTEM_CHANGE_WINDOW_MS = 5000;
 
@@ -483,18 +520,22 @@ Hooks.on("updateSetting", async setting => {
   const isCustom = getVisualStyle() === "custom";
   const enabled  = externalStyleEnabled();
 
+  // External Style picked by hand while both modes say "system sheet only":
+  // they become "system sheet, themed skin".
   if (isCustom) {
-    if (!enabled && hasExternalStyle(getActiveSystem())) {
-      await game.settings.set(MODULE_ID, SETTINGS.EXTERNAL_SHEET_STYLE, true);
-    }
+    if (!enabled && hasExternalStyle(getActiveSystem())) await setSheetModes(SHEET_MODES.SYSTEM, SHEET_MODES.SKIN);
     return;
   }
   if (!enabled) return;
   if (Date.now() - lastSystemChange < SYSTEM_CHANGE_WINDOW_MS) {
     await enforceExternalStyle();
-  } else {
-    await game.settings.set(MODULE_ID, SETTINGS.EXTERNAL_SHEET_STYLE, false);
+    return;
   }
+  // Another style picked by hand: "themed skin" modes become "system sheet
+  // only". The card sheets come with the skin, so while one mode still says
+  // cards the skin is put back.
+  await setSheetModes(SHEET_MODES.SKIN, SHEET_MODES.SYSTEM);
+  if (externalStyleEnabled()) await enforceExternalStyle();
 });
 
 // Re-apply CSS and re-render HUDs when the system setting changes at runtime.

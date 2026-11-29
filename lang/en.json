@@ -175,9 +175,13 @@
 "MistHUD.settings.litmDiceType.acorn": "Roll with Acorn Dice",
 "MistHUD.settings.litmDiceType.litm": "Roll with LitM Dice",
 
-"MistHUD.settings.externalSheetStyle.name": "Restyle System Sheets (External Style)",
-
-"MistHUD.settings.externalSheetStyle.hint": "Use this module's look for sheets, chat cards and dialogs. Same as picking External Style in the system's Visual Style.",
+"MistHUD.settings.pcSheetMode.name": "Player Character Sheets",
+"MistHUD.settings.pcSheetMode.hint": "Alternate sheets: the card sheet, with the themed skin. Alternate CSS only: the system sheet with the themed skin. System sheet only: no changes. The skin also restyles chat and dialogs for the whole game, so it stays on while either sheet setting uses it.",
+"MistHUD.settings.npcSheetMode.name": "NPC and Danger Sheets",
+"MistHUD.settings.npcSheetMode.hint": "Alternate sheets: the NPC card, with the themed skin. Alternate CSS only: the system sheet with the themed skin. System sheet only: no changes. The skin also restyles chat and dialogs for the whole game, so it stays on while either sheet setting uses it.",
+"MistHUD.settings.sheetMode.cards": "Alternate sheets",
+"MistHUD.settings.sheetMode.skin": "Alternate CSS only",
+"MistHUD.settings.sheetMode.system": "System sheet only",
 
 "MistHUD.settings.dockSide.left": "Left",
 
@@ -396,7 +400,14 @@
 "MistHUD.npcCard.rankHint": "Click to set the rank (the same one again clears it)",
 "MistHUD.npcCard.role": "Role",
 "MistHUD.npcCard.shortDescription": "Short description",
-"MistHUD.npcCard.addSpectrum": "New spectrum / limit",
+"MistHUD.npcCard.addSpectrum": "Add Spectrum",
+"MistHUD.npcCard.addLimit": "Add Limit",
+"MistHUD.npcCard.addTheme": "Add Theme",
+"MistHUD.npcCard.chooseThemebook": "Choose a themebook",
+"MistHUD.npcCard.editTagStatus": "Edit tag or status details",
+"MistHUD.npcCard.increaseStatus": "Add to status",
+"MistHUD.npcCard.decreaseStatus": "Subtract from status",
+"MistHUD.npcCard.removeAssigned": "Remove from play, keep the starting entry",
 "MistHUD.npcCard.spectrumName": "Spectrum / limit name",
 "MistHUD.npcCard.spectrumTier": "Maximum tier (– = none)",
 "MistHUD.npcCard.deleteSpectrum": "Delete this spectrum / limit",

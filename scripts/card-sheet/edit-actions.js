@@ -38,7 +38,7 @@ export async function once(sheet, fn) {
 
 /** The card a control sits in, its owner (the sheet's actor, a crew, a danger) and theme. */
 function cardOf(sheet, target) {
-  const card = target.closest(".mh-cs-card");
+  const card = target.closest(".mh-npc-theme, .mh-cs-card");
   const ownerId = card?.dataset.ownerId;
   const owner = !ownerId || ownerId === sheet.actor.id ? sheet.actor : game.actors.get(ownerId);
   const themeId = card?.dataset.themeId;
@@ -125,7 +125,13 @@ export async function changeThemeField(sheet, input) {
     await ctx.theme.update({ name: value });
   } else if (input.dataset.edit === "themeField") {
     const field = input.dataset.field;
-    if (!field || value === (ctx.theme.system[field] ?? "")) return;
+    if (!field) return;
+    const current = ctx.theme.system[field] ?? "";
+    if (field === "description") {
+      if (value !== htmlToText(current)) await ctx.theme.setField(field, textToHtml(value));
+      return;
+    }
+    if (value === current) return;
     await ctx.theme.setField(field, value);
   }
 }
@@ -156,10 +162,10 @@ export async function editThemekit(event, target) {
 /** An empty slot of layer 1: pick a themebook, create the theme (CitySheet._addThemeBook). */
 export async function addTheme() {
   if (!this.actor.isOwner) return;
-  await once(this, async () => {
+  return once(this, async () => {
     const themebook = await themeBookSelector(this.actor);
     if (!themebook) return;
-    await this.actor.createNewTheme(`Unnamed ${themebook.displayedName ?? ""} Theme`, themebook);
+    return this.actor.createNewTheme(`Unnamed ${themebook.displayedName ?? ""} Theme`, themebook);
   });
 }
 

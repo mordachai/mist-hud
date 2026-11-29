@@ -12,7 +12,7 @@
     data-tooltip="{{localize "MistHUD.npcCard.pickPortrait"}}" aria-label="{{localize "MistHUD.npcCard.pickPortrait"}}"></button>
   {{/if}}
   <div class="mh-npc-bg" aria-hidden="true"></div>
-  <header class="mh-npc-band mh-npc-back-band" data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}">
+  <header class="mh-npc-band mh-npc-back-band"{{#unless limited}} data-action="flipCard" role="button" tabindex="0" data-tooltip="{{flipLabel}}" aria-label="{{flipLabel}}"{{/unless}}>
     <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>
   </header>
 
@@ -30,6 +30,11 @@
           <input type="text" name="mh.{{field}}" data-npc-field="{{field}}" value="{{value}}">
         </label>
         {{/each}}
+        <label class="mh-npc-field">
+          <span>{{localize "MistHUD.npcCard.pronouns"}}</span>
+          <input type="text" name="mh.pronouns" data-npc-field="system.pronouns" value="{{pronouns}}"
+            placeholder="{{localize "MistHUD.npcCard.pronounsPlaceholder"}}">
+        </label>
         {{#if tokenImg}}
         <div class="mh-npc-field mh-npc-field-buttons">
           <span>{{localize "MistHUD.npcCard.portrait"}}</span>

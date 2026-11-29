@@ -3,7 +3,7 @@
 // (docs/npc-card-plan.md).
 //
 // The frameless floating window (styles/floating-sheet.css) with the header
-// controls (lock, ⋮ menu with "Open system sheet", ×) laid over the card's
+// controls (lock, ⋮ menu, ×) laid over the card's
 // top area (npc-card.css), and one card that flips.
 // Phase 1: the read-only faces (npc-card-context.js): the front for play
 // (spectrums / limits, collective, Tags & Statuses, the moves, the Themes
@@ -28,11 +28,12 @@
 // card-sheet/system-adapter.js.
 
 import { getActiveSystem } from "../constants.js";
-import { applyAutoStatus, openSystemSheet, postGMMove } from "../card-sheet/system-adapter.js";
+import { applyAutoStatus, postGMMove, statusDrop } from "../card-sheet/system-adapter.js";
 import { cycleNpcStatus, cycleNpcTag } from "../hud-state.js";
 import { bindNpcDragSources } from "../npc-helpers.js";
 import { bindDropTarget } from "../drop-relay.js";
-import { toggleLock } from "../card-sheet/edit-actions.js";
+import { changeThemeField, EDIT_ACTIONS, once, toggleLock } from "../card-sheet/edit-actions.js";
+import { PLAY_ACTIONS, selectTagReversedByKey } from "../card-sheet/play-actions.js";
 import { largeSheet, readUiState, toggleLargeSheet, writeUiState } from "../card-sheet/ui-state.js";
 import { fitCards, watchFit } from "../card-sheet/card-fit.js";
 import { buildBackContext, buildFrontContext, npcPortrait } from "./npc-card-context.js";
@@ -101,11 +102,29 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       playMove:        MistNpcCardSheet.#onPlayMove,
       setCollective:   MistNpcCardSheet.#onSetCollective,
       resetCollective: MistNpcCardSheet.#onResetCollective,
-      openSystemSheet: MistNpcCardSheet.#onOpenSystemSheet,
+      addNpcTheme:     MistNpcCardSheet.#onAddTheme,
+      openTutorial:   () => globalThis.CityDB?.openTutorial(),
       toggleLargeSheet,
       toggleLock,
       ...NPC_EDIT_ACTIONS,
       ...MOVE_EDIT_ACTIONS,
+      ...PLAY_ACTIONS,
+      deleteTheme: EDIT_ACTIONS.deleteTheme,
+      editThemebook: EDIT_ACTIONS.editThemebook,
+      editThemekit: EDIT_ACTIONS.editThemekit,
+      toggleThemeType: EDIT_ACTIONS.toggleThemeType,
+      addTag: EDIT_ACTIONS.addTag,
+      addBonusTag: EDIT_ACTIONS.addBonusTag,
+      editTag: EDIT_ACTIONS.editTag,
+      deleteTag: EDIT_ACTIONS.deleteTag,
+      burnTag: EDIT_ACTIONS.burnTag,
+      addTrack: EDIT_ACTIONS.addTrack,
+      removeTrack: EDIT_ACTIONS.removeTrack,
+      resetFade: EDIT_ACTIONS.resetFade,
+      addImprovement: EDIT_ACTIONS.addImprovement,
+      editImprovement: EDIT_ACTIONS.editImprovement,
+      deleteImprovement: EDIT_ACTIONS.deleteImprovement,
+      sendImprovement: EDIT_ACTIONS.sendImprovement,
     },
   };
 
@@ -139,6 +158,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** The window's title (shown only while minimised): just the NPC's name. */
   get title() {
+    if (this.limitedView) return this.actor?.getDisplayedName?.() ?? this.actor?.name;
     return this.actor?.name ?? super.title;
   }
 
@@ -154,7 +174,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Edit mode: the system's unlocked state, as on the character card sheet. */
   get editMode() {
-    return !this.actor.system.locked;
+    return this.actor.isOwner && !this.actor.system.locked;
   }
 
   /** Edit mode: a spectrum or move just made (its name field is focused once, plan § 3.2). */
@@ -177,23 +197,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Refits the height when a web font arrives. */
   #onFontsLoaded = null;
 
-  /**
-   * Limited view (plan § 3.5): a user with only Limited permission gets the
-   * system's limited sheet, as on the character card sheet. The GM is never
-   * limited.
-   */
+  /** Limited users see the alias, portrait and public story on the back. */
   get limitedView() {
     return !game.user.isGM && !!this.actor?.limited;
-  }
-
-  async render(options = {}, _options = {}) {
-    if (this.limitedView) {
-      const force = options === true || options?.force;
-      if (force) await openSystemSheet(this.actor);
-      if (this.rendered) await this.close();
-      return this;
-    }
-    return super.render(options, _options);
   }
 
   static async #onSubmitForm() {}
@@ -203,14 +209,17 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const actor = this.actor;
-    // An external module may encrypt the moves (the system's threat sheet getData).
-    for (const gmmove of actor.gmmoves ?? []) {
-      if ("decryptData" in gmmove) await gmmove.decryptData();
+    // An external module may encrypt the GM moves.
+    if (game.user.isGM) {
+      for (const gmmove of actor.gmmoves ?? []) {
+        if ("decryptData" in gmmove) await gmmove.decryptData();
+      }
     }
     context.actor = actor;
     context.game = getActiveSystem();
-    context.name = actor.name;
-    context.img = npcPortrait(actor);
+    context.limited = this.limitedView;
+    context.name = this.title;
+    context.img = context.limited ? actor.img : npcPortrait(actor);
     context.isGM = game.user.isGM;
     context.flipLabel = game.i18n.format("MistHUD.cardSheet.flip", { name: actor.name });
     return context;
@@ -219,10 +228,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _preparePartContext(partId, context, options) {
     context = await super._preparePartContext(partId, context, options);
     const actor = this.actor;
-    const who = { game: context.game, isGM: context.isGM, edit: this.editMode };
+    const who = { game: context.game, isGM: context.isGM, edit: this.editMode, limited: context.limited };
     if (partId === "front") {
+      if (context.limited) return context;
       Object.assign(context, buildFrontContext(actor, { ...who, newId: this.newId, tsDraft: this.tsDraft }));
       context.themesOpen = readUiState(actor).open?.[THEMES_KEY] === true;
+      context.themeListId = `${this.id}-themes`;
     } else if (partId === "back") {
       Object.assign(context, await buildBackContext(actor, who));
     }
@@ -235,6 +246,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * front, the name / image / short description both.
    */
   _configureRenderOptions(options) {
+    if (this.rendered && (this.element.dataset.limited === "true") !== this.limitedView) {
+      options.parts = ["front", "back"];
+    }
     if (this.rendered && !options.parts) {
       const parts = this.#partsForChange(options.renderContext, options.renderData);
       if (parts) options.parts = parts;
@@ -279,12 +293,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       card = document.createElement("div");
       card.className = "mh-cs-card mh-npc-card-card";
       card.dataset.cardId = CARD_ID;
-      card.classList.toggle("flipped", this.cardFlipped);
       const inner = document.createElement("div");
       inner.className = "mh-cs-card-inner";
       card.append(inner);
       content.append(card);
     }
+    card.classList.toggle("flipped", this.limitedView || this.cardFlipped);
     super._replaceHTML(result, card.querySelector(".mh-cs-card-inner"), options);
   }
 
@@ -296,6 +310,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     card?.querySelector(".mh-cs-back")?.toggleAttribute("inert", !flipped);
     this.element.dataset.face = flipped ? "back" : "front";
     this.element.dataset.game = context.game ?? "";
+    this.element.dataset.limited = String(context.limited);
     this.element.dataset.tooltipClass = "mh-cs-tooltip";
     this.#syncLockControl();
     // The names are fitted, then the card takes the taller face's height.
@@ -333,14 +348,20 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * Play on the front: the chips and the move-text spans drag onto tokens
-   * (the NPC HUD's code); an owner can click an ||auto|| span to give its
-   * status to the NPC.
+   * Play on the front: chips and move-text spans drag onto tokens. Might
+   * icons post their move, and owners can apply an ||auto|| status.
    */
   #preparePlay() {
     const front = this.element.querySelector(".mh-cs-front");
     if (!front) return;
     bindNpcDragSources(front, () => this.actor, { exclude: ".missing" });
+    const postLabel = game.i18n.localize("MistHUD.npcCard.postMove");
+    for (const icon of front.querySelectorAll(".mh-npc-might .mighty-icon")) {
+      icon.dataset.action = "playMove";
+      icon.setAttribute("role", "button");
+      icon.setAttribute("aria-label", icon.closest("[data-move-id]")?.dataset.tooltip || postLabel);
+      icon.tabIndex = 0;
+    }
     if (!this.actor.isOwner || this.editMode) return;
     const label = game.i18n.localize("MistHUD.npcCard.applyAutoStatus");
     for (const span of front.querySelectorAll(".npc-status-moves.auto-status")) {
@@ -447,10 +468,11 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }, 600));
     }, { capture: true });
     // Enter / Space on a face's band flips the card (the click is the
-    // flipCard action), on the Themes heading opens or closes it; on any
+    // flipCard action); on any
     // other action that isn't a real button (chips, move names, markers,
     // ||auto|| spans) it clicks it.
     this.element.addEventListener("keydown", event => {
+      if (selectTagReversedByKey(this, event)) return;
       if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
       const target = event.target.closest?.('[data-action][role="button"], .npc-status-moves.auto-status[role="button"]');
       if (!target || target.tagName === "BUTTON" || target.closest(".window-header")) return;
@@ -458,10 +480,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       event.stopPropagation();
       const action = target.dataset.action;
       if (action === "flipCard") this.#flipCard({ focus: true });
-      else if (action === "toggleThemes") this.#toggleThemes();
       else target.click();
     });
-    // An ||auto|| span gives its status to the NPC; a Might line's icon posts its move.
+    // An ||auto|| span gives its status to the NPC.
     this.element.addEventListener("click", event => {
       if (this.editMode) return;
       const auto = event.target.closest?.(".mh-cs-front .npc-status-moves.auto-status");
@@ -469,12 +490,6 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         event.preventDefault();
         event.stopPropagation();
         void this.#applyAutoStatus(auto);
-        return;
-      }
-      const might = event.target.closest?.(".mh-npc-might .mighty-icon");
-      if (might) {
-        event.preventDefault();
-        void this.#playMove(might.closest("[data-move-id]")?.dataset.moveId);
       }
     });
     // System draggables (chat, scene tags, deck cards) dropped on the card
@@ -495,6 +510,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   #bindEditListeners() {
     const el = this.element;
     el.addEventListener("change", event => {
+      const themeField = event.target.closest?.(".mh-npc-theme [data-edit]");
+      if (themeField && this.editMode) {
+        event.stopPropagation();
+        void changeThemeField(this, themeField);
+        return;
+      }
       const field = event.target.closest?.("[data-npc-field]");
       if (!field || field.dataset.committed) return;
       event.stopPropagation();
@@ -505,6 +526,18 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     el.addEventListener("keydown", event => {
       if (onNpcFieldKey(this, event)) return;
+      const themeField = event.target.closest?.(".mh-npc-theme [data-edit]");
+      if (themeField) {
+        const commit = event.key === "Enter" && (themeField.tagName === "INPUT" || event.ctrlKey || event.metaKey);
+        if (!commit && event.key !== "Escape") return;
+        event.preventDefault();
+        if (!commit) {
+          event.stopPropagation();
+          themeField.value = themeField.defaultValue;
+        }
+        themeField.blur();
+        return;
+      }
       // A move's text: Esc puts it back and closes it; Ctrl+Enter saves it.
       const area = event.target.closest?.('textarea[data-npc-field="moveText"]');
       if (!area) return;
@@ -574,11 +607,11 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The ⋮ menu, including the shared reading-size preference. */
   _getHeaderControls() {
     const controls = super._getHeaderControls();
-    if (this.document.isOwner || game.user.isGM) {
+    if (this.document.isOwner) {
       controls.push({
-        icon:   "fa-solid fa-book-open",
-        label:  "MistHUD.cardSheet.openSystemSheet",
-        action: "openSystemSheet",
+        icon:   "fa-solid fa-circle-info",
+        label:  "General.info.openDocumentation",
+        action: "openTutorial",
       });
     }
     const large = largeSheet();
@@ -588,6 +621,14 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       action: "toggleLargeSheet",
     });
     return controls;
+  }
+
+  *_headerControlContextEntries() {
+    const otherscape = getActiveSystem() === "otherscape";
+    for (const entry of super._headerControlContextEntries()) {
+      if (otherscape) entry.classes = [entry.classes, "mh-os-card-menu-item"].filter(Boolean).join(" ");
+      yield entry;
+    }
   }
 
   /** The lock control and data-mode follow the system's lock. */
@@ -606,10 +647,26 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   // ── Drops ───────────────────────────────────────────────────────────────────
-  // Items are never copied onto the NPC raw (system draggables go through
-  // bindDropTarget); a threat dropped on the card becomes a danger template.
-
-  async _onDropItem() { return null; }
+  async _onDropItem(event, item) {
+    const actor = this.actor;
+    if (!actor.isOwner || !item || item.parent?.uuid === actor.uuid) return null;
+    const type = item.system?.type ?? item.type;
+    if (type === "tag") return actor.createStoryTag(item.name, true);
+    if (type === "status") return statusDrop(actor, item.name, { tier: item.tier });
+    if (type !== "themekit" && type !== "themebook") return null;
+    return once(this, async () => {
+      if (actor.mainThemes.length >= 4) return null;
+      if (type === "themekit") {
+        await actor.addThemeKit(item);
+      } else {
+        const book = await super._onDropItem(event, item);
+        if (!book) return null;
+        await actor.createNewTheme(`Unnamed ${book.displayedName ?? ""} Theme`, book);
+      }
+      await this.#openThemes();
+      return null;
+    });
+  }
 
   async _onDropActor(event, actor) {
     return dropTemplate(this, actor);
@@ -621,8 +678,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.#flipCard();
   }
 
-  static #onOpenSystemSheet() {
-    return openSystemSheet(this.actor);
+  static async #onAddTheme() {
+    if (!this.editMode || this.actor.mainThemes.length >= 4) return;
+    if (await EDIT_ACTIONS.addTheme.call(this)) await this.#openThemes({ focus: true });
   }
 
   static #onToggleThemes() {
@@ -703,9 +761,29 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     section.querySelector(".mh-npc-accordion")?.setAttribute("aria-expanded", String(open));
     this.#fitHeight();
     // Opened: scroll the moves so the themes come into view (only that list scrolls).
-    const scroller = section.closest(".mh-npc-scroll");
-    if (open && scroller) scroller.scrollTo({ top: section.offsetTop - scroller.offsetTop, behavior: "smooth" });
+    if (open) this.#scrollToThemes(section);
     await writeUiState(this.actor, { open: { [THEMES_KEY]: open } });
+  }
+
+  async #openThemes({ focus = false } = {}) {
+    await writeUiState(this.actor, { open: { [THEMES_KEY]: true } });
+    if (!this.rendered) return;
+    await this.render({ parts: ["front"] });
+    if (this.cardFlipped) await this.#flipCard();
+    const section = this.element.querySelector(".mh-npc-themes");
+    if (!section) return;
+    if (focus) section.querySelector(".mh-npc-theme-toggle")?.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (section.isConnected) this.#scrollToThemes(section);
+    });
+  }
+
+  #scrollToThemes(section) {
+    const scroller = section.closest(this.editMode ? '[data-scroll-key="front-edit"]' : '[data-scroll-key="front-moves"]');
+    if (!scroller) return;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    const top = scroller.scrollTop + section.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTo({ top, behavior });
   }
 
   /**
@@ -714,10 +792,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * the band of the face now showing.
    */
   async #flipCard({ focus = false } = {}) {
+    if (this.limitedView) return;
     const card = this.element.querySelector(".mh-cs-card");
     if (!card) return;
     const flipped = !card.classList.contains("flipped");
-    card.classList.add("flipping");
+    const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.classList.toggle("flipping", animate);
     card.classList.toggle("flipped", flipped);
     // The header controls (over the card's top) take the ink of the face showing.
     this.element.dataset.face = flipped ? "back" : "front";
@@ -726,10 +806,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     front?.toggleAttribute("inert", flipped);
     back?.toggleAttribute("inert", !flipped);
     if (focus) (flipped ? back : front)?.querySelector('[data-action="flipCard"]')?.focus();
-    const inner = card.querySelector(".mh-cs-card-inner");
-    const done = () => card.classList.remove("flipping");
-    inner?.addEventListener("transitionend", done, { once: true });
-    setTimeout(done, 1000);
+    if (animate) {
+      const inner = card.querySelector(".mh-cs-card-inner");
+      const done = () => card.classList.remove("flipping");
+      inner?.addEventListener("transitionend", done, { once: true });
+      setTimeout(done, 1000);
+    }
     await writeUiState(this.actor, { flipped: { [CARD_ID]: flipped } });
   }
 }
@@ -774,6 +856,12 @@ const onCardEditor = menu => !!menu?.view?.dom?.closest?.(".mh-npc-card .mh-npc-
 Hooks.on("getProseMirrorMenuDropDowns", (menu, dropdowns) => {
   if (!onCardEditor(menu)) return;
   for (const key of Object.keys(dropdowns)) if (key !== "format") delete dropdowns[key];
+  // Foundry clones the list into a popup attached to the body.
+  if (getActiveSystem() === "otherscape") {
+    for (const entry of dropdowns.format?.entries ?? []) {
+      entry.class = [entry.class, "mh-os-card-menu-item"].filter(Boolean).join(" ");
+    }
+  }
 });
 Hooks.on("getProseMirrorMenuItems", (menu, items) => {
   if (!onCardEditor(menu)) return;

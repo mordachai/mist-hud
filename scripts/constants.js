@@ -28,7 +28,8 @@ export const SETTINGS = {
   WIDE_LAYOUT:                 "wideLayout",
   AUTO_DICE_SET:               "autoDiceSet",
   LITM_DICE_TYPE:              "litmDiceType",
-  EXTERNAL_SHEET_STYLE:        "externalSheetStyle",
+  PC_SHEET_MODE:               "pcSheetMode",
+  NPC_SHEET_MODE:              "npcSheetMode",
   IMPORTED_STATUS_COLLECTION:  "importedStatusCollection",
   OPEN_ON_SELECT:              "openOnSelect",
   AUTO_FOLD_DELAY:             "autoFoldDelay",
@@ -45,6 +46,16 @@ export const SETTINGS = {
   HUD_FOR_PCS:                 "hudForPCs",
   HUD_FOR_NPCS:                "hudForNPCs",
 };
+
+/**
+ * Sheet modes (world settings PC_SHEET_MODE / NPC_SHEET_MODE):
+ *  cards  — the module's card sheet is the default, with the themed skin;
+ *  skin   — the system sheet, with the themed skin (External Style);
+ *  system — the system sheet and the system's own style.
+ * The skin is one Visual Style for the whole game, so it is on when either
+ * mode wants it (user, 2026-11-29).
+ */
+export const SHEET_MODES = Object.freeze({ CARDS: "cards", SKIN: "skin", SYSTEM: "system" });
 
 export const SOCKET_NAME = "module.mist-hud";
 

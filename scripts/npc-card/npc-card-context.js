@@ -8,6 +8,8 @@ import { COM_MOVE_GROUPS, groupNpcMoves, npcMoves } from "../npc-moves.js";
 import { moveMarkerHtml, parseMoveText } from "../npc-helpers.js";
 import { getSelectionDirection, isTagBurned, selectionInfluence } from "../hud-state.js";
 import { MODULE_ID } from "../constants.js";
+import { getThemeImprovements } from "../getters.js";
+import { htmlToText, improvementView, selectionView, themeControls } from "../card-sheet/card-sheet-context.js";
 
 const loc = key => game.i18n.localize(key);
 
@@ -303,10 +305,12 @@ function tagsAndStatuses(actor, isGM) {
       kind,
       name: item.name,
       tier: kind === "status" ? item.system.tier : "",
+      pips: kind === "status" ? item.system.pips : 0,
       label: kind === "status" ? `${item.name}-${item.system.tier}` : item.name,
       selection: burnClass || selectionClass(item),
       burned: kind === "tag" && Number(item.system.burn_state) > 0,
       burnable: kind === "tag" && (Number(item.system.burn_state) > 0 || !!item.isBurnable),
+      canDelete: kind === "status" ? !item.system.specialType : !item.subtags?.length,
       temporary: !!item.system.temporary,
       permanent: !!item.system.permanent,
       hidden,
@@ -326,6 +330,7 @@ function tagsAndStatuses(actor, isGM) {
       tier: kind === "status" ? entry.tier : "",
       label: kind === "status" ? `${entry.name}-${entry.tier}` : entry.name,
       missing: true,
+      canDelete: true,
       starting: true,
       hidden: !!entry.hidden,
       ...origin(entry, kind),
@@ -350,51 +355,86 @@ function themeTypeInfo(type) {
   };
 }
 
+function themeTrackLabel(theme, kind) {
+  try {
+    const label = theme.getThemePropertyTerm?.(kind === "crack" ? "fade" : kind);
+    if (label !== undefined) return label;
+  } catch { /* A saved theme can reference an unavailable themebook or type. */ }
+  return loc(`CityOfMist.terms.${kind}`);
+}
+
 /**
- * The threat's themes (§ 10 item 7), read-only: name, type, power and
+ * The threat's themes (§ 10 item 7): name, type, power and
  * weakness tags, and the motivation (Mystery / Identity / Itch / Quest…).
  * In Otherscape and Legend the first power tag is the theme's title.
  */
-function themeViews(actor, game) {
-  let themes = [];
-  try { themes = actor.mainThemes ?? []; } catch { themes = []; }
+function themeViews(actor, game, themes, edit, isGM) {
   const titleTag = game === "otherscape" || game === "legend";
+  const perms = { own: actor.isOwner, edit };
+  const visibleTag = tag => isGM || !tag.system.hidden;
   return themes
     .filter(t => !t.isLoadoutTheme?.())
     .map(theme => {
       let type = "";
-      try { type = theme.getThemeType(); } catch { type = theme.system.subtype || ""; }
+      try { type = theme.getThemeType() || ""; } catch { type = theme.system.subtype || ""; }
       let book = null;
       try { book = theme.getThemebookOrTK?.() ?? theme.themebook; } catch { book = null; }
       const bookLabel = book?.system?.locale_name
         ? loc(book.system.locale_name.replace(/^#/, ""))
         : book?.name ?? theme.system.themebook_name ?? "";
-      const tagView = tag => ({
-        id: tag.id,
-        name: tag.name,
-        note: (tag.system.description ?? "").replace(/<[^>]*>/g, "").trim(),
-        burned: isTagBurned(tag),
-      });
+      const tagView = tag => {
+        const burned = isTagBurned(tag);
+        return {
+          id: tag.id,
+          name: tag.name,
+          note: htmlToText(tag.system.description).trim(),
+          burned,
+          toBurn: !burned && tag.system.burn_state === 1,
+          hidden: !!tag.system.hidden,
+          canBurn: perms.own && (!!tag.isBurnable || burned),
+          canEdit: edit && !book?.isThemeKit?.(),
+          canDelete: edit && !tag.subtags?.length,
+          ...selectionView(tag, edit),
+        };
+      };
       let power = [];
       let weakness = [];
       try { power = [...theme.powerTags]; } catch { power = []; }
       try { weakness = [...theme.weaknessTags]; } catch { weakness = []; }
-      const titleTagDoc = titleTag ? power.shift() : null;
-      let title = theme.name;
-      try { title = titleTagDoc?.name ?? theme.displayedName ?? theme.name; } catch { /* keep */ }
+      const titleTagDoc = titleTag && power[0] && visibleTag(power[0]) ? power[0] : null;
+      const title = titleTagDoc?.name ?? theme.name;
       const { typeLabel, motivationLabel } = themeTypeInfo(type);
+      const unspent = theme.system.unspent_upgrades ?? 0;
+      const controls = themeControls(actor, theme, perms, unspent, theme.system.crack);
+      const tracks = ["attention", "crack", ...(game === "legend" ? ["milestone"] : [])]
+        .map(kind => {
+          const pips = (theme.system[kind] ?? []).map(Boolean);
+          return { kind, label: themeTrackLabel(theme, kind), points: pips.filter(Boolean).length, pips };
+        })
+        .filter(track => track.label);
       return {
+        ...controls,
+        canAddPower: !!book && controls.canAddPower,
+        canAddImprovement: !!book && controls.canAddImprovement,
+        canAddCustomTags: !!book && edit,
         id: theme.id,
+        name: theme.name,
         title,
+        titleTag: titleTagDoc ? tagView(titleTagDoc) : null,
         type,
         typeKey: type.toLowerCase(),
         typeLabel,
         bookLabel: bookLabel || typeLabel,
         iconClass: `mh-theme-icon ${type}`,
-        power: power.map(tagView),
-        weakness: weakness.map(tagView),
-        motivation: (theme.system.mystery ?? "").trim(),
-        motivationLabel,
+        power: (titleTag ? power.slice(1) : power).filter(visibleTag).map(tagView),
+        weakness: weakness.filter(visibleTag).map(tagView),
+        motivation: theme.system.mystery ?? "",
+        motivationLabel: motivationLabel || loc("CityOfMist.terms.identity"),
+        notes: htmlToText(theme.system.description),
+        tracks,
+        unspentLabel: unspent > 0 ? globalThis.game.i18n.format("MistHUD.cardSheet.unspentUpgrades", { count: unspent }) : "",
+        improvements: getThemeImprovements(actor, theme.id).map(imp => improvementView(imp, perms)),
+        improvementsLabel: loc(game === "otherscape" ? "MistHUD.cardSheet.themeSpecials" : "CityOfMist.terms.improvements"),
       };
     });
 }
@@ -412,6 +452,9 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
   const collective = Math.max(0, Math.min(COLLECTIVE_MAX, Number(sys.collectiveSize) || 0));
   const { rank, role } = npcCardFlag(actor);
   const rankIcon = RANK_ICONS[game] ?? "";
+  const spectrums = spectrumChips(actor, { newId });
+  const mainThemes = actor.mainThemes ?? [];
+  const themes = themeViews(actor, game, mainThemes, edit, isGM);
   return {
     edit,
     rankIcon,
@@ -422,7 +465,9 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
     rawShortDescription: sys.short_description ?? "",
     shortDescription: (sys.short_description ?? "").trim(),
     spectrumLabel: loc(limitsGame ? "MistHUD.moveTerms.limits" : "CityOfMist.terms.spectrums"),
-    spectrums: spectrumChips(actor, { newId }),
+    spectrums,
+    showSpectrums: edit || !!spectrums.length || !!limitMoves.length,
+    addSpectrumLabel: loc(limitsGame ? "MistHUD.npcCard.addLimit" : "MistHUD.npcCard.addSpectrum"),
     limitMoves,
     limitAdd,
     tsDraft: edit && tsDraft,
@@ -436,16 +481,18 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
     canPlay: actor.isOwner,
     showMoves: isGM,
     moveSections: sections,
-    themes: themeViews(actor, game),
+    themes,
+    showThemes: edit || !!themes.length,
+    canAddTheme: edit && mainThemes.length < 4,
   };
 }
 
 // ── Back ──────────────────────────────────────────────────────────────────────
 
 /** The back face (story): portrait, identity lines, description and biography. */
-export async function buildBackContext(actor, { game, isGM, edit = false }) {
+export async function buildBackContext(actor, { game, isGM, edit = false, limited = false }) {
   const sys = actor.system;
-  edit = edit && actor.isOwner;
+  edit = !limited && edit && actor.isOwner;
   const enrich = html => (html?.trim()
     ? foundry.applications.ux.TextEditor.implementation.enrichHTML(html, {
       secrets: actor.isOwner, relativeTo: actor, rollData: actor.getRollData?.() ?? {},
@@ -456,7 +503,7 @@ export async function buildBackContext(actor, { game, isGM, edit = false }) {
       icon: "modules/mist-hud/ui/icons/mythos_icn.svg", text: (sys.mythos ?? "").trim() },
     { key: "logos", label: loc(game === "city-of-mist" ? "CityOfMist.terms.logos" : "MistHUD.npcCard.logosOther"),
       icon: "modules/mist-hud/ui/icons/logos_icn.svg", text: (sys.logos ?? "").trim() },
-  ].filter(line => line.text);
+  ].filter(line => !limited && line.text);
   const [description, biography, gmnotes] = await Promise.all([
     enrich(sys.description),
     enrich(sys.biography),
@@ -465,7 +512,7 @@ export async function buildBackContext(actor, { game, isGM, edit = false }) {
   const back = {
     edit,
     identity,
-    shortDescription: (sys.short_description ?? "").trim(),
+    shortDescription: limited ? "" : (sys.short_description ?? "").trim(),
     description,
     biography,
     gmnotes,

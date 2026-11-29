@@ -160,7 +160,7 @@ export function selectionView(doc, edit) {
  * deleted; in play mode (owner) its name posts it to chat, as on the system
  * sheet.
  */
-function improvementView(imp, perms) {
+export function improvementView(imp, perms) {
   const uses = imp.uses ?? {};
   return {
     id:          imp.id,
@@ -181,7 +181,7 @@ function improvementView(imp, perms) {
  * offered whenever there are unspent upgrades, locked or not; weakness and
  * bonus tags only in edit mode.
  */
-function themeControls(actor, theme, perms, unspent, crack) {
+export function themeControls(actor, theme, perms, unspent, crack) {
   const tbOrKit = theme?.getThemebookOrTK?.() ?? null;
   const isKit = !!tbOrKit?.isThemeKit?.();
   let customThemebook = false;

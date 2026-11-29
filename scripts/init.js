@@ -3,7 +3,8 @@
 // All Hooks.on / Hooks.once calls live here.
 // Other files export classes/functions; this file wires them to Foundry events.
 
-import { MODULE_ID, SETTINGS, SOCKET_NAME, getActiveSystem } from "./constants.js";
+import { MODULE_ID, SETTINGS, SHEET_MODES, SOCKET_NAME, getActiveSystem } from "./constants.js";
+import { sheetMode } from "./settings.js";
 import { playerHudRegistry, openHud, toggleHud, sys, systemReady, applyWideLayoutAll, closeAllHuds } from "./player-hud.js";
 import { NpcHUD } from "./npc-hud.js";
 import { hudKey } from "./hud-state.js";
@@ -206,23 +207,78 @@ Hooks.on("TagOrStatusSelected",     _refreshPowerPreviews);
 Hooks.on("TagOrStatusSelectChange", _refreshPowerPreviews);
 
 // ── Card sheet (docs/card-sheet-plan.md) ─────────────────────────────────────
-// An alternative character sheet, picked per actor in the Sheet selector; the
-// system sheet stays the default.
+// The card sheets for characters and for threats (docs/npc-card-plan.md).
+// They are the default sheet while that kind's sheet mode (world settings
+// pcSheetMode / npcSheetMode) is "cards"; otherwise the system sheet is.
+// The mode and the core's Default Sheets for that type are kept in step
+// (below); one actor's own Sheet choice still wins.
+const CARD_SHEETS = {
+  pc:  { type: "character", cls: MistCardSheet,    label: "MistHUD.cardSheet.label" },
+  npc: { type: "threat",    cls: MistNpcCardSheet, label: "MistHUD.npcCard.label" },
+};
+/** The sheet each type had as its default before ours registered (the system's). */
+const systemDefaultSheet = {};
+
 Hooks.once("init", () => {
-  foundry.documents.collections.Actors.registerSheet(MODULE_ID, MistCardSheet, {
-    types:       ["character"],
-    makeDefault: false,
-    label:       "MistHUD.cardSheet.label",
-  });
+  const Actors = foundry.documents.collections.Actors;
+  for (const [kind, { type, cls, label }] of Object.entries(CARD_SHEETS)) {
+    systemDefaultSheet[type] = Object.values(CONFIG.Actor.sheetClasses[type] ?? {}).find(s => s.default)?.id;
+    Actors.registerSheet(MODULE_ID, cls, {
+      types: [type], label,
+      makeDefault: sheetMode(kind) === SHEET_MODES.CARDS,
+    });
+  }
   foundry.applications.handlebars.loadTemplates(CARD_SHEET_TEMPLATES);
-  // The NPC card (docs/npc-card-plan.md): the same, for threats.
-  foundry.documents.collections.Actors.registerSheet(MODULE_ID, MistNpcCardSheet, {
-    types:       ["threat"],
-    makeDefault: false,
-    label:       "MistHUD.npcCard.label",
-  });
   foundry.applications.handlebars.loadTemplates(NPC_CARD_TEMPLATES);
 });
+
+const cardSheetId = kind => `${MODULE_ID}.${CARD_SHEETS[kind].cls.name}`;
+
+/** The sheet a type's default should be under its sheet mode. */
+function wantedDefaultSheet(kind) {
+  const { type } = CARD_SHEETS[kind];
+  if (sheetMode(kind) === SHEET_MODES.CARDS) return cardSheetId(kind);
+  const sheets = CONFIG.Actor.sheetClasses[type] ?? {};
+  return sheets[systemDefaultSheet[type]] ? systemDefaultSheet[type]
+    : Object.keys(sheets).find(id => id !== cardSheetId(kind));
+}
+
+// A sheet mode changed: the active GM writes that type's default into the
+// core's Default Sheets (core.sheetClasses), so the core moves it on every
+// client and closes the open sheets, as when it is picked in the core config.
+Hooks.on("mistHudSheetMode", async kind => {
+  if (game.user !== game.users.activeGM) return;
+  const { type } = CARD_SHEETS[kind];
+  const wanted = wantedDefaultSheet(kind);
+  const current = game.settings.get("core", "sheetClasses") ?? {};
+  if (!wanted || current.Actor?.[type] === wanted) return;
+  const next = foundry.utils.deepClone(current);
+  (next.Actor ??= {})[type] = wanted;
+  await game.settings.set("core", "sheetClasses", next);
+});
+
+// The other way: a default picked in the core config moves the mode (the
+// card sheet → "cards"; another sheet while "cards" → "themed skin", which
+// keeps the look).
+Hooks.on("updateSetting", async setting => {
+  if (setting.key !== "core.sheetClasses" || game.user !== game.users.activeGM) return;
+  const defaults = game.settings.get("core", "sheetClasses")?.Actor ?? {};
+  for (const [kind, { type }] of Object.entries(CARD_SHEETS)) {
+    const picked = defaults[type];
+    if (!picked) continue;
+    const key = kind === "pc" ? SETTINGS.PC_SHEET_MODE : SETTINGS.NPC_SHEET_MODE;
+    const mode = sheetMode(kind);
+    if (picked === cardSheetId(kind) && mode !== SHEET_MODES.CARDS) await game.settings.set(MODULE_ID, key, SHEET_MODES.CARDS);
+    else if (picked !== cardSheetId(kind) && mode === SHEET_MODES.CARDS) await game.settings.set(MODULE_ID, key, SHEET_MODES.SKIN);
+  }
+});
+
+// Ready: a core default left over from before the modes (or set while the
+// module was off) is brought in line with the mode.
+Hooks.once("ready", () => {
+  for (const kind of Object.keys(CARD_SHEETS)) Hooks.callAll("mistHudSheetMode", kind);
+});
+
 // It shows the system's selection, so it follows it.
 Hooks.on("TagOrStatusSelected",     refreshCardSheets);
 Hooks.on("TagOrStatusSelectChange", refreshCardSheets);

@@ -5,6 +5,16 @@
 {{#*inline "npcAddButton"}}
 <button type="button" class="mh-npc-heading-btn" data-action="{{action}}" data-tooltip="{{label}}" aria-label="{{label}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
 {{/inline}}
+{{#*inline "npcStatusSteps"}}
+<button type="button" class="mh-npc-icon-btn" data-action="stepStatus" data-subtract="false" data-tooltip="{{localize 'MistHUD.npcCard.increaseStatus'}}"
+  aria-label="{{localize 'MistHUD.npcCard.increaseStatus'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+<button type="button" class="mh-npc-icon-btn" data-action="stepStatus" data-subtract="true" data-tooltip="{{localize 'MistHUD.npcCard.decreaseStatus'}}"
+  aria-label="{{localize 'MistHUD.npcCard.decreaseStatus'}}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+{{/inline}}
+{{#*inline "npcRemoveAssigned"}}
+<button type="button" class="mh-npc-icon-btn danger" data-action="deleteTagStatus" data-assigned-only="true"
+  data-tooltip="{{label}}" aria-label="{{label}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i></button>
+{{/inline}}
 {{#*inline "npcRankRole"}}
 <span class="mh-npc-rank-role">
   {{#if rank}}<span class="mh-npc-rank" aria-label="{{localize "MistHUD.npcCard.rank"}} {{rank}}">{{#each rankMarks}}{{#if active}}<i class="fa-solid {{../rankIcon}}" aria-hidden="true"></i>{{/if}}{{/each}}</span>{{/if}}
@@ -21,6 +31,7 @@
      short description, the spectrum chips, one row per tag or status, and
      the move editor (npc-move-edit.hbs). --}}
 <section class="mh-cs-face mh-cs-front mh-npc-face{{#if edit}} mh-npc-editing{{/if}}">
+  {{#unless limited}}
   <div class="mh-npc-bg" aria-hidden="true"></div>
   {{#unless edit}}
   {{#if (and showRankRole (eq game "otherscape"))}}
@@ -89,10 +100,12 @@
     <p class="mh-npc-short" data-tooltip="{{shortDescription}}">{{shortDescription}}</p>
     {{/if}}
 
-    {{#if (or spectrums.length limitMoves.length edit)}}
+    {{#if showSpectrums}}
     <section class="mh-npc-section mh-npc-spectrums">
       <h3 class="mh-npc-heading"><span>{{spectrumLabel}}</span>
-        {{#if edit}}{{> npcAddButton action="addSpectrum" label=(localize "MistHUD.npcCard.addSpectrum")}}{{/if}}
+        {{#if edit}}<button type="button" class="mh-npc-text-btn mh-npc-add-section" data-action="addSpectrum">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i> {{addSpectrumLabel}}
+        </button>{{/if}}
       </h3>
       {{#if spectrums.length}}
       <ul class="mh-npc-chips">
@@ -184,6 +197,8 @@
               aria-label="{{localize "MistHUD.npcCard.hidden"}}"><i class="fa-solid {{#if hidden}}fa-eye-slash{{else}}fa-eye{{/if}}" aria-hidden="true"></i></button>
             {{/if}}
             {{#if id}}
+            <button type="button" class="mh-npc-icon-btn" data-action="editTagStatus" data-tooltip="{{localize 'MistHUD.npcCard.editTagStatus'}}"
+              aria-label="{{localize 'MistHUD.npcCard.editTagStatus'}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
             <button type="button" class="mh-npc-icon-btn toggle{{#if temporary}} on{{/if}}" data-action="toggleTagFlag" data-field="temporary" aria-pressed="{{#if temporary}}true{{else}}false{{/if}}"
               data-tooltip="{{localize "CityOfMist.terms.temporary"}}" aria-label="{{localize "CityOfMist.terms.temporary"}}"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></button>
             <button type="button" class="mh-npc-icon-btn toggle{{#if permanent}} on{{/if}}" data-action="toggleTagFlag" data-field="permanent" aria-pressed="{{#if permanent}}true{{else}}false{{/if}}"
@@ -193,10 +208,15 @@
               data-tooltip="{{#if burned}}{{localize "MistHUD.cardSheet.unburnTitle"}}{{else}}{{localize "MistHUD.cardSheet.burnTitle" name=name}}{{/if}}"
               aria-label="{{#if burned}}{{localize "MistHUD.cardSheet.unburnTitle"}}{{else}}{{localize "MistHUD.cardSheet.burnTitle" name=name}}{{/if}}"><i class="fa-solid fa-fire" aria-hidden="true"></i></button>
             {{/if}}
+            {{#if (and starting canDelete)}}
+            {{> npcRemoveAssigned icon="fa-minus-circle" label=(localize "MistHUD.npcCard.removeAssigned")}}
             {{/if}}
-            <button type="button" class="mh-npc-icon-btn danger" data-action="deleteTagStatus"
+            {{/if}}
+            {{#if canDelete}}
+            <button type="button" class="mh-npc-icon-btn danger" data-action="deleteTagStatus" data-assigned-only="false"
               data-tooltip="{{#if missing}}{{localize "MistHUD.npcCard.deleteStarting"}}{{else}}{{localize "MistHUD.npcCard.deleteTagStatus"}}{{/if}}"
               aria-label="{{localize "MistHUD.npcCard.deleteTagStatus"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            {{/if}}
           </span>
           {{/if}}
         </li>
@@ -213,17 +233,31 @@
       {{else if tagsStatuses.length}}
       <ul class="mh-npc-tag-list">
         {{#each tagsStatuses}}
-        <li class="mh-npc-ts {{#if (eq kind "tag")}}npc-story-tag{{else}}npc-status{{/if}} {{selection}}{{#if missing}} missing not-clickable{{/if}}"
+        <li class="mh-npc-ts-entry" data-ts-key="{{key}}" data-start-index="{{startIndex}}" data-kind="{{kind}}"{{#if id}} data-item-id="{{id}}"{{/if}}>
+        <span class="mh-npc-ts {{#if (eq kind "tag")}}npc-story-tag{{else}}npc-status{{/if}} {{selection}}{{#if missing}} missing not-clickable{{/if}}"
           {{#if id}}data-item-id="{{id}}"{{/if}} data-kind="{{kind}}"
           {{#if (eq kind "status")}}data-status-name="{{name}}" data-tier="{{tier}}"{{else}}data-tag-name="{{name}}"{{/if}}
           data-temporary="{{#if temporary}}true{{else}}false{{/if}}" data-permanent="{{#if permanent}}true{{else}}false{{/if}}"
           {{#if missing}}{{#if ../canPlay}}data-action="restoreStarting" role="button" tabindex="0"{{/if}}{{else}}data-action="cycleSelection" role="button" tabindex="0"{{/if}}
           {{#if missing}}data-tooltip="{{localize "MistHUD.npcCard.startingRemoved"}}{{#if template}} ({{template}}){{/if}}{{#if ../canPlay}}<br>{{localize "MistHUD.npcCard.restoreStarting"}}{{/if}}"{{else if starting}}data-tooltip="{{localize "MistHUD.npcCard.starting"}}"{{/if}}>
-          {{label}}
+          {{label}}{{#if pips}}.{{pips}}{{/if}}
           {{#if starting}}<i class="fa-solid fa-thumbtack mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if hidden}}<i class="fa-solid fa-eye-slash mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if temporary}}<i class="fa-regular fa-hourglass-half mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if permanent}}<i class="fa-solid fa-gem mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
+        </span>
+          {{#if (and ../canPlay id)}}
+          {{#if (eq kind "status")}}{{> npcStatusSteps}}{{/if}}
+          {{#if burnable}}
+          <button type="button" class="mh-npc-icon-btn" data-action="burnStoryTag"
+            data-tooltip="{{#if burned}}{{localize "MistHUD.cardSheet.unburnTitle"}}{{else}}{{localize "MistHUD.cardSheet.burnTitle" name=name}}{{/if}}"
+            aria-label="{{#if burned}}{{localize "MistHUD.cardSheet.unburnTitle"}}{{else}}{{localize "MistHUD.cardSheet.burnTitle" name=name}}{{/if}}"><i class="fa-solid {{#if burned}}fa-rotate-left{{else}}fa-fire{{/if}}" aria-hidden="true"></i></button>
+          {{/if}}
+          {{#if canDelete}}
+            {{#if starting}}{{> npcRemoveAssigned icon="fa-trash" label=(localize "MistHUD.npcCard.removeAssigned")}}
+            {{else}}{{> npcRemoveAssigned icon="fa-trash" label=(localize "MistHUD.npcCard.deleteTagStatus")}}{{/if}}
+          {{/if}}
+          {{/if}}
         </li>
         {{/each}}
       </ul>
@@ -277,13 +311,18 @@
       {{/each}}
       {{/if}}
 
-      {{#if themes.length}}
+      {{#if showThemes}}
       <section class="mh-npc-section mh-npc-themes{{#if themesOpen}} open{{/if}}">
-        <h3 class="mh-npc-heading mh-npc-accordion" data-action="toggleThemes" role="button" tabindex="0" aria-expanded="{{#if themesOpen}}true{{else}}false{{/if}}">
-          <span>{{localize "CityOfMist.terms.themes"}}</span>
-          <i class="fa-solid fa-chevron-down mh-npc-chevron" aria-hidden="true"></i>
+        <h3 class="mh-npc-heading">
+          <button type="button" class="mh-npc-accordion mh-npc-theme-toggle" data-action="toggleThemes"
+            aria-expanded="{{#if themesOpen}}true{{else}}false{{/if}}" aria-controls="{{themeListId}}">
+            {{localize "CityOfMist.terms.themes"}} <i class="fa-solid fa-chevron-down mh-npc-chevron" aria-hidden="true"></i>
+          </button>
+          {{#if canAddTheme}}<button type="button" class="mh-npc-text-btn mh-npc-add-section" data-action="addNpcTheme">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "MistHUD.npcCard.addTheme"}}
+          </button>{{/if}}
         </h3>
-        <div class="mh-npc-theme-list">
+        <div id="{{themeListId}}" class="mh-npc-theme-list">
           {{#each themes}}
           {{> "modules/mist-hud/templates/npc-card/npc-theme.hbs" theme=this game=../game}}
           {{/each}}
@@ -293,4 +332,5 @@
     </div>
   </div>
   <div class="mh-npc-footer" aria-hidden="true"></div>
+  {{/unless}}
 </section>

@@ -756,6 +756,14 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return controls;
   }
 
+  *_headerControlContextEntries() {
+    const otherscape = getActiveSystem() === "otherscape";
+    for (const entry of super._headerControlContextEntries()) {
+      if (otherscape) entry.classes = [entry.classes, "mh-os-card-menu-item"].filter(Boolean).join(" ");
+      yield entry;
+    }
+  }
+
   // ── Actions ─────────────────────────────────────────────────────────────────
 
   static async #onRollMove(event, target) {
