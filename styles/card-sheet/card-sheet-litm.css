@@ -338,6 +338,16 @@
   color: #000;
 }
 
+/* At rest the light chevron, faded like the name (user, 2026-11-29); the
+   solid one once selected. */
+.mh-card-sheet .mh-cs-card .mh-cs-me-tags .mh-cs-weakness-tag:not(.mh-cs-selected) .mh-cs-tag-mark {
+  opacity: var(--mh-sheet-tag-rest-opacity, 0.9);
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-me-tags .mh-cs-weakness-tag:not(.mh-cs-selected) .mh-cs-tag-mark > i {
+  font-weight: 300;
+}
+
 .mh-card-sheet .mh-cs-me-tags .mh-cs-tag .mh-cs-burn {
   position: absolute;
   top: calc(0.7cqw + (var(--mh-cs-tag-size) * 1.2 - var(--mh-cs-burn-h)) / 2);
