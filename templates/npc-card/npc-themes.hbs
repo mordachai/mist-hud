@@ -1,0 +1,23 @@
+{{!-- The NPC card's Themes tab (user, 2026-11-29): the danger's themes on
+     their own, as the players' theme cards (card-sheet/theme-card.hbs: the
+     same art, tags, tracks, flip and controls), two per row. It takes the
+     place of both faces while it shows; the tab buttons sit in the header
+     row, top right above the name (npc-card-sheet.js). In edit mode an
+     empty slot picks a themebook while the danger has fewer than four. --}}
+<section class="mh-npc-themes-face">
+  <div class="mh-npc-bg" aria-hidden="true"></div>
+  <div class="mh-npc-scroll mh-npc-themes-scroll" data-scroll-key="themes">
+    <div class="mh-card-sheet mh-npc-theme-cards" data-mode="{{#if edit}}edit{{else}}play{{/if}}">
+      {{#each themeCards}}
+      {{> "modules/mist-hud/templates/card-sheet/theme-card.hbs" card=this layer=1 back=false}}
+      {{/each}}
+      {{#if addSlot}}
+      {{> "modules/mist-hud/templates/card-sheet/theme-card.hbs" card=addSlot layer=1 back=false}}
+      {{/if}}
+    </div>
+    {{#unless (or themeCards.length addSlot)}}
+    <p class="mh-npc-empty">{{localize "MistHUD.npcCard.noThemes"}}</p>
+    {{/unless}}
+  </div>
+  <div class="mh-npc-footer" aria-hidden="true"></div>
+</section>

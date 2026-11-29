@@ -6,8 +6,8 @@
 // controls (lock, ⋮ menu, ×) laid over the card's
 // top area (npc-card.css), and one card that flips.
 // Phase 1: the read-only faces (npc-card-context.js): the front for play
-// (spectrums / limits, collective, Tags & Statuses, the moves, the Themes
-// accordion) and the back for the story (portrait, identity lines,
+// (spectrums / limits, collective, Tags & Statuses, the moves; the themes on
+// their own Themes tab) and the back for the story (portrait, identity lines,
 // description, biography, GM notes). The card's height fits the taller face,
 // up to 640 px at the reference width.
 // Phase 2, play (plan § 3.3), the NPC HUD's behaviour: a chip cycles the
@@ -34,7 +34,8 @@ import { bindNpcDragSources } from "../npc-helpers.js";
 import { bindDropTarget } from "../drop-relay.js";
 import { changeThemeField, EDIT_ACTIONS, once, toggleLock } from "../card-sheet/edit-actions.js";
 import { PLAY_ACTIONS, selectTagReversedByKey } from "../card-sheet/play-actions.js";
-import { largeSheet, readUiState, toggleLargeSheet, writeUiState } from "../card-sheet/ui-state.js";
+import { cleanFlips, largeSheet, readUiState, toggleLargeSheet, writeUiState } from "../card-sheet/ui-state.js";
+import { buildDangerThemeCards } from "../card-sheet/card-sheet-context.js";
 import { fitCards, watchFit } from "../card-sheet/card-fit.js";
 import { buildBackContext, buildFrontContext, npcPortrait } from "./npc-card-context.js";
 import { NPC_EDIT_ACTIONS, changeNpcField, dropTemplate, onNpcFieldKey } from "./npc-card-actions.js";
@@ -52,7 +53,7 @@ const TEMPLATE_DIR = "modules/mist-hud/templates/npc-card";
 export const NPC_CARD_TEMPLATES = [
   `${TEMPLATE_DIR}/npc-front.hbs`,
   `${TEMPLATE_DIR}/npc-back.hbs`,
-  `${TEMPLATE_DIR}/npc-theme.hbs`,
+  `${TEMPLATE_DIR}/npc-themes.hbs`,
   `${TEMPLATE_DIR}/npc-move-edit.hbs`,
   MOVE_HELP_TEMPLATE,
 ];
@@ -60,7 +61,7 @@ export const NPC_CARD_TEMPLATES = [
 /** The card's key in the card sheet's UI state (cardSheetState, per actor uuid). */
 const CARD_ID = "npc";
 
-/** The Themes accordion's key in the UI state's `open` map. */
+/** The Themes tab's key in the UI state's `open` map (true while it shows). */
 const THEMES_KEY = "npcThemes";
 
 /** The card's reference width and its height range, in px (plan § 10, "Card height"). */
@@ -95,14 +96,14 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { handler: MistNpcCardSheet.#onSubmitForm, submitOnChange: false, closeOnSubmit: false },
     actions: {
       flipCard:        MistNpcCardSheet.#onFlipCard,
-      toggleThemes:    MistNpcCardSheet.#onToggleThemes,
+      showTab:         MistNpcCardSheet.#onShowTab,
       refreshDefaults: MistNpcCardSheet.#onRefreshDefaults,
       cycleSelection:  MistNpcCardSheet.#onCycleSelection,
       restoreStarting: MistNpcCardSheet.#onRestoreStarting,
       playMove:        MistNpcCardSheet.#onPlayMove,
       setCollective:   MistNpcCardSheet.#onSetCollective,
       resetCollective: MistNpcCardSheet.#onResetCollective,
-      addNpcTheme:     MistNpcCardSheet.#onAddTheme,
+      addTheme:        MistNpcCardSheet.#onAddTheme,
       openTutorial:   () => globalThis.CityDB?.openTutorial(),
       toggleLargeSheet,
       toggleLock,
@@ -131,6 +132,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static PARTS = {
     front: { template: NPC_CARD_TEMPLATES[0] },
     back:  { template: NPC_CARD_TEMPLATES[1] },
+    themes: { template: NPC_CARD_TEMPLATES[2] },
   };
 
   _initializeApplicationOptions(options) {
@@ -232,10 +234,15 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (partId === "front") {
       if (context.limited) return context;
       Object.assign(context, buildFrontContext(actor, { ...who, newId: this.newId, tsDraft: this.tsDraft }));
-      context.themesOpen = readUiState(actor).open?.[THEMES_KEY] === true;
-      context.themeListId = `${this.id}-themes`;
     } else if (partId === "back") {
       Object.assign(context, await buildBackContext(actor, who));
+    } else if (partId === "themes") {
+      // The players' theme cards (theme-card.hbs uses @root.uid in field ids).
+      context.uid = this.id;
+      context.edit = this.editMode;
+      context.themeCards = context.limited ? [] : buildDangerThemeCards(actor, cleanFlips(readUiState(actor).flipped));
+      const canAdd = this.editMode && (actor.mainThemes?.length ?? 0) < 4;
+      context.addSlot = canAdd ? { id: "empty-add", empty: true, canAdd: true } : null;
     }
     return context;
   }
@@ -247,7 +254,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _configureRenderOptions(options) {
     if (this.rendered && (this.element.dataset.limited === "true") !== this.limitedView) {
-      options.parts = ["front", "back"];
+      options.parts = ["front", "back", "themes"];
     }
     if (this.rendered && !options.parts) {
       const parts = this.#partsForChange(options.renderContext, options.renderData);
@@ -259,7 +266,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The faces a document change touches, or null for both. */
   #partsForChange(context, data) {
     if (!context) return null;
-    if (/^(create|update|delete)items$/i.test(context)) return ["front"];
+    if (/^(create|update|delete)items$/i.test(context)) return ["front", "themes"];
     if (context !== "updateActor" || !data || typeof data !== "object") return null;
     const keys = Object.keys(foundry.utils.flattenObject(data)).filter(k => k !== "_id" && !k.startsWith("_stats"));
     if (!keys.length) return null;
@@ -286,7 +293,10 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   // ── The card ────────────────────────────────────────────────────────────────
 
-  /** The two parts are the card's faces: render them inside one flip card. */
+  /**
+   * The front and back are the card's faces: they go inside one flip card.
+   * The Themes tab sits in the card beside them (not turned by the flip).
+   */
   _replaceHTML(result, content, options) {
     let card = content.querySelector(":scope > .mh-cs-card");
     if (!card) {
@@ -299,20 +309,29 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       content.append(card);
     }
     card.classList.toggle("flipped", this.limitedView || this.cardFlipped);
-    super._replaceHTML(result, card.querySelector(".mh-cs-card-inner"), options);
+    const { themes, ...faces } = result;
+    super._replaceHTML(faces, card.querySelector(":scope > .mh-cs-card-inner"), options);
+    if (themes) super._replaceHTML({ themes }, card, options);
   }
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    const card = this.element.querySelector(".mh-cs-card");
+    const card = this.element.querySelector(".mh-npc-card-card");
     const flipped = card?.classList.contains("flipped");
-    card?.querySelector(".mh-cs-front")?.toggleAttribute("inert", !!flipped);
-    card?.querySelector(".mh-cs-back")?.toggleAttribute("inert", !flipped);
+    card?.querySelector(":scope > .mh-cs-card-inner > .mh-cs-front")?.toggleAttribute("inert", !!flipped);
+    card?.querySelector(":scope > .mh-cs-card-inner > .mh-cs-back")?.toggleAttribute("inert", !flipped);
+    // The theme cards' turned-away faces, as on the character card sheet.
+    for (const themeCard of card?.querySelectorAll(".mh-npc-themes-face .mh-cs-card") ?? []) {
+      const turned = themeCard.classList.contains("flipped");
+      themeCard.querySelector(":scope > .mh-cs-card-inner > .mh-cs-front")?.toggleAttribute("inert", turned);
+      themeCard.querySelector(":scope > .mh-cs-card-inner > .mh-cs-back")?.toggleAttribute("inert", !turned);
+    }
     this.element.dataset.face = flipped ? "back" : "front";
     this.element.dataset.game = context.game ?? "";
     this.element.dataset.limited = String(context.limited);
     this.element.dataset.tooltipClass = "mh-cs-tooltip";
     this.#syncLockControl();
+    this.#syncTab();
     // The names are fitted, then the card takes the taller face's height.
     this.#unwatchFit?.();
     this.#unwatchFit = watchFit(card);
@@ -352,7 +371,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * icons post their move, and owners can apply an ||auto|| status.
    */
   #preparePlay() {
-    const front = this.element.querySelector(".mh-cs-front");
+    const front = this.element.querySelector(".mh-npc-face.mh-cs-front");
     if (!front) return;
     bindNpcDragSources(front, () => this.actor, { exclude: ".missing" });
     const postLabel = game.i18n.localize("MistHUD.npcCard.postMove");
@@ -388,11 +407,14 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * scales with the window like everything else in cqw.
    */
   #fitHeight() {
-    const card = this.element?.querySelector(".mh-cs-card");
+    const card = this.element?.querySelector(".mh-npc-card-card");
     const width = card?.clientWidth;
     if (!width) return;
     card.classList.add("mh-npc-measuring");
-    const natural = Math.max(...[...card.querySelectorAll(".mh-cs-face")].map(face => face.offsetHeight));
+    const sides = this.themesTab
+      ? card.querySelectorAll(":scope > .mh-npc-themes-face")
+      : card.querySelectorAll(":scope > .mh-cs-card-inner > .mh-npc-face");
+    const natural = Math.max(0, ...[...sides].map(side => side.offsetHeight));
     card.classList.remove("mh-npc-measuring");
     const height = Math.min(MAX_H, Math.max(MIN_H, Math.ceil(natural * REF_W / width)));
     card.style.aspectRatio = `${REF_W} / ${height}`;
@@ -479,7 +501,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       event.preventDefault();
       event.stopPropagation();
       const action = target.dataset.action;
-      if (action === "flipCard") this.#flipCard({ focus: true });
+      const themeCard = target.closest(".mh-npc-themes-face .mh-cs-card");
+      if (action === "flipCard" && themeCard) this.#flipThemeCard(themeCard, { focus: true });
+      else if (action === "flipCard") this.#flipCard({ focus: true });
       else target.click();
     });
     // An ||auto|| span gives its status to the NPC.
@@ -510,8 +534,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   #bindEditListeners() {
     const el = this.element;
     el.addEventListener("change", event => {
-      const themeField = event.target.closest?.(".mh-npc-theme [data-edit]");
-      if (themeField && this.editMode) {
+      const themeField = event.target.closest?.(".mh-npc-themes-face [data-edit]");
+      if (themeField) {
         event.stopPropagation();
         void changeThemeField(this, themeField);
         return;
@@ -526,9 +550,12 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     el.addEventListener("keydown", event => {
       if (onNpcFieldKey(this, event)) return;
-      const themeField = event.target.closest?.(".mh-npc-theme [data-edit]");
+      const themeField = event.target.closest?.(".mh-npc-themes-face [data-edit]");
       if (themeField) {
-        const commit = event.key === "Enter" && (themeField.tagName === "INPUT" || event.ctrlKey || event.metaKey);
+        // As on the character card sheet: Shift+Enter is a new line in the
+        // motivation, a data-multiline field (the notes) keeps Enter.
+        const commit = event.key === "Enter" && !("multiline" in themeField.dataset)
+          && !(event.shiftKey && themeField.dataset.edit === "themeField");
         if (!commit && event.key !== "Escape") return;
         event.preventDefault();
         if (!commit) {
@@ -583,13 +610,33 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     bindMoveDrag(this);
   }
 
-  /** The header strip: the lock before ×. */
+  /** The header strip: the card / Themes tabs before the controls, the lock before ×. */
   async _renderFrame(options) {
     const frame = await super._renderFrame(options);
     frame.dataset.mode = this.editMode ? "edit" : "play";
     frame.classList.toggle("mh-npc-large", largeSheet());
+    const header = frame.querySelector(".window-header");
+    if (header) {
+      const tabs = document.createElement("div");
+      tabs.className = "mh-npc-tabs";
+      tabs.setAttribute("role", "tablist");
+      tabs.setAttribute("aria-label", game.i18n.localize("MistHUD.npcCard.tabsLabel"));
+      tabs.hidden = true;
+      for (const [tab, label] of [["card", ""], ["themes", game.i18n.localize("MistHUD.npcCard.tabThemes")]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mh-npc-tab";
+        button.dataset.action = "showTab";
+        button.dataset.tab = tab;
+        button.setAttribute("role", "tab");
+        button.textContent = label;
+        tabs.append(button);
+      }
+      const first = header.querySelector(".header-control");
+      if (first) first.before(tabs);
+      else header.append(tabs);
+    }
     if (this.document.isOwner) {
-      const header = frame.querySelector(".window-header");
       const close = header?.querySelector('[data-action="close"]');
       const label = game.i18n.localize("MistHUD.cardSheet.unlockSheet");
       const button = document.createElement("button");
@@ -663,7 +710,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (!book) return null;
         await actor.createNewTheme(`Unnamed ${book.displayedName ?? ""} Theme`, book);
       }
-      await this.#openThemes();
+      await this.#showTab("themes");
       return null;
     });
   }
@@ -674,17 +721,21 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   // ── Actions ─────────────────────────────────────────────────────────────────
 
-  static #onFlipCard() {
-    return this.#flipCard();
+  /** A band: a theme card of the Themes tab flips itself, otherwise the NPC card flips. */
+  static #onFlipCard(event, target) {
+    const themeCard = target?.closest?.(".mh-npc-themes-face .mh-cs-card");
+    return themeCard ? this.#flipThemeCard(themeCard) : this.#flipCard();
   }
 
+  /** The Themes tab's empty slot: pick a themebook and make the theme (four at most). */
   static async #onAddTheme() {
     if (!this.editMode || this.actor.mainThemes.length >= 4) return;
-    if (await EDIT_ACTIONS.addTheme.call(this)) await this.#openThemes({ focus: true });
+    if (await EDIT_ACTIONS.addTheme.call(this)) await this.#showTab("themes");
   }
 
-  static #onToggleThemes() {
-    return this.#toggleThemes();
+  /** A tab button in the header row: the card or its themes. */
+  static #onShowTab(event, target) {
+    return this.#showTab(target.dataset.tab);
   }
 
   /** A chip: tags neutral → −1 → +1 → burned, statuses neutral → −1 → +1 (the system's selection). */
@@ -753,39 +804,6 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.actor.refreshDefaultTagsAndStatus();
   }
 
-  /** Open or close the Themes accordion in place, refit the card and remember it. */
-  async #toggleThemes() {
-    const section = this.element.querySelector(".mh-npc-themes");
-    if (!section) return;
-    const open = section.classList.toggle("open");
-    section.querySelector(".mh-npc-accordion")?.setAttribute("aria-expanded", String(open));
-    this.#fitHeight();
-    // Opened: scroll the moves so the themes come into view (only that list scrolls).
-    if (open) this.#scrollToThemes(section);
-    await writeUiState(this.actor, { open: { [THEMES_KEY]: open } });
-  }
-
-  async #openThemes({ focus = false } = {}) {
-    await writeUiState(this.actor, { open: { [THEMES_KEY]: true } });
-    if (!this.rendered) return;
-    await this.render({ parts: ["front"] });
-    if (this.cardFlipped) await this.#flipCard();
-    const section = this.element.querySelector(".mh-npc-themes");
-    if (!section) return;
-    if (focus) section.querySelector(".mh-npc-theme-toggle")?.focus({ preventScroll: true });
-    requestAnimationFrame(() => {
-      if (section.isConnected) this.#scrollToThemes(section);
-    });
-  }
-
-  #scrollToThemes(section) {
-    const scroller = section.closest(this.editMode ? '[data-scroll-key="front-edit"]' : '[data-scroll-key="front-moves"]');
-    if (!scroller) return;
-    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    const top = scroller.scrollTop + section.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollTo({ top, behavior });
-  }
-
   /**
    * Flip the card in place (no re-render) and remember it for this actor.
    * The face turned away is inert; from the keyboard, the focus follows to
@@ -793,7 +811,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   async #flipCard({ focus = false } = {}) {
     if (this.limitedView) return;
-    const card = this.element.querySelector(".mh-cs-card");
+    const card = this.element.querySelector(".mh-npc-card-card");
     if (!card) return;
     const flipped = !card.classList.contains("flipped");
     const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -801,18 +819,92 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     card.classList.toggle("flipped", flipped);
     // The header controls (over the card's top) take the ink of the face showing.
     this.element.dataset.face = flipped ? "back" : "front";
-    const front = card.querySelector(".mh-cs-front");
-    const back = card.querySelector(".mh-cs-back");
+    const front = card.querySelector(":scope > .mh-cs-card-inner > .mh-cs-front");
+    const back = card.querySelector(":scope > .mh-cs-card-inner > .mh-cs-back");
     front?.toggleAttribute("inert", flipped);
     back?.toggleAttribute("inert", !flipped);
     if (focus) (flipped ? back : front)?.querySelector('[data-action="flipCard"]')?.focus();
     if (animate) {
-      const inner = card.querySelector(".mh-cs-card-inner");
+      const inner = card.querySelector(":scope > .mh-cs-card-inner");
       const done = () => card.classList.remove("flipping");
-      inner?.addEventListener("transitionend", done, { once: true });
+      inner?.addEventListener("transitionend", event => { if (event.target === inner) done(); });
       setTimeout(done, 1000);
     }
     await writeUiState(this.actor, { flipped: { [CARD_ID]: flipped } });
+  }
+
+  /**
+   * Flip one theme card of the Themes tab in place, as on the character
+   * card sheet (its band, or Enter / Space on it), and remember it.
+   */
+  async #flipThemeCard(card, { focus = false } = {}) {
+    const cardId = card?.dataset.cardId;
+    if (!cardId) return;
+    const flipped = !card.classList.contains("flipped");
+    const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.classList.toggle("flipping", animate);
+    card.classList.toggle("flipped", flipped);
+    const front = card.querySelector(":scope > .mh-cs-card-inner > .mh-cs-front");
+    const back = card.querySelector(":scope > .mh-cs-card-inner > .mh-cs-back");
+    front?.toggleAttribute("inert", flipped);
+    back?.toggleAttribute("inert", !flipped);
+    if (focus) (flipped ? back : front)?.querySelector('[data-action="flipCard"]')?.focus();
+    if (animate) {
+      const done = () => card.classList.remove("flipping");
+      card.querySelector(":scope > .mh-cs-card-inner")?.addEventListener("transitionend", done, { once: true });
+      setTimeout(done, 1000);
+    }
+    await writeUiState(this.actor, { flipped: { [cardId]: flipped } });
+  }
+
+  // ── The Themes tab ────────────────────────────────────────────────────────
+
+  /** The danger has a Themes tab: it has themes, or its owner is editing it. */
+  get hasThemesTab() {
+    if (this.limitedView) return false;
+    return (this.actor.mainThemes?.length ?? 0) > 0 || this.editMode;
+  }
+
+  /** The Themes tab is showing (client UI state, per actor). */
+  get themesTab() {
+    return this.hasThemesTab && readUiState(this.actor).open?.[THEMES_KEY] === true;
+  }
+
+  /**
+   * Show the card ("card") or the Themes tab ("themes") in place: the other
+   * one is hidden and inert, the card fits the one showing, and the tab is
+   * remembered for this actor.
+   */
+  async #showTab(tab, { focus = false } = {}) {
+    const themes = tab === "themes" && this.hasThemesTab;
+    await writeUiState(this.actor, { open: { [THEMES_KEY]: themes } });
+    if (!this.rendered) return;
+    this.#syncTab();
+    this.#fitHeight();
+    this.setPosition({ height: "auto" });
+    if (focus) this.element.querySelector(`.window-header .mh-npc-tab[data-tab="${themes ? "themes" : "card"}"]`)?.focus();
+  }
+
+  /** The tab buttons, the window's data-tab and which side is inert follow the tab state. */
+  #syncTab() {
+    const themes = this.themesTab;
+    this.element.dataset.tab = themes ? "themes" : "card";
+    const card = this.element.querySelector(".mh-npc-card-card");
+    // The header controls take the ink of what shows: the Themes tab is on the front's art.
+    this.element.dataset.face = !themes && card?.classList.contains("flipped") ? "back" : "front";
+    card?.querySelector(":scope > .mh-cs-card-inner")?.toggleAttribute("inert", themes);
+    card?.querySelector(":scope > .mh-npc-themes-face")?.toggleAttribute("inert", !themes);
+    const tabs = this.element.querySelector(".window-header .mh-npc-tabs");
+    if (!tabs) return;
+    tabs.hidden = !this.hasThemesTab;
+    const system = getActiveSystem();
+    for (const button of tabs.querySelectorAll(".mh-npc-tab")) {
+      const active = (button.dataset.tab === "themes") === themes;
+      if (button.dataset.tab === "card") button.textContent = game.i18n.localize(`MistHUD.npcCard.tabCard.${system}`);
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+    }
   }
 }
 
@@ -833,7 +925,7 @@ function openNpcCards() {
  * hooks, so the renders are gathered into one.
  */
 export const refreshNpcCardSelection = foundry.utils.debounce(() => {
-  for (const app of openNpcCards()) app.render({ parts: ["front"] });
+  for (const app of openNpcCards()) app.render({ parts: ["front", "themes"] });
 }, 50);
 
 /**

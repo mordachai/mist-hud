@@ -126,7 +126,7 @@
   --mh-npc-ctl-photo-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
-.mh-npc-card .mh-cs-card {
+.mh-npc-card .mh-npc-card-card {
   position: relative;
   width: 100%;
   aspect-ratio: 340 / 640;
@@ -141,11 +141,11 @@
   --mh-npc-heading-scale: 0.84615;
 }
 
-.mh-npc-card.mh-npc-large .mh-cs-card {
+.mh-npc-card.mh-npc-large .mh-npc-card-card {
   max-height: calc(100dvh - 12px);
 }
 
-.mh-npc-card .mh-cs-face {
+.mh-npc-card .mh-npc-face {
   display: flex;
   flex-direction: column;
   border-radius: 2.4cqw;
@@ -154,6 +154,139 @@
   font-family: var(--mh-npc-font);
   font-size: 3.7cqw;
   line-height: 1.3;
+}
+
+/* ── The Themes tab (user, 2026-11-29) ─────────────────────────────────
+   The danger's themes apart from the rest of the card. The tab buttons sit
+   in the header row, top right above the name; the tab takes the card's
+   place (the faces hide, the flip never turns it) on the front's art. Its
+   cards are the players' theme cards (a .mh-card-sheet panel, so
+   card-sheet*.css styles them as on the character card sheet), two per
+   row, scrolling past the card's height. */
+.application.mh-npc-card.mh-npc-card > .window-header .mh-npc-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  margin-right: 4px;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .mh-npc-tabs[hidden] {
+  display: none;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .mh-npc-tab {
+  flex: 0 0 auto;
+  width: auto;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-npc-ctl-ink);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: var(--mh-npc-ctl-shadow);
+  font: 700 10px/16px var(--mh-npc-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .mh-npc-tab:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .mh-npc-tab:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+
+.application.mh-npc-card.mh-npc-card > .window-header .mh-npc-tab.active {
+  background: color-mix(in srgb, var(--mh-npc-ctl-ink) 18%, transparent);
+  opacity: 1;
+  cursor: default;
+}
+
+/* Otherscape: cyan hairline chips with the card's cut corner; the tab
+   showing is filled cyan with navy ink. */
+.application.mh-npc-card.mh-npc-card[data-game="otherscape"] > .window-header .mh-npc-tab {
+  height: 19px;
+  padding: 0 9px 0 8px;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+  background: rgba(84, 207, 230, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(84, 207, 230, 0.55);
+  color: var(--mh-npc-accent);
+  text-shadow: none;
+  font: 700 12px/19px var(--mh-npc-os-title);
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="otherscape"] > .window-header .mh-npc-tab:is(:hover, :focus-visible) {
+  background: rgba(84, 207, 230, 0.28);
+  opacity: 1;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="otherscape"] > .window-header .mh-npc-tab.active {
+  background: var(--mh-npc-accent);
+  box-shadow: none;
+  color: #0b1626;
+  opacity: 1;
+}
+
+.mh-npc-card .mh-npc-themes-face {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  border-radius: 2.4cqw;
+  filter: drop-shadow(0 0.8cqw 2cqw rgba(0, 0, 0, 0.55));
+  color: var(--mh-npc-ink);
+  font-family: var(--mh-npc-font);
+  font-size: 3.7cqw;
+  line-height: 1.3;
+}
+
+.mh-npc-card[data-tab="themes"] .mh-npc-themes-face {
+  display: flex;
+}
+
+.mh-npc-card[data-tab="themes"] .mh-npc-card-card > .mh-cs-card-inner {
+  visibility: hidden;
+}
+
+/* Under the header row, inside the front art's frame, the footer below. */
+.mh-npc-card .mh-npc-themes-face > .mh-npc-themes-scroll {
+  margin: var(--mh-npc-front-top) 0 0;
+  padding: 1.2cqw 0 1.8cqw var(--mh-npc-front-side);
+  scrollbar-gutter: stable;
+}
+
+.mh-npc-card .mh-npc-theme-cards {
+  --mh-npc-theme-gap: 2.4cqw;
+  /* Two cards and the gap fill the row, beside the scrollbar's gutter. */
+  --mh-cs-card-w: calc((100cqw - var(--mh-npc-front-side) - 3cqw - var(--mh-npc-theme-gap)) / 2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mh-npc-theme-gap);
+}
+
+/* A theme card's band flips it; it is never behind another layer here. */
+.mh-npc-card .mh-npc-theme-cards .mh-cs-peek-tab {
+  display: none;
+}
+
+.mh-npc-card .mh-npc-themes-face .mh-npc-empty {
+  margin: 4cqw 0;
+  text-align: center;
 }
 
 /* The art: one layer under the content, stretched in the middle only. */
@@ -166,25 +299,25 @@
   border-color: transparent;
 }
 
-.mh-npc-card .mh-cs-front .mh-npc-bg {
+.mh-npc-card :is(.mh-npc-face.mh-cs-front, .mh-npc-themes-face) > .mh-npc-bg {
   border-width: var(--mh-npc-front-edge) 0;
   border-image: var(--mh-npc-front-img) var(--mh-npc-front-slice) 0 fill / var(--mh-npc-front-edge) 0 stretch;
 }
 
-.mh-npc-card .mh-cs-back .mh-npc-bg {
+.mh-npc-card .mh-npc-face.mh-cs-back .mh-npc-bg {
   border-width: var(--mh-npc-back-top) 0 var(--mh-npc-back-bottom);
   border-image: var(--mh-npc-back-img) var(--mh-npc-back-slice-top) 0 var(--mh-npc-back-slice-bottom) fill
     / var(--mh-npc-back-top) 0 var(--mh-npc-back-bottom) stretch;
 }
 
-.mh-npc-card .mh-cs-face > :not(.mh-npc-bg, .mh-npc-portrait) {
+.mh-npc-card :is(.mh-npc-face, .mh-npc-themes-face) > :not(.mh-npc-bg, .mh-npc-portrait) {
   position: relative;
   z-index: 1;
 }
 
 /* Measuring the natural height (#fitHeight): the faces and their scrolling
    areas take the height of their content. */
-.mh-npc-card .mh-npc-measuring .mh-cs-face {
+.mh-npc-card .mh-npc-measuring :is(.mh-npc-face, .mh-npc-themes-face) {
   bottom: auto;
   height: auto;
 }
@@ -303,7 +436,7 @@
   background: var(--mh-npc-rule);
 }
 
-.mh-npc-card .mh-npc-heading > :is(button, .mh-npc-chevron) {
+.mh-npc-card .mh-npc-heading > :is(button) {
   order: 2;
 }
 
@@ -613,7 +746,7 @@
   text-decoration-thickness: 2px;
 }
 
-/* ── Moves (GM only) and the Themes accordion: the scrolling area ─────── */
+/* ── Moves (GM only): the scrolling area ──────────────────────────────── */
 .mh-npc-card .mh-npc-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -700,204 +833,10 @@
   vertical-align: -0.8cqw;
 }
 
-/* The Themes accordion: closed shows only its heading. */
-.mh-npc-card .mh-npc-accordion {
-  cursor: pointer;
-}
-
-.mh-npc-card .mh-npc-heading > .mh-npc-theme-toggle {
-  display: inline-flex;
-  flex: 0 1 auto;
-  gap: 1.4cqw;
-  align-items: center;
-  width: auto;
-  min-height: 0;
-  margin: 0;
-  padding: 0.4cqw 0.8cqw;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-}
-
 .mh-npc-card .mh-npc-heading > .mh-npc-add-section {
   flex: 0 0 auto;
   order: 1;
   white-space: nowrap;
-}
-
-.mh-npc-card .mh-npc-accordion:focus-visible {
-  outline: 2px solid var(--mh-npc-accent);
-  outline-offset: 2px;
-}
-
-.mh-npc-card .mh-npc-chevron {
-  transition: transform 0.2s ease;
-}
-
-.mh-npc-card .mh-npc-themes.open .mh-npc-chevron {
-  transform: rotate(180deg);
-}
-
-.mh-npc-card .mh-npc-theme-list {
-  display: none;
-  flex-wrap: wrap;
-  gap: 2.4cqw;
-  justify-content: center;
-}
-
-.mh-npc-card .mh-npc-themes.open .mh-npc-theme-list {
-  display: flex;
-}
-
-/* One theme: a small square frame (the look phases put the art on). */
-.mh-npc-card .mh-npc-theme {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2cqw;
-  width: 100%;
-  min-height: 50cqw;
-  padding: 2.4cqw 3cqw 3cqw;
-  border: 1.5px solid var(--mh-npc-accent);
-  border-radius: 1.2cqw;
-  background: var(--mh-npc-chip-bg);
-  text-align: center;
-}
-
-.mh-npc-card .mh-npc-theme-head {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 1.8cqw;
-}
-
-.mh-npc-card .mh-npc-theme-type {
-  grid-column: 1;
-  color: var(--mh-npc-accent);
-  font-size: 3cqw;
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.mh-npc-card .mh-npc-theme-name {
-  grid-column: 1;
-  font-size: 4.7cqw;
-  font-weight: bold;
-  line-height: 1.15;
-}
-
-.mh-npc-card .mh-npc-theme-icon {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  width: 6cqw;
-  height: 6cqw;
-  margin: 0;
-  background-size: contain;
-}
-
-.mh-npc-card .mh-npc-theme-tags {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mh-npc-card .mh-npc-theme-tags li {
-  margin: 0 0 0.6cqw;
-}
-
-.mh-npc-card .mh-npc-theme-tags.power .mh-npc-theme-tag {
-  font-weight: bold;
-}
-
-.mh-npc-card .mh-npc-theme-tag-row.burned .mh-npc-theme-tag {
-  text-decoration: line-through;
-  opacity: 0.6;
-}
-
-.mh-npc-card .mh-npc-theme-tag-row.positive .mh-npc-theme-tag {
-  outline: 1px solid var(--positive-tag-borderColor, #03930c);
-  outline-offset: 1px;
-}
-
-.mh-npc-card .mh-npc-theme-tag-row.negative .mh-npc-theme-tag {
-  outline: 1px solid var(--negative-tag-borderColor, #a61930);
-  outline-offset: 1px;
-}
-
-.mh-npc-card .mh-npc-theme-field {
-  display: grid;
-  gap: 0.5cqw;
-  margin: 0;
-  font-weight: bold;
-}
-
-.mh-npc-card .mh-npc-theme-field :is(input, textarea) {
-  width: 100%;
-}
-
-.mh-npc-card :is(.mh-npc-theme-tools, .mh-npc-theme-progress) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5cqw 1.2cqw;
-  margin: 0;
-}
-
-.mh-npc-card .mh-npc-theme-progress {
-  border-top: 1px solid var(--mh-npc-rule);
-  padding-top: 1cqw;
-}
-
-.mh-npc-card .mh-npc-theme-improvements {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mh-npc-card .mh-npc-theme-improvements .expended {
-  opacity: 0.65;
-}
-
-.mh-npc-card .mh-npc-theme :is(.mh-npc-link-btn, .mh-npc-icon-btn) {
-  color: inherit;
-  white-space: normal;
-}
-
-.mh-npc-card .mh-npc-theme-notes {
-  white-space: pre-wrap;
-}
-
-.mh-npc-card .mh-npc-theme-tags.weakness {
-  font-style: italic;
-}
-
-.mh-npc-card .mh-npc-weak-mark {
-  margin-right: 0.9cqw;
-  color: var(--mh-npc-accent);
-  font-size: 0.8em;
-}
-
-.mh-npc-card .mh-npc-theme-note {
-  color: var(--mh-npc-ink-soft);
-}
-
-.mh-npc-card .mh-npc-theme-motivation {
-  margin: auto 0 0;
-  padding-top: 1.2cqw;
-  border-top: 1px solid var(--mh-npc-rule);
-}
-
-.mh-npc-card .mh-npc-theme-motivation-label {
-  display: block;
-  color: var(--mh-npc-accent);
-  font-size: 3cqw;
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* ── The footer: room for the game's mark at the bottom of each face ─── */
@@ -1110,441 +1049,16 @@
   --mh-npc-footer-h: 10cqw;
 }
 
-/* ── The mini theme frames (City of Mist, Legend): the art, 563 × 591, with
-   a coloured band at the top for the heading. ──────────────────────────── */
-.mh-npc-card:is([data-game="city-of-mist"], [data-game="legend"]) .mh-npc-theme {
-  --mh-npc-theme-band: 14.5cqw;
-  width: 82%;
-  min-height: 0;
-  aspect-ratio: 563 / 591;
-  padding: 0 6.5cqw 6cqw;
-  border: none;
-  border-radius: 0;
-  background: center / 100% 100% no-repeat;
-  color: #2a2420;
-}
-
-.mh-npc-card:is([data-game="city-of-mist"], [data-game="legend"]) .mh-npc-theme-head {
-  min-height: var(--mh-npc-theme-band);
-  margin: 0 -3cqw 1.2cqw;
-  color: white;
-}
-
-.mh-npc-card:is([data-game="city-of-mist"], [data-game="legend"]) .mh-npc-theme-head :is(.mh-npc-theme-type, .mh-npc-theme-name) {
-  color: white;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
-}
-
-.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme[data-type="mythos"] {
-  background-image: url("../../ui/card-sheet/com/mini-mythos-bg.webp");
-}
-
-.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme:not([data-type="mythos"]) {
-  background-image: url("../../ui/card-sheet/com/mini-logos-bg.webp");
-}
-
-.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme-head {
-  --mh-npc-theme-band: 13cqw;
-}
-
-.mh-npc-card[data-game="city-of-mist"] .mh-npc-theme-icon {
-  grid-row: 1;
-}
-
-/* Legend: the band is thinner; the type label sits in it, the title under it. */
-.mh-npc-card[data-game="legend"] .mh-npc-theme {
-  --mh-npc-theme-band: 8.5cqw;
-  background-image: url("../../ui/card-sheet/litm/mini-origin-bg.webp");
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-theme[data-type="adventure"] {
-  background-image: url("../../ui/card-sheet/litm/mini-adventure-bg.webp");
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-theme[data-type="greatness"] {
-  background-image: url("../../ui/card-sheet/litm/mini-greatness-bg.webp");
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-theme-head {
-  grid-template-rows: var(--mh-npc-theme-band) auto;
-  min-height: 0;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-theme-head .mh-npc-theme-name {
-  color: #2a2420;
-  font-style: italic;
-  text-shadow: none;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-theme-head .mh-npc-theme-tag {
-  font: inherit;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-theme-icon {
-  grid-row: 1;
-}
-
-/* Otherscape theme cards share the player sheet's tag art and palette. */
-.mh-npc-card[data-game="otherscape"] .mh-npc-theme-list {
-  --mh-npc-theme-gap: 2cqw;
-  align-items: flex-start;
-  gap: var(--mh-npc-theme-gap);
-}
 
 /* In edit mode the front body scrolls, and the moves remain in its flow. */
 .mh-npc-card[data-game="otherscape"] :is(.mh-npc-editing .mh-npc-front-body,
-    .mh-cs-front:not(.mh-npc-editing) .mh-npc-scroll, .mh-cs-back .mh-npc-scroll, .mh-npc-tag-list) {
+    .mh-npc-face.mh-cs-front:not(.mh-npc-editing) .mh-npc-scroll, .mh-npc-face.mh-cs-back .mh-npc-scroll,
+    .mh-npc-themes-scroll, .mh-npc-tag-list) {
   overflow-x: hidden;
 }
 
-.mh-npc-card .mh-npc-os-theme {
-  box-sizing: border-box;
-  flex: 0 0 calc((100% - var(--mh-npc-theme-gap)) / 2);
-  min-width: 0;
-  min-height: 0;
-  gap: 1.2cqw;
-  padding: 0 1.8cqw 1.8cqw;
-  border: 1px solid color-mix(in srgb, var(--os-accent) 55%, #333b53);
-  border-radius: 0 0 1.8cqw 1.8cqw;
-  background: linear-gradient(155deg, #292846, #171923 85%);
-  box-shadow: inset 0 0 0 0.6cqw #ffffff12, 0 0.7cqw 1.5cqw #0006;
-  color: #f1eef6;
-  text-align: left;
-  overflow-wrap: anywhere;
-  --mh-npc-accent: var(--os-accent-light);
-  --mh-npc-rule: color-mix(in srgb, var(--os-accent) 65%, transparent);
-  --mh-npc-os-divider-h: 1.6cqw;
-  --mh-npc-os-section-size: max(11px, 3.3cqw);
-  --os-weakness-bg: url("../../ui/card-sheet/os/weakness_tag_bg.svg");
-}
-
-.mh-npc-card .mh-npc-os-theme:only-child {
-  flex-basis: 100%;
-  --mh-npc-os-divider-h: 3.1cqw;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-head {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 1cqw;
-  min-height: 24px;
-  margin: 0 -1.8cqw;
-  padding: 0 0 0 1.8cqw;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--os-accent) 50%, #18192c), #211b30);
-  box-shadow: inset 0 1px 0 #ffffff28, inset 0 -1px 0 var(--mh-npc-rule);
-  font-family: var(--mh-npc-os-title);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-type {
-  grid-column: 2;
-  grid-row: 1;
-  color: var(--os-accent-light);
-  -webkit-text-fill-color: currentColor;
-  font-size: max(10px, 3.25cqw);
-  line-height: 1;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-name {
-  grid-row: 1;
-  color: #fff;
-  -webkit-text-fill-color: currentColor;
-  font-size: 4cqw;
-  text-transform: uppercase;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-icon {
-  grid-column: 3;
-  grid-row: 1;
-  position: static;
-  align-self: start;
-  width: 32px;
-  height: 24px;
-  min-height: 0;
-  margin: 0;
-  background-image: var(--os-theme-icon, none);
-  background-position: 65% center;
-  background-size: auto 72%;
-  background-repeat: no-repeat;
-  background-color: var(--os-accent);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%);
-  filter: none;
-}
-
-.mh-npc-card .mh-npc-os-theme :is(.mh-npc-theme-heading, .mh-npc-theme-motivation-label) {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 1cqw;
-  margin: 0 0 0.8cqw;
-  padding-bottom: var(--mh-npc-os-divider-h);
-  color: var(--os-accent-light);
-  -webkit-text-fill-color: currentColor;
-  font: 700 var(--mh-npc-os-section-size)/1.1 var(--mh-npc-os-title);
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 2px color-mix(in srgb, var(--os-glow) 35%, transparent);
-  text-transform: uppercase;
-}
-
-.mh-npc-card .mh-npc-os-theme :is(.mh-npc-theme-heading, .mh-npc-theme-motivation-label)::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  aspect-ratio: 259.96 / 8.06;
-  background: var(--os-divider) left bottom / 100% 100% no-repeat;
-  pointer-events: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-motivation-label::after {
-  scale: -1 1;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-title {
-  color: #fff;
-  font: italic 700 4.15cqw/1.15 var(--mh-npc-os-title);
-  text-transform: uppercase;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tags {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65cqw;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tags li {
-  max-width: 100%;
-  margin: 0;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row {
-  --os-row-bg: var(--os-tag-bg);
-  --os-row-size: 100% 100%;
-  --os-row-ink: #fff;
-  --os-row-font-size: max(11px, 3.6cqw);
-  --os-row-line-height: calc(var(--os-row-font-size) * 1.1);
-  --os-row-fade: var(--os-row-idle-opacity, 0.92);
-  display: flex;
-  align-items: center;
-  padding: 0.55cqw 7% 0.55cqw 6%;
-  gap: 0.5cqw;
-  position: relative;
-  isolation: isolate;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--os-row-bg) center / var(--os-row-size) no-repeat;
-  opacity: var(--os-row-fade);
-  pointer-events: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  /* Selectable tags are buttons, so reset both Foundry's height and the
-     browser's native button metrics to match the burned tag spans. */
-  appearance: none;
-  height: auto;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--os-row-ink);
-  -webkit-text-fill-color: var(--os-row-ink);
-  font: italic 700 var(--os-row-font-size)/1.1 var(--mh-npc-os-title);
-  opacity: var(--os-row-fade);
-  text-align: left;
-  text-decoration: none;
-  text-shadow: 0 1px 1px #0009;
-  text-transform: uppercase;
-  transition: none;
-  white-space: normal;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-title .mh-npc-theme-tag-row {
-  --os-row-bg: var(--os-title-bg);
-  --os-row-font-size: max(12px, 4.15cqw);
-}
-
-.mh-npc-card .mh-npc-os-theme .weakness .mh-npc-theme-tag-row:not(.positive) {
-  --os-row-bg: var(--os-weakness-bg);
-  --os-row-size: 119.8% 100%;
-  --os-row-ink: #eef5a8;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.positive {
-  --os-row-bg: var(--os-tag-selected);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.positive.to-burn {
-  --os-row-bg: var(--os-tag-selected-toburn);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.negative {
-  --os-row-bg: url("../../ui/select-bar-weakness.webp");
-  --os-row-size: 100% 100%;
-  --os-row-ink: #fff;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.positive::before {
-  filter: drop-shadow(0 0 2px var(--os-glow));
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.negative::before {
-  filter: drop-shadow(0 0 2px #ff3b30);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row:is(.positive, .negative) {
-  --os-row-fade: 1;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row:is(.positive, .negative) .mh-npc-theme-tag {
-  outline: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row:has(.mh-npc-theme-tag:is(button:hover, button:focus-visible)) {
-  outline: 1px solid var(--os-accent-light);
-  outline-offset: -1px;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row [data-action="burnTag"] {
-  order: 2;
-  width: max(23px, 7.1cqw);
-  background: var(--os-burn-empty) center / contain no-repeat;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row .mh-npc-icon-btn {
-  height: var(--os-row-line-height);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row .mh-npc-ts-mark {
-  order: 1;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row .mh-npc-icon-btn:not([data-action="burnTag"]) {
-  color: var(--os-row-ink);
-  -webkit-text-fill-color: var(--os-row-ink);
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.to-burn [data-action="burnTag"] {
-  background-image: var(--os-burn-toburn);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row.burned [data-action="burnTag"] {
-  background-image: var(--os-burn-burned);
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row [data-action="burnTag"] > i {
-  display: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-tag-row [data-action="burnTag"]:is(:hover, :focus-visible) {
-  filter: drop-shadow(0 0 2px var(--os-glow));
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-progress {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  row-gap: 0;
-  color: #e2ebab;
-  -webkit-text-fill-color: currentColor;
-  font: 700 var(--mh-npc-os-section-size)/1.1 var(--mh-npc-os-title);
-  text-transform: uppercase;
-}
-
-.mh-npc-card .mh-npc-os-theme > .mh-npc-theme-tools .mh-npc-icon-btn {
-  color: var(--os-accent-light);
-  -webkit-text-fill-color: currentColor;
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-progress .mh-npc-theme-tools {
-  gap: 0 0.4cqw;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-progress .mh-npc-theme-tools:nth-of-type(2) {
-  justify-content: flex-end;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-progress .mh-npc-icon-btn {
-  width: max(14px, 4.3cqw);
-  height: max(16px, 4.6cqw);
-  color: #e2ebab;
-  -webkit-text-fill-color: currentColor;
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-track-strip {
-  position: relative;
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 112px);
-  aspect-ratio: 114.52 / 21;
-  overflow: hidden;
-}
-
-/* Rotate the player strip and crop its now-empty vertical-label gutter. */
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-track-strip::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(50% * 32.45 / 21);
-  width: calc(100% * 32.45 / 114.52);
-  aspect-ratio: 32.45 / 114.52;
-  translate: -50% -50%;
-  rotate: -90deg;
-  background: url("../../ui/card-sheet/os/upgrade_bg.svg") center / contain no-repeat;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-track-pips {
-  position: absolute;
-  inset: 21% 7.4% 37%;
-  display: flex;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-pips {
-  flex: 1 1 0;
-  display: flex;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-pips[data-track="attention"] {
-  flex-direction: row-reverse;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-pips span {
-  flex: 1;
-  margin-inline: 6%;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-os-pips .filled {
-  background: #3b4300;
-  box-shadow: 0 0 2px #181c08aa;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-unspent {
-  grid-column: 1 / -1;
-}
-
-.mh-npc-card .mh-npc-os-theme .mh-npc-theme-motivation {
-  margin: 0;
-  padding-top: 0;
-  border-top: 0;
-  color: var(--os-accent-light);
-  -webkit-text-fill-color: currentColor;
-  font: italic 700 max(12px, 3.8cqw)/1.12 var(--mh-npc-os-title);
-  text-transform: uppercase;
-}
-
-.mh-npc-card .mh-npc-editing .mh-npc-os-theme textarea[data-field="mystery"] {
-  color: var(--os-accent-light);
-  -webkit-text-fill-color: currentColor;
-}
-
 /* The back art already has its footer (until the footer-less version comes). */
-.mh-npc-card[data-game="otherscape"] .mh-cs-back {
+.mh-npc-card[data-game="otherscape"] .mh-npc-face.mh-cs-back {
   --mh-npc-footer-img: none;
 }
 
@@ -2372,23 +1886,24 @@
 /* ══ Game looks from the HUDs (user, 2026-11-28) ═══════════════════════════ */
 
 /* Idle scrollbars retain 70% of the active thumb and track opacity. */
-.mh-npc-card .mh-cs-face,
-.mh-npc-card .mh-cs-face * {
+.mh-npc-card .mh-npc-face,
+.mh-npc-card .mh-npc-face *,
+.mh-npc-card .mh-npc-themes-scroll {
   scrollbar-color:
     color-mix(in srgb, var(--mh-npc-accent) 70%, transparent)
     color-mix(in srgb, var(--mh-npc-accent) 11.2%, transparent);
 }
 
-.mh-npc-card .mh-cs-face :is([data-scroll-key], .mh-npc-tag-list) {
+.mh-npc-card :is(.mh-npc-face, .mh-npc-themes-face) :is([data-scroll-key], .mh-npc-tag-list) {
   transition: scrollbar-color 180ms ease;
 }
 
-.mh-npc-card .mh-cs-face :is([data-scroll-key], .mh-npc-tag-list):is(:hover, :focus-visible, .mh-npc-scrolling) {
+.mh-npc-card :is(.mh-npc-face, .mh-npc-themes-face) :is([data-scroll-key], .mh-npc-tag-list):is(:hover, :focus-visible, .mh-npc-scrolling) {
   scrollbar-color: var(--mh-npc-accent) color-mix(in srgb, var(--mh-npc-accent) 16%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mh-npc-card .mh-cs-face :is([data-scroll-key], .mh-npc-tag-list) {
+  .mh-npc-card :is(.mh-npc-face, .mh-npc-themes-face) :is([data-scroll-key], .mh-npc-tag-list) {
     transition: none;
   }
 }
@@ -2408,7 +1923,7 @@
 /* The system's Otherscape windows set uppercase and wide spacing on
    everything (inherited): the card's text is mixed case, like the HUD's move
    text; names and headings stay uppercase. */
-.mh-npc-card[data-game="otherscape"] .mh-cs-face {
+.mh-npc-card[data-game="otherscape"] :is(.mh-npc-face, .mh-npc-themes-face) {
   letter-spacing: normal;
   text-transform: none;
 }
@@ -2605,9 +2120,9 @@
   background: none;
 }
 
-/* The heading's buttons (+, ↺, the Themes chevron) sit on the band's pale
+/* The heading's buttons (+, ↺) sit on the band's pale
    end: purple, as the labels. */
-.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh, .mh-npc-chevron) {
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh) {
   color: var(--mh-npc-accent);
   -webkit-text-fill-color: currentColor;
   text-shadow: none;
@@ -2970,7 +2485,7 @@
   --mh-npc-icon-filter: brightness(0) saturate(100%) invert(24%) sepia(43%) saturate(1500%) hue-rotate(345deg) brightness(88%);
 }
 
-.mh-npc-card[data-game="legend"] .mh-cs-face {
+.mh-npc-card[data-game="legend"] .mh-npc-face {
   font-family: var(--mh-npc-font);
 }
 
@@ -3114,7 +2629,7 @@
   transform: scaleX(-1);
 }
 
-.mh-npc-card[data-game="legend"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh, .mh-npc-chevron) {
+.mh-npc-card[data-game="legend"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh) {
   color: var(--mh-npc-litm-brown);
   -webkit-text-fill-color: currentColor;
   text-shadow: none;
@@ -3481,7 +2996,7 @@
   --mh-npc-icon-filter: brightness(0) saturate(100%) invert(77%) sepia(62%) saturate(2400%) hue-rotate(141deg) brightness(101%);
 }
 
-.mh-npc-card[data-game="otherscape"] .mh-cs-face {
+.mh-npc-card[data-game="otherscape"] .mh-npc-face {
   font-family: var(--mh-npc-font);
 }
 
@@ -3621,7 +3136,7 @@
   text-wrap: balance;
 }
 
-.mh-npc-card[data-game="otherscape"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh, .mh-npc-chevron) {
+.mh-npc-card[data-game="otherscape"] .mh-npc-heading :is(.mh-npc-heading-btn, .mh-npc-refresh) {
   color: var(--mh-npc-os-cyan);
   -webkit-text-fill-color: currentColor;
 }
@@ -3793,7 +3308,7 @@
    and the portrait stop there, so neither shows past the card's edge
    (user, 2026-11-28; measured on npc-os-back.webp's alpha, 1 art px =
    0.147cqw). */
-.mh-npc-card[data-game="otherscape"] .mh-cs-back {
+.mh-npc-card[data-game="otherscape"] .mh-npc-face.mh-cs-back {
   background: linear-gradient(#283a4b, #283a4b) left 0.59cqw top 50cqw / calc(100% - 1.03cqw) 32cqw no-repeat;
 }
 

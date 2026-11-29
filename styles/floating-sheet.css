@@ -117,11 +117,11 @@
   transition: transform 0.6s ease;
 }
 
-.mh-floating-sheet .mh-cs-card.flipped .mh-cs-card-inner {
+.mh-floating-sheet .mh-cs-card.flipped > .mh-cs-card-inner {
   transform: rotateY(180deg);
 }
 
-.mh-floating-sheet .mh-cs-card.flipping .mh-cs-card-inner {
+.mh-floating-sheet .mh-cs-card.flipping > .mh-cs-card-inner {
   will-change: transform;
 }
 

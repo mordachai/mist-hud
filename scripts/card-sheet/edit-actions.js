@@ -38,7 +38,7 @@ export async function once(sheet, fn) {
 
 /** The card a control sits in, its owner (the sheet's actor, a crew, a danger) and theme. */
 function cardOf(sheet, target) {
-  const card = target.closest(".mh-npc-theme, .mh-cs-card");
+  const card = target.closest(".mh-cs-card");
   const ownerId = card?.dataset.ownerId;
   const owner = !ownerId || ownerId === sheet.actor.id ? sheet.actor : game.actors.get(ownerId);
   const themeId = card?.dataset.themeId;

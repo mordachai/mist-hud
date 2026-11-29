@@ -1,7 +1,8 @@
 /* card-sheet-os.css — Otherscape art, fonts and colours for the card sheet
    (phase 7, 2026-11-20). Injected at runtime by settings.js
    (applyCardSheetCSS) when Otherscape is the active game; not in module.json.
-   The player and NPC theme cards share the palette and tag art.
+   Every rule is rooted under .mh-card-sheet (or .mh-cs-dialog); the NPC
+   card's Themes tab uses the same theme cards (.mh-card-sheet panel).
    The model is card-sheet-litm.css (the Mist Engine layout, card.mistEngine);
    only what differs from the shared card-sheet.css is here.
    7.1: the theme cards (layer 1). 7.2: the loadout card and the top area
@@ -115,10 +116,6 @@
   /* The neutral art is light grey: dark ink. */
   --mh-cs-ink: #161b24;
   --mh-cs-rule: rgba(20, 28, 40, 0.4);
-}
-
-.mh-card-sheet :is(.mh-cs-theme-card, .mh-cs-character-card) .mh-cs-face,
-.mh-npc-os-theme {
   --os-row-idle-opacity: 0.92;
   --os-accent: #5d6b7d;
   --os-accent-light: #2c3644;
@@ -126,8 +123,6 @@
   --os-burn: neutral;
   --os-tag-bg: url("../../ui/card-sheet/os/neutral_tag_bg.svg");
   --os-title-bg: url("../../ui/card-sheet/os/neutral_headertag_bg.svg");
-  --os-tag-selected: url("../../ui/select-bar-neutral2.webp");
-  --os-tag-selected-toburn: url("../../ui/select-bar-neutral2-toburn.webp");
   /* Unburned: the one white mark for every type (user, 2026-11-20). */
   --os-burn-empty: url("../../ui/card-sheet/os/burn_empty.svg");
   --os-burn-toburn: url("../../ui/icons/burn_neutral_toburn.svg");
@@ -143,18 +138,11 @@
 
 .mh-card-sheet .mh-cs-type-mythos .mh-cs-face {
   background-image: url("../../ui/card-sheet/os/theme_bg_mythos.webp");
-}
-
-.mh-card-sheet .mh-cs-type-mythos .mh-cs-face,
-.mh-npc-os-theme[data-type="mythos"] {
   --os-accent: #8d53a1;
   --os-accent-light: #c9a6ff;
   --os-glow: #d79bff;
   --os-tag-bg: url("../../ui/card-sheet/os/mythos_tag_bg.svg");
   --os-title-bg: url("../../ui/card-sheet/os/mythos_headertag_bg.svg");
-  --os-tag-selected: url("../../ui/select-bar-mythosOS.webp");
-  --os-tag-selected-toburn: url("../../ui/select-bar-mythosOS-toburn.webp");
-  --os-theme-icon: url("../../ui/icons/mythos_os_icn.svg");
   --os-burn-toburn: url("../../ui/icons/burn_mythosOS_toburn.svg");
   --os-burn-burned: url("../../ui/card-sheet/os/burn_mythosOS_burned.svg");
   --os-divider: url("../../ui/card-sheet/os/divider_mythos.svg");
@@ -162,18 +150,11 @@
 
 .mh-card-sheet .mh-cs-type-self .mh-cs-face {
   background-image: url("../../ui/card-sheet/os/theme_bg_self.webp");
-}
-
-.mh-card-sheet .mh-cs-type-self .mh-cs-face,
-.mh-npc-os-theme[data-type="self"] {
   --os-accent: #ec2865;
   --os-accent-light: #ff5c8f;
   --os-glow: #ff3d7f;
   --os-tag-bg: url("../../ui/card-sheet/os/self_tag_bg.svg");
   --os-title-bg: url("../../ui/card-sheet/os/self_headertag_bg.svg");
-  --os-tag-selected: url("../../ui/select-bar-self.webp");
-  --os-tag-selected-toburn: url("../../ui/select-bar-self-toburn.webp");
-  --os-theme-icon: url("../../ui/icons/self_os_icn.svg");
   --os-burn-toburn: url("../../ui/icons/burn_self_toburn.svg");
   --os-burn-burned: url("../../ui/card-sheet/os/burn_self_burned.svg");
   --os-divider: url("../../ui/card-sheet/os/divider_self.svg");
@@ -181,25 +162,14 @@
 
 .mh-card-sheet .mh-cs-type-noise .mh-cs-face {
   background-image: url("../../ui/card-sheet/os/theme_bg_noise.webp");
-}
-
-.mh-card-sheet .mh-cs-type-noise .mh-cs-face,
-.mh-npc-os-theme[data-type="noise"] {
   --os-accent: #00b8cc;
   --os-accent-light: #6fe6ff;
   --os-glow: #34e2ff;
   --os-tag-bg: url("../../ui/card-sheet/os/noise_tag_bg.svg");
   --os-title-bg: url("../../ui/card-sheet/os/noise_headertag_bg.svg");
-  --os-tag-selected: url("../../ui/select-bar-noise.webp");
-  --os-tag-selected-toburn: url("../../ui/select-bar-noise-toburn.webp");
-  --os-theme-icon: url("../../ui/icons/noise_os_icn.svg");
   --os-burn-toburn: url("../../ui/icons/burn_noise_toburn.svg");
   --os-burn-burned: url("../../ui/card-sheet/os/burn_noise_burned.svg");
   --os-divider: url("../../ui/card-sheet/os/divider_noise.svg");
-}
-
-.mh-npc-os-theme[data-type="crew"] {
-  --os-theme-icon: url("../../ui/icons/crew_OS_icn.svg");
 }
 
 /* The system applies teal ink, SVG fill and a glow to every button. Supply
@@ -209,13 +179,8 @@
   --green-OS-textShadow: none;
 }
 
-:is(.mh-card-sheet .mh-cs-face, .mh-npc-card[data-game="otherscape"] .mh-npc-os-theme) {
+.mh-card-sheet .mh-cs-face {
   --green-OS-text: var(--os-accent-light, #e8eef5);
-}
-
-.mh-npc-os-theme .mh-npc-theme-heading > span {
-  color: var(--os-accent-light);
-  -webkit-text-fill-color: var(--os-accent-light);
 }
 
 :is(.mh-card-sheet, .mh-npc-card[data-game="otherscape"], .mh-cs-dialog) :is(button, a.button) {

@@ -7,7 +7,7 @@
 //                  hidden: bool (tucked behind the layers), top: itemId (the
 //                  card last brought forward, in front of the stack) },
 //       portrait: "hide" | "portrait" | "hero",   the portrait at the left
-//       open:    { [key]: true },      open accordions (the NPC card's Themes)
+//       open:    { [key]: true },      the NPC card's Themes tab (showing)
 //   } }
 // Shared by MistCardSheet and the detached TagsDeck window.
 
@@ -45,7 +45,7 @@ export function cleanFlips(flips) {
  * mergeObject leaves a ForcedDeletion object for "-=key", which reads as
  * truthy); `front` sets the front layer; `deck` merges into the deck state
  * (detached, position); `portrait` sets the portrait mode; `open: { [key]:
- * bool }` opens or closes an accordion (cleared like the flips).
+ * bool }` shows or hides a tab or section (cleared like the flips).
  */
 export async function writeUiState(actor, { flipped, front, deck, portrait, open } = {}) {
   let all;

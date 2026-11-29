@@ -23,7 +23,8 @@
 {{/inline}}
 {{!-- The NPC card's front (play face, plan § 2.1): name band, short
      description, spectrums / limits, collective and influence, Tags &
-     Statuses, the moves (GM only) and the Themes accordion. Play (phase 2):
+     Statuses and the moves (GM only); the themes have their own tab
+     (npc-themes.hbs). Play (phase 2):
      a chip cycles its selection, a faded starting chip comes back, the
      move's name (or its marker) posts it, the pips set the collective.
      Edit mode (phase 3, unlocked): the same places hold the editors — the
@@ -266,8 +267,8 @@
       {{/if}}
     </section>
 
-    {{!-- The moves and the themes scroll together, below the fixed sections
-         (edit mode: the whole body scrolls). --}}
+    {{!-- The moves scroll below the fixed sections (edit mode: the whole
+         body scrolls). --}}
     <div class="mh-npc-scroll mh-npc-moves" data-scroll-key="front-moves">
       {{#if showMoves}}
       {{#each moveSections}}
@@ -309,25 +310,6 @@
         {{/if}}
       </section>
       {{/each}}
-      {{/if}}
-
-      {{#if showThemes}}
-      <section class="mh-npc-section mh-npc-themes{{#if themesOpen}} open{{/if}}">
-        <h3 class="mh-npc-heading">
-          <button type="button" class="mh-npc-accordion mh-npc-theme-toggle" data-action="toggleThemes"
-            aria-expanded="{{#if themesOpen}}true{{else}}false{{/if}}" aria-controls="{{themeListId}}">
-            {{localize "CityOfMist.terms.themes"}} <i class="fa-solid fa-chevron-down mh-npc-chevron" aria-hidden="true"></i>
-          </button>
-          {{#if canAddTheme}}<button type="button" class="mh-npc-text-btn mh-npc-add-section" data-action="addNpcTheme">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "MistHUD.npcCard.addTheme"}}
-          </button>{{/if}}
-        </h3>
-        <div id="{{themeListId}}" class="mh-npc-theme-list">
-          {{#each themes}}
-          {{> "modules/mist-hud/templates/npc-card/npc-theme.hbs" theme=this game=../game}}
-          {{/each}}
-        </div>
-      </section>
       {{/if}}
     </div>
   </div>

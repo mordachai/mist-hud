@@ -8,8 +8,6 @@ import { COM_MOVE_GROUPS, groupNpcMoves, npcMoves } from "../npc-moves.js";
 import { moveMarkerHtml, parseMoveText } from "../npc-helpers.js";
 import { getSelectionDirection, isTagBurned, selectionInfluence } from "../hud-state.js";
 import { MODULE_ID } from "../constants.js";
-import { getThemeImprovements } from "../getters.js";
-import { htmlToText, improvementView, selectionView, themeControls } from "../card-sheet/card-sheet-context.js";
 
 const loc = key => game.i18n.localize(key);
 
@@ -344,101 +342,6 @@ function tagsAndStatuses(actor, isGM) {
   return entries.sort((a, b) => a.sort - b.sort);
 }
 
-/** The game's labels and icon for a theme type (the system's themeTypes()). */
-function themeTypeInfo(type) {
-  let types = {};
-  try { types = globalThis.SystemModule?.active?.themeTypes?.() ?? {}; } catch { types = {}; }
-  const info = types[type] ?? {};
-  return {
-    typeLabel: info.localization ? loc(info.localization) : type,
-    motivationLabel: info.identityName ? loc(info.identityName) : "",
-  };
-}
-
-function themeTrackLabel(theme, kind) {
-  try {
-    const label = theme.getThemePropertyTerm?.(kind === "crack" ? "fade" : kind);
-    if (label !== undefined) return label;
-  } catch { /* A saved theme can reference an unavailable themebook or type. */ }
-  return loc(`CityOfMist.terms.${kind}`);
-}
-
-/**
- * The threat's themes (§ 10 item 7): name, type, power and
- * weakness tags, and the motivation (Mystery / Identity / Itch / Quest…).
- * In Otherscape and Legend the first power tag is the theme's title.
- */
-function themeViews(actor, game, themes, edit, isGM) {
-  const titleTag = game === "otherscape" || game === "legend";
-  const perms = { own: actor.isOwner, edit };
-  const visibleTag = tag => isGM || !tag.system.hidden;
-  return themes
-    .filter(t => !t.isLoadoutTheme?.())
-    .map(theme => {
-      let type = "";
-      try { type = theme.getThemeType() || ""; } catch { type = theme.system.subtype || ""; }
-      let book = null;
-      try { book = theme.getThemebookOrTK?.() ?? theme.themebook; } catch { book = null; }
-      const bookLabel = book?.system?.locale_name
-        ? loc(book.system.locale_name.replace(/^#/, ""))
-        : book?.name ?? theme.system.themebook_name ?? "";
-      const tagView = tag => {
-        const burned = isTagBurned(tag);
-        return {
-          id: tag.id,
-          name: tag.name,
-          note: htmlToText(tag.system.description).trim(),
-          burned,
-          toBurn: !burned && tag.system.burn_state === 1,
-          hidden: !!tag.system.hidden,
-          canBurn: perms.own && (!!tag.isBurnable || burned),
-          canEdit: edit && !book?.isThemeKit?.(),
-          canDelete: edit && !tag.subtags?.length,
-          ...selectionView(tag, edit),
-        };
-      };
-      let power = [];
-      let weakness = [];
-      try { power = [...theme.powerTags]; } catch { power = []; }
-      try { weakness = [...theme.weaknessTags]; } catch { weakness = []; }
-      const titleTagDoc = titleTag && power[0] && visibleTag(power[0]) ? power[0] : null;
-      const title = titleTagDoc?.name ?? theme.name;
-      const { typeLabel, motivationLabel } = themeTypeInfo(type);
-      const unspent = theme.system.unspent_upgrades ?? 0;
-      const controls = themeControls(actor, theme, perms, unspent, theme.system.crack);
-      const tracks = ["attention", "crack", ...(game === "legend" ? ["milestone"] : [])]
-        .map(kind => {
-          const pips = (theme.system[kind] ?? []).map(Boolean);
-          return { kind, label: themeTrackLabel(theme, kind), points: pips.filter(Boolean).length, pips };
-        })
-        .filter(track => track.label);
-      return {
-        ...controls,
-        canAddPower: !!book && controls.canAddPower,
-        canAddImprovement: !!book && controls.canAddImprovement,
-        canAddCustomTags: !!book && edit,
-        id: theme.id,
-        name: theme.name,
-        title,
-        titleTag: titleTagDoc ? tagView(titleTagDoc) : null,
-        type,
-        typeKey: type.toLowerCase(),
-        typeLabel,
-        bookLabel: bookLabel || typeLabel,
-        iconClass: `mh-theme-icon ${type}`,
-        power: (titleTag ? power.slice(1) : power).filter(visibleTag).map(tagView),
-        weakness: weakness.filter(visibleTag).map(tagView),
-        motivation: theme.system.mystery ?? "",
-        motivationLabel: motivationLabel || loc("CityOfMist.terms.identity"),
-        notes: htmlToText(theme.system.description),
-        tracks,
-        unspentLabel: unspent > 0 ? globalThis.game.i18n.format("MistHUD.cardSheet.unspentUpgrades", { count: unspent }) : "",
-        improvements: getThemeImprovements(actor, theme.id).map(imp => improvementView(imp, perms)),
-        improvementsLabel: loc(game === "otherscape" ? "MistHUD.cardSheet.themeSpecials" : "CityOfMist.terms.improvements"),
-      };
-    });
-}
-
 /** The front face (play): everything the MC needs at the table. */
 export function buildFrontContext(actor, { game, isGM, edit = false, newId = null, tsDraft = false }) {
   const sys = actor.system;
@@ -453,8 +356,6 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
   const { rank, role } = npcCardFlag(actor);
   const rankIcon = RANK_ICONS[game] ?? "";
   const spectrums = spectrumChips(actor, { newId });
-  const mainThemes = actor.mainThemes ?? [];
-  const themes = themeViews(actor, game, mainThemes, edit, isGM);
   return {
     edit,
     rankIcon,
@@ -481,9 +382,6 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
     canPlay: actor.isOwner,
     showMoves: isGM,
     moveSections: sections,
-    themes,
-    showThemes: edit || !!themes.length,
-    canAddTheme: edit && mainThemes.length < 4,
   };
 }
 

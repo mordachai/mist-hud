@@ -160,7 +160,7 @@ export function selectionView(doc, edit) {
  * deleted; in play mode (owner) its name posts it to chat, as on the system
  * sheet.
  */
-export function improvementView(imp, perms) {
+function improvementView(imp, perms) {
   const uses = imp.uses ?? {};
   return {
     id:          imp.id,
@@ -181,7 +181,7 @@ export function improvementView(imp, perms) {
  * offered whenever there are unspent upgrades, locked or not; weakness and
  * bonus tags only in edit mode.
  */
-export function themeControls(actor, theme, perms, unspent, crack) {
+function themeControls(actor, theme, perms, unspent, crack) {
   const tbOrKit = theme?.getThemebookOrTK?.() ?? null;
   const isKit = !!tbOrKit?.isThemeKit?.();
   let customThemebook = false;
@@ -730,4 +730,32 @@ export function buildLayer1Context(actor, flips = {}) {
   const canAdd = !!actor.isOwner;
   while (cards.length < MAIN_SLOTS) cards.push({ id: `empty-${cards.length}`, empty: true, canAdd });
   return { activeSystem: getActiveSystem(), cards };
+}
+
+/**
+ * The NPC card's Themes tab (user, 2026-11-29): a danger's main themes as
+ * the same theme cards the players have, in the system's order, with no
+ * empty slots. Tags hidden from the players stay off a non-GM's cards.
+ * @param {Actor}  actor  the danger
+ * @param {object} flips  { [cardId]: true }
+ */
+export function buildDangerThemeCards(actor, flips = {}) {
+  const { themes } = getThemesAndTags(actor);
+  const byId = new Map(themes.map(t => [t.id, t]));
+  const shown = t => game.user.isGM || !actor.items.get(t.id)?.system?.hidden;
+  return (actor.mainThemes ?? [])
+    .map(th => byId.get(th.id))
+    .filter(Boolean)
+    .slice(0, MAIN_SLOTS)
+    .map(t => {
+      const card = themeCard(actor, {
+        ...t,
+        powerTags:    (t.powerTags ?? []).filter(shown),
+        weaknessTags: (t.weaknessTags ?? []).filter(shown),
+      }, flips);
+      // A theme from a Loadout themebook is still a theme card here, not
+      // the loadout's backpack card (its art and layout): the neutral card.
+      if (card.type === "loadout") card.type = "default";
+      return card;
+    });
 }
