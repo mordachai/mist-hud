@@ -1918,3 +1918,24 @@
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-notes-btn:is(:hover, :focus-visible) i {
   transform: rotate(-8deg) scale(1.08);
 }
+
+/* ── The crew card sheet (user, 2026-11-29) ─────────────────────────────────
+   No backpack: no room over the cards with the header bar at the bottom.
+   At the top, the parchment is one line (the Portrait button and the
+   header controls), over all three cards, with no rule under it. */
+.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window) {
+  --mh-cs-top-k: 0;
+}
+
+.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]) {
+  --mh-cs-top-k: 0.23;
+}
+
+.mh-card-sheet.mh-cs-crew-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) :is(.mh-cs-layer, .mh-cs-move-bar, .mh-cs-portrait-part),
+.application.mh-card-sheet.mh-cs-crew-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window):not(.minimized) > .window-header {
+  --mh-cs-hdr-w: var(--mh-cs-row-w);
+}
+
+.application.mh-card-sheet.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  background: url("../../ui/card-sheet/litm/header_bg.webp") center / 100% 100% no-repeat;
+}

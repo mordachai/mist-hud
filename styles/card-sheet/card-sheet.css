@@ -412,16 +412,29 @@
   /* --mh-cs-top-k: room over the cards, in card widths, for a card peeking
      out above them (Legend's backpack); 0 elsewhere. */
   --mh-cs-stage-top: calc(var(--mh-cs-band-space) + var(--mh-cs-top-k, 0) * var(--mh-cs-card-w));
-  --mh-cs-group-k: calc(4 + var(--mh-cs-deck-k) + var(--mh-cs-back-shift) + var(--mh-cs-portrait-k));
+  /* The crew sheet (crew-card-sheet.js) sets --mh-cs-slots and the
+     --mh-cs-stage-* overrides: three slots, no deck, no back layer. */
+  --mh-cs-group-k: calc(var(--mh-cs-slots, 4) + var(--mh-cs-stage-deck-k, var(--mh-cs-deck-k))
+    + var(--mh-cs-stage-shift, var(--mh-cs-back-shift)) + var(--mh-cs-portrait-k));
   --mh-cs-card-w: min(
-    calc((var(--mh-cs-cw, 100cqw) - 2 * var(--mh-cs-edge) - 3 * var(--mh-cs-gap) - var(--mh-cs-portrait-gap)) / var(--mh-cs-group-k)),
-    calc((var(--mh-cs-ch, 100cqh) - var(--mh-cs-band-space)) / (1 / (var(--mh-cs-aspect)) + var(--mh-cs-peek) + var(--mh-cs-top-k, 0))));
-  --mh-cs-peek-h: calc(var(--mh-cs-card-w) * var(--mh-cs-peek));
-  --mh-cs-row-w: calc(4 * var(--mh-cs-card-w) + 3 * var(--mh-cs-gap));
+    calc((var(--mh-cs-cw, 100cqw) - 2 * var(--mh-cs-edge) - (var(--mh-cs-slots, 4) - 1) * var(--mh-cs-gap) - var(--mh-cs-portrait-gap)) / var(--mh-cs-group-k)),
+    calc((var(--mh-cs-ch, 100cqh) - var(--mh-cs-band-space)) / (1 / (var(--mh-cs-aspect)) + var(--mh-cs-stage-peek, var(--mh-cs-peek)) + var(--mh-cs-top-k, 0))));
+  --mh-cs-peek-h: calc(var(--mh-cs-card-w) * var(--mh-cs-stage-peek, var(--mh-cs-peek)));
+  --mh-cs-row-w: calc(var(--mh-cs-slots, 4) * var(--mh-cs-card-w) + (var(--mh-cs-slots, 4) - 1) * var(--mh-cs-gap));
   --mh-cs-group-left: calc(6px + (var(--mh-cs-cw, 100cqw)
-    - var(--mh-cs-group-k) * var(--mh-cs-card-w) - 3 * var(--mh-cs-gap) - var(--mh-cs-portrait-gap)) / 2);
+    - var(--mh-cs-group-k) * var(--mh-cs-card-w) - (var(--mh-cs-slots, 4) - 1) * var(--mh-cs-gap) - var(--mh-cs-portrait-gap)) / 2);
   --mh-cs-stage-left: calc(var(--mh-cs-group-left) + var(--mh-cs-portrait-gap)
-    + (var(--mh-cs-portrait-k) + var(--mh-cs-back-shift)) * var(--mh-cs-card-w));
+    + (var(--mh-cs-portrait-k) + var(--mh-cs-stage-shift, var(--mh-cs-back-shift))) * var(--mh-cs-card-w));
+}
+
+/* The crew card sheet (user, 2026-11-29): one layer of the crew's themes in
+   three slots, no tags-deck, no back layer (so no offset and no peek). New
+   names, so the per-game files' --mh-cs-deck-k / --mh-cs-peek don't win. */
+.mh-card-sheet.mh-cs-crew-sheet {
+  --mh-cs-slots: 3;
+  --mh-cs-stage-deck-k: 0;
+  --mh-cs-stage-shift: 0;
+  --mh-cs-stage-peek: 0;
 }
 
 /* Sheet Settings "Header Bar Position: Bottom" (user, 2026-11-19): the bar

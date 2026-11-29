@@ -3402,3 +3402,26 @@
   background: #5b5e17;
   color: #eef5a8;
 }
+
+/* ── The crew card sheet (user, 2026-11-29) ─────────────────────────────────
+   No loadout: no room over the cards with the header bar at the bottom. At
+   the top, the navy panel is one line (the Portrait button and the header
+   controls), over all three cards, with no hairline under it; the cards
+   start 8 px under it. */
+.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window) {
+  --mh-cs-top-k: 0;
+}
+
+.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]) {
+  --mh-cs-top-k: 0.2;
+}
+
+.mh-card-sheet.mh-cs-crew-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) :is(.mh-cs-layer, .mh-cs-move-bar, .mh-cs-portrait-part),
+.application.mh-card-sheet.mh-cs-crew-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window):not(.minimized) > .window-header {
+  --mh-cs-hdr-w: var(--mh-cs-row-w);
+  --mh-cs-hdr-h: calc(var(--mh-cs-top-k) * var(--mh-cs-card-w) - 8px);
+}
+
+.application.mh-card-sheet.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  background: rgba(3, 13, 33, 0.9);
+}

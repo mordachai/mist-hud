@@ -1246,3 +1246,15 @@
   font-weight: 900;
   letter-spacing: 0.03em;
 }
+
+/* ── The crew card sheet (user, 2026-11-29) ─────────────────────────────────
+   At the top, the paper strip is one line (the Portrait button and the
+   header controls under the torn edge), with no rule under it. The crew
+   window fits its height to the cards (crew-card-sheet.js). */
+.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) {
+  --mh-cs-band-row: 60px;
+}
+
+.application.mh-card-sheet.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
+  background: url("../../ui/card-sheet/com/header_bg.webp") center / 100% 100% no-repeat;
+}

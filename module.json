@@ -50,6 +50,7 @@
     "scripts/card-sheet/move-bar.js",
     "scripts/card-sheet/card-sheet-context.js",
     "scripts/card-sheet/card-sheet.js",
+    "scripts/card-sheet/crew-card-sheet.js",
     "scripts/npc-card/npc-card-sheet.js",
     "scripts/init.js"
   ],

@@ -1,0 +1,6 @@
+<nav class="mh-cs-move-bar mh-cs-crew-bar">
+  {{!-- The crew sheet's header bar (user, 2026-11-29): only the Portrait
+        button (the window controls are the header's own). Edit mode: picks
+        the portrait image (data-pick). --}}
+  <button type="button" class="mh-cs-portrait-toggle" data-action="cyclePortrait" data-mode="{{portrait.mode}}"{{#if portrait.pick}} data-pick{{/if}} data-tooltip="{{portrait.tooltip}}" aria-label="{{portrait.tooltip}}"><i class="mh-cs-portrait-icon fa-solid fa-square-user" aria-hidden="true"></i></button>
+</nav>

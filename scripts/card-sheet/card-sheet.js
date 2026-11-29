@@ -194,6 +194,20 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return true;
   }
 
+  /** Card slots across layer 1 (the CSS's --mh-cs-slots). */
+  static CARD_SLOTS = 4;
+
+  /**
+   * A subclass's own default window size (the crew sheet), before the
+   * portrait column; null = this sheet's (DEFAULT_OPTIONS and the per-game
+   * extras below).
+   * @param {string} system  the active game
+   * @returns {{width: number, height: number}|null}
+   */
+  static defaultWindowSize(system) {
+    return null;
+  }
+
   /** The deck's view on this sheet: "stack", "focus" (one card forward) or "spread". */
   deckView = "stack";
   /** The card brought forward ("focus"). */
@@ -286,14 +300,21 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const actor = options.document;
     const column = actor ? PORTRAIT_COLUMN[portraitMode(actor)] : null;
     const defaultWidth = options.position?.width === MistCardSheet.DEFAULT_OPTIONS.position.width;
+    const defaultHeight = options.position?.height === MistCardSheet.DEFAULT_OPTIONS.position.height;
+    const system = getActiveSystem();
+    const own = this.constructor.defaultWindowSize(system);
+    if (own) {
+      if (defaultWidth) options.position.width = own.width;
+      if (defaultHeight) options.position.height = own.height;
+    }
     if (column?.k && defaultWidth) {
       options.position.width += Math.round(column.k * REF_CARD_W + column.gap);
     }
-    const extraW = EXTRA_WINDOW_WIDTH[getActiveSystem()] ?? 0;
+    const extraW = own ? 0 : EXTRA_WINDOW_WIDTH[system] ?? 0;
     if (extraW && defaultWidth) options.position.width += extraW;
-    let extraH = EXTRA_WINDOW_HEIGHT[getActiveSystem()] ?? 0;
-    if (barPosition() === "top") extraH -= TOP_BAR_SAVED[getActiveSystem()] ?? 0;
-    if (extraH && options.position?.height === MistCardSheet.DEFAULT_OPTIONS.position.height) {
+    let extraH = own ? 0 : EXTRA_WINDOW_HEIGHT[system] ?? 0;
+    if (!own && barPosition() === "top") extraH -= TOP_BAR_SAVED[system] ?? 0;
+    if (extraH && defaultHeight) {
       options.position.height += extraH;
     }
     options.position.scale = largeSheet() ? LARGE_SCALE : 1;
@@ -498,11 +519,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context = await super._preparePartContext(partId, context, options);
     switch (partId) {
       case "moves":
-        context.moveBar = await prepareMoveBar(this.actor, this.#moveGroup);
-        this.#moveGroup = context.moveBar.current;
-        context.portrait = portraitContext(this.actor, this.editMode && this.actor.isOwner);
-        context.notesLabel = game.i18n.localize(game.user.isGM ? "MistHUD.cardSheet.notes.buttonGM" : "MistHUD.cardSheet.notes.button");
-        context.notesShort = game.i18n.localize("MistHUD.cardSheet.notes.short");
+        await this._prepareBarContext(context);
         break;
       case "portrait":
         context.portrait = portraitContext(this.actor);
@@ -512,8 +529,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         context.backpack = buildBackpackContext(this.actor);
         break;
       case "layer1":
-        Object.assign(context, buildLayer1Context(this.actor, this.cardFlips));
-        context.back = this.frontLayer !== 1;
+        this._prepareLayer1Context(context);
         break;
       case "layer2": {
         const layer2 = await buildLayer2Context(this.actor, this.cardFlips, {
@@ -541,6 +557,21 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         break;
     }
     return context;
+  }
+
+  /** The header bar ("moves" part): the Portrait button, the move buttons, the notes button. */
+  async _prepareBarContext(context) {
+    context.moveBar = await prepareMoveBar(this.actor, this.#moveGroup);
+    this.#moveGroup = context.moveBar.current;
+    context.portrait = portraitContext(this.actor, this.editMode && this.actor.isOwner);
+    context.notesLabel = game.i18n.localize(game.user.isGM ? "MistHUD.cardSheet.notes.buttonGM" : "MistHUD.cardSheet.notes.button");
+    context.notesShort = game.i18n.localize("MistHUD.cardSheet.notes.short");
+  }
+
+  /** Layer 1: the four main themes. */
+  _prepareLayer1Context(context) {
+    Object.assign(context, buildLayer1Context(this.actor, this.cardFlips));
+    context.back = this.frontLayer !== 1;
   }
 
   async _onRender(context, options) {
@@ -850,7 +881,8 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!layer?.offsetWidth) return null;
     const css = getComputedStyle(el);
     const gap = parseFloat(css.getPropertyValue("--mh-cs-gap")) || 0;
-    const cardW = (layer.offsetWidth - 3 * gap) / 4;
+    const slots = this.constructor.CARD_SLOTS;
+    const cardW = (layer.offsetWidth - (slots - 1) * gap) / slots;
     if (!(cardW > 0)) return null;
     const part = el.querySelector(".mh-cs-portrait-part");
     const columnW = part?.offsetWidth ?? 0;

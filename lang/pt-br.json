@@ -176,7 +176,7 @@
 "MistHUD.settings.litmDiceType.litm": "Rolar com Dados LitM",
 
 "MistHUD.settings.pcSheetMode.name": "Fichas dos personagens dos jogadores",
-"MistHUD.settings.pcSheetMode.hint": "Fichas alternativas: a ficha em cartas, com o visual temático. Só o CSS alternativo: a ficha do sistema com o visual temático. Só a ficha do sistema: sem mudanças. O visual também reestiliza o chat e os diálogos do jogo todo, então fica ativo enquanto qualquer uma das duas configurações de ficha o usar.",
+"MistHUD.settings.pcSheetMode.hint": "Fichas alternativas: a ficha em cartas (também das equipes), com o visual temático. Só o CSS alternativo: a ficha do sistema com o visual temático. Só a ficha do sistema: sem mudanças. O visual também reestiliza o chat e os diálogos do jogo todo, então fica ativo enquanto qualquer uma das duas configurações de ficha o usar.",
 "MistHUD.settings.npcSheetMode.name": "Fichas de NPCs e perigos",
 "MistHUD.settings.npcSheetMode.hint": "Fichas alternativas: a carta de NPC, com o visual temático. Só o CSS alternativo: a ficha do sistema com o visual temático. Só a ficha do sistema: sem mudanças. O visual também reestiliza o chat e os diálogos do jogo todo, então fica ativo enquanto qualquer uma das duas configurações de ficha o usar.",
 "MistHUD.settings.sheetMode.cards": "Fichas alternativas",
@@ -370,6 +370,7 @@
 "MistHUD.essence.undefined": "<p class='mh-essence-text'>A Essência não está definida para este personagem.</p>",
 
 "MistHUD.cardSheet.label": "Ficha de Cartas do Mist HUD",
+"MistHUD.cardSheet.crewLabel": "Ficha de Cartas de Equipe do Mist HUD",
 "MistHUD.npcCard.label": "Carta de PdM do Mist HUD",
 "MistHUD.npcCard.might": "Poder",
 "MistHUD.npcCard.specialFeatures": "Características Especiais",

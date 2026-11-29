@@ -732,6 +732,29 @@ export function buildLayer1Context(actor, flips = {}) {
   return { activeSystem: getActiveSystem(), cards };
 }
 
+/** The crew sheet's slots: the system's crew sheet takes up to three themes. */
+export const CREW_SLOTS = 3;
+
+/**
+ * The crew card sheet (user, 2026-11-29): the crew's themes as the same
+ * theme cards (the crew art, as on the characters' layer 2), padded with
+ * empty slots that add a theme. More themes than slots fan out.
+ * @param {Actor}  actor  the crew
+ * @param {object} flips  { [cardId]: true }
+ */
+export function buildCrewLayerContext(actor, flips = {}) {
+  const { themes } = getThemesAndTags(actor);
+  const byId = new Map(themes.map(t => [t.id, t]));
+  const order = actor.mainThemes?.map(th => th.id) ?? themes.map(t => t.id);
+  const type = CREW_TYPE[getActiveSystem()] ?? "crew";
+  const cards = order
+    .filter(id => byId.has(id))
+    .map(id => ({ ...themeCard(actor, byId.get(id), flips), type }));
+  const canAdd = !!actor.isOwner;
+  while (cards.length < CREW_SLOTS) cards.push({ id: `empty-${cards.length}`, empty: true, canAdd });
+  return { activeSystem: getActiveSystem(), cards };
+}
+
 /**
  * The NPC card's Themes tab (user, 2026-11-29): a danger's main themes as
  * the same theme cards the players have, in the system's order, with no

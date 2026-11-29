@@ -13,6 +13,7 @@ import { StatusScreen }              from "./status-screen.js";
 import { openNPCInfluenceManager }   from "./npc-influence.js";
 import { TokenStatusNotification, TokenTagNotification } from "./notifications.js";
 import { MistCardSheet, CARD_SHEET_TEMPLATES, refreshCardSheets, refreshCardSheetsOnDBLoad, refreshCardSheetsForOwner, refreshCardSheetTotals, refreshCardSheetLook } from "./card-sheet/card-sheet.js";
+import { MistCrewCardSheet } from "./card-sheet/crew-card-sheet.js";
 import { MistNpcCardSheet, NPC_CARD_TEMPLATES, refreshNpcCardSelection, refreshNpcCardsForTemplate } from "./npc-card/npc-card-sheet.js";
 import { refreshDeckWindow } from "./card-sheet/tags-deck.js";
 import { syncSelectedStatusTier } from "./card-sheet/system-adapter.js";
@@ -207,15 +208,20 @@ Hooks.on("TagOrStatusSelected",     _refreshPowerPreviews);
 Hooks.on("TagOrStatusSelectChange", _refreshPowerPreviews);
 
 // ── Card sheet (docs/card-sheet-plan.md) ─────────────────────────────────────
-// The card sheets for characters and for threats (docs/npc-card-plan.md).
-// They are the default sheet while that kind's sheet mode (world settings
-// pcSheetMode / npcSheetMode) is "cards"; otherwise the system sheet is.
-// The mode and the core's Default Sheets for that type are kept in step
-// (below); one actor's own Sheet choice still wins.
+// The card sheets for characters and for threats (docs/npc-card-plan.md),
+// and for crews (user, 2026-11-29: the characters' treatment; they follow
+// the characters' mode, `mode: "pc"`). They are the default sheet while
+// that kind's sheet mode (world settings pcSheetMode / npcSheetMode) is
+// "cards"; otherwise the system sheet is. The mode and the core's Default
+// Sheets for that type are kept in step (below); one actor's own Sheet
+// choice still wins.
 const CARD_SHEETS = {
-  pc:  { type: "character", cls: MistCardSheet,    label: "MistHUD.cardSheet.label" },
-  npc: { type: "threat",    cls: MistNpcCardSheet, label: "MistHUD.npcCard.label" },
+  pc:   { type: "character", cls: MistCardSheet,     label: "MistHUD.cardSheet.label" },
+  npc:  { type: "threat",    cls: MistNpcCardSheet,  label: "MistHUD.npcCard.label" },
+  crew: { type: "crew",      cls: MistCrewCardSheet, label: "MistHUD.cardSheet.crewLabel", mode: "pc" },
 };
+/** The sheet mode (settings.js sheetMode: "pc" or "npc") a kind follows. */
+const modeOf = kind => CARD_SHEETS[kind].mode ?? kind;
 /** The sheet each type had as its default before ours registered (the system's). */
 const systemDefaultSheet = {};
 
@@ -225,7 +231,7 @@ Hooks.once("init", () => {
     systemDefaultSheet[type] = Object.values(CONFIG.Actor.sheetClasses[type] ?? {}).find(s => s.default)?.id;
     Actors.registerSheet(MODULE_ID, cls, {
       types: [type], label,
-      makeDefault: sheetMode(kind) === SHEET_MODES.CARDS,
+      makeDefault: sheetMode(modeOf(kind)) === SHEET_MODES.CARDS,
     });
   }
   foundry.applications.handlebars.loadTemplates(CARD_SHEET_TEMPLATES);
@@ -237,33 +243,39 @@ const cardSheetId = kind => `${MODULE_ID}.${CARD_SHEETS[kind].cls.name}`;
 /** The sheet a type's default should be under its sheet mode. */
 function wantedDefaultSheet(kind) {
   const { type } = CARD_SHEETS[kind];
-  if (sheetMode(kind) === SHEET_MODES.CARDS) return cardSheetId(kind);
+  if (sheetMode(modeOf(kind)) === SHEET_MODES.CARDS) return cardSheetId(kind);
   const sheets = CONFIG.Actor.sheetClasses[type] ?? {};
   return sheets[systemDefaultSheet[type]] ? systemDefaultSheet[type]
     : Object.keys(sheets).find(id => id !== cardSheetId(kind));
 }
 
-// A sheet mode changed: the active GM writes that type's default into the
-// core's Default Sheets (core.sheetClasses), so the core moves it on every
-// client and closes the open sheets, as when it is picked in the core config.
-Hooks.on("mistHudSheetMode", async kind => {
+// A sheet mode ("pc" or "npc") changed: the active GM writes the default of
+// every type that follows it into the core's Default Sheets
+// (core.sheetClasses), in one write, so the core moves it on every client
+// and closes the open sheets, as when it is picked in the core config.
+Hooks.on("mistHudSheetMode", async mode => {
   if (game.user !== game.users.activeGM) return;
-  const { type } = CARD_SHEETS[kind];
-  const wanted = wantedDefaultSheet(kind);
   const current = game.settings.get("core", "sheetClasses") ?? {};
-  if (!wanted || current.Actor?.[type] === wanted) return;
   const next = foundry.utils.deepClone(current);
-  (next.Actor ??= {})[type] = wanted;
-  await game.settings.set("core", "sheetClasses", next);
+  let changed = false;
+  for (const kind of Object.keys(CARD_SHEETS).filter(k => modeOf(k) === mode)) {
+    const { type } = CARD_SHEETS[kind];
+    const wanted = wantedDefaultSheet(kind);
+    if (!wanted || current.Actor?.[type] === wanted) continue;
+    (next.Actor ??= {})[type] = wanted;
+    changed = true;
+  }
+  if (changed) await game.settings.set("core", "sheetClasses", next);
 });
 
 // The other way: a default picked in the core config moves the mode (the
 // card sheet → "cards"; another sheet while "cards" → "themed skin", which
-// keeps the look).
+// keeps the look). Crews follow the characters' mode and don't move it.
 Hooks.on("updateSetting", async setting => {
   if (setting.key !== "core.sheetClasses" || game.user !== game.users.activeGM) return;
   const defaults = game.settings.get("core", "sheetClasses")?.Actor ?? {};
   for (const [kind, { type }] of Object.entries(CARD_SHEETS)) {
+    if (modeOf(kind) !== kind) continue;
     const picked = defaults[type];
     if (!picked) continue;
     const key = kind === "pc" ? SETTINGS.PC_SHEET_MODE : SETTINGS.NPC_SHEET_MODE;
@@ -276,7 +288,7 @@ Hooks.on("updateSetting", async setting => {
 // Ready: a core default left over from before the modes (or set while the
 // module was off) is brought in line with the mode.
 Hooks.once("ready", () => {
-  for (const kind of Object.keys(CARD_SHEETS)) Hooks.callAll("mistHudSheetMode", kind);
+  for (const mode of new Set(Object.keys(CARD_SHEETS).map(modeOf))) Hooks.callAll("mistHudSheetMode", mode);
 });
 
 // It shows the system's selection, so it follows it.

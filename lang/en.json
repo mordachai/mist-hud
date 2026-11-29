@@ -176,7 +176,7 @@
 "MistHUD.settings.litmDiceType.litm": "Roll with LitM Dice",
 
 "MistHUD.settings.pcSheetMode.name": "Player Character Sheets",
-"MistHUD.settings.pcSheetMode.hint": "Alternate sheets: the card sheet, with the themed skin. Alternate CSS only: the system sheet with the themed skin. System sheet only: no changes. The skin also restyles chat and dialogs for the whole game, so it stays on while either sheet setting uses it.",
+"MistHUD.settings.pcSheetMode.hint": "Alternate sheets: the card sheet (crews too), with the themed skin. Alternate CSS only: the system sheet with the themed skin. System sheet only: no changes. The skin also restyles chat and dialogs for the whole game, so it stays on while either sheet setting uses it.",
 "MistHUD.settings.npcSheetMode.name": "NPC and Danger Sheets",
 "MistHUD.settings.npcSheetMode.hint": "Alternate sheets: the NPC card, with the themed skin. Alternate CSS only: the system sheet with the themed skin. System sheet only: no changes. The skin also restyles chat and dialogs for the whole game, so it stays on while either sheet setting uses it.",
 "MistHUD.settings.sheetMode.cards": "Alternate sheets",
@@ -370,6 +370,7 @@
 "MistHUD.essence.undefined": "<p class='mh-essence-text'>Essence is not defined for this character.</p>",
 
 "MistHUD.cardSheet.label": "Mist HUD Card Sheet",
+"MistHUD.cardSheet.crewLabel": "Mist HUD Crew Card Sheet",
 "MistHUD.npcCard.label": "Mist HUD NPC Card",
 "MistHUD.npcCard.might": "Might",
 "MistHUD.npcCard.specialFeatures": "Special Features",
