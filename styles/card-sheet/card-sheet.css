@@ -1220,11 +1220,32 @@
   max-height: calc(var(--mh-cs-quest-size, 4.4cqw) * 1.15 * 3 + 0.8em);
 }
 
+/* A narrow card (the NPC card's Themes tab, a small window) with the text
+   sizes' pixel floors (Legend: 14 px): the quest gives up lines (it
+   scrolls) before the notes go under two lines and out of the card
+   (user, 2026-11-29). With room to spare nothing changes. */
+.mh-card-sheet .mh-cs-lower .mh-cs-motivation {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mh-card-sheet .mh-cs-lower .mh-cs-motivation-label {
+  flex: 0 0 auto;
+}
+
+.mh-card-sheet .mh-cs-lower .mh-cs-motivation-text {
+  flex: 0 1 auto;
+  min-height: calc(1em * 1.3 + 1.2cqw);
+}
+
 /* The theme's notes: the rest of the card, a borderless field (over the
    inline-input look of the edit fields). */
 .mh-card-sheet .mh-cs-card .mh-cs-lower .mh-cs-theme-notes {
-  flex: 1 1 auto;
-  min-height: 0;
+  /* Two lines at least (see the quest above). */
+  flex: 1 0 auto;
+  min-height: calc(1em * 1.35 * 2 + 1.2cqw);
   width: 100%;
   margin: 0;
   padding: 0.6cqw 0.4cqw;
