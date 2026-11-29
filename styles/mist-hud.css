@@ -416,38 +416,18 @@ hr {
 .mh-status {
   margin: 2px;
   padding: 2px 4px;
-  border-radius: 2px;
   font-size: 1.1em;
   cursor: pointer;
-  font-family: var(--font-family-tags);
   align-content: center;
   line-height: 15px;
   text-transform: lowercase;
-  font-style: italic;
 }
 
 .mh-status i{
   font-size: 0.75em;
 }
 
-/* Status Types */
-.mh-status.neutral {
-  background: none;
-  border: 1px solid rgb(200, 200, 200);
-  color: var(--text-hud-main-color);
-}
-
-.mh-status.negative {
-  background: var(--negative-tag-borderColor);
-  border: 1px solid var(--negative-tag-color);
-  color: black;
-}
-
-.mh-status.positive {
-  background: var(--positive-tag-borderColor);
-  border: 1px solid var(--positive-tag-color);
-  color: black;
-}
+/* Status colours and font: mh-tag-palette.css */
 
 /* Modifiers */
 .mh-modifiers {
@@ -1380,8 +1360,6 @@ hr {
 .npc-status-moves {
   display: inline-block;
   padding: 2px 5px;
-  border-radius: 3px;
-  background-color: rgba(0, 0, 0, 0.1);
   cursor: pointer;
   margin: 0 2px;
 }

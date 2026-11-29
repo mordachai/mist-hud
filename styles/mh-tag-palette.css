@@ -1,0 +1,330 @@
+/* mh-tag-palette.css — story tags, statuses and limits: ONE place for their
+   font and colours, per game (user, 2026-11-29).
+
+   ── Part 1: the palette ─────────────────────────────────────────────────
+   Edit the values here; everything else reads them:
+     Player HUD ............ story tags, relationship tags, statuses
+     NPC HUD ............... tags, statuses, and the tag / status / limit
+                             mentions in the move texts
+     NPC card .............. the same, on the danger's card sheet
+     Statuses MC screen .... (the NPC HUD's chips)
+     External Style ........ Scene Tags window, status tracker, token
+                             tooltip; the system sheets' highlight tokens
+                             (--mhx-storytag, --mhx-hl-tag-soft …)
+     Card sheet ............ story tags and statuses use the tag font;
+                             Legend's theme tags use the "sheet tags" values
+   The game's own CSS (mh-city-of-mist.css …) keeps the layout (padding,
+   size, the burn flames); the font, colours and states are here.
+
+   Keys, per game:
+     --mh-tag-font ........... font family of tags and statuses
+     --mh-tag-font-style ..... italic / normal
+     --mh-limit-font ......... font family of limits in move texts
+     --mh-chip-radius ........ corner rounding of every chip (0 = square)
+     --mh-tag-hue / --mh-status-hue
+                               Otherscape only: the hue its chips are tinted
+                               with (rest, outline, hover)
+     --mh-tag-*  .............. story tag, at rest
+     --mh-status-* ........... status, at rest
+     --mh-tag-move-* / --mh-status-move-*
+                               the same written inside a move's text
+     --mh-pos-* .............. picked for the roll (+), tags and statuses
+     --mh-neg-* .............. picked against the roll (−)
+     --mh-burned-* ........... a burned tag (or one picked to burn)
+     --mh-limit-* ............ a limit written inside a move's text [name:#]
+     -bg = background, -ink = text, -edge = outline (a border value, or
+     none), -weight = normal / bold, --mh-burned-strike = the line through
+     (a text-decoration value, or none).
+
+   The game is :root[data-mh-system], set by settings.js (applySystemCSS),
+   which also loads this file (unlayered, after the game's CSS).
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* ── City of Mist ─────────────────────────────────────────────────────── */
+:root[data-mh-system="city-of-mist"] {
+  --mh-tag-font:        "Averia Serif Libre", "PT Serif", serif;
+  --mh-tag-font-style:  italic;
+  --mh-limit-font:      "Barlow Condensed", sans-serif;
+  --mh-chip-radius:     0;
+
+  /* Tag (neutral) */
+  --mh-tag-bg:          #fff2ab;
+  --mh-tag-ink:         #1b1a1a;
+  --mh-tag-edge:        none;
+  --mh-tag-weight:      normal;
+
+  /* Status (neutral) */
+  --mh-status-bg:       #e2e9b4;
+  --mh-status-ink:      #1b1a1a;
+  --mh-status-edge:     none;
+  --mh-status-weight:   normal;
+
+  /* Tag / status in move text */
+  --mh-tag-move-bg:     var(--mh-tag-bg);
+  --mh-tag-move-ink:    var(--mh-tag-ink);
+  --mh-status-move-bg:  var(--mh-status-bg);
+  --mh-status-move-ink: var(--mh-status-ink);
+
+  /* Positive (+) — tags and statuses */
+  --mh-pos-bg:          #ffe345;
+  --mh-pos-ink:         #114605;
+  --mh-pos-weight:      bold;
+
+  /* Negative (−) — tags and statuses */
+  --mh-neg-bg:          #f49a4c;
+  --mh-neg-ink:         #560505;
+  --mh-neg-weight:      bold;
+
+  /* Burned tag */
+  --mh-burned-bg:       #570606;
+  --mh-burned-ink:      #e4e4e4;
+  --mh-burned-strike:   line-through 2px;
+  --mh-burned-weight:   normal;
+
+  /* Limit (in move text) */
+  --mh-limit-bg:        #f9d0c4;
+  --mh-limit-ink:       #000000;
+  --mh-limit-weight:    normal;
+}
+
+/* ── Legend in the Mist ───────────────────────────────────────────────── */
+:root[data-mh-system="legend"] {
+  --mh-tag-font:        "MH LitM Labrada", "Labrada", serif;
+  --mh-tag-font-style:  italic;
+  --mh-limit-font:      "MH LitM Labrada", "Labrada", serif;
+  --mh-chip-radius:     0;
+
+  /* Sheet tags (the card sheet's theme cards) */
+  --mh-sheet-tag-selected-bg:    #efd693;
+  --mh-sheet-weakness-bg:        #ecba85;
+  --mh-sheet-weakness-rest:      75%;   /* the weakness fill when not selected */
+  --mh-sheet-tag-rest-opacity:   0.9;   /* a tag's text when not selected */
+
+  /* Tag (neutral) */
+  --mh-tag-bg:          #efd693;
+  --mh-tag-ink:         #151515;
+  --mh-tag-edge:        none;
+  --mh-tag-weight:      normal;
+
+  /* Status (neutral) */
+  --mh-status-bg:       #bccdb0;
+  --mh-status-ink:      #151515;
+  --mh-status-edge:     none;
+  --mh-status-weight:   normal;
+
+  /* Tag / status in move text */
+  --mh-tag-move-bg:     var(--mh-tag-bg);
+  --mh-tag-move-ink:    var(--mh-tag-ink);
+  --mh-status-move-bg:  var(--mh-status-bg);
+  --mh-status-move-ink: var(--mh-status-ink);
+
+  /* Positive (+) — tags and statuses */
+  --mh-pos-bg:          #f7d54a;
+  --mh-pos-ink:         #000000;
+  --mh-pos-weight:      bold;
+
+  /* Negative (−) — tags and statuses */
+  --mh-neg-bg:          #f5833c;
+  --mh-neg-ink:         #000000;
+  --mh-neg-weight:      bold;
+
+  /* Burned tag */
+  --mh-burned-bg:       #762b2c;
+  --mh-burned-ink:      #d3d3d3;
+  --mh-burned-strike:   line-through 2px;
+  --mh-burned-weight:   normal;
+
+  /* Limit (in move text) */
+  --mh-limit-bg:        #d1a28e;
+  --mh-limit-ink:       #000000;
+  --mh-limit-weight:    normal;
+}
+
+/* ── Otherscape ───────────────────────────────────────────────────────── */
+:root[data-mh-system="otherscape"] {
+  --mh-tag-font:        "Roboto Condensed", sans-serif;
+  --mh-tag-font-style:  italic;
+  --mh-limit-font:      "Roboto Condensed", sans-serif;
+  --mh-chip-radius:     0;
+
+  /* The chips' hues: a tint of each at rest, its outline, the hover tint */
+  --mh-tag-hue:         #f3e04e;
+  --mh-status-hue:      #8edb5f;
+
+  /* Tag (neutral) — chip: a tint with a rim */
+  --mh-tag-bg:          color-mix(in srgb, var(--mh-tag-hue) 34%, transparent);
+  --mh-tag-ink:         #fff3a6;
+  --mh-tag-edge:        1px solid color-mix(in srgb, var(--mh-tag-hue) 70%, transparent);
+  --mh-tag-weight:      normal;
+
+  /* Status (neutral) — chip */
+  --mh-status-bg:       color-mix(in srgb, var(--mh-status-hue) 20%, transparent);
+  --mh-status-ink:      #d2f7bd;
+  --mh-status-edge:     1px solid color-mix(in srgb, var(--mh-status-hue) 70%, transparent);
+  --mh-status-weight:   normal;
+
+  /* Tag / status in move text */
+  --mh-tag-move-bg:     #656800;
+  --mh-tag-move-ink:    #ffffff;
+  --mh-status-move-bg:  #006650;
+  --mh-status-move-ink: #ffffff;
+
+  /* Positive (+) — tags and statuses */
+  --mh-pos-bg:          #00a37f;
+  --mh-pos-ink:         #ffffff;
+  --mh-pos-weight:      bold;
+
+  /* Negative (−) — tags and statuses */
+  --mh-neg-bg:          #c95e00;
+  --mh-neg-ink:         #ffffff;
+  --mh-neg-weight:      bold;
+
+  /* Burned tag */
+  --mh-burned-bg:       #5a0e12;
+  --mh-burned-ink:      #dedede;
+  --mh-burned-strike:   line-through 2px;
+  --mh-burned-weight:   normal;
+
+  /* Limit (in move text) */
+  --mh-limit-bg:        #af2a5b;
+  --mh-limit-ink:       #ffffff;
+  --mh-limit-weight:    normal;
+}
+
+/* ── Part 2: the chips of this module's windows ──────────────────────────
+   The Player HUD, the NPC HUD (and the Statuses MC screen) and the NPC
+   card, the same in every game. :root[data-mh-system] lifts them over the
+   game files' layout rules, which no longer set colours or fonts. The
+   External Style windows (Scene Tags, tracker, tooltip) read the palette
+   in mh-ext-*.css § 6. */
+
+/* Every chip: the tag font, square, flat. */
+:root[data-mh-system] :is(
+  .mh-story-tag .mh-tag-text,
+  .mh-status,
+  .npc-story-tag,
+  .npc-status,
+  .npc-story-tag-moves,
+  .npc-status-moves
+) {
+  font-family: var(--mh-tag-font);
+  font-style: var(--mh-tag-font-style);
+  border-radius: var(--mh-chip-radius);
+  box-shadow: none;
+  text-shadow: none;
+  text-decoration: none;
+}
+
+:root[data-mh-system] .npc-limit-moves {
+  font-family: var(--mh-limit-font);
+  font-weight: var(--mh-limit-weight);
+  border: none;
+  border-radius: var(--mh-chip-radius);
+  box-shadow: none;
+  text-shadow: none;
+  background: var(--mh-limit-bg);
+  color: var(--mh-limit-ink);
+  -webkit-text-fill-color: var(--mh-limit-ink);
+}
+
+:root[data-mh-system] :is(
+  .mh-story-tag .mh-tag-text,
+  .mh-status,
+  .npc-story-tag,
+  .npc-status,
+  .npc-story-tag-moves,
+  .npc-status-moves,
+  .npc-limit-moves
+):not(:focus-visible) {
+  outline: none;
+}
+
+/* The HUD's story tag row: no selection bar of its own (the chip shows it). */
+:root[data-mh-system] .mh-story-tag:is(.selected, .inverted, .toBurn, .burned) {
+  background: none;
+  text-shadow: none;
+}
+
+:root[data-mh-system] .mh-story-tag .mh-tag-text {
+  justify-self: start;
+  width: fit-content;
+}
+
+/* At rest */
+:root[data-mh-system] :is(.mh-story-tag .mh-tag-text, .npc-story-tag) {
+  font-weight: var(--mh-tag-weight);
+  color: var(--mh-tag-ink);
+  -webkit-text-fill-color: var(--mh-tag-ink);
+  border: var(--mh-tag-edge);
+  background: var(--mh-tag-bg);
+}
+
+:root[data-mh-system] :is(.mh-status, .npc-status) {
+  font-weight: var(--mh-status-weight);
+  color: var(--mh-status-ink);
+  -webkit-text-fill-color: var(--mh-status-ink);
+  border: var(--mh-status-edge);
+  background: var(--mh-status-bg);
+}
+
+/* Written into a move's text */
+:root[data-mh-system] .npc-story-tag-moves {
+  font-weight: var(--mh-tag-weight);
+  color: var(--mh-tag-move-ink);
+  -webkit-text-fill-color: var(--mh-tag-move-ink);
+  border: none;
+  background: var(--mh-tag-move-bg);
+}
+
+:root[data-mh-system] .npc-status-moves {
+  font-weight: var(--mh-status-weight);
+  color: var(--mh-status-move-ink);
+  -webkit-text-fill-color: var(--mh-status-move-ink);
+  border: none;
+  background: var(--mh-status-move-bg);
+}
+
+/* Picked for the roll (+) */
+:root[data-mh-system] :is(
+  .mh-story-tag.selected .mh-tag-text,
+  .mh-status.positive,
+  .npc-story-tag.positive,
+  .npc-status.positive
+) {
+  font-weight: var(--mh-pos-weight);
+  color: var(--mh-pos-ink);
+  -webkit-text-fill-color: var(--mh-pos-ink);
+  border: none;
+  background: var(--mh-pos-bg);
+}
+
+/* Picked against the roll (−) */
+:root[data-mh-system] :is(
+  .mh-story-tag.selected:is(.inverted, :has(> .mh-story-toggle.inverted)) .mh-tag-text,
+  .mh-status.negative,
+  .npc-story-tag.negative,
+  .npc-status.negative
+) {
+  font-weight: var(--mh-neg-weight);
+  color: var(--mh-neg-ink);
+  -webkit-text-fill-color: var(--mh-neg-ink);
+  border: none;
+  background: var(--mh-neg-bg);
+}
+
+/* Burned, or picked to burn on the NPC card (the system's burn_state 1,
+   which it counts as burned). */
+:root[data-mh-system] :is(
+  .mh-story-tag.burned .mh-tag-text,
+  .npc-story-tag.burned,
+  .mh-npc-card .npc-story-tag.to-burn
+) {
+  font-weight: var(--mh-burned-weight);
+  color: var(--mh-burned-ink);
+  -webkit-text-fill-color: var(--mh-burned-ink);
+  border: none;
+  background: var(--mh-burned-bg);
+  text-decoration: var(--mh-burned-strike);
+  text-decoration-color: var(--mh-burned-ink);
+  opacity: 1;
+}

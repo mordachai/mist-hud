@@ -458,7 +458,7 @@
     --mhx-self:         var(--self-dark-color, #f7106e);
     --mhx-mythos:       var(--mythosOS-light-color, #c160e8);
     --mhx-noise:        var(--noise-dark-color, #04e6fb);
-    --mhx-limit:        var(--limit-color, #ae295b);
+    --mhx-limit:        var(--mh-limit-bg, #af2a5b);   /* limits: mh-tag-palette.css */
     --mhx-effect:       var(--effects-color1, #84c600);
     --mhx-improve:      var(--effects-color3, #d3f265);
     --mhx-danger:       var(--destroyed-tag-color, rgba(255, 40, 40, 0.83));
@@ -470,16 +470,18 @@
     /* Book highlights (mh-otherscape.css): story tags yellow, statuses
        green. Rest = soft tint, positive = solid + glow, negative = solid
        under a red hatch, mention (in move text) = solid. */
-    --mhx-hl-tag:              var(--os-hl-tag, #f3e04e);
-    --mhx-hl-tag-text:         var(--os-hl-tag-text, #231f00);
-    --mhx-hl-tag-soft:         var(--os-hl-tag-soft, rgba(243, 224, 78, 0.34));
-    --mhx-hl-tag-soft-text:    var(--os-hl-tag-soft-text, #fff3a6);
-    --mhx-hl-status:           var(--os-hl-status, #8edb5f);
-    --mhx-hl-status-text:      var(--os-hl-status-text, #0c2205);
-    --mhx-hl-status-soft:      var(--os-hl-status-soft, rgba(142, 219, 95, 0.2));
-    --mhx-hl-status-soft-text: var(--os-hl-status-soft-text, #d2f7bd);
-    --mhx-hl-neg:              var(--os-hl-neg, #e2383a);
-    --mhx-hl-hatch:            var(--os-hl-hatch, repeating-linear-gradient(135deg, #e2383a 0 2px, transparent 2px 4px) left top / 7px 100% no-repeat border-box);
+    /* Story tags and statuses: mh-tag-palette.css. Solid = the move-text
+       colours (mentions in chat and move texts); soft = the chips. */
+    --mhx-hl-tag:              var(--mh-tag-move-bg, #656800);
+    --mhx-hl-tag-text:         var(--mh-tag-move-ink, #ffffff);
+    --mhx-hl-tag-soft:         var(--mh-tag-bg, rgba(243, 224, 78, 0.34));
+    --mhx-hl-tag-soft-text:    var(--mh-tag-ink, #fff3a6);
+    --mhx-hl-status:           var(--mh-status-move-bg, #006650);
+    --mhx-hl-status-text:      var(--mh-status-move-ink, #ffffff);
+    --mhx-hl-status-soft:      var(--mh-status-bg, rgba(142, 219, 95, 0.2));
+    --mhx-hl-status-soft-text: var(--mh-status-ink, #d2f7bd);
+    --mhx-hl-neg:              var(--mh-neg-bg, #c95e00);
+    --mhx-hl-hatch:            repeating-linear-gradient(135deg, var(--mhx-hl-neg) 0 2px, transparent 2px 4px) left top / 7px 100% no-repeat border-box;
     --mhx-font-title:   var(--font-family-move, "SDGlitch"), "Orbitron", sans-serif;
     --mhx-font-label:   var(--font-family-main1, "Rift"), "Rift Bold", "Rajdhani", sans-serif;
     --mhx-font-body:    var(--font-family-hud, "Roboto Condensed"), "Rajdhani", sans-serif;
@@ -2876,7 +2878,7 @@
     text-transform: lowercase;
     color: var(--mhx-hl-status-soft-text);
     text-shadow: none;
-    border: 1px solid color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mh-status-hue, #8edb5f) 70%, transparent);
     border-radius: 2px;
     background: var(--mhx-hl-status-soft);
   }
@@ -2887,7 +2889,7 @@
     color: var(--mhx-hl-status-text);
     background: var(--mhx-hl-status);
     border-color: var(--mhx-hl-status);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--mh-status-hue, #8edb5f) 70%, transparent);
   }
 
   .city.sheet :is(.actor-sheet, .threat-sheet, .crew-sheet) .status .status-name.negative-selected {
@@ -2903,7 +2905,7 @@
     padding: 1px 6px;
     color: var(--mhx-bright);
     border-radius: 2px;
-    background: color-mix(in srgb, var(--mhx-hl-status) 38%, transparent);
+    background: color-mix(in srgb, var(--mh-status-hue, #8edb5f) 38%, transparent);
     box-shadow: none;
   }
 
@@ -3395,7 +3397,7 @@
     padding: 1px 8px;
     font-weight: normal;
     color: var(--mhx-hl-tag-soft-text);
-    border: 1px solid color-mix(in srgb, var(--mhx-hl-tag) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 70%, transparent);
     border-radius: 2px;
     box-shadow: none;
     background: var(--mhx-hl-tag-soft);
@@ -3403,7 +3405,7 @@
 
   /* Tags: the book's yellow, soft (these are templates, not live tags) */
   .city.sheet .threat-sheet .default-tags-and-statuses .list-item:hover {
-    background: color-mix(in srgb, var(--mhx-hl-tag) 35%, transparent);
+    background: color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 35%, transparent);
   }
 
   .city.sheet .threat-sheet .default-tags-and-statuses .list-item :is(input, span) {
@@ -3428,11 +3430,11 @@
   .city.sheet .threat-sheet .default-tags-and-statuses .list-item:is(.default-status, :has(.inherited-status)) {
     color: var(--mhx-hl-status-soft-text);
     background: var(--mhx-hl-status-soft);
-    border-color: color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
+    border-color: color-mix(in srgb, var(--mh-status-hue, #8edb5f) 70%, transparent);
   }
 
   .city.sheet .threat-sheet .default-tags-and-statuses .list-item:is(.default-status, :has(.inherited-status)):hover {
-    background: color-mix(in srgb, var(--mhx-hl-status) 35%, transparent);
+    background: color-mix(in srgb, var(--mh-status-hue, #8edb5f) 35%, transparent);
   }
 
   .city.sheet .threat-sheet .default-tags-and-statuses .list-item:is(.default-status, :has(.inherited-status)) :is(input, span) {
@@ -5592,20 +5594,23 @@
       color: var(--mhx-line);
     }
 
+    /* Story tags and statuses: the palette's chips (mh-tag-palette.css:
+       font, colours, + / − / burned), as in the HUDs and the NPC card */
     & .tag.item-entry span.flex-tag-name {
       margin: 0;
       padding: 0 0.4em;
-      font-family: var(--mhx-font-body);
+      font-family: var(--mh-tag-font);
       font-size: 0.92em;   /* = statuses (1.15em inside a 0.8em block) */
-      font-style: italic;
-      font-weight: normal;
+      font-style: var(--mh-tag-font-style);
+      font-weight: var(--mh-tag-weight);
       letter-spacing: normal;
       text-transform: lowercase;
-      color: var(--mhx-hl-tag-soft-text);
+      color: var(--mh-tag-ink);
+      -webkit-text-fill-color: var(--mh-tag-ink);
       text-shadow: none;
-      border: 1px solid color-mix(in srgb, var(--mhx-hl-tag) 70%, transparent);
-      border-radius: 2px;
-      background: var(--mhx-hl-tag-soft);
+      border: var(--mh-tag-edge);
+      border-radius: var(--mh-chip-radius);
+      background: var(--mh-tag-bg);
       box-shadow: none;
     }
 
@@ -5623,45 +5628,48 @@
     & .item-selection-context .tag.item-entry .active-tag:hover:not(.positive-selected):not(.negative-selected) {
       margin: 0;
       padding: 0 0.4em;
-      font-weight: normal;
       color: var(--mhx-bright);
-      border-radius: 2px;
-      background: color-mix(in srgb, var(--mhx-hl-tag) 38%, transparent);
+      -webkit-text-fill-color: var(--mhx-bright);
+      border-radius: var(--mh-chip-radius);
+      background: color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 38%, transparent);
       box-shadow: none;
     }
 
-    & .tag.item-entry span.flex-tag-name:is(.positive-selected, .negative-selected) {
+    /* Picked for (+) / against (−) the roll: the palette's flat fills */
+    & :is(.tag.item-entry span.flex-tag-name, .status-line span.status-name):is(.positive-selected, .negative-selected) {
       margin: 0;
-      padding: 0 0.4em;
-      font-weight: normal;
-      color: var(--mhx-hl-tag-text);
+      font-weight: var(--mh-pos-weight);
+      color: var(--mh-pos-ink);
+      -webkit-text-fill-color: var(--mh-pos-ink);
       text-shadow: none;
-      border-radius: 2px;
+      border: none;
+      border-radius: var(--mh-chip-radius);
+      background: var(--mh-pos-bg);
+      box-shadow: none;
     }
 
-    & .tag.item-entry span.flex-tag-name.positive-selected {
-      background: var(--mhx-hl-tag);
-      border-color: var(--mhx-hl-tag);
-      box-shadow: 0 0 6px color-mix(in srgb, var(--mhx-hl-tag) 70%, transparent);
+    & :is(.tag.item-entry span.flex-tag-name, .status-line span.status-name).negative-selected {
+      font-weight: var(--mh-neg-weight);
+      color: var(--mh-neg-ink);
+      -webkit-text-fill-color: var(--mh-neg-ink);
+      background: var(--mh-neg-bg);
     }
 
-    & .tag.item-entry span.flex-tag-name.negative-selected {
-      background: var(--mhx-hl-hatch), var(--mhx-hl-tag);
-      border-color: var(--mhx-hl-neg);
-      border-left: 7px solid transparent;
-      box-shadow: 0 0 6px rgba(226, 56, 58, 0.6);
-    }
-
-    /* To burn (burn-level 2–4): solid yellow, lime glow, and the HUD's
-       "to burn" icon in the burn slot (the system leaves it empty). The
-       system's layered `!important` fire colours can't be beaten, so
-       text-fill-color paints the glyphs. */
-    & .tag.item-entry span.flex-tag-name:is(.burn-level-2, .burn-level-3, .burn-level-4) {
-      -webkit-text-fill-color: var(--mhx-hl-tag-text);
+    /* Burned, or picked to burn (the system's burned-tag, burn-level
+       1–4): the palette's burned chip, as on the NPC card. The system's
+       layered `!important` fire colours can't be beaten, so
+       text-fill-color paints the glyphs. Picked to burn also shows the
+       HUD's "to burn" icon in the burn slot (the system leaves it empty). */
+    & .tag.item-entry span.flex-tag-name.burned-tag {
+      font-weight: var(--mh-burned-weight);
+      -webkit-text-fill-color: var(--mh-burned-ink);
+      text-decoration: var(--mh-burned-strike);
+      text-decoration-color: var(--mh-burned-ink);
       text-shadow: none;
-      background: var(--mhx-hl-tag);
-      border-color: var(--mhx-hl-tag);
-      box-shadow: 0 0 6px var(--mhx-effect);
+      border: none;
+      border-radius: var(--mh-chip-radius);
+      background: var(--mh-burned-bg);
+      box-shadow: none;
     }
 
     & .tag.item-entry:has(.burn-level-2, .burn-level-3, .burn-level-4) .flex-burn-flame-cell::before {
@@ -5670,19 +5678,6 @@
       height: 15px;
       background: var(--mhx-burn-to) center / contain no-repeat;
       filter: drop-shadow(0 0 2px var(--mhx-effect));
-    }
-
-    /* Burned: the HUD's struck-through grey on a faded chip */
-    & .tag.item-entry span.flex-tag-name.burn-level-1 {
-      color: #b1c7ca !important;
-      -webkit-text-fill-color: #b1c7ca;
-      text-decoration: line-through;
-      text-decoration-color: rgb(235, 235, 235);
-      text-decoration-thickness: 2px;
-      text-shadow: none;
-      background: rgba(243, 224, 78, 0.06);
-      border-color: rgba(243, 224, 78, 0.3);
-      box-shadow: none;
     }
 
     /* Burn controls: the HUD's burn images */
@@ -5744,47 +5739,28 @@
       min-width: 0;
       margin: 0;
       padding: 1px 6px;
-      font-family: var(--mhx-font-body);
+      font-family: var(--mh-tag-font);
       font-size: 1.15em;
-      font-style: italic;
-      font-weight: normal;
+      font-style: var(--mh-tag-font-style);
+      font-weight: var(--mh-status-weight);
       letter-spacing: normal;
       text-transform: lowercase;
-      color: var(--mhx-hl-status-soft-text);
+      color: var(--mh-status-ink);
+      -webkit-text-fill-color: var(--mh-status-ink);
       text-shadow: none;
-      border: 1px solid color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
-      border-radius: 2px;
-      background: var(--mhx-hl-status-soft);
+      border: var(--mh-status-edge);
+      border-radius: var(--mh-chip-radius);
+      background: var(--mh-status-bg);
       box-shadow: none;
     }
 
     & .item-selection-context .status-line span.status-name:hover:not(.positive-selected):not(.negative-selected) {
       padding: 1px 6px;
-      font-weight: normal;
       color: var(--mhx-bright);
-      border-radius: 2px;
-      background: color-mix(in srgb, var(--mhx-hl-status) 38%, transparent);
+      -webkit-text-fill-color: var(--mhx-bright);
+      border-radius: var(--mh-chip-radius);
+      background: color-mix(in srgb, var(--mh-status-hue, #8edb5f) 38%, transparent);
       box-shadow: none;
-    }
-
-    & .status-line span.status-name:is(.positive-selected, .negative-selected) {
-      margin: 0;
-      padding: 1px 6px;
-      color: var(--mhx-hl-status-text);
-      border-radius: 2px;
-    }
-
-    & .status-line span.status-name.positive-selected {
-      background: var(--mhx-hl-status);
-      border-color: var(--mhx-hl-status);
-      box-shadow: 0 0 6px color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
-    }
-
-    & .status-line span.status-name.negative-selected {
-      background: var(--mhx-hl-hatch), var(--mhx-hl-status);
-      border-color: var(--mhx-hl-neg);
-      border-left: 7px solid transparent;
-      box-shadow: 0 0 6px rgba(226, 56, 58, 0.6);
     }
 
     & .status-line .plus-minus {
@@ -6508,7 +6484,7 @@
       & span.flex-tag-name.story-tag {
         --mhx-chip-ink:   var(--mhx-hl-tag-soft-text);
         --mhx-chip-bg:    var(--mhx-hl-tag-soft);
-        --mhx-chip-edge:  color-mix(in srgb, var(--mhx-hl-tag) 70%, transparent);
+        --mhx-chip-edge:  color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 70%, transparent);
         --mhx-chip-solid: var(--mhx-hl-tag);
         --mhx-chip-solid-ink: var(--mhx-hl-tag-text);
       }
@@ -6516,7 +6492,7 @@
       & span.status-name {
         --mhx-chip-ink:   var(--mhx-hl-status-soft-text);
         --mhx-chip-bg:    var(--mhx-hl-status-soft);
-        --mhx-chip-edge:  color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
+        --mhx-chip-edge:  color-mix(in srgb, var(--mh-status-hue, #8edb5f) 70%, transparent);
         --mhx-chip-solid: var(--mhx-hl-status);
         --mhx-chip-solid-ink: var(--mhx-hl-status-text);
       }
@@ -6803,7 +6779,7 @@
     }
 
     & .modifier-list .modifier > a.clarification-requested {
-      color: var(--mhx-hl-tag);
+      color: var(--mh-tag-hue, #f3e04e);
     }
 
     & .modifier-list .modifier > a.rejected {
@@ -6815,7 +6791,7 @@
     }
 
     & .modifier-list .modifier:is(.pending, .request-clarification) {
-      border-left-color: var(--mhx-hl-tag);
+      border-left-color: var(--mh-tag-hue, #f3e04e);
     }
 
     & .modifier-list .modifier.rejected {
@@ -6893,23 +6869,23 @@
         text-transform: lowercase;
         color: var(--mhx-hl-tag-soft-text);
         background: linear-gradient(var(--mhx-hl-tag-soft), var(--mhx-hl-tag-soft)), var(--mhx-field-bg);
-        border-color: color-mix(in srgb, var(--mhx-hl-tag) 70%, transparent);
+        border-color: color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 70%, transparent);
       }
 
       & > div:has(> .key-tier) > .key-name input {
         color: var(--mhx-hl-status-soft-text);
         background: linear-gradient(var(--mhx-hl-status-soft), var(--mhx-hl-status-soft)), var(--mhx-field-bg);
-        border-color: color-mix(in srgb, var(--mhx-hl-status) 70%, transparent);
+        border-color: color-mix(in srgb, var(--mh-status-hue, #8edb5f) 70%, transparent);
       }
 
       & > div > .key-name input:focus {
         border-color: var(--mhx-hl-tag);
-        box-shadow: 0 0 6px color-mix(in srgb, var(--mhx-hl-tag) 60%, transparent);
+        box-shadow: 0 0 6px color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 60%, transparent);
       }
 
       & > div:has(> .key-tier) > .key-name input:focus {
         border-color: var(--mhx-hl-status);
-        box-shadow: 0 0 6px color-mix(in srgb, var(--mhx-hl-status) 60%, transparent);
+        box-shadow: 0 0 6px color-mix(in srgb, var(--mh-status-hue, #8edb5f) 60%, transparent);
       }
     }
 

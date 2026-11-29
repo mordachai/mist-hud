@@ -6,7 +6,7 @@
   --text-tag-color: #322924;
   --text-hud-main-color: #d7e5f5; 
   --text-hud-subtitles-color: #ffa900;
-  --text-status-color: var(--com-hl-text);
+  --text-status-color: var(--mh-status-ink);
   --outcome-text-color: #3d2911;
   --effects-color1:#1b190e;
   --effects-color2:rgb(245,245,245);
@@ -17,13 +17,12 @@
   --negative-tag-color: #8b412a;
   --negative-tag-borderColor: #fb7b6d;
   --destroyed-tag-color: rgba(255, 40, 40, 0.825);
-  --spectrum-color:#dc9c67;
+  --spectrum-color: var(--mh-limit-bg);   /* limits: mh-tag-palette.css */
   --limit-color: #ae295b;
-  /* Story tags and statuses: the core book's highlights (see "Book
-     highlights" below) */
-  --status-color: var(--com-hl-status);
-  --storytag-color: var(--com-hl-tag);
-  --storytag-text-color: var(--com-hl-text);
+  /* Story tags and statuses: mh-tag-palette.css */
+  --status-color: var(--mh-status-bg);
+  --storytag-color: var(--mh-tag-bg);
+  --storytag-text-color: var(--mh-tag-ink);
   --divider-roll-color: rgba(255, 255, 255, 0.3);
   --divider-color1: rgba(255, 255, 255, 0.3);
   --roll-shadow-color:#d542b7;
@@ -437,7 +436,6 @@
 }
 
 .mh-power-tag.burned,
-.mh-story-tag.burned,
 .mh-loadout-tag.burned  {
   text-decoration: line-through;
   color: #ffa742;
@@ -840,222 +838,40 @@ input[type="checkbox"].hurt-toggle {
 }
 
 /* ==========================================================================
-   Book highlights: story tags in yellow, statuses in green, as in the
-   City of Mist core book and on the External Style sheets / Scene Tags
-   window: a flat marker stroke (no edge), italic body serif, dark ink.
-     rest ...... the highlight
-     positive .. bold, with an inset charcoal rim
-     negative .. the book's salmon, bold, rim
-     burned .... faded and struck through
-   Every HUD: Player HUD, NPC HUD (lists and move-text mentions) and the
-   Statuses MC Screen. Theme power / weakness / loadout tags keep their bars.
+   Story tags and statuses: the book's flat highlights, in every HUD (Player
+   HUD, NPC HUD with its move-text mentions, Statuses MC screen) and the NPC
+   card. Font, colours and the + / − / burned states: mh-tag-palette.css.
+   Only the layout is here. Theme power / weakness / loadout tags keep their
+   bars.
    ========================================================================== */
-:root {
-  --com-hl-tag:    #fff1a2;
-  --com-hl-status: #d9e8ae;
-  --com-hl-neg:    #fbc9ba;
-  --com-hl-text:   #1f1b16;
-  --com-hl-rim:    inset 0 0 0 1.5px #1f1b16;
-  --com-hl-font:   "Averia Serif Libre", "PT Serif", serif;
-}
 
-/* ── Player HUD: story tags ─────────────────────────────────────────────
-   The highlight sits on the text; the row loses its selection bar. */
-.mh-story-tag.selected,
-.mh-story-tag.selected.toBurn,
-.mh-story-tag.inverted.selected {
-  background: none;
-  text-shadow: none;
-}
-
+/* ── Player HUD: story tags ───────────────────────────────────────────── */
 .mh-story-tag .mh-tag-text {
-  justify-self: start;
-  width: fit-content;
   padding: 0.05em 0.35em;
-  font-family: var(--com-hl-font);
   font-size: 1.05em;
-  font-style: italic;
-  font-weight: normal;
   text-transform: none;
-  color: var(--com-hl-text);
-  text-shadow: none;
-  border-radius: 1px;
-  background: var(--com-hl-tag);
-}
-
-.mh-story-tag.selected .mh-tag-text {
-  font-weight: bold;
-  box-shadow: var(--com-hl-rim);
-}
-
-.mh-story-tag.selected:is(.inverted, :has(> .mh-story-toggle.inverted)) .mh-tag-text {
-  background: var(--com-hl-neg);
-}
-
-.mh-story-tag.burned .mh-tag-text {
-  color: rgba(31, 27, 22, 0.6);
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-  opacity: 0.55;
 }
 
 /* ── Player HUD: statuses ───────────────────────────────────────────── */
 .mh-status {
   padding: 0.1em 0.4em;
-  font-family: var(--com-hl-font);
-  font-style: italic;
-  font-weight: normal;
   line-height: 1.2;
   text-transform: none;
-  color: var(--com-hl-text);
-  text-shadow: none;
-  border: none;
-  border-radius: 1px;
-  background: var(--com-hl-status);
-}
-
-.mh-status.positive {
-  font-weight: bold;
-  border: none;
-  background: var(--com-hl-status);
-  box-shadow: var(--com-hl-rim);
-}
-
-.mh-status.negative {
-  font-weight: bold;
-  color: var(--com-hl-text);
-  border: none;
-  background: var(--com-hl-neg);
-  box-shadow: var(--com-hl-rim);
 }
 
 /* ── NPC HUD (lists and move-text mentions) and the Statuses MC Screen ─ */
 .npc-story-tag,
-.npc-story-tag.neutral,
 .npc-story-tag-moves,
 .npc-status,
-.npc-status.neutral,
 .npc-status-moves {
   padding: 0 0.3em;
-  font-family: var(--com-hl-font);
-  font-style: italic;
-  font-weight: normal;
   text-transform: none;
-  color: var(--com-hl-text);
-  text-shadow: none;
-  border: none;
-  border-radius: 1px;
-}
-
-.npc-story-tag,
-.npc-story-tag.neutral,
-.npc-story-tag-moves {
-  background: var(--com-hl-tag);
-}
-
-.npc-status,
-.npc-status.neutral,
-.npc-status-moves {
-  background: var(--com-hl-status);
-}
-
-:is(.npc-story-tag, .npc-status, .npc-story-tag-moves, .npc-status-moves):hover {
-  text-shadow: none;
-  filter: drop-shadow(0 0 3px rgba(255, 252, 245, 0.55));
 }
 
 :is(.npc-story-tag, .npc-status):is(.positive, .negative) {
   margin: 0;
-  font-weight: bold;
-  border: none;
-  border-radius: 1px;
-  box-shadow: var(--com-hl-rim);
 }
 
-:is(.npc-story-tag, .npc-status).negative {
-  background: var(--com-hl-neg);
-}
-
-:is(.npc-story-tag, .npc-status).burned {
-  opacity: 0.55;
-  color: rgba(31, 27, 22, 0.6);
-  box-shadow: none;
-  text-decoration-line: line-through;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 2px;
-}
-
-/* NPC card: a tag picked to burn (burn_state 1, which the system counts as
-   burned) and a burned one (2): see "NPC card chips" at the end of this file. */
-
-/* ── NPC card chips: flat fills, square corners (user, 2026-11-29) ─────────
-   Tags, statuses and the tag / status / limit mentions in the move texts
-   have no rounded corners, rings, glows, hatching or gradients. Picked +
-   and − are flat fills (the same for tags and statuses); a burned tag (the
-   system's burn_state 1 or 2) is dark red with light grey, struck-through
-   text. Here, not in npc-card.css: this file is unlayered. */
-.mh-npc-card {
-  --mh-npc-chip-tag:      #fff1a2;
-  --mh-npc-chip-status:   #d9e8ae;
-  --mh-npc-chip-ink:      #1f1b16;
-  --mh-npc-chip-pos:      #3f7d3a;
-  --mh-npc-chip-pos-ink:  #fbf7ea;
-  --mh-npc-chip-neg:      #b2392c;
-  --mh-npc-chip-neg-ink:  #fbf7ea;
-  --mh-npc-chip-burn:     #5c1414;
-  --mh-npc-chip-burn-ink: #d3d3d3;
-}
-
-.mh-npc-card .mh-npc-ts:is(.npc-story-tag, .npc-status),
-.mh-npc-card :is(.npc-story-tag-moves, .npc-status-moves, .npc-limit-moves) {
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.mh-npc-card .mh-npc-ts:is(.npc-story-tag, .npc-status):not(:focus-visible) {
-  outline: none;
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag,
-.mh-npc-card .npc-story-tag-moves {
-  background: var(--mh-npc-chip-tag);
-  color: var(--mh-npc-chip-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-ink);
-}
-
-.mh-npc-card .mh-npc-ts.npc-status,
-.mh-npc-card .npc-status-moves {
-  background: var(--mh-npc-chip-status);
-  color: var(--mh-npc-chip-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-ink);
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag.positive,
-.mh-npc-card .mh-npc-ts.npc-status.positive {
-  border: none;
-  background: var(--mh-npc-chip-pos);
-  color: var(--mh-npc-chip-pos-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-pos-ink);
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag.negative,
-.mh-npc-card .mh-npc-ts.npc-status.negative {
-  border: none;
-  background: var(--mh-npc-chip-neg);
-  color: var(--mh-npc-chip-neg-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-neg-ink);
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag:is(.to-burn, .burned) {
-  border: none;
-  background: var(--mh-npc-chip-burn);
-  color: var(--mh-npc-chip-burn-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-burn-ink);
-  text-shadow: none;
-  opacity: 1;
-  text-decoration-line: line-through;
-  text-decoration-color: var(--mh-npc-chip-burn-ink);
-  text-decoration-thickness: 2px;
+:is(.npc-story-tag, .npc-status, .npc-story-tag-moves, .npc-status-moves):hover {
+  filter: drop-shadow(0 0 3px rgba(255, 252, 245, 0.55));
 }

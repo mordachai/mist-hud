@@ -356,9 +356,11 @@
   right: calc(var(--mh-cs-burn-w) + 1.4cqw);
 }
 
-/* The weakness highlighter, even on both sides of the centred name. */
+/* The weakness fill: the row's ::before (selected tags, above), not the
+   shared red highlighter. */
 .mh-card-sheet .mh-cs-me-tags .mh-cs-weakness-tag {
-  background-image: linear-gradient(90deg, transparent, var(--mh-cs-weak-mark, rgba(175, 45, 30, 0.16)) 15%, var(--mh-cs-weak-mark, rgba(175, 45, 30, 0.16)) 85%, transparent);
+  background-image: none;
+  border-radius: 0;
 }
 
 .mh-card-sheet .mh-cs-card:is(.mh-cs-type-origin, .mh-cs-type-adventure, .mh-cs-type-greatness) {
@@ -509,7 +511,8 @@
   margin-left: 0;
 }
 
-/* ── Tags: Labrada for the theme tags, Caveat for story / relationship tags ─ */
+/* ── Tags: Labrada for the theme tags; story / relationship tags in the
+   palette's tag font (mh-tag-palette.css), as in the HUDs ─────────────── */
 .mh-card-sheet .mh-cs-card {
   --mh-cs-tag-size: 8.6cqw;
 }
@@ -520,17 +523,15 @@
 
 .mh-card-sheet .mh-cs-relationship-tag .mh-cs-tag-name,
 .mh-card-sheet .mh-cs-story-tag .mh-cs-tag-name {
-  font-family: var(--mh-cs-hand-font);
+  font-family: var(--mh-tag-font);
+  font-style: var(--mh-tag-font-style);
   font-size: 7.6cqw;
 }
 
-/* Selected tags: the HUD's Legend brush bars (select-bar-litm-*.webp) behind
-   the row, the name in white over them. */
-.mh-card-sheet .mh-cs-card {
-  --mh-cs-sel-bar: url("../../ui/select-bar-litm-normal.webp");
-  --mh-cs-sel-bar-neg: url("../../ui/select-bar-litm-weakness.webp");
-}
-
+/* Selected tags: a flat fill behind the row (user, 2026-11-29), the
+   palette's "sheet tags" (mh-tag-palette.css): gold when picked for the
+   roll, the weakness colour against it. A weakness always shows its fill,
+   fainter until it is selected. Unselected names are a little faded. */
 .mh-card-sheet .mh-cs-tag {
   position: relative;
   isolation: isolate;
@@ -541,7 +542,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--mh-cs-sel-bar) left center / 100% 100% no-repeat;
+  background: var(--mh-sheet-tag-selected-bg, #efd693);
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease;
@@ -549,19 +550,31 @@
 
 .mh-card-sheet .mh-cs-weakness-tag::before,
 .mh-card-sheet .mh-cs-tag.mh-cs-selected-negative::before {
-  background-image: var(--mh-cs-sel-bar-neg);
+  background: var(--mh-sheet-weakness-bg, #ecba85);
 }
 
 .mh-card-sheet .mh-cs-weakness-tag.mh-cs-selected-positive::before {
-  background-image: var(--mh-cs-sel-bar);
+  background: var(--mh-sheet-tag-selected-bg, #efd693);
 }
 
 .mh-card-sheet .mh-cs-tag:has(> .mh-cs-select-name:hover)::before {
   opacity: 0.35;
 }
 
+.mh-card-sheet .mh-cs-card .mh-cs-weakness-tag:not(.mh-cs-selected)::before {
+  opacity: var(--mh-sheet-weakness-rest, 75%);
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-weakness-tag:not(.mh-cs-selected):has(> .mh-cs-select-name:hover)::before {
+  opacity: 1;
+}
+
 .mh-card-sheet .mh-cs-tag.mh-cs-selected::before {
   opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-tag:not(.mh-cs-selected, .burned) > .mh-cs-tag-name {
+  opacity: var(--mh-sheet-tag-rest-opacity, 0.9);
 }
 
 .mh-card-sheet .mh-cs-tag .mh-cs-tag-text,
@@ -571,7 +584,8 @@
   box-shadow: none;
 }
 
-/* Black over the brush bar (white read badly, user 2026-11-20). */
+/* Black over the fill (white read badly over the old brush bars, user
+   2026-11-20). */
 .mh-card-sheet .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
   color: #000;
   text-shadow: 0 0 0.6cqw rgba(255, 250, 235, 0.6);

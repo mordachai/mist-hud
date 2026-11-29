@@ -473,23 +473,17 @@ margin: 5px;
     padding: 4px 0px;
 }
 
+/* Tags, statuses and limits (lists and move-text mentions): the layout.
+   Font, colours and the + / − / burned states: mh-tag-palette.css. */
 .npc-limit-moves {
-    font-family: var(--font-family-npcmoves);
-    background-color: var(--spectrum-color);
-    color: black;
     text-transform: lowercase;
     font-style: oblique;
     padding: 0px 2px ;
-    font-weight: bold;
 }
 
 .npc-story-tag,
 .npc-story-tag-moves {
-    font-family: var(--font-family-npcmoves);
-    background-color: var(--storytag-color);
-    color: var(--storytag-text-color);
     text-transform: lowercase;
-    font-style: oblique;
     padding: 0px 2px;
     cursor: pointer;
     white-space: nowrap;
@@ -510,50 +504,17 @@ margin: 5px;
 .npc-status,
 .npc-status.neutral,
 .npc-status-moves {
-    font-family: var(--font-family-npcmoves);
-    background-color: var(--status-color);
     text-transform: lowercase;
-    font-style: oblique;
     padding: 0px 2px ;
     cursor: pointer;
     white-space: nowrap;
     display: inline-block;
-    color: var(--text-status-color);
 }
 
 .npc-status:active,
 .npc-status.neutral:active,
 .npc-status-moves:active {
     cursor: grabbing;
-}
-
-.npc-status:hover,
-.npc-status-moves:hover {
-    text-shadow: 0 0 2px #fff;
-}
-
-.npc-status.positive,
-.npc-story-tag.positive {
-    border: 2px solid var(--positive-tag-borderColor);
-    border-radius: 3px;
-    margin: -2px;
-}
-
-.npc-status.negative,
-.npc-story-tag.negative {
-    border: 2px solid var(--negative-tag-borderColor);
-    border-radius: 3px;
-    margin: -2px;
-}
-
-.npc-story-tag.burned,
-.npc-status.burned {
-    opacity: 0.8;
-    color: var(--burned-text-color);
-    background-color: var(--destroyed-tag-color);
-    text-decoration-line: line-through !important;
-    text-decoration-color: var(--destroyed-tag-color);
-    text-decoration-thickness: 2px;
 }
 
 .npc-tag-name {

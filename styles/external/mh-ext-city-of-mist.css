@@ -392,10 +392,11 @@
     --mhx-danger:       var(--destroyed-tag-color, rgba(200, 40, 40, 0.85));
     --mhx-burned:       #b8541c;
     --mhx-tag-text:     #f4f1ea;                          /* white on the brush bars */
-    --mhx-storytag:     #fff1a2;                          /* the book's yellow marker */
-    --mhx-status:       #d9e8ae;                          /* the book's green marker */
-    --mhx-negative:     #fbc9ba;                          /* the book's salmon marker: against the roll */
-    --mhx-hl-text:      #1f1b16;
+    /* Story tags, statuses, against the roll, their ink: mh-tag-palette.css */
+    --mhx-storytag:     var(--mh-tag-bg, #fff2ab);
+    --mhx-status:       var(--mh-status-bg, #e2e9b4);
+    --mhx-negative:     var(--mh-neg-bg, #f49a4c);
+    --mhx-hl-text:      var(--mh-tag-ink, #1b1a1a);
     --mhx-bar:          url(/modules/mist-hud/ui/select-bar-com-Crew.webp);
     --mhx-bar-weakness: url(/modules/mist-hud/ui/select-bar-com-weakness.webp);
     --mhx-font-title:   "Rift Bold", "Fira Sans Extra Condensed", sans-serif;
@@ -6849,27 +6850,29 @@
       order: 2;
     }
 
-    /* Story tags and statuses: the flat highlight, italic body serif, as
-       on the sheets (§ 2): yellow story tags, green statuses */
+    /* Story tags and statuses: the palette's chips (mh-tag-palette.css:
+       font, colours, + / − / burned), as in the HUDs and the NPC card */
     & .tag.item-entry span.flex-tag-name.story-tag,
     & .status-line span.status-name {
-      --mhx-hl: var(--mhx-storytag);
+      --mhx-hl: var(--mh-tag-bg);
+      --mhx-hl-ink: var(--mh-tag-ink);
       flex: 0 1 auto;
       min-width: 0;
       max-width: 100%;
       margin: 0;
       padding: 0.05em 0.35em;
-      font-family: var(--mhx-font-body);
+      font-family: var(--mh-tag-font);
       font-size: 1.1em;
-      font-style: italic;
-      font-weight: normal;
+      font-style: var(--mh-tag-font-style);
+      font-weight: var(--mh-tag-weight);
       line-height: 1.3;
       letter-spacing: normal;
       text-transform: none;
-      color: var(--mhx-hl-text);
+      color: var(--mhx-hl-ink);
+      -webkit-text-fill-color: var(--mhx-hl-ink);
       text-shadow: none;
       border: none;
-      border-radius: 1px;
+      border-radius: var(--mh-chip-radius);
       outline: none;
       box-shadow: none;
       background: var(--mhx-hl);
@@ -6879,7 +6882,9 @@
     }
 
     & .status-line span.status-name {
-      --mhx-hl: var(--mhx-status);
+      --mhx-hl: var(--mh-status-bg);
+      --mhx-hl-ink: var(--mh-status-ink);
+      font-weight: var(--mh-status-weight);
     }
 
     /* Other tags (the tracker can list power tags): the cards' tag face
@@ -6956,9 +6961,8 @@
     & .item-selection-context :is(span.flex-tag-name.story-tag, span.status-name):hover:not(.positive-selected):not(.negative-selected) {
       margin: 0;
       padding: 0.05em 0.35em;
-      font-weight: normal;
-      color: var(--mhx-hl-text);
-      border-radius: 1px;
+      color: var(--mhx-hl-ink);
+      border-radius: var(--mh-chip-radius);
       background: var(--mhx-hl);
       box-shadow: none;
       filter: var(--mhx-halo);
@@ -6968,52 +6972,47 @@
       text-shadow: 0 0 4px rgba(31, 27, 23, 0.35);
     }
 
-    /* Not selected: a faded highlight and dimmed ink, so the tags and
-       statuses in the roll stand out; hover (above) shows it in full. The
-       row in the :is() lifts it above the row rules' (0,6,1). */
-    & .item-selection-context :is(.tag.item-entry span.flex-tag-name.story-tag, .status-line span.status-name):not(.positive-selected, .negative-selected, .burn-level-2, .burn-level-3, .burn-level-4, :hover) {
-      color: color-mix(in srgb, var(--mhx-hl-text) 60%, transparent);
-      background: color-mix(in srgb, var(--mhx-hl) 40%, transparent);
-    }
-
-    /* Selected for the roll, as the § 2 story tag card: bold, a charcoal
-       rim drawn inset; salmon against the roll. The row in the :is()
-       lifts it above the story tag rule (.tag.item-entry …, (0,6,1)),
-       which otherwise kept selected tags plain yellow. */
-    & :is(.tag.item-entry span.flex-tag-name.story-tag, .status-line span.status-name):is(.positive-selected, .negative-selected) {
+    /* Picked for (+) / against (−) the roll: the palette's flat fills. The
+       row in the :is() lifts it above the story tag rule (.tag.item-entry
+       …, (0,6,1)). Power tags the tracker lists take the same fills. */
+    & :is(.tag.item-entry span.flex-tag-name, .status-line span.status-name):is(.positive-selected, .negative-selected) {
+      --mhx-hl: var(--mh-pos-bg);
+      --mhx-hl-ink: var(--mh-pos-ink);
       margin: 0;
       padding: 0.05em 0.35em;
-      font-weight: bold;
-      color: var(--mhx-hl-text);
+      font-weight: var(--mh-pos-weight);
+      color: var(--mhx-hl-ink);
+      -webkit-text-fill-color: var(--mhx-hl-ink);
       outline: none;
-      border-radius: 1px;
+      border-radius: var(--mh-chip-radius);
       background: var(--mhx-hl);
-      box-shadow: inset 0 0 0 1.5px var(--mhx-ink);
+      box-shadow: none;
     }
 
-    & :is(.tag.item-entry span.flex-tag-name.story-tag, .status-line span.status-name).negative-selected {
-      --mhx-hl: var(--mhx-negative);
+    & :is(.tag.item-entry span.flex-tag-name, .status-line span.status-name).negative-selected {
+      --mhx-hl: var(--mh-neg-bg);
+      --mhx-hl-ink: var(--mh-neg-ink);
+      font-weight: var(--mh-neg-weight);
     }
 
-    & .tag.item-entry span.flex-tag-name:not(.story-tag):is(.positive-selected, .negative-selected) {
-      padding: 0 0.3em;
-      font-weight: 700;
-      color: var(--mhx-hl-text);
-      border-radius: 1px;
-      background: var(--mhx-storytag);
-      box-shadow: inset 0 0 0 1.5px var(--mhx-ink);
-    }
-
-    & .tag.item-entry span.flex-tag-name:not(.story-tag).negative-selected {
-      background: var(--mhx-negative);
-    }
-
-    /* To burn (burn-level 2–4): a charcoal rim, and the yellow flame sits
-       in the burn cell (the system leaves it empty) */
-    & .tag.item-entry span.flex-tag-name:is(.burn-level-2, .burn-level-3, .burn-level-4) {
-      -webkit-text-fill-color: var(--mhx-hl-text);
+    /* Burned, or picked to burn (the system's burned-tag, burn-level
+       1–4): the palette's burned chip, as on the NPC card. The system's
+       layered `color: red !important` can't be beaten, so text-fill-color
+       paints the glyphs (as § 2). Picked to burn also shows the yellow
+       flame in the burn cell (the system leaves it empty). */
+    & .tag.item-entry span.flex-tag-name.burned-tag {
+      --mhx-hl: var(--mh-burned-bg);
+      --mhx-hl-ink: var(--mh-burned-ink);
+      font-weight: var(--mh-burned-weight);
+      -webkit-text-fill-color: var(--mhx-hl-ink);
+      text-decoration: var(--mh-burned-strike);
+      text-decoration-color: var(--mhx-hl-ink);
       text-shadow: none;
-      box-shadow: inset 0 0 0 1.5px var(--mhx-ink);
+      border-radius: var(--mh-chip-radius);
+      background: var(--mhx-hl);
+      box-shadow: none;
+      filter: none;
+      opacity: 1;
     }
 
     & .tag.item-entry:has(.burn-level-2, .burn-level-3, .burn-level-4) .flex-burn-flame-cell::before {
@@ -7023,24 +7022,6 @@
       height: 20px;
       background: var(--mhx-burn-to) center / contain no-repeat;
       filter: var(--mhx-ink-outline);
-    }
-
-    /* Burned: the block fades, struck through in charcoal. The system's
-       layered `color: red !important` can't be beaten, so text-fill-color
-       paints the glyphs (as § 2). */
-    & .tag.item-entry span.flex-tag-name.burn-level-1 {
-      -webkit-text-fill-color: var(--mhx-hl-text);
-      text-decoration: line-through;
-      text-decoration-thickness: 1px;
-      text-decoration-color: var(--mhx-ink);
-      text-shadow: none;
-      box-shadow: none;
-      filter: none;
-      opacity: 0.55;
-    }
-
-    & .tag.item-entry span.flex-tag-name:not(.story-tag).burn-level-1 {
-      -webkit-text-fill-color: var(--mhx-ink-dim);
     }
 
     /* Burn controls: the HUD's CoM flames instead of the glyphs. Empty =

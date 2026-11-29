@@ -12,6 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - CSS is auto-applied by Foundry via the `styles` array in `module.json`. No compilation needed; edits to `.css` files take effect on browser refresh.
 - System-specific CSS (`mh-city-of-mist.css`, `mh-otherscape.css`, `mh-legends-in-the-mist.css`) is injected dynamically at runtime by `settings.js` (`applySystemCSS`) — these are NOT in `module.json`.
+- Story tags, statuses and limits take their font and colours from one file, `styles/mh-tag-palette.css` (a block per game, `:root[data-mh-system]`, injected after the game's CSS by `applySystemCSS`). It also holds the chip rules of the HUDs and the NPC card; the External Style windows and the card sheet read its variables. Never hard-code a tag / status colour or font anywhere else.
 - Templates (`.hbs`) are loaded at runtime by Foundry. Use `foundry.applications.handlebars.loadTemplates()` (not the deprecated global `loadTemplates()`).
 - To test: install/reload the module in Foundry VTT.
 

@@ -17,6 +17,8 @@ const SYSTEM_CSS_MAP = {
 
 export function applySystemCSS(system) {
   const cssPath = SYSTEM_CSS_MAP[system];
+  if (cssPath) document.documentElement.dataset.mhSystem = system;
+  else delete document.documentElement.dataset.mhSystem;
   const existing = document.querySelector("link[data-system-theme]");
   if (existing && existing.href.includes(cssPath)) return;
   document.querySelectorAll("link[data-system-theme]").forEach(l => l.remove());
@@ -27,6 +29,27 @@ export function applySystemCSS(system) {
   link.type = "text/css";
   link.dataset.systemTheme = "true";
   document.head.appendChild(link);
+  applyTagPaletteCSS();
+}
+
+// ── Tag palette ───────────────────────────────────────────────────────────────
+// Story tags, statuses and limits: their font and colours for every game, and
+// the chip rules of the HUDs and the NPC card (mh-tag-palette.css). Unlayered,
+// right after the game's CSS, so its rules win over the game's layout rules;
+// the game is :root[data-mh-system] (set above).
+
+const TAG_PALETTE_CSS = "/modules/mist-hud/styles/mh-tag-palette.css";
+
+function applyTagPaletteCSS() {
+  let link = document.querySelector("link[data-mh-tag-palette]");
+  if (!link) {
+    link = document.createElement("link");
+    link.rel  = "stylesheet";
+    link.href = TAG_PALETTE_CSS;
+    link.type = "text/css";
+    link.dataset.mhTagPalette = "true";
+  }
+  document.head.appendChild(link);   // (moves an existing one after the game's CSS)
 }
 
 // ── Card sheet art (MistCardSheet) ────────────────────────────────────────────

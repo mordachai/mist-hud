@@ -1008,6 +1008,13 @@
   background-image: url("../../ui/icons/burn_neutral_burned.svg");
 }
 
+/* Story and relationship tags: the palette's tag font (mh-tag-palette.css),
+   as in the HUDs and the NPC card. */
+.mh-card-sheet .mh-cs-card :is(.mh-cs-story-tag, .mh-cs-relationship-tag) .mh-cs-tag-name {
+  font-family: var(--mh-tag-font, var(--mh-cs-tag-font));
+  font-style: var(--mh-tag-font-style, normal);
+}
+
 .mh-card-sheet .mh-cs-tag.burned .mh-cs-tag-name {
   text-decoration: line-through;
   text-decoration-thickness: 0.5cqw;

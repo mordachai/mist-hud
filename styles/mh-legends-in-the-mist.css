@@ -81,11 +81,12 @@
   --burned-text-color: #842a27;
   
   /* Misc */
-  --spectrum-color: #e4a5a5;
+  --spectrum-color: var(--mh-limit-bg);   /* limits: mh-tag-palette.css */
   --scrollbar-thumb-color: #4f7354;
-  --status-color: #BCCDB0;
-  --storytag-color: #ecd68f;
-  --storytag-text-color: #19100a;
+  /* Story tags and statuses: mh-tag-palette.css */
+  --status-color: var(--mh-status-bg);
+  --storytag-color: var(--mh-tag-bg);
+  --storytag-text-color: var(--mh-tag-ink);
   --limit-color: #caa6ab;
   --limit-tier-color: #ffe5e5;
   --divider-roll-color: rgba(60, 36, 20, 0.3);
@@ -632,7 +633,6 @@
 }
 
 
-.mh-story-tag.selected .mh-tag-text,
 .mh-loadout-tag.selected .mh-tag-text,
 .mh-power-tag.Crew.selected .mh-tag-text,
 .mh-weakness-tag.inverted.selected .mh-tag-text,
@@ -645,7 +645,6 @@
   padding: 0px 5px;
 }
 
-.mh-story-tag.selected.toBurn .mh-tag-text,
 .mh-loadout-tag.selected.toBurn .mh-tag-text,
 .mh-power-tag.Crew.selected.toBurn .mh-tag-text,
 .mh-power-tag.selected.toBurn .mh-tag-text {
@@ -657,7 +656,6 @@
   padding: 0px 5px;
 }
 
-.mh-story-tag.burned .mh-tag-text,
 .mh-loadout-tag.burned .mh-tag-text,
 .mh-power-tag.Crew.burned .mh-tag-text,
 .mh-power-tag.burned .mh-tag-text {
@@ -668,8 +666,7 @@
   padding: 0px 5px;
 }
 
-.mh-weakness-tag.selected .mh-tag-text,
-.mh-story-tag.inverted.selected .mh-tag-text {
+.mh-weakness-tag.selected .mh-tag-text {
   color: var(--text-tag-color);
   background-image: url('../ui/select-bar-litm-weakness.webp');
   background-position: center center;
@@ -1214,38 +1211,18 @@
 .mh-status {
   margin: 2px;
   padding: 2px 4px;
-  border-radius: 2px;
   font-size: 1.1em;
   cursor: pointer;
-  font-family: var(--font-family-main1);
   align-content: center;
   line-height: 15px;
   text-transform: lowercase;
-  font-style: italic;
 }
 
 .mh-status i{
   font-size: 0.75em;
 }
 
-/* Status Types */
-.mh-status.neutral {
-  background: none;
-  border: 2px solid rgb(102, 102, 102);
-  color: var(--text-hud-main-color);
-}
-
-.mh-status.negative {
-  background: var(--negative-tag-color);
-  border: 2px solid var(--negative-tag-borderColor);
-  color: black;
-}
-
-.mh-status.positive {
-  background: var(--positive-tag-color);
-  border: 2px solid var(--positive-tag-borderColor);
-  color: black;
-}
+/* Status colours and font: mh-tag-palette.css */
 
   .mhr-power-tag, .mhr-story-tag, .mhr-weakness-tag.inverted,
   .mhr-status-tag.positive, .mhr-status-tag.scene-positive, .scene-tag-item.scene-positive,
@@ -1926,74 +1903,4 @@
   vertical-align: baseline;
 }
 
-/* ── NPC card chips: flat fills, square corners (user, 2026-11-29) ─────────
-   Tags, statuses and the tag / status / limit mentions in the move texts
-   have no rounded corners, rings, glows, hatching or gradients. Picked +
-   and − are flat fills (the same for tags and statuses); a burned tag (the
-   system's burn_state 1 or 2) is dark red with light grey, struck-through
-   text. Here, not in npc-card.css: this file is unlayered. */
-.mh-npc-card {
-  --mh-npc-chip-tag:      #ecd68f;
-  --mh-npc-chip-status:   #bccdb0;
-  --mh-npc-chip-ink:      #151515;
-  --mh-npc-chip-pos:      #4f7f3a;
-  --mh-npc-chip-pos-ink:  #f4ecd8;
-  --mh-npc-chip-neg:      #a5452e;
-  --mh-npc-chip-neg-ink:  #f4ecd8;
-  --mh-npc-chip-burn:     #5a1712;
-  --mh-npc-chip-burn-ink: #d3d3d3;
-}
-
-.mh-npc-card .mh-npc-ts:is(.npc-story-tag, .npc-status),
-.mh-npc-card :is(.npc-story-tag-moves, .npc-status-moves, .npc-limit-moves) {
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.mh-npc-card .mh-npc-ts:is(.npc-story-tag, .npc-status):not(:focus-visible) {
-  outline: none;
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag,
-.mh-npc-card .npc-story-tag-moves {
-  background: var(--mh-npc-chip-tag);
-  color: var(--mh-npc-chip-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-ink);
-}
-
-.mh-npc-card .mh-npc-ts.npc-status,
-.mh-npc-card .npc-status-moves {
-  background: var(--mh-npc-chip-status);
-  color: var(--mh-npc-chip-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-ink);
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag.positive,
-.mh-npc-card .mh-npc-ts.npc-status.positive {
-  border: none;
-  background: var(--mh-npc-chip-pos);
-  color: var(--mh-npc-chip-pos-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-pos-ink);
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag.negative,
-.mh-npc-card .mh-npc-ts.npc-status.negative {
-  border: none;
-  background: var(--mh-npc-chip-neg);
-  color: var(--mh-npc-chip-neg-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-neg-ink);
-  text-shadow: none;
-}
-
-.mh-npc-card .mh-npc-ts.npc-story-tag:is(.to-burn, .burned) {
-  border: none;
-  background: var(--mh-npc-chip-burn);
-  color: var(--mh-npc-chip-burn-ink);
-  -webkit-text-fill-color: var(--mh-npc-chip-burn-ink);
-  text-shadow: none;
-  opacity: 1;
-  text-decoration-line: line-through;
-  text-decoration-color: var(--mh-npc-chip-burn-ink);
-  text-decoration-thickness: 2px;
-}
+/* NPC card chips: their font, colours and states are in mh-tag-palette.css. */

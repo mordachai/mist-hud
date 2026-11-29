@@ -834,22 +834,8 @@
   opacity: 0.7;
 }
 
-/* Burning (the system's burn_state 1): in the game CSS files
-   (mh-city-of-mist.css …), which are unlayered and set the chips' background. */
-
-/* Burned (2): struck through and faded, no fill (the HUDs' red fill would
-   read as burning). */
-.mh-npc-card .mh-npc-ts.burned {
-  border: none;
-  background: none;
-  box-shadow: none;
-  outline: 1px dashed currentColor;
-  outline-offset: -1px;
-  opacity: 0.6;
-  text-decoration-line: line-through;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 2px;
-}
+/* Burning (the system's burn_state 1) and burned (2): one look, in
+   mh-tag-palette.css with the chips' colours and font. */
 
 /* ── Moves (GM only): the scrolling area ──────────────────────────────── */
 .mh-npc-card .mh-npc-scroll {
@@ -1557,11 +1543,11 @@
 }
 
 .mh-npc-card .mh-npc-ts-edit[data-kind="status"] .mh-npc-ts-input {
-  border-left: 0.9cqw solid var(--com-hl-status, rgba(90, 160, 90, 0.6));
+  border-left: 0.9cqw solid var(--mh-status-bg, rgba(90, 160, 90, 0.6));
 }
 
 .mh-npc-card .mh-npc-ts-edit[data-kind="tag"] .mh-npc-ts-input {
-  border-left: 0.9cqw solid var(--com-hl-tag, rgba(220, 190, 60, 0.7));
+  border-left: 0.9cqw solid var(--mh-tag-bg, rgba(220, 190, 60, 0.7));
 }
 
 .mh-npc-card .mh-npc-ts-label {
@@ -2569,20 +2555,12 @@
   --mh-npc-field-bg: rgba(255, 250, 235, 0.55);
   --mh-npc-field-bg-focus: rgba(255, 252, 244, 0.92);
   --mh-npc-litm-title: "MH LitM Fell", "IM Fell English", serif;
-  /* Tags and statuses: the printed card's italic serif (user, 2026-11-28:
-     no handwriting). */
-  --mh-npc-litm-tag: "MH LitM Labrada", "Labrada", serif;
   /* The printed card's rust (the name, ornaments), the HUD's subtitle
      brown (headings) and dark red (markers), the limit band. */
   --mh-npc-litm-rust: #8a3a1f;
   --mh-npc-litm-brown: #6b4128;
   --mh-npc-litm-red: #752b2b;
   --mh-npc-litm-band: #d4a08c;
-  /* The External Style's highlighters (--mhx-hl): gold story tags, sage
-     statuses, a marker stroke over the lower part of the line. */
-  --mh-npc-litm-gold: #ecd68f;
-  --mh-npc-litm-sage: #bccdb0;
-  --mh-npc-litm-hl-radius: 0.25em 0.55em 0.3em 0.6em / 0.55em 0.3em 0.6em 0.35em;
   --mh-npc-ornament: url("../../ui/npc-card/litm/ornament-tip.svg");
   --mh-npc-trio: url("../../ui/npc-card/litm/ornament-trio.svg");
   --mh-npc-band-ink: var(--mh-npc-litm-rust);
@@ -2800,36 +2778,14 @@
   text-transform: uppercase;
 }
 
-/* ── Tags and statuses: the External Style's marker highlighters ─────── */
+/* ── Tags and statuses: font, colours and states in mh-tag-palette.css ── */
 .mh-npc-card[data-game="legend"] :is(.mh-npc-ts.npc-story-tag, .mh-npc-ts.npc-status, .npc-story-tag-moves, .npc-status-moves) {
-  --mh-npc-hl: var(--mh-npc-litm-gold);
   margin: 0;
   padding: 0 0.35em;
-  border: none;
-  border-radius: var(--mh-npc-litm-hl-radius);
-  box-shadow: none;
-  background:
-    linear-gradient(97deg,
-      color-mix(in srgb, var(--mh-npc-hl) 40%, transparent) 0,
-      var(--mh-npc-hl) 0.3em,
-      color-mix(in srgb, var(--mh-npc-hl) 86%, transparent) 55%,
-      var(--mh-npc-hl) calc(100% - 0.35em),
-      color-mix(in srgb, var(--mh-npc-hl) 35%, transparent) 100%)
-    left 0 bottom 0.06em / 100% 72% no-repeat;
-  color: #151515;
-  -webkit-text-fill-color: #151515;
-  font-family: var(--mh-npc-litm-tag);
-  font-style: italic;
-  font-weight: 700;
   letter-spacing: normal;
-  text-shadow: none;
   text-transform: lowercase;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-}
-
-.mh-npc-card[data-game="legend"] :is(.mh-npc-ts.npc-status, .npc-status-moves) {
-  --mh-npc-hl: var(--mh-npc-litm-sage);
 }
 
 .mh-npc-card[data-game="legend"] .mh-npc-ts:is(.npc-story-tag, .npc-status) {
@@ -2840,24 +2796,6 @@
 .mh-npc-card[data-game="legend"] :is(.npc-story-tag-moves, .npc-status-moves) {
   font-size: 1em;
   line-height: 1.2;
-}
-
-/* Picked: the HUD's green (+) / dark red (−) ring, round the stroke. */
-.mh-npc-card[data-game="legend"] .mh-npc-ts:is(.npc-story-tag, .npc-status).positive {
-  outline: 0.5cqw solid var(--positive-tag-borderColor, #03930c);
-  outline-offset: 0.1cqw;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-ts:is(.npc-story-tag, .npc-status).negative {
-  outline: 0.5cqw solid var(--negative-tag-borderColor, #7a0000);
-  outline-offset: 0.1cqw;
-}
-
-/* Burned: no stroke (the dashed outline of the shared rule). */
-.mh-npc-card[data-game="legend"] .mh-npc-ts.burned {
-  background: none;
-  outline: 1px dashed currentColor;
-  outline-offset: -1px;
 }
 
 /* ── Moves ─────────────────────────────────────────────────────────────── */

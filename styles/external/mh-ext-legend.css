@@ -284,9 +284,10 @@
     --mhx-danger:       var(--destroyed-tag-color, rgba(139, 38, 53, 0.825));
     --mhx-burned:       var(--burned-text-color, #842a27);
     --mhx-tag-text:     var(--text-tag-color, #151515);
-    --mhx-storytag:     var(--storytag-color, #ecd68f);
-    --mhx-storytag-text: var(--storytag-text-color, #19100a);
-    --mhx-status:       var(--status-color, #bccdb0);
+    /* Story tags and statuses: mh-tag-palette.css */
+    --mhx-storytag:     var(--mh-tag-bg, #efd693);
+    --mhx-storytag-text: var(--mh-tag-ink, #151515);
+    --mhx-status:       var(--mh-status-bg, #bccdb0);
     --mhx-bar:          url(/modules/mist-hud/ui/select-bar-litm-normal.webp);
     --mhx-bar-toburn:   url(/modules/mist-hud/ui/select-bar-litm-toburn.webp);
     --mhx-bar-weakness: url(/modules/mist-hud/ui/select-bar-litm-weakness.webp);
@@ -3159,7 +3160,7 @@
      red shield, which holds the tier in pale pink. */
   .city.sheet .threat-sheet,
   .city-of-mist.sheet.item form.spectrum-sheet {
-    --mhx-limit-hl:     #d4a08c;
+    --mhx-limit-hl:     var(--mh-limit-bg, #d1a28e);   /* limits: mh-tag-palette.css */
     --mhx-limit-band:   linear-gradient(var(--mhx-limit-hl), var(--mhx-limit-hl));
     --mhx-limit-shield-w: 1.3em;
   }
@@ -5829,13 +5830,25 @@
       font-size: 0.75em;
     }
 
-    /* Story tags: the gold highlighter (shared block above § 1) */
-    & .tag.item-entry span.flex-tag-name.story-tag {
+    /* Story tags and statuses: the palette's flat chips (mh-tag-palette.css:
+       font, colours, + / − / burned), as in the HUDs and the NPC card, not
+       the shared highlighter stroke above § 1 */
+    & .tag.item-entry span.flex-tag-name.story-tag,
+    & .status-line span.status-name {
+      --mhx-hl: var(--mh-tag-bg);
+      --mhx-hl-ink: var(--mh-tag-ink);
       flex: 0 1 auto;
       min-width: 0;
       max-width: 100%;
+      font-family: var(--mh-tag-font);
       font-size: 1.05em;
+      font-style: var(--mh-tag-font-style);
+      font-weight: var(--mh-tag-weight);
       line-height: 1.35;
+      color: var(--mhx-hl-ink);
+      -webkit-text-fill-color: var(--mhx-hl-ink);
+      border-radius: var(--mh-chip-radius);
+      background: var(--mhx-hl);
     }
 
     /* Other tags (the tracker can list power tags): the sheet's
@@ -5889,10 +5902,10 @@
     }
 
     & .status-line span.status-name {
-      flex: 0 1 auto;
-      min-width: 0;
+      --mhx-hl: var(--mh-status-bg);
+      --mhx-hl-ink: var(--mh-status-ink);
       font-size: 1.3em;
-      line-height: 1.35;
+      font-weight: var(--mh-status-weight);
     }
 
     & .status-line .plus-minus {
@@ -5911,14 +5924,13 @@
       font-size: 0.8em;
     }
 
-    /* Hover while selectable: the stroke stays, with a gold halo */
+    /* Hover while selectable: the chip stays, with a gold halo */
     & .item-selection-context :is(span.flex-tag-name.story-tag, span.status-name):hover:not(.positive-selected):not(.negative-selected) {
       margin: 0;
       padding: 0 0.3em;
-      font-weight: 700;
-      color: var(--mhx-tag-text);
-      border-radius: var(--mhx-hl-radius);
-      background: var(--mhx-hl-bg);
+      color: var(--mhx-hl-ink);
+      border-radius: var(--mh-chip-radius);
+      background: var(--mhx-hl);
       box-shadow: none;
       filter: drop-shadow(0 0 3px rgba(212, 175, 55, 0.9));
     }
@@ -5927,56 +5939,46 @@
       text-shadow: 0 0 6px rgba(212, 175, 55, 0.9);
     }
 
-    /* Selected, as the § 2 status rows and the NPC HUD: the stroke fills
-       the line in the HUD's yellow with a green rim (positive) or its
-       clay with a dark red rim (negative) */
-    & :is(span.flex-tag-name.story-tag, span.status-name):is(.positive-selected, .negative-selected) {
-      --mhx-hl-h: 100%;
+    /* Picked for (+) / against (−) the roll: the palette's flat fills.
+       Power tags the tracker lists take the same fills. */
+    & :is(.tag.item-entry span.flex-tag-name, .status-line span.status-name):is(.positive-selected, .negative-selected) {
+      --mhx-hl: var(--mh-pos-bg);
+      --mhx-hl-ink: var(--mh-pos-ink);
       margin: 0;
       padding: 0 0.3em;
-      font-weight: 700;
-      color: var(--mhx-tag-text);
-      outline-offset: -1px;
-      border-radius: var(--mhx-hl-radius);
-      background: var(--mhx-hl-bg);
+      font-weight: var(--mh-pos-weight);
+      color: var(--mhx-hl-ink);
+      -webkit-text-fill-color: var(--mhx-hl-ink);
+      outline: none;
+      border-radius: var(--mh-chip-radius);
+      background: var(--mhx-hl);
+      box-shadow: none;
     }
 
-    & :is(span.flex-tag-name.story-tag, span.status-name).positive-selected {
-      --mhx-hl: var(--positive-tag-color, #f6e86a);
-      outline: 2px solid var(--positive-tag-borderColor, #03930c);
-      box-shadow: 0 0 5px rgba(212, 175, 55, 0.6);
+    & :is(.tag.item-entry span.flex-tag-name, .status-line span.status-name).negative-selected {
+      --mhx-hl: var(--mh-neg-bg);
+      --mhx-hl-ink: var(--mh-neg-ink);
+      font-weight: var(--mh-neg-weight);
     }
 
-    & :is(span.flex-tag-name.story-tag, span.status-name).negative-selected {
-      --mhx-hl: var(--negative-tag-color, #c1806c);
-      outline: 2px solid var(--negative-tag-borderColor, #7a0000);
-      box-shadow: 0 0 5px rgba(122, 0, 0, 0.45);
-    }
-
-    & .tag.item-entry span.flex-tag-name:not(.story-tag):is(.positive-selected, .negative-selected) {
-      padding: 0 0.3em;
-      outline-offset: -1px;
-      border-radius: 2px;
-    }
-
-    & .tag.item-entry span.flex-tag-name:not(.story-tag).positive-selected {
-      background: var(--positive-tag-color, #f6e86a);
-      outline: 2px solid var(--positive-tag-borderColor, #03930c);
-    }
-
-    & .tag.item-entry span.flex-tag-name:not(.story-tag).negative-selected {
-      background: var(--negative-tag-color, #c1806c);
-      outline: 2px solid var(--negative-tag-borderColor, #7a0000);
-    }
-
-    /* To burn (burn-level 2–4): the stroke fills the line with a gold
-       glow, and the red "to burn" scratch sits in the burn slot (the
-       system leaves it empty) */
-    & .tag.item-entry span.flex-tag-name:is(.burn-level-2, .burn-level-3, .burn-level-4) {
-      --mhx-hl-h: 100%;
-      -webkit-text-fill-color: var(--mhx-tag-text);
+    /* Burned, or picked to burn (the system's burned-tag, burn-level
+       1–4): the palette's burned chip, as on the NPC card. The system's
+       layered `color: red !important` can't be beaten, so text-fill-color
+       paints the glyphs (as § 2). Picked to burn also shows the red "to
+       burn" scratch in the burn slot (the system leaves it empty). */
+    & .tag.item-entry span.flex-tag-name.burned-tag {
+      --mhx-hl: var(--mh-burned-bg);
+      --mhx-hl-ink: var(--mh-burned-ink);
+      font-weight: var(--mh-burned-weight);
+      -webkit-text-fill-color: var(--mhx-hl-ink);
+      text-decoration: var(--mh-burned-strike);
+      text-decoration-color: var(--mhx-hl-ink);
       text-shadow: none;
-      filter: drop-shadow(0 0 3px var(--mhx-gold));
+      outline: none;
+      border-radius: var(--mh-chip-radius);
+      background: var(--mhx-hl);
+      box-shadow: none;
+      filter: none;
     }
 
     & .tag.item-entry:has(.burn-level-2, .burn-level-3, .burn-level-4) .flex-burn-flame-cell::before {
@@ -5986,20 +5988,6 @@
       height: 18px;
       background: var(--mhx-burn-to) center / contain no-repeat;
       filter: drop-shadow(0 0 2px var(--mhx-effect));
-    }
-
-    /* Burned: struck-through burned-red text on a faded stroke. The
-       system's layered `color: red !important` can't be beaten, so
-       text-fill-color paints the glyphs (as § 2). */
-    & .tag.item-entry span.flex-tag-name.burn-level-1 {
-      --mhx-hl: color-mix(in srgb, var(--mhx-storytag) 40%, transparent);
-      color: var(--mhx-burned) !important;
-      -webkit-text-fill-color: var(--mhx-burned);
-      text-decoration: line-through;
-      text-decoration-thickness: 1px;
-      text-decoration-color: var(--mhx-burned);
-      text-shadow: none;
-      filter: none;
     }
 
     /* Burn controls: the HUD's scratch marks instead of the flame glyph */
@@ -6199,13 +6187,8 @@
     }
   }
 
-  /* Scene Tags window: story tags and statuses in the serif, a bit bigger
-     (user, 2026-11-20), still on their highlighters. */
-  .app.window-app.story-tag-window :is(span.flex-tag-name.story-tag, span.status-name) {
-    font-family: var(--mhx-font-body);
-    font-weight: 600;
-  }
-
+  /* Scene Tags window: story tags and statuses a bit bigger (user,
+     2026-11-20); their font is the palette's (§ 6 above). */
   .app.window-app.story-tag-window .tag.item-entry span.flex-tag-name.story-tag {
     font-size: 1.12em;
   }
