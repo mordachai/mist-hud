@@ -189,6 +189,43 @@
   min-height: 160px;
 }
 
+.mh-token-maker .mh-tm-ring-enabled {
+  outline: 1px solid currentColor;
+}
+
+.mh-token-maker .mh-tm-ring-settings:not([hidden]) {
+  display: grid;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-height: 0;
+  margin: 0 8px 8px;
+  padding: 8px;
+  overflow: auto;
+}
+
+.mh-token-maker .mh-tm-ring-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mh-token-maker .mh-tm-ring-color color-picker {
+  flex: 1 1 50%;
+  min-width: 0;
+}
+
+.mh-token-maker .mh-tm-ring-color button {
+  flex: 0 0 auto;
+}
+
+.mh-token-maker .mh-tm-ring-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
 .mh-token-maker .mh-tm-zoom {
   --mh-pf-btn: 24px;
   --mh-pf-btn-radius: 5px;

@@ -17,17 +17,13 @@
 // Saving (GM, or users allowed to upload files) draws the token off-screen at
 // 512 × 512 from the full-resolution image, uploads it with its mask to
 // worlds/<world>/mist-hud/tokens/, keeps the settings in the actor flag
-// `mist-hud.token-maker` { src, box, mask, maskSpace, ring, fit } and sets the token
+// `mist-hud.token-maker` { src, box, mask, maskSpace, fit } and sets the token
 // image (the prototype token and every linked token, or an unlinked token's
 // own token; the rule of the NPC card's alias).
 //
-// Rings (plan § 4): each game may have a ring file, ui/token-rings/<key>.webp,
-// and an optional <key>-back.webp under the image. They are offered only when
-// the ring file loads (like the Hero Shot masks); the Ring toggle bakes the
-// game's ring into the token (none by default, so the webp keeps its alpha for
-// other rings).
+// Dynamic rings are configured on Foundry's token documents.
 
-import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "./constants.js";
+import { FLAG_KEYS, MODULE_ID } from "./constants.js";
 import { canUploadImages, ensureFolder } from "./portrait-frame.js";
 import { coreRingBand } from "./foundry-ring.js";
 
@@ -44,9 +40,6 @@ const MASK_PREVIEW_DEFAULT = 45;
  * clip and the overlay all read it from here.
  */
 export const CROP = 0.8;
-/** The ring files, one per game (plan § 4), all optional. */
-const RING_DIR = `modules/${MODULE_ID}/ui/token-rings`;
-const RING_KEYS = { "city-of-mist": "com", otherscape: "os", legend: "litm" };
 /** Fit to grid: the crop circle fills the grid square (1 / CROP). */
 export const FIT_SCALE = 1.25;
 
@@ -136,40 +129,14 @@ function toBlob(canvas, type, quality) {
 
 // ── Rings ────────────────────────────────────────────────────────────────────
 
-/** The active game's ring key ("com", "os", "litm"), or "" for another game. */
-export function ringKey() {
-  let sys;
-  try { sys = getActiveSystem(); } catch { sys = null; }
-  return RING_KEYS[sys] ?? "";
-}
-
-/** The ring file of a game (and its back). */
-export function ringFile(key, back = false) {
-  return `${RING_DIR}/${key}${back ? "-back" : ""}.webp`;
-}
-
-/** key → Promise<{ ring, back } | null>: the ring's images, once they are known to load (checked once per key). */
-const ringChecks = new Map();
-
-/**
- * A game's ring: its image and, if that file loads too, its back. Null when
- * the ring file doesn't load (none supplied for this game): no ring offered.
- */
-export function loadRing(key) {
-  if (!key) return Promise.resolve(null);
-  if (!ringChecks.has(key)) {
-    ringChecks.set(key, (async () => {
-      let ring;
-      try {
-        ring = await loadImage(ringFile(key));
-      } catch {
-        return null;
-      }
-      const back = await loadImage(ringFile(key, true)).catch(() => null);
-      return { ring, back };
-    })());
-  }
-  return ringChecks.get(key);
+/** Effects offered by the active Foundry ring style, as in Token Configuration. */
+function ringEffects(value) {
+  const config = CONFIG.Token.ring;
+  return Object.entries(config.ringClass.effects).flatMap(([name, bit]) => {
+    const label = config.effects[name];
+    if (!label || name === "DISABLED" || name === "ENABLED") return [];
+    return [{ name, label: L(label), checked: Boolean(value & bit) }];
+  });
 }
 
 /** The saved mask uses alpha. Legacy grayscale files store strokes in white. */
@@ -236,22 +203,29 @@ function ringDrawingScale(band) {
   return band ? clamp(band.inner / CROP, 0.5, 1) : 1;
 }
 
-function gridRatio({ fit, ring, coreBand }) {
-  if (!fit) return 1;
-  return !ring && coreBand ? coreBand.outer : CROP;
+function ringSize(doc) {
+  return Math.min(doc?.width ?? 1, doc?.height ?? 1) || 1;
+}
+
+/** Foundry's mesh multiplier in Grid mode, even when the world uses Standard. */
+function ringGridMultiplier(size) {
+  const adjustment = CONFIG.Token.ring.ringClass.getRingDataBySize(size).subjectScaleAdjustment;
+  return Number.isFinite(adjustment) && adjustment > 0 ? adjustment : 1;
+}
+
+function gridRatio({ fit, ring, coreBand, gridMultiplier }) {
+  if (!ring.enabled || !coreBand) return fit ? CROP : 1;
+  const sceneMultiplier = CONFIG.Token.ring.isGridFitMode ? gridMultiplier : 1;
+  const standardRatio = fit ? coreBand.outer * gridMultiplier : 1;
+  // The editor shows the unscaled portrait. Convert the exported grid span
+  // back to portrait space using the same draw scale as the token export.
+  return standardRatio / (sceneMultiplier * ringDrawingScale(coreBand));
 }
 
 // ── The output ───────────────────────────────────────────────────────────────
 
-/**
- * The token from the full-resolution image: the
- * ring's back, the image clipped to the crop circle, the ring, then the
- * pop-out (the image through the painted mask) on top, so the painted parts
- * cover the ring. With no ring, just the circle and the pop-out on
- * transparency. The ring layers stay inside the token's circle.
- * @param {{ ring: HTMLImageElement, back: HTMLImageElement|null }|null} ring
- */
-function renderToken(image, box, mask, ring, drawingScale) {
+/** Draw the crop and painted pop-out on a transparent full-resolution export. */
+function renderToken(image, box, mask, drawingScale) {
   const { cx, cy, R } = boxPx(box, image.naturalWidth, image.naturalHeight);
   const radius = exportRadius(mask, image, cx, cy, R, drawingScale);
   const expansion = radius / R;
@@ -266,23 +240,12 @@ function renderToken(image, box, mask, ring, drawingScale) {
   const o = out.getContext("2d");
   o.imageSmoothingEnabled = true;
   o.imageSmoothingQuality = "high";
-  const ringLayer = img => {
-    if (!img) return;
-    o.save();
-    o.beginPath();
-    o.arc(S / 2, S / 2, r, 0, TAU);
-    o.clip();
-    o.drawImage(img, S / 2 - r, S / 2 - r, 2 * r, 2 * r);
-    o.restore();
-  };
-  ringLayer(ring?.back);
   o.save();
   o.beginPath();
   o.arc(S / 2, S / 2, r * CROP, 0, TAU);
   o.clip();
   o.drawImage(image, x, y, width, height);
   o.restore();
-  ringLayer(ring?.ring);
   const pop = newCanvas(S);
   const p = pop.getContext("2d");
   p.imageSmoothingQuality = "high";
@@ -298,37 +261,52 @@ function renderToken(image, box, mask, ring, drawingScale) {
  * token's actor sets its own token; otherwise the prototype token (in the
  * same update as `extra`), then every linked token on the scenes.
  * Compensate for the extra canvas around pop-outs so the grid guide still
- * matches the token on the scene. Also compensate the dynamic ring shader
- * so the ring does not grow with the larger token canvas.
+ * matches the token on the scene.
  */
-async function setTokenImage(actor, src, fit, extra, { coreBand, expansion }) {
-  // Fit to grid: the crop circle fills the grid square; with Foundry's ring
-  // on (and the token drawn for it, `coreBand`), the ring's outer edge meets
-  // the grid's.
-  const ringFit = coreBand ? round(1 / coreBand.outer, 3) : FIT_SCALE;
+async function setTokenImage(actor, src, fit, extra, { coreBand, expansion, ringChanges, effectChanges }) {
+  const ringConfig = CONFIG.Token.ring;
+  const cropDiameter = CROP * ringDrawingScale(coreBand);
   const path = p => String(p ?? "").split("?")[0];
-  const dataFor = doc => {
-    const data = { "texture.src": src };
-    // A larger UV scale keeps the dynamic ring centred at its original size.
-    if (coreBand && doc?.ring?.enabled) data["ring.subject.scale"] = expansion;
-    // A ring subject texture on the old token image (Foundry draws it instead
-    // of texture.src while the ring is on): it follows the new version.
-    // (The stored value: the prepared one falls back to texture.src.)
-    const subjectTexture = (doc?._source ?? doc)?.ring?.subject?.texture;
-    if (subjectTexture && (path(subjectTexture) === path(src) || subjectTexture === doc.texture?.src)) {
-      data["ring.subject.texture"] = src;
+  const dataFor = async doc => {
+    const data = { "texture.src": src, ...ringChanges };
+    const enabled = data["ring.enabled"] ?? doc?.ring?.enabled;
+    if ("ring.enabled" in data || effectChanges.size) {
+      const { ENABLED, DISABLED } = ringConfig.ringClass.effects;
+      let effects = doc?.ring?.effects ?? 0;
+      for (const [bit, checked] of effectChanges) effects = checked ? effects | bit : effects & ~bit;
+      data["ring.effects"] = (effects & ~ENABLED) | (enabled ? ENABLED : DISABLED);
     }
-    const baseScale = coreBand && doc?.ring?.enabled ? ringFit : FIT_SCALE;
-    const scale = expansion * (fit ? baseScale : 1);
+    // Read the stored value. Foundry's prepared value can fall back to texture.src.
+    const subjectTexture = (doc?._source ?? doc)?.ring?.subject?.texture;
+    const usesGeneratedArt = !subjectTexture || path(subjectTexture) === path(src)
+      || path(subjectTexture) === path(doc?.texture?.src);
+    if (enabled && !usesGeneratedArt) return data;
+    if (subjectTexture && usesGeneratedArt) data["ring.subject.texture"] = src;
+
+    const size = ringSize(doc);
+    const band = enabled ? await coreRingBand(size) : null;
+    let scale = fit ? expansion / cropDiameter : expansion;
+    if (band) {
+      // An explicit subject keeps the artwork and ring scaling together.
+      data["ring.subject.texture"] = src;
+      // Foundry divides ring diameter by this correction. Match the ring's
+      // inner edge to the exported crop, including extra canvas for pop-outs.
+      const correction = Math.max(0.5, expansion * band.inner / cropDiameter);
+      data["ring.subject.scale"] = correction;
+      // Save the same scale in both world modes. Foundry adds the Grid
+      // multiplier at render time, so only Grid fills the cell with Fit on.
+      scale = fit ? correction / (band.outer * ringGridMultiplier(size)) : expansion;
+    }
     Object.assign(data, { "texture.scaleX": scale, "texture.scaleY": scale });
     return data;
   };
   if (actor.token) {
     if (Object.keys(extra).length) await actor.update(extra);
-    await actor.token.update(dataFor(actor.token));
+    await actor.token.update(await dataFor(actor.token));
     return;
   }
-  const proto = Object.fromEntries(Object.entries(dataFor(actor.prototypeToken)).map(([k, v]) => [`prototypeToken.${k}`, v]));
+  const protoData = await dataFor(actor.prototypeToken);
+  const proto = Object.fromEntries(Object.entries(protoData).map(([k, v]) => [`prototypeToken.${k}`, v]));
   await actor.update({ ...extra, ...proto });
   let tokens = [];
   try {
@@ -338,7 +316,7 @@ async function setTokenImage(actor, src, fit, extra, { coreBand, expansion }) {
   }
   for (const token of tokens) {
     const doc = token?.document ?? token;
-    if (doc?.actorLink && doc.isOwner) await doc.update(dataFor(doc));
+    if (doc?.actorLink && doc.isOwner) await doc.update(await dataFor(doc));
   }
 }
 
@@ -403,12 +381,7 @@ export class TokenMaker {
     this.closeRoot = close;
   }
 
-  /**
-   * { src, image, box, mask, maskPreview, fit, tool, brush, undo, ringKey, rings, ring, coreBand }
-   * once started, else null. `rings` is the game's ring images (null: no
-   * ring file for this game), `ring` the flag's value: `ringKey` when the
-   * Ring toggle is on, else "".
-   */
+  /** Crop, mask, view controls and Foundry ring settings, once started. */
   draft = null;
   /** The view: the zoom relative to "the whole image fits", and the pan (stage px from centred). */
   view = { z: 1, x: 0, y: 0 };
@@ -430,7 +403,6 @@ export class TokenMaker {
   toolsContext() {
     const d = this.draft;
     if (!d) return null;
-    const hasRing = !!d.rings;
     return {
       tool: d.tool,
       brush: d.brush,
@@ -443,11 +415,7 @@ export class TokenMaker {
       zoomPercent: Math.round(this.view.z * 100),
       fit: d.fit,
       canUndo: d.undo.length > 0,
-      hasRing,
-      ring: hasRing && !!d.ring,
-      ringHint: hasRing
-        ? L("MistHUD.portrait.tokenRing")
-        : L("MistHUD.portrait.tokenNoRing", { file: d.ringKey ? ringFile(d.ringKey) : RING_DIR }),
+      ring: { ...d.ring, effects: ringEffects(d.ring.effects) },
     };
   }
 
@@ -483,13 +451,10 @@ export class TokenMaker {
         console.warn(`${MODULE_ID} | token maker: can't load the mask ${flag.mask}`, err);
       }
     }
-    // The game's ring, only when its file loads; on again if the last save had it.
-    const key = ringKey();
     const doc = actor.token ?? actor.prototypeToken;
-    const [rings, coreBand] = await Promise.all([
-      loadRing(key),
-      doc?.ring?.enabled ? coreRingBand(Math.min(doc.width ?? 1, doc.height ?? 1) || 1) : null,
-    ]);
+    const ring = (doc?._source ?? doc)?.ring;
+    const size = ringSize(doc);
+    const coreBand = await coreRingBand(size);
     if (this.draft) return true;
     this.draft = {
       src,
@@ -501,10 +466,15 @@ export class TokenMaker {
       tool: "move",
       brush: BRUSH_DEFAULT,
       undo: [],
-      ringKey: key,
-      rings,
       coreBand,
-      ring: rings && flag.ring === key ? key : "",
+      gridMultiplier: coreBand ? ringGridMultiplier(size) : 1,
+      ring: {
+        enabled: Boolean(ring?.enabled),
+        color: ring?.colors?.ring ?? "",
+        effects: ring?.effects ?? 0,
+      },
+      ringChanges: {},
+      effectChanges: new Map(),
     };
     this.view = { z: 1, x: 0, y: 0 };
     this.#listenKeys();
@@ -543,13 +513,42 @@ export class TokenMaker {
     this.paint();
   }
 
-  /** Ring on / off (the game's ring; only when its file loads). */
-  toggleRing() {
+  toggleRingSettings(button) {
     const d = this.draft;
-    if (!d?.rings) return;
-    d.ring = d.ring ? "" : d.ringKey;
-    this.#syncTools();
-    this.paint();
+    if (!d || this.#saving) return;
+    const panel = this.getRoot()?.querySelector(".mh-tm-ring-settings");
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    button.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden && !d.ring.enabled) {
+      const enabled = panel.querySelector("[data-ring-field='ring.enabled']");
+      enabled.checked = true;
+      this.changeRingSetting(enabled);
+    } else {
+      this.paint();
+    }
+  }
+
+  changeRingSetting(control) {
+    const d = this.draft;
+    if (!d || this.#saving) return;
+    if (control.dataset.ringEffect) {
+      const bit = CONFIG.Token.ring.ringClass.effects[control.dataset.ringEffect];
+      if (bit) d.effectChanges.set(bit, control.checked);
+      return;
+    }
+    const field = control.dataset.ringField;
+    if (!field) return;
+    let value = control.value || null;
+    if (field === "ring.enabled") {
+      value = control.checked;
+      d.ring.enabled = value;
+    }
+    d.ringChanges[field] = value;
+    if (field === "ring.enabled") {
+      this.#syncTools();
+      this.paint();
+    }
   }
 
   /** Undo (Ctrl+Z): the paint before the last stroke or Clear. */
@@ -625,15 +624,9 @@ export class TokenMaker {
       let tokenBlob;
       let maskBlob;
       let expansion;
-      // Foundry's dynamic ring on the token (and no baked ring): the token is
-      // drawn smaller, so the ring lies in the frame band (foundry-ring.js).
-      const doc = actor.token ?? actor.prototypeToken;
-      const coreBand = !d.ring && doc?.ring?.enabled
-        ? await coreRingBand(Math.min(doc.width ?? 1, doc.height ?? 1) || 1)
-        : null;
+      const coreBand = d.ring.enabled ? d.coreBand : null;
       try {
-        const ring = d.ring ? d.rings : null;
-        const output = renderToken(d.image, d.box, d.mask, ring, ringDrawingScale(coreBand));
+        const output = renderToken(d.image, d.box, d.mask, ringDrawingScale(coreBand));
         expansion = output.expansion;
         tokenBlob = await toBlob(output.canvas, "image/webp", TOKEN_QUALITY);
         maskBlob = await toBlob(d.mask, "image/webp", 1);
@@ -662,12 +655,12 @@ export class TokenMaker {
         box: { x: round(d.box.x, 3), y: round(d.box.y, 3), size: round(d.box.size, 3) },
         mask: `${maskRes.path}?v=${v}`,
         maskSpace: "image",
-        ring: d.ring && d.rings ? d.ring : "",
+        ring: "",
         fit: d.fit,
       };
       await setTokenImage(actor, `${tokenRes.path}?v=${v}`, flag.fit, {
         [`flags.${MODULE_ID}.${FLAG_KEYS.TOKEN_MAKER}`]: flag,
-      }, { coreBand, expansion });
+      }, { coreBand, expansion, ringChanges: d.ringChanges, effectChanges: d.effectChanges });
       ui.notifications.info(L("MistHUD.portrait.tokenSaved", { name: actor.name }));
       this.#end();
       await this.closeRoot();
@@ -698,7 +691,9 @@ export class TokenMaker {
   #busy(on) {
     const root = this.getRoot();
     root?.querySelector(".mh-tm-tools")?.classList.toggle("mh-pf-busy", on);
-    for (const control of root?.querySelectorAll(".mh-tm-zoom :is(button, input), .mh-tm-tools input[type='range']") ?? []) {
+    for (const control of root?.querySelectorAll(
+      ".mh-tm-zoom :is(button, input), .mh-tm-tools input[type='range'], .mh-tm-ring-settings"
+    ) ?? []) {
       control.disabled = on;
     }
   }
@@ -745,7 +740,7 @@ export class TokenMaker {
       btn.setAttribute("aria-pressed", String(btn.dataset.tool === d.tool));
     }
     tools.querySelector("[data-action='tokenFit']")?.setAttribute("aria-pressed", String(d.fit));
-    tools.querySelector("[data-action='tokenRing']:not([aria-disabled])")?.setAttribute("aria-pressed", String(!!d.ring));
+    tools.querySelector("[data-action='tokenRing']")?.classList.toggle("mh-tm-ring-enabled", d.ring.enabled);
     const undo = tools.querySelector("[data-action='tokenUndo']");
     if (undo) {
       undo.classList.toggle("mh-pf-off", !d.undo.length);
@@ -841,34 +836,20 @@ export class TokenMaker {
       return [c, ctx];
     };
     const { image, mask, maskPreview, tool } = this.draft;
-    const rings = this.draft.ring ? this.draft.rings : null;
     const { cx, cy, R } = g;
     const r = R * CROP;
     const grid = R * gridRatio(this.draft);
     const imageRect = [g.image.x, g.image.y, g.image.w, g.image.h];
-    // A ring layer over the token's square, inside its circle.
-    const ringLayer = (ctx, img) => {
-      if (!img) return;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, TAU);
-      ctx.clip();
-      ctx.drawImage(img, cx - R, cy - R, 2 * R, 2 * R);
-      ctx.restore();
-    };
-
     // The true token artwork, with the portrait clipped at the main crop.
     const [comp, c] = layer(this.#comp);
     this.#comp = comp;
     c.imageSmoothingQuality = "high";
-    ringLayer(c, rings?.back);
     c.save();
     c.beginPath();
     c.arc(cx, cy, r, 0, TAU);
     c.clip();
     c.drawImage(image, ...imageRect);
     c.restore();
-    ringLayer(c, rings?.ring);
     const [overlay, oc] = layer(this.#overlay);
     this.#overlay = overlay;
     oc.drawImage(image, ...imageRect);
@@ -1129,6 +1110,7 @@ export class TokenMakerApp extends HandlebarsApplicationMixin(ApplicationV2) {
       tokenClear:  function () { this.maker.clear(); },
       tokenFit:    function () { this.maker.toggleFit(); },
       tokenRing:   TokenMakerApp.#onRing,
+      tokenPlayerColor: TokenMakerApp.#onPlayerColor,
       viewZoom:    TokenMakerApp.#onViewZoom,
       viewFit:     function () { this.maker.fitView(); },
       tokenSave:   function () { return this.maker.save(); },
@@ -1197,18 +1179,29 @@ export class TokenMakerApp extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.token = this.maker.toolsContext();
+    context.ringPanelId = `${this.id}-ring-settings`;
     return context;
   }
 
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     this.maker.bind(this.element);
+    this.element.addEventListener("change", event => {
+      if (event.target.closest(".mh-tm-ring-settings")) this.maker.changeRingSetting(event.target);
+    });
+    this.element.addEventListener("click", event => {
+      if (event.target.matches(".mh-tm-ring-color input[type='color']")) {
+        event.target.value = TokenMakerApp.#playerColor();
+      }
+    }, { capture: true });
     this.#resize = new ResizeObserver(() => this.maker.paint());
-    this.#resize.observe(this.element);
   }
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    const stage = this.element.querySelector(".mh-tm-stage");
+    this.#resize?.disconnect();
+    if (stage) this.#resize?.observe(stage);
     this.maker.paint();
   }
 
@@ -1224,10 +1217,18 @@ export class TokenMakerApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.maker.setTool(target.dataset.tool);
   }
 
-  /** The game's ring on / off (disabled without a ring file: only the tooltip). */
   static #onRing(event, target) {
-    if (target.getAttribute("aria-disabled") === "true") return;
-    this.maker.toggleRing();
+    this.maker.toggleRingSettings(target);
+  }
+
+  static #playerColor() {
+    const color = game.user.color;
+    return color?.css ?? color ?? "#000000";
+  }
+
+  static #onPlayerColor(event, target) {
+    const picker = target.closest(".mh-tm-ring-color")?.querySelector("color-picker");
+    if (picker) picker.value = TokenMakerApp.#playerColor();
   }
 
   static #onViewZoom(event, target) {

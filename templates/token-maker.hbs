@@ -3,9 +3,7 @@
      with the token circles, drawn on the canvas; the area over it takes the
      pointer (drag the circles, paint, pan, the wheel). View zoom sits to
      the left of the stage, with the brush size below the button row.
-     The Ring button is disabled when the game has no ring file. A
-     button that can't be used is aria-disabled (not disabled), so its
-     tooltip still says why. --}}
+     The Dynamic Tokens button opens Foundry ring settings. --}}
 <div class="mh-tm-body">
   <div class="mh-tm-preview">
     <div class="mh-tm-zoom">
@@ -35,9 +33,9 @@
           data-tooltip="{{localize "MistHUD.portrait.tokenUndo"}}" aria-label="{{localize "MistHUD.portrait.tokenUndo"}}"><i class="fa-solid fa-arrow-turn-left" aria-hidden="true"></i></button>
         <button type="button" class="mh-pf-btn" data-action="tokenClear"
           data-tooltip="{{localize "MistHUD.portrait.tokenClear"}}" aria-label="{{localize "MistHUD.portrait.tokenClear"}}"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>
-        <button type="button" class="mh-pf-btn mh-pf-gap{{#unless token.hasRing}} mh-pf-off{{/unless}}" data-action="tokenRing"
-          {{#if token.hasRing}}aria-pressed="{{#if token.ring}}true{{else}}false{{/if}}"{{else}}aria-disabled="true"{{/if}}
-          data-tooltip="{{token.ringHint}}" aria-label="{{localize "MistHUD.portrait.tokenRingLabel"}}"><i class="fa-solid fa-circle-user" aria-hidden="true"></i></button>
+        <button type="button" class="mh-pf-btn mh-pf-gap{{#if token.ring.enabled}} mh-tm-ring-enabled{{/if}}" data-action="tokenRing"
+          aria-expanded="false" aria-controls="{{ ringPanelId }}"
+          data-tooltip="{{localize "MistHUD.portrait.tokenDynamicRing"}}" aria-label="{{localize "MistHUD.portrait.tokenDynamicRing"}}"><i class="fa-solid fa-circle-user" aria-hidden="true"></i></button>
         <button type="button" class="mh-pf-btn" data-action="tokenFit" aria-pressed="{{#if token.fit}}true{{else}}false{{/if}}"
           data-tooltip="{{localize "MistHUD.portrait.tokenFit"}}" aria-label="{{localize "MistHUD.portrait.tokenFitLabel"}}">
           <i class="fa-solid fa-arrows-to-circle" aria-hidden="true"></i>
@@ -65,4 +63,23 @@
         data-tooltip="{{localize "MistHUD.portrait.cancel"}}" aria-label="{{localize "MistHUD.portrait.cancel"}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
   </div>
+  <fieldset class="mh-tm-ring-settings" id="{{ ringPanelId }}" hidden aria-label="{{localize "MistHUD.portrait.tokenDynamicRing"}}">
+    <label class="mh-tm-ring-row">
+      {{localize "MistHUD.portrait.tokenRingEnabled"}}
+      <input type="checkbox" data-ring-field="ring.enabled" {{checked token.ring.enabled}}>
+    </label>
+    <div class="mh-tm-ring-row mh-tm-ring-color">
+      <label for="{{ ringPanelId }}-color">{{localize "MistHUD.portrait.tokenRingColor"}}</label>
+      <color-picker id="{{ ringPanelId }}-color" data-ring-field="ring.colors.ring" value="{{token.ring.color}}"></color-picker>
+      <button type="button" data-action="tokenPlayerColor">{{localize "MistHUD.portrait.tokenPlayerColor"}}</button>
+    </div>
+    {{#if token.ring.effects.length}}
+      <fieldset class="mh-tm-ring-effects">
+        <legend>{{localize "MistHUD.portrait.tokenRingEffects"}}</legend>
+        {{#each token.ring.effects}}
+          <label><input type="checkbox" data-ring-effect="{{name}}" {{checked checked}}> {{label}}</label>
+        {{/each}}
+      </fieldset>
+    {{/if}}
+  </fieldset>
 </div>
