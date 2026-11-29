@@ -543,17 +543,28 @@
   inset: 0;
   z-index: -1;
   background: var(--mh-sheet-tag-selected-bg, #efd693);
+  /* The HUD's Legend brush strokes (select-bar-litm-*.webp) as the shape,
+     the palette's colour as the paint. */
+  -webkit-mask: var(--mh-cs-brush) left center / 100% 100% no-repeat;
+  mask: var(--mh-cs-brush) left center / 100% 100% no-repeat;
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease;
 }
 
+.mh-card-sheet .mh-cs-card {
+  --mh-cs-brush: url("../../ui/select-bar-litm-normal.webp");
+  --mh-cs-brush-neg: url("../../ui/select-bar-litm-weakness.webp");
+}
+
 .mh-card-sheet .mh-cs-weakness-tag::before,
 .mh-card-sheet .mh-cs-tag.mh-cs-selected-negative::before {
+  --mh-cs-brush: var(--mh-cs-brush-neg);
   background: var(--mh-sheet-weakness-bg, #ecba85);
 }
 
 .mh-card-sheet .mh-cs-weakness-tag.mh-cs-selected-positive::before {
+  --mh-cs-brush: url("../../ui/select-bar-litm-normal.webp");
   background: var(--mh-sheet-tag-selected-bg, #efd693);
 }
 
