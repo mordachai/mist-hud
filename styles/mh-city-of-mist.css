@@ -985,14 +985,77 @@ input[type="checkbox"].hurt-toggle {
   text-decoration-thickness: 2px;
 }
 
-/* NPC card: a tag picked to burn (burn_state 1): flames from the bottom,
-   orange into red (user, 2026-11-28). Here, not in npc-card.css: this file
-   is unlayered and sets the chips' background. */
-.mh-npc-card .mh-npc-ts.npc-story-tag.to-burn {
+/* NPC card: a tag picked to burn (burn_state 1, which the system counts as
+   burned) and a burned one (2): see "NPC card chips" at the end of this file. */
+
+/* ── NPC card chips: flat fills, square corners (user, 2026-11-29) ─────────
+   Tags, statuses and the tag / status / limit mentions in the move texts
+   have no rounded corners, rings, glows, hatching or gradients. Picked +
+   and − are flat fills (the same for tags and statuses); a burned tag (the
+   system's burn_state 1 or 2) is dark red with light grey, struck-through
+   text. Here, not in npc-card.css: this file is unlayered. */
+.mh-npc-card {
+  --mh-npc-chip-tag:      #fff1a2;
+  --mh-npc-chip-status:   #d9e8ae;
+  --mh-npc-chip-ink:      #1f1b16;
+  --mh-npc-chip-pos:      #3f7d3a;
+  --mh-npc-chip-pos-ink:  #fbf7ea;
+  --mh-npc-chip-neg:      #b2392c;
+  --mh-npc-chip-neg-ink:  #fbf7ea;
+  --mh-npc-chip-burn:     #5c1414;
+  --mh-npc-chip-burn-ink: #d3d3d3;
+}
+
+.mh-npc-card .mh-npc-ts:is(.npc-story-tag, .npc-status),
+.mh-npc-card :is(.npc-story-tag-moves, .npc-status-moves, .npc-limit-moves) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mh-npc-card .mh-npc-ts:is(.npc-story-tag, .npc-status):not(:focus-visible) {
+  outline: none;
+}
+
+.mh-npc-card .mh-npc-ts.npc-story-tag,
+.mh-npc-card .npc-story-tag-moves {
+  background: var(--mh-npc-chip-tag);
+  color: var(--mh-npc-chip-ink);
+  -webkit-text-fill-color: var(--mh-npc-chip-ink);
+}
+
+.mh-npc-card .mh-npc-ts.npc-status,
+.mh-npc-card .npc-status-moves {
+  background: var(--mh-npc-chip-status);
+  color: var(--mh-npc-chip-ink);
+  -webkit-text-fill-color: var(--mh-npc-chip-ink);
+}
+
+.mh-npc-card .mh-npc-ts.npc-story-tag.positive,
+.mh-npc-card .mh-npc-ts.npc-status.positive {
   border: none;
-  background: linear-gradient(to top, #b3170f 0%, #e2461b 55%, #f59a2c 100%);
-  box-shadow: 0 0 0.9cqw rgba(226, 70, 27, 0.7);
-  color: #fff8e6;
-  -webkit-text-fill-color: #fff8e6;
-  text-shadow: 0 1px 1px rgba(80, 10, 0, 0.6);
+  background: var(--mh-npc-chip-pos);
+  color: var(--mh-npc-chip-pos-ink);
+  -webkit-text-fill-color: var(--mh-npc-chip-pos-ink);
+  text-shadow: none;
+}
+
+.mh-npc-card .mh-npc-ts.npc-story-tag.negative,
+.mh-npc-card .mh-npc-ts.npc-status.negative {
+  border: none;
+  background: var(--mh-npc-chip-neg);
+  color: var(--mh-npc-chip-neg-ink);
+  -webkit-text-fill-color: var(--mh-npc-chip-neg-ink);
+  text-shadow: none;
+}
+
+.mh-npc-card .mh-npc-ts.npc-story-tag:is(.to-burn, .burned) {
+  border: none;
+  background: var(--mh-npc-chip-burn);
+  color: var(--mh-npc-chip-burn-ink);
+  -webkit-text-fill-color: var(--mh-npc-chip-burn-ink);
+  text-shadow: none;
+  opacity: 1;
+  text-decoration-line: line-through;
+  text-decoration-color: var(--mh-npc-chip-burn-ink);
+  text-decoration-thickness: 2px;
 }
