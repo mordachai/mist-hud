@@ -273,6 +273,65 @@
   text-shadow: 0 0 1px rgba(30, 37, 80, 0.45);
 }
 
+/* Legend (user, 2026-11-29): the character card sheet's page tabs
+   (card-sheet-litm.css) — IM Fell capitals, spaced, in leather ink on the
+   parchment, no box; the tab showing underlined in leather. Over the
+   portrait on the flipped back: cream with the controls' shadow. */
+.application.mh-npc-card.mh-npc-card[data-game="legend"] > .window-header .mh-npc-tabs {
+  gap: 2px;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="legend"] > .window-header .mh-npc-tab {
+  height: auto;
+  padding: 2px 6px 1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #5c3a1e;
+  text-shadow: none;
+  font: 400 15px/1.1 var(--mh-npc-litm-title);
+  letter-spacing: 0.1em;
+  /* No box: the system's red outline on the active button goes too. */
+  outline: none;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+/* The 340 px card has room for the sheet's 15 px only at the larger size. */
+.application.mh-npc-card.mh-npc-card[data-game="legend"]:not(.mh-npc-large) > .window-header .mh-npc-tab {
+  padding: 2px 4px 1px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="legend"] > .window-header .mh-npc-tab:is(:hover, :focus-visible) {
+  opacity: 0.9;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="legend"] > .window-header .mh-npc-tab:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -2px;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="legend"] > .window-header .mh-npc-tab.active {
+  border-bottom-color: currentColor;
+  background: none;
+  color: #3d2512;
+  opacity: 1;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="legend"][data-face="back"] > .window-header .mh-npc-tab {
+  color: var(--mh-npc-ctl-photo-ink);
+  /* The shadow follows the letters and the underline alike. */
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
+  opacity: 0.8;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="legend"][data-face="back"] > .window-header .mh-npc-tab:is(:hover, :focus-visible, .active) {
+  opacity: 1;
+}
+
 .mh-npc-card .mh-npc-themes-face {
   position: absolute;
   inset: 0;
@@ -309,6 +368,20 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--mh-npc-theme-gap);
+}
+
+/* Legend (user, 2026-11-29): the two cards centred between the inner lines
+   of the art's double border (x 32 and 645 of 680 = 4.7cqw and 5.15cqw),
+   with the same small margin on both sides; the row has a fixed width, so a
+   single card centres on the same axis. The scrollbar stays on the frame. */
+.mh-npc-card[data-game="legend"] .mh-npc-themes-face > .mh-npc-themes-scroll {
+  padding-left: 5.7cqw;
+}
+
+.mh-npc-card[data-game="legend"] .mh-npc-theme-cards {
+  --mh-npc-theme-row: calc(100cqw - 4.7cqw - 5.15cqw - 2cqw);
+  --mh-cs-card-w: calc((var(--mh-npc-theme-row) - var(--mh-npc-theme-gap)) / 2);
+  width: var(--mh-npc-theme-row);
 }
 
 /* A theme card's band flips it; it is never behind another layer here. */
