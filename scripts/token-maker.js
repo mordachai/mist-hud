@@ -56,14 +56,16 @@ const TOKEN_QUALITY = 0.92;
  */
 const SEAM = 2;
 
-/** On screen: the ring between the circles dims the image to this; outside the token, darkened by this. */
-const RING_ALPHA = 0.25;
+/** On screen: outside the token the image is darkened by this. */
 const OUTSIDE_DARK = 0.55;
 /** Parts of the image outside the portrait's window show as a ghost (as in frame mode). */
 const GHOST_ALPHA = 0.35;
-/** The resize handle on the solid circle (layout px), at the bottom right. */
+/**
+ * The resize handle on the solid circle (layout px), on its right (below,
+ * it would sit on the tools row and the card).
+ */
 const HANDLE_R = 6;
-const HANDLE_ANGLE = Math.PI / 4;
+const HANDLE_ANGLE = 0;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const round = (v, digits) => Number(v.toFixed(digits));
@@ -231,7 +233,7 @@ async function setTokenImage(actor, src, fit, extra = {}) {
 
 // ── Token mode (in place) ────────────────────────────────────────────────────
 
-/** The checker the ring shows under the dimmed image (= transparent in the token). */
+/** The checker the ring shows where nothing is painted (= transparent in the token, the frame's space). */
 let checker = null;
 function checkerPattern(ctx) {
   if (!checker) {
@@ -583,8 +585,9 @@ export class TokenMaker {
   /**
    * Draw token mode over the portrait: one canvas over the image (and the
    * token, where it reaches past it). Inside the dashed circle the image at
-   * full opacity; between the circles a checker under the image at ~25%,
-   * the painted parts at full; outside the token the image darkened. Parts
+   * full opacity: the crop. Between the circles the space is kept for the
+   * frame: an empty checker, with only the painted parts showing the image.
+   * Outside the token the image is darkened. Parts
    * outside the portrait's window show as a ghost, as in frame mode.
    */
   paint() {
@@ -656,7 +659,7 @@ export class TokenMaker {
     c.fillRect(g.image.x, g.image.y, g.image.w, g.image.h);
     c.restore();
 
-    // The ring: the checker under the dimmed image, the paint cut out of it.
+    // The ring: an empty checker (the frame's space), the paint cut out of it.
     const [ring, rc] = layer(this.#ring);
     this.#ring = ring;
     rc.save();
@@ -664,9 +667,6 @@ export class TokenMaker {
     rc.clip("evenodd");
     rc.fillStyle = checkerPattern(rc);
     rc.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-    rc.globalAlpha = RING_ALPHA;
-    rc.drawImage(image, g.image.x, g.image.y, g.image.w, g.image.h);
-    rc.globalAlpha = 1;
     rc.globalCompositeOperation = "destination-out";
     rc.drawImage(mask, cx - R, cy - R, 2 * R, 2 * R);
     rc.restore();
