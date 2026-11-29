@@ -1313,7 +1313,11 @@
 }
 
 .application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-footer button {
-  height: 32px;
+  /* A long label ("Replace (award build-up)") wraps inside the button. */
+  height: auto;
+  min-height: 32px;
+  padding-block: 4px;
+  line-height: 1.1;
   border: 1px solid rgba(60, 30, 20, 0.5);
   border-radius: 4px;
   background: #8a5a47;

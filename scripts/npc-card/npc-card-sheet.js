@@ -691,6 +691,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     button.dataset.tooltip = label;
     button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", String(edit));
+    // The tooltip of the hovered lock shows the new label at once.
+    if (game.tooltip?.element === button) game.tooltip.activate(button);
   }
 
   // ── Drops ───────────────────────────────────────────────────────────────────
@@ -938,6 +940,51 @@ export function refreshNpcCardsForTemplate(actor) {
   if (actor?.type !== "threat") return;
   for (const app of openNpcCards()) {
     if (app.usesTemplate(actor)) app.render({ parts: ["front"] });
+  }
+}
+
+/**
+ * Phase 7, keyboard focus: an action that opens a dialog (status +/−, the
+ * themebook and question pickers, Sure? boxes, the system's confirms) left
+ * the focus on the page when the dialog closed, so a keyboard user had to Tab
+ * through the whole card again. Once the action is done, a focus that fell
+ * to the page goes back to the control, or the same control after a
+ * re-render (the re-render's own focus keeping takes it from there).
+ */
+function returnFocus(handler) {
+  return async function (event, target) {
+    const selector = focusSelector(target);
+    try {
+      return await handler.call(this, event, target);
+    } finally {
+      if (selector) await refocus(this, selector);
+    }
+  };
+}
+
+/** How long a closing dialog may keep the focus before the card gives up on it, in ms. */
+const DIALOG_CLOSE_MS = 1000;
+
+async function refocus(app, selector) {
+  // A dialog's promise settles before its window has closed: wait for the
+  // focus to leave it. A window that stays open (an item sheet) keeps it.
+  const held = document.activeElement;
+  if (held && held !== document.body && !app.element?.contains(held)) {
+    const until = performance.now() + DIALOG_CLOSE_MS;
+    while (document.activeElement === held && held.isConnected && performance.now() < until) {
+      await new Promise(resolve => setTimeout(resolve, 16));
+    }
+  }
+  // Not `app.rendered`: it is false while the change's re-render runs.
+  const active = document.activeElement;
+  if (app.element?.isConnected && (!active || active === document.body)) restoreFocus(app.element, selector);
+}
+
+{
+  const actions = MistNpcCardSheet.DEFAULT_OPTIONS.actions;
+  for (const [name, action] of Object.entries(actions)) {
+    if (typeof action === "function") actions[name] = returnFocus(action);
+    else if (typeof action?.handler === "function") actions[name] = { ...action, handler: returnFocus(action.handler) };
   }
 }
 

@@ -559,21 +559,29 @@ export function onNpcFieldKey(sheet, event) {
       event.stopPropagation();
       input.dataset.committed = "1";
       sheet.tsDraft = false;
-      sheet.render({ parts: ["front"] });
+      // The row goes; the focus goes back to the "+" that opened it.
+      void sheet.render({ parts: ["front"] }).then(() => {
+        sheet.element?.querySelector(".mh-npc-face [data-action='addTagStatus']")?.focus({ preventScroll: true });
+      });
       return true;
     }
     return false;
   }
   if (event.key === "Enter") {
     event.preventDefault();
+    // The blur commits (change); the focus comes straight back, so a
+    // keyboard user stays on the field (phase 7) and the re-render keeps it.
     input.blur();
+    if (input.isConnected) input.focus({ preventScroll: true });
     return true;
   }
   if (event.key === "Escape") {
     event.preventDefault();
     event.stopPropagation();
     input.value = input.defaultValue;
+    // As Enter: the blur ends the edit, the focus stays on the field.
     input.blur();
+    if (input.isConnected) input.focus({ preventScroll: true });
     return true;
   }
   return false;
