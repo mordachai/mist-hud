@@ -168,8 +168,33 @@
 
 /* ── Type icons in the header band (the HUD's icons), at the right ──────── */
 
+/* A bit bigger than the shared 7cqw and centred on the painted band, not
+   its box: the Logos band art sits higher, the others lower (user,
+   2026-11-29). */
 .mh-card-sheet .mh-cs-band-top .mh-cs-type-icon {
   order: 2;
+  width: 8.4cqw;
+  height: 8.4cqw;
+  transform: translateY(0.6cqw);
+}
+
+/* Mythos, Mist and the neutral cards (character, crew, extras) a bit lower. */
+.mh-card-sheet .mh-cs-band-top .mh-cs-type-icon:is(.Mythos, .Mist, .Character, .Crew, .Extra) {
+  transform: translateY(1cqw);
+}
+
+/* The character card's font glyph sits high in its box: lower still. */
+.mh-card-sheet .mh-cs-band-top .mh-cs-type-icon.Character {
+  transform: translateY(1.8cqw);
+}
+
+.mh-card-sheet .mh-cs-type-logos .mh-cs-band-top .mh-cs-type-icon {
+  transform: translateY(-0.6cqw);
+}
+
+.mh-card-sheet .mh-cs-band-top .mh-cs-type-icon.Character::before {
+  font-size: 6.7cqw;
+  line-height: 8.4cqw;
 }
 
 .mh-card-sheet .mh-cs-type-icon.Mythos {
