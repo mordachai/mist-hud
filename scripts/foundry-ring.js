@@ -4,9 +4,12 @@
 // Foundry draws its dynamic ring under the token art, sized to the token's
 // image: the core steel ring covers about 70–80% of the image's width, the
 // bronze one 67–82%. A token-maker token crops its art at CROP (80%), so the
-// art would hide the ring. On save, the token's ring subject scale is set so
-// the ring's inner edge meets the crop circle: the ring then shows in the
-// frame band, and only the painted pop-out covers it (user, after phase 2).
+// art would hide the ring. When the token's ring is on, the saved token is
+// drawn inner / CROP times smaller, so the crop circle lands on the ring's
+// inner edge: the ring shows in the frame band, and only the painted pop-out
+// covers it (user, after phase 2). Foundry's own subject scale can't do it:
+// below 1 it pads the art inside the mesh and the pop-out no longer shows
+// over the ring.
 //
 // The ring's band is measured from the active ring style's spritesheet (the
 // frame for 1-grid tokens), so a custom ring style works too.

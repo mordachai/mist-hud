@@ -261,6 +261,22 @@ function renderToken(image, box, mask, ring = null) {
   return out;
 }
 
+/**
+ * The token drawn `scale` times smaller about its centre (Foundry's dynamic
+ * ring: the crop circle lands on the ring's inner edge).
+ */
+function shrinkToken(token, scale) {
+  if (!(scale > 0 && scale < 1)) return token;
+  const S = TOKEN_SIZE;
+  const out = newCanvas(S);
+  const o = out.getContext("2d");
+  o.imageSmoothingEnabled = true;
+  o.imageSmoothingQuality = "high";
+  const side = S * scale;
+  o.drawImage(token, (S - side) / 2, (S - side) / 2, side, side);
+  return out;
+}
+
 /** The mask as a grayscale image (white = painted). */
 function renderMask(mask) {
   const out = newCanvas(TOKEN_SIZE);
@@ -275,22 +291,29 @@ function renderMask(mask) {
  * Set the token image (the rule of the NPC card's alias): an unlinked
  * token's actor sets its own token; otherwise the prototype token (in the
  * same update as `extra`), then every linked token on the scenes. Fit to
- * grid sets the texture scale too.
+ * grid sets the texture scale too. `coreBand`: the token was drawn for
+ * Foundry's dynamic ring (foundry-ring.js), so the ring keeps its own size
+ * and Fit puts its outer edge on the grid's.
  */
-async function setTokenImage(actor, src, fit, extra = {}) {
-  // Foundry's dynamic ring goes in the frame band (foundry-ring.js): its
-  // subject scale puts the ring's inner edge on the crop circle. Set whether
-  // the ring is on or not, so turning it on later just works.
-  const doc0 = actor.token ?? actor.prototypeToken;
-  const band = await coreRingBand(Math.min(doc0?.width ?? 1, doc0?.height ?? 1) || 1);
-  const subject = band ? round(clamp(band.inner / CROP, 0.5, 1), 3) : null;
-  // Fit to grid with the ring on: the ring's outer edge meets the grid's.
-  const ringFit = subject ? round(subject / band.outer, 3) : FIT_SCALE;
+async function setTokenImage(actor, src, fit, extra = {}, { coreBand = null } = {}) {
+  // Fit to grid: the crop circle fills the grid square; with Foundry's ring
+  // on (and the token drawn for it, `coreBand`), the ring's outer edge meets
+  // the grid's.
+  const ringFit = coreBand ? round(1 / coreBand.outer, 3) : FIT_SCALE;
+  const path = p => String(p ?? "").split("?")[0];
   const dataFor = doc => {
     const data = { "texture.src": src };
-    if (subject) data["ring.subject.scale"] = subject;
+    // The token is drawn for the ring at its own size.
+    if (coreBand) data["ring.subject.scale"] = 1;
+    // A ring subject texture on the old token image (Foundry draws it instead
+    // of texture.src while the ring is on): it follows the new version.
+    // (The stored value: the prepared one falls back to texture.src.)
+    const subjectTexture = (doc?._source ?? doc)?.ring?.subject?.texture;
+    if (subjectTexture && (path(subjectTexture) === path(src) || subjectTexture === doc.texture?.src)) {
+      data["ring.subject.texture"] = src;
+    }
     if (fit) {
-      const scale = doc?.ring?.enabled ? ringFit : FIT_SCALE;
+      const scale = coreBand && doc?.ring?.enabled ? ringFit : FIT_SCALE;
       Object.assign(data, { "texture.scaleX": scale, "texture.scaleY": scale });
     }
     return data;
@@ -512,9 +535,17 @@ export class TokenMaker {
     try {
       let tokenBlob;
       let maskBlob;
+      // Foundry's dynamic ring on the token (and no baked ring): the token is
+      // drawn smaller, so the ring lies in the frame band (foundry-ring.js).
+      const doc = actor.token ?? actor.prototypeToken;
+      const coreBand = !d.ring && doc?.ring?.enabled
+        ? await coreRingBand(Math.min(doc.width ?? 1, doc.height ?? 1) || 1)
+        : null;
       try {
         const ring = d.ring ? d.rings : null;
-        tokenBlob = await toBlob(renderToken(d.image, d.box, d.mask, ring), "image/webp", TOKEN_QUALITY);
+        let token = renderToken(d.image, d.box, d.mask, ring);
+        if (coreBand) token = shrinkToken(token, clamp(coreBand.inner / CROP, 0.5, 1));
+        tokenBlob = await toBlob(token, "image/webp", TOKEN_QUALITY);
         maskBlob = await toBlob(renderMask(d.mask), "image/webp", 1);
       } catch (err) {
         // A tainted canvas (an image from another site without CORS).
@@ -546,7 +577,7 @@ export class TokenMaker {
       this.#end();
       await setTokenImage(actor, `${tokenRes.path}?v=${v}`, flag.fit, {
         [`flags.${MODULE_ID}.${FLAG_KEYS.TOKEN_MAKER}`]: flag,
-      });
+      }, { coreBand });
       ui.notifications.info(L("MistHUD.portrait.tokenSaved", { name: actor.name }));
       await this.renderRoot();
     } catch (err) {
