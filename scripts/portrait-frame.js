@@ -182,7 +182,7 @@ async function toWebp(blob) {
 const madeFolders = new Set();
 
 /** Make each level of `path` under the data folder (an existing one is fine). */
-async function ensureFolder(path) {
+export async function ensureFolder(path) {
   if (madeFolders.has(path)) return;
   const FP = foundry.applications.apps.FilePicker.implementation;
   const parts = path.split("/");
@@ -252,7 +252,7 @@ export async function pastePortrait(actor, blob) {
  * times the zoom, its X%/Y% point on the window's X%/Y% point (what
  * object-position + scale about that point draw).
  */
-function imageRect(win, img, { x, y, z }) {
+export function imageRect(win, img, { x, y, z }) {
   const W = win.clientWidth;
   const H = win.clientHeight;
   const nw = img.naturalWidth;

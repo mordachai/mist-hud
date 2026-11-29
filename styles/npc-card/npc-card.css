@@ -415,7 +415,7 @@
     / var(--mh-npc-back-top) 0 var(--mh-npc-back-bottom) stretch;
 }
 
-.mh-npc-card :is(.mh-npc-face, .mh-npc-themes-face) > :not(.mh-npc-bg, .mh-npc-portrait, .mh-pf-ghost, .mh-pf-tools) {
+.mh-npc-card :is(.mh-npc-face, .mh-npc-themes-face) > :not(.mh-npc-bg, .mh-npc-portrait, .mh-pf-ghost, .mh-pf-tools, .mh-tm-canvas) {
   position: relative;
   z-index: 1;
 }
@@ -1739,9 +1739,9 @@
   height: calc(var(--mh-npc-back-name-top) - 16cqw);
 }
 
-/* Frame mode lifts the card's clip: the ghost of the whole image shows
-   over the card around the window. */
-.mh-npc-card .mh-npc-face:has(> .mh-pf-tools.mh-pf-framing) {
+/* Frame and token modes lift the card's clip: the ghost of the whole
+   image shows over the card around the window. */
+.mh-npc-card .mh-npc-face:has(> .mh-pf-tools:is(.mh-pf-framing, .mh-tm-token)) {
   overflow: visible;
 }
 

@@ -25,6 +25,7 @@ import {
   ZOOM_STEP, canReadClipboard, canUploadImages, pastePortrait as pasteImage, readClipboardImage,
   resetPortraitFrame as resetFrame, restorePreviousPortrait, setPortraitImage,
 } from "../portrait-frame.js";
+import { BRUSH_STEP, canMakeTokens } from "../token-maker.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -470,9 +471,52 @@ function frameCancel() {
   return this.portraitFramer.cancel();
 }
 
-/** Token (phase 2 of the plan): not yet. */
+/**
+ * Token: token mode, in place on the portrait (token-maker.js, plan § 3).
+ * Saving writes files: the GM, or users allowed to upload files.
+ */
 function makeToken() {
-  ui.notifications.info(L("MistHUD.portrait.tokenSoon"));
+  if (!ownedNpc(this)) return;
+  if (!canMakeTokens()) return ui.notifications.warn(L("MistHUD.portrait.tokenNoUpload"));
+  if (this.portraitFramer.active) return;
+  const img = this.element.querySelector(".mh-cs-back .mh-pf-window .mh-pf-img")?.getAttribute("src");
+  return this.tokenMaker.start(img);
+}
+
+/** Token mode: Move area / Reveal / Hide. */
+function tokenTool(event, target) {
+  this.tokenMaker.setTool(target.dataset.tool);
+}
+
+/** Token mode: brush size − / +. */
+function tokenBrush(event, target) {
+  this.tokenMaker.brushSize(Number(target.dataset.step) < 0 ? 1 / BRUSH_STEP : BRUSH_STEP);
+}
+
+/** Token mode: Undo. */
+function tokenUndo() {
+  this.tokenMaker.undo();
+}
+
+/** Token mode: Clear the paint. */
+function tokenClear() {
+  this.tokenMaker.clear();
+}
+
+/** Token mode: Fit to grid on / off. */
+function tokenFit() {
+  this.tokenMaker.toggleFit();
+}
+
+/** Token mode: ✓ Save (the files, the flag, the token image). */
+function tokenSave() {
+  if (!ownedNpc(this)) return;
+  return this.tokenMaker.save();
+}
+
+/** Token mode: ✕ Cancel. */
+function tokenCancel() {
+  return this.tokenMaker.cancel();
 }
 
 /**
@@ -689,6 +733,13 @@ export const NPC_EDIT_ACTIONS = {
   frameDone,
   frameCancel,
   makeToken,
+  tokenTool,
+  tokenBrush,
+  tokenUndo,
+  tokenClear,
+  tokenFit,
+  tokenSave,
+  tokenCancel,
   addTemplate,
   removeTemplate,
   openTemplate,

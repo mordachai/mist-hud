@@ -47,6 +47,7 @@ import {
   PortraitFrameEditor, canReadClipboard, canUploadImages, frameStyle, hasPortraitFrame, pastePortrait, pastedImage,
   portraitFrameStyle, previousPortrait,
 } from "../portrait-frame.js";
+import { TokenMaker, canMakeTokens } from "../token-maker.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -88,7 +89,7 @@ const BACK_ONLY = ["system.description", "system.biography", "system.gmnotes", "
 /** Actor fields shown on both faces (the lock: edit mode changes both). */
 const BOTH_FACES = [
   "name", "img", "system.short_description", "prototypeToken", "system.locked", "system.pronouns", "system.template_ids",
-  `flags.${MODULE_ID}.${FLAG_KEYS.PORTRAIT_FRAME}`,
+  `flags.${MODULE_ID}.${FLAG_KEYS.PORTRAIT_FRAME}`, `flags.${MODULE_ID}.${FLAG_KEYS.TOKEN_MAKER}`,
 ];
 
 /**
@@ -217,6 +218,14 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     defaults: BACK_FRAME,
   });
 
+  /** Token mode on the back's portrait (in place, token-maker.js). */
+  tokenMaker = new TokenMaker({
+    actor: () => this.actor,
+    root: () => this.element?.querySelector(".mh-npc-face.mh-cs-back") ?? null,
+    render: () => this.render({ parts: ["back"] }),
+    frame: src => this.portraitFramer.frameFor(src),
+  });
+
   /** card-fit.js watcher for the names. */
   #unwatchFit = null;
   /** Ctrl+V over the back's portrait (edit mode). */
@@ -252,6 +261,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.flipLabel = game.i18n.format("MistHUD.cardSheet.flip", { name: actor.name });
     // One framing for every view (plan § 2.1); frame mode ends with its image or edit mode.
     this.portraitFramer.validate(context.img, this.editMode);
+    this.tokenMaker.validate(context.img, this.editMode);
     context.avatarFrame = portraitFrameStyle(actor, context.img, AVATAR_FRAME);
     return context;
   }
@@ -322,6 +332,9 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       canPaste: upload && clipboard,
       pasteHint: game.i18n.localize(pasteHint),
       canRestore: upload && !!previousPortrait(this.actor),
+      token: this.tokenMaker.toolsContext(),
+      canToken: canMakeTokens(),
+      tokenHint: game.i18n.localize(canMakeTokens() ? "MistHUD.portrait.tokenHint" : "MistHUD.portrait.tokenNoUpload"),
     };
   }
 
@@ -391,6 +404,8 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#prepareEdit();
     // Frame mode survives a re-render: the draft is drawn again, with its ghost.
     if (this.portraitFramer.active) this.portraitFramer.paint();
+    // So does token mode (its box and paint live in the maker).
+    if (this.tokenMaker.active) this.tokenMaker.paint();
   }
 
   /**
@@ -441,6 +456,7 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   _onClose(options) {
     this.portraitFramer.destroy();
+    this.tokenMaker.destroy();
     if (this.#onPaste) document.removeEventListener("paste", this.#onPaste);
     if (this.#onPasteKey) document.removeEventListener("keydown", this.#onPasteKey, true);
     this.#onPaste = this.#onPasteKey = null;
@@ -662,12 +678,13 @@ export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     bindMoveDrag(this);
     this.portraitFramer.bind(el);
+    this.tokenMaker.bind(el);
     this.#bindPaste();
   }
 
   /** The pointer is over the back's portrait tools, in edit mode, and the back shows. */
   #overPortrait() {
-    if (!this.rendered || !this.editMode || this.portraitFramer.active) return false;
+    if (!this.rendered || !this.editMode || this.portraitFramer.active || this.tokenMaker.active) return false;
     if (this.element.dataset.face !== "back" || this.element.dataset.tab === "themes") return false;
     return !!this.element.querySelector(".mh-cs-back > .mh-pf-tools")?.matches(":hover");
   }

@@ -127,3 +127,55 @@
 .mh-pf-tools.mh-pf-framing.mh-pf-dragging {
   cursor: grabbing;
 }
+
+/* ── Token mode (token-maker.js, docs/portrait-framing-plan.md § 3): the
+   area is the token maker. One canvas over the image draws the circles,
+   the dimmed ring, the paint and the brush cursor; the tools area above it
+   takes the pointer (drag the circles, paint, the wheel resizes). ─────── */
+.mh-tm-canvas {
+  position: absolute;
+  z-index: 1;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  pointer-events: none;
+}
+
+.mh-pf-tools.mh-tm-token {
+  cursor: grab;
+  touch-action: none;
+}
+
+.mh-pf-tools.mh-tm-token.mh-pf-dragging {
+  cursor: grabbing;
+}
+
+/* A brush: its circle is the cursor. */
+.mh-pf-tools.mh-tm-token:is([data-tool="reveal"], [data-tool="hide"]) {
+  cursor: none;
+}
+
+.mh-pf-tools.mh-pf-busy {
+  cursor: progress;
+}
+
+.mh-pf-tools.mh-pf-busy .mh-pf-btn {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* The tools in one row, a small space between the sets (tools, brush
+   size, history, fit to grid). */
+.mh-pf-tools .mh-pf-btn.mh-pf-gap {
+  margin-left: calc(var(--mh-pf-gap) * 0.8);
+}
+
+/* A picked tool or a toggle that is on. */
+.mh-pf-tools .mh-pf-btn.mh-pf-btn[aria-pressed="true"] {
+  background: #1d1d22;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  outline: max(1px, 0.35cqw) solid rgba(255, 255, 255, 0.95);
+  outline-offset: 0;
+}

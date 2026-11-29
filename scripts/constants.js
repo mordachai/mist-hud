@@ -14,6 +14,8 @@ export const FLAG_KEYS = {
   RELATIONSHIP_TARGET: "relationship-target",
   // Portrait framing (docs/portrait-framing-plan.md § 2.1): { src, x, y, z, previousImg }.
   PORTRAIT_FRAME:      "portrait-frame",
+  // Token maker (docs/portrait-framing-plan.md § 3.3): { src, box: { x, y, size }, mask, ring, fit }.
+  TOKEN_MAKER:         "token-maker",
 };
 
 export const SETTINGS = {
