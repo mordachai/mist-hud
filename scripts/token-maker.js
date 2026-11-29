@@ -1,20 +1,21 @@
-// token-maker.js — the pop-out token maker, in place on a portrait
+// token-maker.js — the pop-out token maker, in its own window
 // (docs/portrait-framing-plan.md § 3).
 //
-// Token mode turns the portrait area into the maker: a solid circle (the
-// token's edge; the output is the square around it, its corners transparent)
-// and a dashed circle with 80% of its diameter (the crop circle). Inside the
-// dashed circle the image always shows; between the circles the Reveal and
-// Hide brushes paint which parts of the art break out of the frame.
+// The maker (TokenMaker, in the TokenMakerApp popup) shows the whole source
+// image with a solid circle (the token's edge; the output is the square
+// around it, its corners transparent) and a dashed circle with 80% of its
+// diameter (the crop circle). Inside the dashed circle the image always
+// shows; between the circles the Reveal and Hide brushes paint which parts of
+// the art break out of the frame. The view pans and zooms.
 //
 // The box is kept in % of the image ({ x, y } its centre in % of the image's
 // width / height, `size` its side in % of the image's width), so it stays on
-// the same part of the image whatever the framing. The paint is a 512 × 512
+// the same part of the image whatever the view. The paint is a 512 × 512
 // mask in token space: it moves and scales with the box.
 //
-// The sheet owns one TokenMaker (like PortraitFrameEditor): it renders its
-// tools from `active` / `toolsContext()`, calls `paint()` after each render
-// (the mode survives a re-render) and `bind()` once per window.
+// The portrait tools' Token button opens it (TokenMakerApp.open; NPC card,
+// PC card sheet). It was in place on the portrait first (phase 2), where it
+// clashed with clicks on the rest of the sheet (user, 2026-11-29).
 //
 // Saving (GM, or users allowed to upload files) draws the token off-screen at
 // 512 × 512 from the full-resolution image, uploads it with its mask to
@@ -30,7 +31,7 @@
 // other rings).
 
 import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "./constants.js";
-import { canUploadImages, ensureFolder, imageRect } from "./portrait-frame.js";
+import { canUploadImages, ensureFolder } from "./portrait-frame.js";
 import { coreRingBand } from "./foundry-ring.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -72,12 +73,14 @@ const SEAM = 2;
 
 /** On screen: outside the token the image is darkened by this. */
 const OUTSIDE_DARK = 0.55;
-/** Parts of the image outside the portrait's window show as a ghost (as in frame mode). */
-const GHOST_ALPHA = 0.35;
-/**
- * The resize handle on the solid circle (layout px), on its right (below,
- * it would sit on the tools row and the card).
- */
+/** The view: at zoom 1 the whole image fits the stage, at this part of its size (room for the circles). */
+const VIEW_MARGIN = 0.9;
+const VIEW_MIN = 0.25;
+const VIEW_MAX = 8;
+/** One zoom button press, one Ctrl+wheel notch. */
+const VIEW_STEP = 1.25;
+const VIEW_WHEEL = 1.1;
+/** The resize handle on the solid circle (layout px), on its right. */
 const HANDLE_R = 6;
 const HANDLE_ANGLE = 0;
 
@@ -337,7 +340,7 @@ async function setTokenImage(actor, src, fit, extra = {}, { coreBand = null } = 
   }
 }
 
-// ── Token mode (in place) ────────────────────────────────────────────────────
+// ── The editor ───────────────────────────────────────────────────────────────
 
 /** The checker the ring shows where nothing is painted (= transparent in the token, the frame's space). */
 let checker = null;
@@ -355,33 +358,60 @@ function checkerPattern(ctx) {
 }
 
 /**
- * Token mode for one sheet's portrait (plan § 3.1). The draft (box, paint,
- * tool, undo) lives here, so a re-render only redraws it.
+ * A new box: the part of the image a square window with the portrait's
+ * framing shows (what the portrait looks at), centred, 75% of its side.
+ */
+function defaultBox(image, frame) {
+  const nw = image.naturalWidth;
+  const nh = image.naturalHeight;
+  const x = Number.isFinite(+frame?.x) ? +frame.x : 50;
+  const y = Number.isFinite(+frame?.y) ? +frame.y : 50;
+  const z = Number.isFinite(+frame?.z) && +frame.z > 0 ? +frame.z : 1;
+  // A 1 × 1 window: the image at cover size times the zoom, its X%/Y% point on the window's.
+  const cover = Math.max(1 / nw, 1 / nh);
+  const width = nw * cover * z;
+  const height = nh * cover * z;
+  const left = (x / 100) * (1 - width);
+  const top = (y / 100) * (1 - height);
+  return cleanBox({
+    x: ((0.5 - left) / width) * 100,
+    y: ((0.5 - top) / height) * 100,
+    size: (0.75 / width) * 100,
+  });
+}
+
+/**
+ * The token maker's editor (plan § 3.1), in the popup's stage: the draft
+ * (box, paint, tool, undo, ring) and the view of the image (pan, zoom) live
+ * here; the popup (TokenMakerApp) renders the tools from `toolsContext()`
+ * and calls `paint()` after each render and resize.
  */
 export class TokenMaker {
   /**
    * @param {object} options
    * @param {() => Actor} options.actor
-   * @param {() => HTMLElement|null} options.root  The element holding the .mh-pf-window and the .mh-pf-tools
-   * @param {() => Promise} options.render         Re-render the root (token mode on / off)
-   * @param {(src: string) => {x: number, y: number, z: number}} options.frame  The portrait's framing
+   * @param {() => HTMLElement|null} options.root   The popup's element (holds .mh-tm-stage and .mh-tm-tools)
+   * @param {() => boolean} options.isActive        The popup is the active window (Esc, Ctrl+Z)
+   * @param {() => Promise} options.close           Close the popup (saved, cancelled)
    */
-  constructor({ actor, root, render, frame }) {
+  constructor({ actor, root, isActive, close }) {
     this.getActor = actor;
     this.getRoot = root;
-    this.renderRoot = render;
-    this.getFrame = frame;
+    this.isActive = isActive;
+    this.closeRoot = close;
   }
 
   /**
    * { src, image, box, mask, fit, tool, brush, undo, ringKey, rings, ring }
-   * while in token mode, else null. `rings` is the game's ring images (null:
-   * no ring file for this game), `ring` the flag's value: `ringKey` when the
+   * once started, else null. `rings` is the game's ring images (null: no
+   * ring file for this game), `ring` the flag's value: `ringKey` when the
    * Ring toggle is on, else "".
    */
   draft = null;
+  /** The view: the zoom relative to "the whole image fits", and the pan (stage px from centred). */
+  view = { z: 1, x: 0, y: 0 };
   #drag = null;
-  /** The pointer, in the root's layout px (the brush cursor), or null. */
+  /** The pointer, in the stage's layout px (the brush cursor), or null. */
   #pointer = null;
   #onKey = null;
   #frame = 0;
@@ -394,7 +424,7 @@ export class TokenMaker {
     return !!this.draft;
   }
 
-  /** The tools' state (templates/portrait-tools.hbs, `token`). */
+  /** The tools' state (templates/token-maker.hbs, `token`). */
   toolsContext() {
     const d = this.draft;
     if (!d) return null;
@@ -411,14 +441,14 @@ export class TokenMaker {
     };
   }
 
-  /** Token mode stops when its image changes or the sheet leaves edit mode. */
-  validate(src, editing) {
-    if (this.draft && (!editing || this.draft.src !== src)) this.#end();
-  }
-
-  /** Token: start on `src`, with the saved box and paint when they belong to it. */
-  async start(src) {
-    if (!src || this.draft) return;
+  /**
+   * Load `src`, with the saved box and paint when they belong to it; a new
+   * box starts on what the portrait shows (`frame`, its framing).
+   * @returns {Promise<boolean>} whether the image loaded
+   */
+  async start(src, frame = null) {
+    if (!src) return false;
+    if (this.draft) return true;
     const actor = this.getActor();
     let image;
     try {
@@ -426,7 +456,7 @@ export class TokenMaker {
     } catch (err) {
       console.warn(`${MODULE_ID} | token maker: can't load ${src}`, err);
       ui.notifications.warn(L("MistHUD.portrait.tokenBadImage"));
-      return;
+      return false;
     }
     const flag = tokenMakerFlag(actor);
     const same = flag.src === src && flag.box;
@@ -441,11 +471,11 @@ export class TokenMaker {
     // The game's ring, only when its file loads; on again if the last save had it.
     const key = ringKey();
     const rings = await loadRing(key);
-    if (this.draft) return;
+    if (this.draft) return true;
     this.draft = {
       src,
       image,
-      box: same ? cleanBox(flag.box) : this.#defaultBox(image, src),
+      box: same ? cleanBox(flag.box) : defaultBox(image, frame),
       mask,
       fit: flag.fit ?? true,
       tool: "move",
@@ -455,15 +485,16 @@ export class TokenMaker {
       rings,
       ring: rings && flag.ring === key ? key : "",
     };
+    this.view = { z: 1, x: 0, y: 0 };
     this.#listenKeys();
-    return this.renderRoot();
+    return true;
   }
 
-  /** ✕ Cancel / Esc. */
+  /** ✕ Cancel / Esc: the popup closes, nothing saved. */
   cancel() {
     if (!this.draft) return;
     this.#end();
-    return this.renderRoot();
+    return this.closeRoot();
   }
 
   /** Move area / Reveal / Hide. */
@@ -518,8 +549,32 @@ export class TokenMaker {
   }
 
   /**
+   * The view's zoom × factor, about a stage point (layout px; default the
+   * token's centre, so the token stays put).
+   */
+  zoomView(factor, at = null) {
+    const g = this.#geometry();
+    if (!g) return;
+    const z = round(clamp(this.view.z * factor, VIEW_MIN, VIEW_MAX), 4);
+    const f = z / this.view.z;
+    if (f === 1) return;
+    const p = at ?? { x: g.cx, y: g.cy };
+    // The image's centre moves away from (or towards) p by f.
+    const cx = g.W / 2 + this.view.x;
+    const cy = g.H / 2 + this.view.y;
+    this.view = { z, x: p.x + (cx - p.x) * f - g.W / 2, y: p.y + (cy - p.y) * f - g.H / 2 };
+    this.paint();
+  }
+
+  /** The whole image in view again. */
+  fitView() {
+    this.view = { z: 1, x: 0, y: 0 };
+    this.paint();
+  }
+
+  /**
    * ✓ Save: the token and its mask to the world's tokens folder, the
-   * settings to the flag, the image to the tokens.
+   * settings to the flag, the image to the tokens; then the popup closes.
    */
   async save() {
     const d = this.draft;
@@ -531,7 +586,7 @@ export class TokenMaker {
       return;
     }
     this.#saving = true;
-    this.getRoot()?.querySelector(":scope > .mh-pf-tools")?.classList.add("mh-pf-busy");
+    this.#busy(true);
     try {
       let tokenBlob;
       let maskBlob;
@@ -574,22 +629,22 @@ export class TokenMaker {
         ring: d.ring && d.rings ? d.ring : "",
         fit: d.fit,
       };
-      this.#end();
       await setTokenImage(actor, `${tokenRes.path}?v=${v}`, flag.fit, {
         [`flags.${MODULE_ID}.${FLAG_KEYS.TOKEN_MAKER}`]: flag,
       }, { coreBand });
       ui.notifications.info(L("MistHUD.portrait.tokenSaved", { name: actor.name }));
-      await this.renderRoot();
+      this.#end();
+      await this.closeRoot();
     } catch (err) {
       console.error(`${MODULE_ID} | token maker: save failed`, err);
       ui.notifications.error(L("MistHUD.portrait.tokenFailed"));
     } finally {
       this.#saving = false;
-      this.getRoot()?.querySelector(":scope > .mh-pf-tools")?.classList.remove("mh-pf-busy");
+      this.#busy(false);
     }
   }
 
-  /** The sheet closed. */
+  /** The popup closed. */
   destroy() {
     this.#end();
   }
@@ -604,18 +659,22 @@ export class TokenMaker {
     this.#frame = 0;
   }
 
-  /** Esc cancels, Ctrl+Z undoes (before Foundry's own Esc and undo). */
+  #busy(on) {
+    this.getRoot()?.querySelector(".mh-tm-tools")?.classList.toggle("mh-pf-busy", on);
+  }
+
+  /** Esc cancels, Ctrl+Z undoes, while the popup is the active window (before Foundry's own). */
   #listenKeys() {
     if (this.#onKey) return;
     this.#onKey = event => {
-      if (!this.draft) return;
-      if (event.key === "Escape") {
+      if (!this.draft || !this.isActive()) return;
+      const editable = event.target?.closest?.("input, textarea, [contenteditable], prose-mirror");
+      if (event.key === "Escape" && !editable) {
         event.preventDefault();
         event.stopImmediatePropagation();
         void this.cancel();
         return;
       }
-      const editable = event.target?.closest?.("input, textarea, [contenteditable], prose-mirror");
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z" && !editable) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -633,10 +692,13 @@ export class TokenMaker {
 
   /** The tools' pressed / enabled state, without a re-render. */
   #syncTools() {
-    const tools = this.getRoot()?.querySelector(":scope > .mh-pf-tools.mh-tm-token");
+    const root = this.getRoot();
     const d = this.draft;
-    if (!tools || !d) return;
-    tools.dataset.tool = d.tool;
+    if (!root || !d) return;
+    const area = root.querySelector(".mh-tm-area");
+    if (area) area.dataset.tool = d.tool;
+    const tools = root.querySelector(".mh-tm-tools");
+    if (!tools) return;
     for (const btn of tools.querySelectorAll("[data-action='tokenTool']")) {
       btn.setAttribute("aria-pressed", String(btn.dataset.tool === d.tool));
     }
@@ -649,67 +711,46 @@ export class TokenMaker {
     }
   }
 
-  /**
-   * A new box: inside the portrait tools' outline, centred, 75% of its
-   * smaller side (or the middle of the image).
-   */
-  #defaultBox(image, src) {
-    const root = this.getRoot();
-    const win = root?.querySelector(".mh-pf-window");
-    const rect = win ? imageRect(win, image, this.getFrame(src)) : null;
-    if (!rect) return { x: 50, y: 40, size: 60 };
-    const nw = image.naturalWidth;
-    const nh = image.naturalHeight;
-    const k = rect.width / nw;
-    const tools = root.querySelector(":scope > .mh-pf-tools");
-    const area = tools?.offsetWidth
-      ? { x: tools.offsetLeft - win.offsetLeft, y: tools.offsetTop - win.offsetTop, w: tools.offsetWidth, h: tools.offsetHeight }
-      : { x: 0, y: 0, w: rect.W, h: rect.H };
-    const side = (0.75 * Math.min(area.w, area.h)) / k;
-    return cleanBox({
-      x: (((area.x + area.w / 2 - rect.left) / k) / nw) * 100,
-      y: (((area.y + area.h / 2 - rect.top) / k) / nh) * 100,
-      size: (side / nw) * 100,
-    });
-  }
-
-  /** Where everything lies, in the root's layout px. */
+  /** Where everything lies, in the stage's layout px. */
   #geometry() {
     const d = this.draft;
-    const root = this.getRoot();
-    const win = root?.querySelector(".mh-pf-window");
-    if (!d || !win) return null;
+    const stage = this.getRoot()?.querySelector(".mh-tm-stage");
+    if (!d || !stage) return null;
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
     const nw = d.image.naturalWidth;
     const nh = d.image.naturalHeight;
-    const rect = imageRect(win, d.image, this.getFrame(d.src));
-    if (!rect) return null;
-    const k = rect.width / nw;
-    const ox = win.offsetLeft + rect.left;
-    const oy = win.offsetTop + rect.top;
+    if (!W || !H || !nw || !nh) return null;
+    // Zoom 1: the whole image fits the stage, with a margin for the circles.
+    const k = Math.min(W / nw, H / nh) * VIEW_MARGIN * this.view.z;
+    const iw = nw * k;
+    const ih = nh * k;
+    const ix = W / 2 + this.view.x - iw / 2;
+    const iy = H / 2 + this.view.y - ih / 2;
     const b = boxPx(d.box, nw, nh);
-    const bounds = win.getBoundingClientRect();
+    const bounds = stage.getBoundingClientRect();
     return {
-      root,
-      win,
+      stage,
+      W,
+      H,
       k,
       nw,
       nh,
-      // Client px per layout px (the UI scale, the large card).
-      scale: bounds.width / win.offsetWidth || 1,
+      // Client px per layout px (the UI scale).
+      scale: bounds.width / stage.offsetWidth || 1,
       bounds,
-      image: { x: ox, y: oy, w: rect.width, h: rect.height },
-      window: { x: win.offsetLeft, y: win.offsetTop, w: rect.W, h: rect.H },
-      cx: ox + b.cx * k,
-      cy: oy + b.cy * k,
+      image: { x: ix, y: iy, w: iw, h: ih },
+      cx: ix + b.cx * k,
+      cy: iy + b.cy * k,
       R: b.R * k,
     };
   }
 
-  /** A pointer event in the root's layout px. */
+  /** A pointer event in the stage's layout px. */
   #toLayout(event, g) {
     return {
-      x: g.window.x + (event.clientX - g.bounds.left) / g.scale,
-      y: g.window.y + (event.clientY - g.bounds.top) / g.scale,
+      x: (event.clientX - g.bounds.left) / g.scale,
+      y: (event.clientY - g.bounds.top) / g.scale,
     };
   }
 
@@ -729,47 +770,30 @@ export class TokenMaker {
   }
 
   /**
-   * Draw token mode over the portrait: one canvas over the image (and the
-   * token, where it reaches past it). Inside the dashed circle the image at
-   * full opacity: the crop. Between the circles the space is kept for the
-   * frame: an empty checker, with only the painted parts showing the image.
-   * Outside the token the image is darkened. Parts
-   * outside the portrait's window show as a ghost, as in frame mode.
+   * Draw the editor on the stage's canvas: the whole image, darkened
+   * outside the token. Inside the dashed circle the image at full opacity:
+   * the crop. Between the circles the space is kept for the frame: an empty
+   * checker (with the ring, when on), only the painted parts showing the
+   * image. Then the circles, the resize handle and the brush cursor.
    */
   paint() {
     const root = this.getRoot();
-    let canvas = root?.querySelector(":scope > .mh-tm-canvas");
-    if (!this.draft) {
-      canvas?.remove();
-      return;
-    }
+    const stage = root?.querySelector(".mh-tm-stage");
+    if (!this.draft || !stage) return;
     const g = this.#geometry();
     if (!g) return;
+    let canvas = stage.querySelector(":scope > .mh-tm-canvas");
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.className = "mh-tm-canvas";
       canvas.setAttribute("aria-hidden", "true");
-      const tools = root.querySelector(":scope > .mh-pf-tools");
-      if (tools) tools.before(canvas);
-      else root.append(canvas);
+      stage.prepend(canvas);
     }
     this.#syncTools();
 
-    // The canvas covers the image, the window and the token (with its handle).
-    const pad = HANDLE_R + 4;
-    const left = Math.floor(Math.min(g.image.x, g.window.x, g.cx - g.R - pad));
-    const top = Math.floor(Math.min(g.image.y, g.window.y, g.cy - g.R - pad));
-    const right = Math.ceil(Math.max(g.image.x + g.image.w, g.window.x + g.window.w, g.cx + g.R + pad));
-    const bottom = Math.ceil(Math.max(g.image.y + g.image.h, g.window.y + g.window.h, g.cy + g.R + pad));
     const s = g.scale * (window.devicePixelRatio || 1);
-    const pw = Math.max(1, Math.round((right - left) * s));
-    const ph = Math.max(1, Math.round((bottom - top) * s));
-    Object.assign(canvas.style, {
-      left: `${left}px`,
-      top: `${top}px`,
-      width: `${right - left}px`,
-      height: `${bottom - top}px`,
-    });
+    const pw = Math.max(1, Math.round(g.W * s));
+    const ph = Math.max(1, Math.round(g.H * s));
     if (canvas.width !== pw || canvas.height !== ph) {
       canvas.width = pw;
       canvas.height = ph;
@@ -783,7 +807,7 @@ export class TokenMaker {
       const ctx = c.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, pw, ph);
-      ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
+      ctx.setTransform(s, 0, 0, s, 0, 0);
       return [c, ctx];
     };
     const { image, mask } = this.draft;
@@ -840,31 +864,11 @@ export class TokenMaker {
     c.drawImage(ring, 0, 0);
     c.restore();
 
-    // On screen: the window at full opacity, the rest as a ghost.
     const ctx = canvas.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, pw, ph);
-    ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
-    const blit = () => {
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(comp, 0, 0);
-      ctx.restore();
-    };
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(g.window.x, g.window.y, g.window.w, g.window.h);
-    ctx.clip();
-    blit();
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left, top, right - left, bottom - top);
-    ctx.rect(g.window.x, g.window.y, g.window.w, g.window.h);
-    ctx.clip("evenodd");
-    ctx.globalAlpha = GHOST_ALPHA;
-    blit();
-    ctx.restore();
+    ctx.drawImage(comp, 0, 0);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
 
     // The circles: the token's edge (solid) and the crop circle (dashed).
     const line = (radius, width, dash) => {
@@ -928,20 +932,17 @@ export class TokenMaker {
   }
 
   /**
-   * The sheet's listeners, once per window (delegated, so they survive the
-   * re-renders): drag the circles (or the handle) in Move, paint with a
-   * brush, the wheel resizes the box or the brush.
+   * The popup's listeners, once (delegated, so they survive the re-renders):
+   * in Move, drag the circles (or the handle) and drag outside them to pan;
+   * with a brush, paint; the middle button always pans. The wheel resizes
+   * the box (Move) or the brush; Ctrl+wheel zooms the view.
    */
   bind(element) {
-    const area = ".mh-pf-tools.mh-tm-token";
-    const onArea = event => {
-      const tools = event.target.closest?.(area);
-      return tools && !event.target.closest("button") ? tools : null;
-    };
+    const area = ".mh-tm-area";
     element.addEventListener("pointerdown", event => {
-      if (!this.draft || event.button !== 0 || this.#saving) return;
-      const tools = onArea(event);
-      if (!tools) return;
+      if (!this.draft || this.#saving || (event.button !== 0 && event.button !== 1)) return;
+      const target = event.target.closest?.(area);
+      if (!target) return;
       const g = this.#geometry();
       if (!g) return;
       event.preventDefault();
@@ -949,7 +950,11 @@ export class TokenMaker {
       const d = this.draft;
       const hx = g.cx + g.R * Math.cos(HANDLE_ANGLE);
       const hy = g.cy + g.R * Math.sin(HANDLE_ANGLE);
-      if (Math.hypot(p.x - hx, p.y - hy) <= HANDLE_R + 5) {
+      const inside = Math.hypot(p.x - g.cx, p.y - g.cy) <= g.R;
+      if (event.button === 1 || (d.tool === "move" && !inside && Math.hypot(p.x - hx, p.y - hy) > HANDLE_R + 5)) {
+        this.#drag = { kind: "pan", start: { x: event.clientX, y: event.clientY }, from: { ...this.view }, scale: g.scale };
+        target.classList.add("mh-tm-panning");
+      } else if (Math.hypot(p.x - hx, p.y - hy) <= HANDLE_R + 5) {
         this.#drag = { kind: "resize" };
       } else if (d.tool === "move") {
         this.#drag = { kind: "move", start: p, from: { ...d.box } };
@@ -960,24 +965,28 @@ export class TokenMaker {
         this.#drag = { kind: "paint", last: t };
         this.#syncTools();
       }
-      tools.classList.add("mh-pf-dragging");
+      target.classList.add("mh-pf-dragging");
       const move = ev => this.#onDrag(ev);
       const up = () => {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
         window.removeEventListener("pointercancel", up);
         this.#drag = null;
-        this.getRoot()?.querySelector(":scope > .mh-pf-tools")?.classList.remove("mh-pf-dragging");
+        this.getRoot()?.querySelector(area)?.classList.remove("mh-pf-dragging", "mh-tm-panning");
       };
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", up);
       this.paint();
     });
-    // The brush cursor follows the pointer over the area.
+    // The middle button's autoscroll.
+    element.addEventListener("mousedown", event => {
+      if (event.button === 1 && event.target.closest?.(area)) event.preventDefault();
+    });
+    // The brush cursor follows the pointer over the stage.
     element.addEventListener("pointermove", event => {
       if (!this.draft || this.#drag) return;
-      const over = !!onArea(event);
+      const over = !!event.target.closest?.(area);
       if (!over && !this.#pointer) return;
       const g = over ? this.#geometry() : null;
       this.#pointer = g ? this.#toLayout(event, g) : null;
@@ -992,9 +1001,12 @@ export class TokenMaker {
       if (!this.draft || !event.target.closest?.(area)) return;
       event.preventDefault();
       event.stopPropagation();
-      const factor = event.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP;
-      if (this.draft.tool === "move") this.#resizeBy(factor);
-      else this.brushSize(factor);
+      const up = event.deltaY < 0;
+      if (event.ctrlKey || event.metaKey) {
+        const g = this.#geometry();
+        if (g) this.zoomView(up ? VIEW_WHEEL : 1 / VIEW_WHEEL, this.#toLayout(event, g));
+      } else if (this.draft.tool === "move") this.#resizeBy(up ? WHEEL_STEP : 1 / WHEEL_STEP);
+      else this.brushSize(up ? WHEEL_STEP : 1 / WHEEL_STEP);
     }, { passive: false });
   }
 
@@ -1009,6 +1021,12 @@ export class TokenMaker {
     const drag = this.#drag;
     const d = this.draft;
     if (!drag || !d) return;
+    if (drag.kind === "pan") {
+      this.view.x = drag.from.x + (event.clientX - drag.start.x) / drag.scale;
+      this.view.y = drag.from.y + (event.clientY - drag.start.y) / drag.scale;
+      this.#schedule();
+      return;
+    }
     const g = this.#geometry();
     if (!g) return;
     const p = this.#toLayout(event, g);
@@ -1027,5 +1045,143 @@ export class TokenMaker {
       this.#pointer = p;
     }
     this.#schedule();
+  }
+}
+
+// ── The popup ────────────────────────────────────────────────────────────────
+
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+
+export const TOKEN_MAKER_TEMPLATE = `modules/${MODULE_ID}/templates/token-maker.hbs`;
+
+/** The open token makers, one per actor (its uuid). */
+const openMakers = new Map();
+
+/**
+ * The token maker's window (user, 2026-11-29: in place on the portrait,
+ * token mode clashed with clicks on the rest of the sheet). The stage shows
+ * the whole source image with the token circles over it; the tools are in
+ * a row under it. Opened by the portrait tools' Token button (NPC card, PC
+ * card sheet): `TokenMakerApp.open(actor, src, frame)`.
+ */
+export class TokenMakerApp extends HandlebarsApplicationMixin(ApplicationV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["mh-token-maker"],
+    window: { icon: "fa-solid fa-circle-user", resizable: true },
+    position: { width: 640, height: 660 },
+    actions: {
+      tokenTool:   TokenMakerApp.#onTool,
+      tokenBrush:  TokenMakerApp.#onBrush,
+      tokenUndo:   function () { this.maker.undo(); },
+      tokenClear:  function () { this.maker.clear(); },
+      tokenFit:    function () { this.maker.toggleFit(); },
+      tokenRing:   TokenMakerApp.#onRing,
+      viewZoom:    TokenMakerApp.#onViewZoom,
+      viewFit:     function () { this.maker.fitView(); },
+      tokenSave:   function () { return this.maker.save(); },
+      tokenCancel: function () { return this.maker.cancel(); },
+    },
+  };
+
+  static PARTS = {
+    body: { template: TOKEN_MAKER_TEMPLATE },
+  };
+
+  /**
+   * Make token: open the actor's token maker on `src` (or bring it forward
+   * when it is open on that image). GM only (file upload).
+   * @param {Actor} actor
+   * @param {string} src  the portrait
+   * @param {{x: number, y: number, z: number}} [frame]  its framing: a new box starts on what it shows
+   */
+  static async open(actor, src, frame = null) {
+    if (!actor?.isOwner || !src) return null;
+    if (!canMakeTokens()) {
+      ui.notifications.warn(L("MistHUD.portrait.tokenNoUpload"));
+      return null;
+    }
+    const key = actor.uuid;
+    const open = openMakers.get(key);
+    if (open) {
+      if (open.maker.draft?.src === src || open.starting) {
+        if (open.rendered) open.bringToFront();
+        return open;
+      }
+      await open.close();
+    }
+    const app = new TokenMakerApp({ actor, id: `mh-token-maker-${key.replaceAll(".", "-")}` });
+    openMakers.set(key, app);
+    app.starting = true;
+    const ok = await app.maker.start(src, frame);
+    app.starting = false;
+    if (!ok) {
+      if (openMakers.get(key) === app) openMakers.delete(key);
+      return null;
+    }
+    await app.render({ force: true });
+    return app;
+  }
+
+  constructor(options = {}) {
+    super(options);
+    this.actor = options.actor;
+    this.maker = new TokenMaker({
+      actor: () => this.actor,
+      root: () => this.element ?? null,
+      isActive: () => ui.activeWindow === this,
+      close: () => this.close(),
+    });
+  }
+
+  /** The image is loading. */
+  starting = false;
+  #resize = null;
+
+  get title() {
+    return L("MistHUD.portrait.tokenTitle", { name: this.actor?.name ?? "" });
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    context.token = this.maker.toolsContext();
+    return context;
+  }
+
+  _onFirstRender(context, options) {
+    super._onFirstRender(context, options);
+    this.maker.bind(this.element);
+    this.#resize = new ResizeObserver(() => this.maker.paint());
+    this.#resize.observe(this.element);
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    this.maker.paint();
+  }
+
+  _onClose(options) {
+    this.maker.destroy();
+    this.#resize?.disconnect();
+    this.#resize = null;
+    if (openMakers.get(this.actor?.uuid) === this) openMakers.delete(this.actor.uuid);
+    super._onClose(options);
+  }
+
+  static #onTool(event, target) {
+    this.maker.setTool(target.dataset.tool);
+  }
+
+  static #onBrush(event, target) {
+    this.maker.brushSize(Number(target.dataset.step) < 0 ? 1 / BRUSH_STEP : BRUSH_STEP);
+  }
+
+  /** The game's ring on / off (disabled without a ring file: only the tooltip). */
+  static #onRing(event, target) {
+    if (target.getAttribute("aria-disabled") === "true") return;
+    this.maker.toggleRing();
+  }
+
+  static #onViewZoom(event, target) {
+    this.maker.zoomView(Number(target.dataset.step) < 0 ? 1 / VIEW_STEP : VIEW_STEP);
   }
 }

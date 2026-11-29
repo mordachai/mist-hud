@@ -1,6 +1,7 @@
-/* portrait-frame.css — portrait framing and the in-place portrait tools
-   (docs/portrait-framing-plan.md § 2), shared by every sheet that frames a
-   portrait. Each sheet places the window and the tools area itself.
+/* portrait-frame.css — portrait framing, the in-place portrait tools and the
+   token maker's window (docs/portrait-framing-plan.md § 2, § 3), shared by
+   every sheet that frames a portrait. Each sheet places the window and the
+   tools area itself.
 
    The framing: a window (.mh-pf-window) clips an <img class="mh-pf-img">
    whose --mh-pf-x/-y (focal point, % of the image) and --mh-pf-z (zoom
@@ -69,7 +70,7 @@
   right: var(--mh-pf-gap);
 }
 
-.mh-pf-tools .mh-pf-btn.mh-pf-btn {
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -80,9 +81,9 @@
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 1.4cqw;
+  border-radius: var(--mh-pf-btn-radius, 1.4cqw);
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0.3cqw 1cqw rgba(0, 0, 0, 0.45);
+  box-shadow: var(--mh-pf-btn-shadow, 0 0.3cqw 1cqw rgba(0, 0, 0, 0.45));
   color: #1d1d22;
   -webkit-text-fill-color: #1d1d22;
   font-size: calc(var(--mh-pf-btn) * 0.48);
@@ -91,27 +92,27 @@
   cursor: pointer;
 }
 
-.mh-pf-tools .mh-pf-btn.mh-pf-btn > i {
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn > i {
   margin: 0;
   font-size: inherit;
 }
 
-.mh-pf-tools .mh-pf-btn.mh-pf-btn:is(:hover, :focus-visible) {
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn:is(:hover, :focus-visible) {
   background: #fff;
   outline: 2px solid rgba(255, 255, 255, 0.6);
   outline-offset: 1px;
 }
 
-.mh-pf-tools .mh-pf-btn.mh-pf-off {
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-off {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.mh-pf-tools .mh-pf-btn.mh-pf-off:is(:hover, :focus-visible) {
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-off:is(:hover, :focus-visible) {
   outline: none;
 }
 
-.mh-pf-tools .mh-pf-btn.mh-pf-done {
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-done {
   color: #1f7a3a;
   -webkit-text-fill-color: #1f7a3a;
 }
@@ -128,13 +129,62 @@
   cursor: grabbing;
 }
 
-/* ── Token mode (token-maker.js, docs/portrait-framing-plan.md § 3): the
-   area is the token maker. One canvas over the image draws the circles,
-   the dimmed ring, the paint and the brush cursor; the tools area above it
-   takes the pointer (drag the circles, paint, the wheel resizes). ─────── */
-.mh-tm-canvas {
+.mh-tm-tools.mh-pf-busy {
+  cursor: progress;
+}
+
+.mh-tm-tools.mh-pf-busy .mh-pf-btn {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* A small space between the sets of buttons (tools, brush size, history,
+   ring and fit to grid). */
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-gap {
+  margin-left: calc(var(--mh-pf-gap) * 0.8);
+}
+
+/* A picked tool or a toggle that is on. */
+:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn[aria-pressed="true"] {
+  background: #1d1d22;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  outline: var(--mh-pf-pressed-ring, max(1px, 0.35cqw)) solid rgba(255, 255, 255, 0.95);
+  outline-offset: 0;
+}
+
+/* ── The token maker's window (token-maker.js, TokenMakerApp; plan § 3.1):
+   the stage shows the whole image with the token circles (one canvas), the
+   area over it takes the pointer; the tools in a row under it. Dark in
+   every theme: it is an image editor. ──────────────────────────────────── */
+.mh-token-maker .window-content {
+  padding: 0;
+  overflow: hidden;
+  background: #17171b;
+  color: #d8d8de;
+}
+
+.mh-token-maker .mh-tm-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.mh-token-maker .mh-tm-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 160px;
+  overflow: hidden;
+  background: #26262c;
+}
+
+.mh-token-maker .mh-tm-canvas {
   position: absolute;
-  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -142,40 +192,48 @@
   pointer-events: none;
 }
 
-.mh-pf-tools.mh-tm-token {
+.mh-token-maker .mh-tm-area {
+  position: absolute;
+  inset: 0;
   cursor: grab;
   touch-action: none;
 }
 
-.mh-pf-tools.mh-tm-token.mh-pf-dragging {
+.mh-token-maker .mh-tm-area.mh-pf-dragging {
   cursor: grabbing;
 }
 
-/* A brush: its circle is the cursor. */
-.mh-pf-tools.mh-tm-token:is([data-tool="reveal"], [data-tool="hide"]) {
+/* A brush: its circle is the cursor (not while panning). */
+.mh-token-maker .mh-tm-area:is([data-tool="reveal"], [data-tool="hide"]):not(.mh-tm-panning) {
   cursor: none;
 }
 
-.mh-pf-tools.mh-pf-busy {
-  cursor: progress;
+.mh-token-maker .mh-tm-tools {
+  --mh-pf-btn: 30px;
+  --mh-pf-gap: 5px;
+  --mh-pf-btn-radius: 6px;
+  --mh-pf-btn-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --mh-pf-pressed-ring: 1.5px;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 10px 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.mh-pf-tools.mh-pf-busy .mh-pf-btn {
-  pointer-events: none;
-  opacity: 0.6;
+.mh-token-maker .mh-tm-tools .mh-pf-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mh-pf-gap);
 }
 
-/* The tools in one row, a small space between the sets (tools, brush
-   size, history, fit to grid). */
-.mh-pf-tools .mh-pf-btn.mh-pf-gap {
-  margin-left: calc(var(--mh-pf-gap) * 0.8);
-}
-
-/* A picked tool or a toggle that is on. */
-.mh-pf-tools .mh-pf-btn.mh-pf-btn[aria-pressed="true"] {
-  background: #1d1d22;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-  outline: max(1px, 0.35cqw) solid rgba(255, 255, 255, 0.95);
-  outline-offset: 0;
+.mh-token-maker .mh-tm-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 10px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.7;
 }

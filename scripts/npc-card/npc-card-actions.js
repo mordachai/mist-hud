@@ -21,11 +21,7 @@ import {
 } from "../card-sheet/system-adapter.js";
 import { editTagItem, once } from "../card-sheet/edit-actions.js";
 import { NPC_CARD_FLAG, RANK_MAX, parseTieredName } from "./npc-card-context.js";
-import {
-  ZOOM_STEP, canReadClipboard, canUploadImages, pastePortrait as pasteImage, readClipboardImage,
-  resetPortraitFrame as resetFrame, restorePreviousPortrait, setPortraitImage,
-} from "../portrait-frame.js";
-import { BRUSH_STEP, canMakeTokens } from "../token-maker.js";
+import { setPortraitImage } from "../portrait-frame.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -382,22 +378,8 @@ async function deleteTagStatus(event, target) {
 
 // ── Back ─────────────────────────────────────────────────────────────────────
 
-// The portrait tools, in place on the back's portrait (templates/portrait-tools.hbs,
-// docs/portrait-framing-plan.md § 2.3). The framing itself is portrait-frame.js.
-
-/** Change image: the core image picker (the system sheet's portrait). */
-function pickPortrait() {
-  const actor = ownedNpc(this);
-  if (!actor) return;
-  const FP = foundry.applications.apps.FilePicker.implementation;
-  const picker = new FP({
-    type: "image",
-    current: actor.img,
-    callback: path => (path && path !== actor.img ? setPortraitImage(actor, path) : null),
-    position: { top: this.position.top + 40, left: this.position.left + 10 },
-  });
-  return picker.browse();
-}
+// The portrait tools on the back's portrait (change, paste, frame, token) are
+// shared with the PC card sheet: portrait-tools.js.
 
 /** "Use the token image" as the portrait. */
 async function useTokenImage() {
@@ -405,124 +387,6 @@ async function useTokenImage() {
   const src = actor?.token?.texture?.src ?? actor?.prototypeToken?.texture?.src;
   if (!src || src === actor.img) return;
   await setPortraitImage(actor, src);
-}
-
-/**
- * Paste: the clipboard's first image becomes the portrait (plan § 2.4).
- * Without file-upload permission, or a secure context for the Clipboard
- * API, it says why (Ctrl+V over the portrait still works in the latter).
- */
-async function pastePortrait() {
-  const actor = ownedNpc(this);
-  if (!actor) return;
-  if (!canUploadImages()) return ui.notifications.warn(L("MistHUD.portrait.noUpload"));
-  if (!canReadClipboard()) return ui.notifications.info(L("MistHUD.portrait.pasteKeyOnly"));
-  await once(this, async () => {
-    let blob = null;
-    try {
-      blob = await readClipboardImage();
-    } catch (err) {
-      // Permission refused, or nothing readable.
-      console.warn(`${MODULE_ID} | clipboard read`, err);
-      ui.notifications.warn(L("MistHUD.portrait.clipboardDenied"));
-      return;
-    }
-    await pasteImage(actor, blob);
-  });
-}
-
-/** ↶ Restore previous: the image before the last paste. */
-async function restorePortrait() {
-  const actor = ownedNpc(this);
-  if (actor) await restorePreviousPortrait(actor);
-}
-
-/** Frame: frame mode, in place on the portrait. */
-function framePortrait() {
-  if (!ownedNpc(this)) return;
-  const img = this.element.querySelector(".mh-cs-back .mh-pf-window .mh-pf-img")?.getAttribute("src");
-  return this.portraitFramer.start(img);
-}
-
-/** ↺ Reset framing (at rest): each view's defaults again. */
-async function resetPortraitFrame() {
-  const actor = ownedNpc(this);
-  if (actor) await resetFrame(actor);
-}
-
-/** Frame mode: zoom − / +. */
-function frameZoom(event, target) {
-  this.portraitFramer.zoom(Number(target.dataset.step) < 0 ? 1 / ZOOM_STEP : ZOOM_STEP);
-}
-
-/** Frame mode: ↺ back to the defaults. */
-function frameReset() {
-  this.portraitFramer.reset();
-}
-
-/** Frame mode: ✓ Done (one update of the flag). */
-function frameDone() {
-  if (!ownedNpc(this)) return;
-  return this.portraitFramer.done();
-}
-
-/** Frame mode: ✕ Cancel. */
-function frameCancel() {
-  return this.portraitFramer.cancel();
-}
-
-/**
- * Token: token mode, in place on the portrait (token-maker.js, plan § 3).
- * Saving writes files: the GM, or users allowed to upload files.
- */
-function makeToken() {
-  if (!ownedNpc(this)) return;
-  if (!canMakeTokens()) return ui.notifications.warn(L("MistHUD.portrait.tokenNoUpload"));
-  if (this.portraitFramer.active) return;
-  const img = this.element.querySelector(".mh-cs-back .mh-pf-window .mh-pf-img")?.getAttribute("src");
-  return this.tokenMaker.start(img);
-}
-
-/** Token mode: Move area / Reveal / Hide. */
-function tokenTool(event, target) {
-  this.tokenMaker.setTool(target.dataset.tool);
-}
-
-/** Token mode: brush size − / +. */
-function tokenBrush(event, target) {
-  this.tokenMaker.brushSize(Number(target.dataset.step) < 0 ? 1 / BRUSH_STEP : BRUSH_STEP);
-}
-
-/** Token mode: Undo. */
-function tokenUndo() {
-  this.tokenMaker.undo();
-}
-
-/** Token mode: Clear the paint. */
-function tokenClear() {
-  this.tokenMaker.clear();
-}
-
-/** Token mode: Fit to grid on / off. */
-function tokenFit() {
-  this.tokenMaker.toggleFit();
-}
-
-/** Token mode: the game's ring on / off (disabled without a ring file: only the tooltip). */
-function tokenRing(event, target) {
-  if (target.getAttribute("aria-disabled") === "true") return;
-  this.tokenMaker.toggleRing();
-}
-
-/** Token mode: ✓ Save (the files, the flag, the token image). */
-function tokenSave() {
-  if (!ownedNpc(this)) return;
-  return this.tokenMaker.save();
-}
-
-/** Token mode: ✕ Cancel. */
-function tokenCancel() {
-  return this.tokenMaker.cancel();
 }
 
 /**
@@ -728,25 +592,7 @@ export const NPC_EDIT_ACTIONS = {
   editTagStatus,
   stepStatus,
   deleteTagStatus: { handler: deleteTagStatus, buttons: [0, 2] },
-  pickPortrait,
   useTokenImage,
-  pastePortrait,
-  restorePortrait,
-  framePortrait,
-  resetPortraitFrame,
-  frameZoom,
-  frameReset,
-  frameDone,
-  frameCancel,
-  makeToken,
-  tokenTool,
-  tokenBrush,
-  tokenUndo,
-  tokenClear,
-  tokenFit,
-  tokenRing,
-  tokenSave,
-  tokenCancel,
   addTemplate,
   removeTemplate,
   openTemplate,
