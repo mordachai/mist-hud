@@ -4,9 +4,10 @@
      along its bottom edge. Left: the tools; right: the mode switch or the
      confirm / cancel pair. Frame mode (framing): the area itself is the
      editor (drag, wheel, double-click; portrait-frame.js).
-     Token mode (token: { tool, fit, canUndo }): the area is the token maker
-     (token-maker.js): Move / Reveal / Hide, brush size, Undo, Clear and Fit
-     to grid on the left, in one row; Save / Cancel on the right.
+     Token mode (token: { tool, fit, canUndo, hasRing, ring, ringHint }): the
+     area is the token maker (token-maker.js): Move / Reveal / Hide, brush
+     size, Undo, Clear, Ring (disabled when the game has no ring file) and
+     Fit to grid on the left, in one row; Save / Cancel on the right.
      Context: { framing, framed, canPaste, pasteHint, canRestore, token,
      canToken, tokenHint }. A button that can't be used is aria-disabled (not
      disabled), so its tooltip still says why. --}}
@@ -28,7 +29,10 @@
       data-tooltip="{{localize "MistHUD.portrait.tokenUndo"}}" aria-label="{{localize "MistHUD.portrait.tokenUndo"}}"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>
     <button type="button" class="mh-pf-btn" data-action="tokenClear"
       data-tooltip="{{localize "MistHUD.portrait.tokenClear"}}" aria-label="{{localize "MistHUD.portrait.tokenClear"}}"><i class="fa-solid fa-broom" aria-hidden="true"></i></button>
-    <button type="button" class="mh-pf-btn mh-pf-gap" data-action="tokenFit" aria-pressed="{{#if token.fit}}true{{else}}false{{/if}}"
+    <button type="button" class="mh-pf-btn mh-pf-gap{{#unless token.hasRing}} mh-pf-off{{/unless}}" data-action="tokenRing"
+      {{#if token.hasRing}}aria-pressed="{{#if token.ring}}true{{else}}false{{/if}}"{{else}}aria-disabled="true"{{/if}}
+      data-tooltip="{{token.ringHint}}" aria-label="{{localize "MistHUD.portrait.tokenRingLabel"}}"><i class="fa-solid fa-ring" aria-hidden="true"></i></button>
+    <button type="button" class="mh-pf-btn" data-action="tokenFit" aria-pressed="{{#if token.fit}}true{{else}}false{{/if}}"
       data-tooltip="{{localize "MistHUD.portrait.tokenFit"}}" aria-label="{{localize "MistHUD.portrait.tokenFitLabel"}}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></button>
     {{else if framing}}
     <button type="button" class="mh-pf-btn" data-action="frameZoom" data-step="-1"

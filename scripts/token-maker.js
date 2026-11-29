@@ -22,16 +22,29 @@
 // `mist-hud.token-maker` { src, box, mask, ring, fit } and sets the token
 // image (the prototype token and every linked token, or an unlinked token's
 // own token; the rule of the NPC card's alias).
+//
+// Rings (plan § 4): each game may have a ring file, ui/token-rings/<key>.webp,
+// and an optional <key>-back.webp under the image. They are offered only when
+// the ring file loads (like the Hero Shot masks); the Ring toggle bakes the
+// game's ring into the token (none by default, so the webp keeps its alpha for
+// other rings).
 
-import { FLAG_KEYS, MODULE_ID } from "./constants.js";
+import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "./constants.js";
 import { canUploadImages, ensureFolder, imageRect } from "./portrait-frame.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
 /** The output token, and the painted mask, in px. */
 export const TOKEN_SIZE = 512;
-/** The crop circle's diameter, as a part of the token's. */
+/**
+ * The crop circle's diameter, as a part of the token's. A ring's inner edge
+ * is this circle (plan § 4: 820 px of a 1024 canvas). The output, the paint
+ * clip and the overlay all read it from here.
+ */
 export const CROP = 0.8;
+/** The ring files, one per game (plan § 4), all optional. */
+const RING_DIR = `modules/${MODULE_ID}/ui/token-rings`;
+const RING_KEYS = { "city-of-mist": "com", otherscape: "os", legend: "litm" };
 /** Fit to grid: the crop circle fills the grid square (1 / CROP). */
 export const FIT_SCALE = 1.25;
 
@@ -119,6 +132,44 @@ function toBlob(canvas, type, quality) {
   });
 }
 
+// ── Rings ────────────────────────────────────────────────────────────────────
+
+/** The active game's ring key ("com", "os", "litm"), or "" for another game. */
+export function ringKey() {
+  let sys;
+  try { sys = getActiveSystem(); } catch { sys = null; }
+  return RING_KEYS[sys] ?? "";
+}
+
+/** The ring file of a game (and its back). */
+export function ringFile(key, back = false) {
+  return `${RING_DIR}/${key}${back ? "-back" : ""}.webp`;
+}
+
+/** key → Promise<{ ring, back } | null>: the ring's images, once they are known to load (checked once per key). */
+const ringChecks = new Map();
+
+/**
+ * A game's ring: its image and, if that file loads too, its back. Null when
+ * the ring file doesn't load (none supplied for this game): no ring offered.
+ */
+export function loadRing(key) {
+  if (!key) return Promise.resolve(null);
+  if (!ringChecks.has(key)) {
+    ringChecks.set(key, (async () => {
+      let ring;
+      try {
+        ring = await loadImage(ringFile(key));
+      } catch {
+        return null;
+      }
+      const back = await loadImage(ringFile(key, true)).catch(() => null);
+      return { ring, back };
+    })());
+  }
+  return ringChecks.get(key);
+}
+
 /** The saved grayscale mask back into a mask canvas (white = painted → alpha). */
 async function loadMask(mask, src) {
   const img = await loadImage(src);
@@ -161,11 +212,14 @@ function ringPath(ctx, cx, cy, R, r) {
 // ── The output ───────────────────────────────────────────────────────────────
 
 /**
- * The token, 512 × 512, from the full-resolution image (plan § 3.2, no ring):
- * the image clipped to the crop circle, then the pop-out (the image through
- * the painted mask) on transparency.
+ * The token, 512 × 512, from the full-resolution image (plan § 3.2): the
+ * ring's back, the image clipped to the crop circle, the ring, then the
+ * pop-out (the image through the painted mask) on top, so the painted parts
+ * cover the ring. With no ring, just the circle and the pop-out on
+ * transparency. The ring layers stay inside the token's circle.
+ * @param {{ ring: HTMLImageElement, back: HTMLImageElement|null }|null} ring
  */
-function renderToken(image, box, mask) {
+function renderToken(image, box, mask, ring = null) {
   const S = TOKEN_SIZE;
   const { cx, cy, R } = boxPx(box, image.naturalWidth, image.naturalHeight);
   const k = S / (2 * R);
@@ -178,12 +232,25 @@ function renderToken(image, box, mask) {
   };
   const out = newCanvas(S);
   const o = out.getContext("2d");
+  o.imageSmoothingEnabled = true;
+  o.imageSmoothingQuality = "high";
+  const ringLayer = img => {
+    if (!img) return;
+    o.save();
+    o.beginPath();
+    o.arc(S / 2, S / 2, S / 2, 0, TAU);
+    o.clip();
+    o.drawImage(img, 0, 0, S, S);
+    o.restore();
+  };
+  ringLayer(ring?.back);
   o.save();
   o.beginPath();
   o.arc(S / 2, S / 2, (S / 2) * CROP, 0, TAU);
   o.clip();
   drawImage(o);
   o.restore();
+  ringLayer(ring?.ring);
   const pop = newCanvas(S);
   const p = pop.getContext("2d");
   drawImage(p);
@@ -267,7 +334,12 @@ export class TokenMaker {
     this.getFrame = frame;
   }
 
-  /** { src, image, box, mask, fit, tool, brush, undo } while in token mode, else null. */
+  /**
+   * { src, image, box, mask, fit, tool, brush, undo, ringKey, rings, ring }
+   * while in token mode, else null. `rings` is the game's ring images (null:
+   * no ring file for this game), `ring` the flag's value: `ringKey` when the
+   * Ring toggle is on, else "".
+   */
   draft = null;
   #drag = null;
   /** The pointer, in the root's layout px (the brush cursor), or null. */
@@ -287,7 +359,17 @@ export class TokenMaker {
   toolsContext() {
     const d = this.draft;
     if (!d) return null;
-    return { tool: d.tool, fit: d.fit, canUndo: d.undo.length > 0 };
+    const hasRing = !!d.rings;
+    return {
+      tool: d.tool,
+      fit: d.fit,
+      canUndo: d.undo.length > 0,
+      hasRing,
+      ring: hasRing && !!d.ring,
+      ringHint: hasRing
+        ? L("MistHUD.portrait.tokenRing")
+        : L("MistHUD.portrait.tokenNoRing", { file: d.ringKey ? ringFile(d.ringKey) : RING_DIR }),
+    };
   }
 
   /** Token mode stops when its image changes or the sheet leaves edit mode. */
@@ -317,6 +399,9 @@ export class TokenMaker {
         console.warn(`${MODULE_ID} | token maker: can't load the mask ${flag.mask}`, err);
       }
     }
+    // The game's ring, only when its file loads; on again if the last save had it.
+    const key = ringKey();
+    const rings = await loadRing(key);
     if (this.draft) return;
     this.draft = {
       src,
@@ -327,6 +412,9 @@ export class TokenMaker {
       tool: "move",
       brush: BRUSH_DEFAULT,
       undo: [],
+      ringKey: key,
+      rings,
+      ring: rings && flag.ring === key ? key : "",
     };
     this.#listenKeys();
     return this.renderRoot();
@@ -359,6 +447,15 @@ export class TokenMaker {
     if (!this.draft) return;
     this.draft.fit = !this.draft.fit;
     this.#syncTools();
+  }
+
+  /** Ring on / off (the game's ring; only when its file loads). */
+  toggleRing() {
+    const d = this.draft;
+    if (!d?.rings) return;
+    d.ring = d.ring ? "" : d.ringKey;
+    this.#syncTools();
+    this.paint();
   }
 
   /** Undo (Ctrl+Z): the paint before the last stroke or Clear. */
@@ -400,7 +497,8 @@ export class TokenMaker {
       let tokenBlob;
       let maskBlob;
       try {
-        tokenBlob = await toBlob(renderToken(d.image, d.box, d.mask), "image/webp", TOKEN_QUALITY);
+        const ring = d.ring ? d.rings : null;
+        tokenBlob = await toBlob(renderToken(d.image, d.box, d.mask, ring), "image/webp", TOKEN_QUALITY);
         maskBlob = await toBlob(renderMask(d.mask), "image/webp", 1);
       } catch (err) {
         // A tainted canvas (an image from another site without CORS).
@@ -426,7 +524,7 @@ export class TokenMaker {
         src: d.src,
         box: { x: round(d.box.x, 3), y: round(d.box.y, 3), size: round(d.box.size, 3) },
         mask: `${maskRes.path}?v=${v}`,
-        ring: "",
+        ring: d.ring && d.rings ? d.ring : "",
         fit: d.fit,
       };
       this.#end();
@@ -496,6 +594,7 @@ export class TokenMaker {
       btn.setAttribute("aria-pressed", String(btn.dataset.tool === d.tool));
     }
     tools.querySelector("[data-action='tokenFit']")?.setAttribute("aria-pressed", String(d.fit));
+    tools.querySelector("[data-action='tokenRing']:not([aria-disabled])")?.setAttribute("aria-pressed", String(!!d.ring));
     const undo = tools.querySelector("[data-action='tokenUndo']");
     if (undo) {
       undo.classList.toggle("mh-pf-off", !d.undo.length);
@@ -641,13 +740,25 @@ export class TokenMaker {
       return [c, ctx];
     };
     const { image, mask } = this.draft;
+    const rings = this.draft.ring ? this.draft.rings : null;
     const { cx, cy, R } = g;
     const r = R * CROP;
+    // A ring layer over the token's square, inside its circle.
+    const ringLayer = (ctx, img) => {
+      if (!img) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.clip();
+      ctx.drawImage(img, cx - R, cy - R, 2 * R, 2 * R);
+      ctx.restore();
+    };
 
-    // The image, darkened outside the token.
+    // The image (over the ring's back), darkened outside the token.
     const [comp, c] = layer(this.#comp);
     this.#comp = comp;
     c.imageSmoothingQuality = "high";
+    ringLayer(c, rings?.back);
     c.drawImage(image, g.image.x, g.image.y, g.image.w, g.image.h);
     c.save();
     c.beginPath();
@@ -659,14 +770,21 @@ export class TokenMaker {
     c.fillRect(g.image.x, g.image.y, g.image.w, g.image.h);
     c.restore();
 
-    // The ring: an empty checker (the frame's space), the paint cut out of it.
+    // The band between the circles: an empty checker (the frame's space),
+    // the ring's back and the ring over it (live, as baked), then the paint
+    // cut out of it all, so the painted parts cover the ring.
     const [ring, rc] = layer(this.#ring);
     this.#ring = ring;
+    rc.imageSmoothingQuality = "high";
     rc.save();
     ringPath(rc, cx, cy, R, r);
     rc.clip("evenodd");
     rc.fillStyle = checkerPattern(rc);
     rc.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    ringLayer(rc, rings?.back);
+    rc.restore();
+    ringLayer(rc, rings?.ring);
+    rc.save();
     rc.globalCompositeOperation = "destination-out";
     rc.drawImage(mask, cx - R, cy - R, 2 * R, 2 * R);
     rc.restore();

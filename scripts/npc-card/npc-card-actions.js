@@ -508,6 +508,12 @@ function tokenFit() {
   this.tokenMaker.toggleFit();
 }
 
+/** Token mode: the game's ring on / off (disabled without a ring file: only the tooltip). */
+function tokenRing(event, target) {
+  if (target.getAttribute("aria-disabled") === "true") return;
+  this.tokenMaker.toggleRing();
+}
+
 /** Token mode: ✓ Save (the files, the flag, the token image). */
 function tokenSave() {
   if (!ownedNpc(this)) return;
@@ -738,6 +744,7 @@ export const NPC_EDIT_ACTIONS = {
   tokenUndo,
   tokenClear,
   tokenFit,
+  tokenRing,
   tokenSave,
   tokenCancel,
   addTemplate,
