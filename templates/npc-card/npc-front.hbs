@@ -35,7 +35,7 @@
   {{#unless limited}}
   <div class="mh-npc-bg" aria-hidden="true"></div>
   {{#unless edit}}
-  {{#if (and showRankRole (eq game "otherscape"))}}
+  {{#if (and showRankRole (or (eq game "otherscape") (eq game "legend")))}}
   {{> npcRankRole}}
   {{/if}}
   {{/unless}}
@@ -59,7 +59,7 @@
     </div>
     {{else}}
     <span class="mh-npc-avatar mh-pf-window"><img class="mh-pf-img" src="{{img}}" alt="" draggable="false" style="{{avatarFrame}}"></span>
-    {{#if (and showRankRole (not (eq game "otherscape")))}}
+    {{#if (and showRankRole (not (or (eq game "otherscape") (eq game "legend"))))}}
     <div class="mh-npc-title">
       <span class="mh-npc-name" data-fit data-fit-lines="2">{{name}}</span>
       {{> npcRankRole}}
@@ -242,7 +242,6 @@
           {{#if missing}}{{#if ../canPlay}}data-action="restoreStarting" role="button" tabindex="0"{{/if}}{{else}}data-action="cycleSelection" role="button" tabindex="0"{{/if}}
           {{#if missing}}data-tooltip="{{localize "MistHUD.npcCard.startingRemoved"}}{{#if template}} ({{template}}){{/if}}{{#if ../canPlay}}<br>{{localize "MistHUD.npcCard.restoreStarting"}}{{/if}}"{{else if starting}}data-tooltip="{{localize "MistHUD.npcCard.starting"}}"{{/if}}>
           {{label}}{{#if pips}}.{{pips}}{{/if}}
-          {{#if starting}}<i class="fa-solid fa-thumbtack mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if hidden}}<i class="fa-solid fa-eye-slash mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if temporary}}<i class="fa-regular fa-hourglass-half mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}
           {{#if permanent}}<i class="fa-solid fa-gem mh-npc-ts-mark" aria-hidden="true"></i>{{/if}}

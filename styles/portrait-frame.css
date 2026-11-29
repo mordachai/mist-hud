@@ -70,7 +70,13 @@
   right: var(--mh-pf-gap);
 }
 
-:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn {
+.mh-pf-tools > .mh-pf-reset {
+  position: absolute;
+  top: var(--mh-pf-gap);
+  left: var(--mh-pf-gap);
+}
+
+:is(.mh-pf-tools, .mh-tm-tools, .mh-tm-zoom) .mh-pf-btn.mh-pf-btn {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -92,12 +98,12 @@
   cursor: pointer;
 }
 
-:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn > i {
+:is(.mh-pf-tools, .mh-tm-tools, .mh-tm-zoom) .mh-pf-btn.mh-pf-btn > i {
   margin: 0;
   font-size: inherit;
 }
 
-:is(.mh-pf-tools, .mh-tm-tools) .mh-pf-btn.mh-pf-btn:is(:hover, :focus-visible) {
+:is(.mh-pf-tools, .mh-tm-tools, .mh-tm-zoom) .mh-pf-btn.mh-pf-btn:is(:hover, :focus-visible) {
   background: #fff;
   outline: 2px solid rgba(255, 255, 255, 0.6);
   outline-offset: 1px;
@@ -157,6 +163,11 @@
    the stage shows the whole image with the token circles (one canvas), the
    area over it takes the pointer; the tools in a row under it. Dark in
    every theme: it is an image editor. ──────────────────────────────────── */
+.mh-token-maker > .window-header > .window-title {
+  /* The system's heading margin shifts the title above the centered icon. */
+  margin: 0;
+}
+
 .mh-token-maker .window-content {
   padding: 0;
   overflow: hidden;
@@ -170,6 +181,33 @@
   width: 100%;
   height: 100%;
   min-height: 0;
+}
+
+.mh-token-maker .mh-tm-preview {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 160px;
+}
+
+.mh-token-maker .mh-tm-zoom {
+  --mh-pf-btn: 24px;
+  --mh-pf-btn-radius: 5px;
+  --mh-pf-btn-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+}
+
+.mh-token-maker input.mh-tm-zoom-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  flex: 1 1 0;
+  width: 18px;
+  height: 0;
+  min-height: 0;
+  margin: 0;
 }
 
 .mh-token-maker .mh-tm-stage {
@@ -217,9 +255,10 @@
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 8px 10px 6px;
+  padding: 8px 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -229,11 +268,46 @@
   gap: var(--mh-pf-gap);
 }
 
-.mh-token-maker .mh-tm-hint {
-  flex: 0 0 auto;
+.mh-token-maker .mh-tm-tools .mh-pf-right {
+  margin-left: auto;
+}
+
+.mh-token-maker .mh-tm-edit {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.mh-token-maker .mh-tm-mask-icon {
+  width: 1.2em;
+  height: 1em;
+  background: currentColor;
+  mask: url("../ui/icons/logos_icn.svg") center / contain no-repeat;
+}
+
+.mh-token-maker [data-action="tokenFit"][aria-pressed="true"] > .fa-up-right-and-down-left-from-center,
+.mh-token-maker [data-action="tokenFit"][aria-pressed="false"] > .fa-arrows-to-circle {
+  display: none;
+}
+
+.mh-token-maker :is(.mh-tm-brush, .mh-tm-mask-preview) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.mh-token-maker .mh-tm-mask-preview {
+  color: #f28a95;
+}
+
+.mh-token-maker .mh-tm-brush > i:last-child {
+  font-size: 16px;
+}
+
+.mh-token-maker input:is(.mh-tm-brush-slider, .mh-tm-mask-slider) {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
   margin: 0;
-  padding: 0 10px 8px;
-  font-size: 12px;
-  line-height: 1.3;
-  opacity: 0.7;
 }

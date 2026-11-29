@@ -9,6 +9,13 @@
 // ui/card-sheet/portrait-masks/, used only once it is known to load (a
 // missing mask image would hide the whole portrait).
 //
+// Framing (docs/portrait-framing-plan.md § 2, phase 4): the Portrait and the
+// Hero Shot show the actor's shared framing (portrait-frame.js), top centre
+// by default; in edit mode the portrait tools sit on the frame (card-sheet.js
+// wires them, portrait-tools.js holds the actions). While framing a masked
+// Hero Shot, the mask is lifted and its hidden areas are tinted red
+// (--mh-cs-mask, card-sheet.css).
+//
 // Tilt: every sheet card gets an angle in −2°…+2° from its id, so it keeps
 // the same angle across renders and reloads (client setting to turn it off).
 
@@ -32,6 +39,9 @@ export const PORTRAIT_COLUMN = {
 const LABELS = { hide: "portraitHide", portrait: "portraitPortrait", hero: "portraitHero" };
 
 const MASK_DIR = "modules/mist-hud/ui/card-sheet/portrait-masks";
+
+/** The framing defaults of the Portrait and the Hero Shot: top centre, at cover size (plan § 2.1). */
+export const PORTRAIT_FRAME = Object.freeze({ x: 50, y: 0, z: 1 });
 
 /** The next mode the Portrait button goes to. */
 export function nextPortraitMode(mode) {
@@ -98,6 +108,17 @@ function maskSetting() {
   catch { return "none"; }
 }
 
+/** The framing picker uses the same choices as the per-game settings form. */
+export function portraitMaskPicker() {
+  const choices = game.settings.settings.get(`${MODULE_ID}.${portraitMaskKey()}`)?.choices;
+  return choices ? { choices, selected: maskSetting() } : null;
+}
+
+export async function setPortraitMask(value) {
+  if (!Object.hasOwn(portraitMaskPicker()?.choices ?? {}, value) || value === maskSetting()) return;
+  await game.settings.set(MODULE_ID, portraitMaskKey(), value);
+}
+
 /**
  * Mask the Hero Shot's frame with the chosen mask image, once it is known to
  * load; otherwise (no mask, a missing or broken file, another mode) the
@@ -109,11 +130,17 @@ export async function applyPortraitMask(root) {
   if (!frame) return;
   frame.classList.remove("mh-cs-masked");
   frame.style.removeProperty("mask-image");
+  frame.style.removeProperty("--mh-cs-mask");
   const mask = maskSetting();
+  const picker = root.querySelector(".mh-cs-mask-select");
+  if (picker && picker.value !== mask) picker.value = mask;
   if (!frame.closest(".mh-cs-portrait-hero") || !mask || mask === "none") return;
   const url = `${MASK_DIR}/${mask}.webp`;
-  if (!(await maskLoads(url)) || !frame.isConnected) return;
+  if (!(await maskLoads(url)) || !frame.isConnected || maskSetting() !== mask) return;
   frame.style.maskImage = `url("${url}")`;
+  // The mask's preview while framing (the mask itself is lifted then). A
+  // url in a custom property resolves against the stylesheet using it: absolute.
+  frame.style.setProperty("--mh-cs-mask", `url("${new URL(url, document.baseURI).href}")`);
   frame.classList.add("mh-cs-masked");
 }
 

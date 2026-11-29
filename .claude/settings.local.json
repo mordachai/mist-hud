@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"C:\\\\Users\\\\Gus\\\\Documents\\\\FoundryVTT-WindowsPortable-13.346\\\\Data\\\\modules\\\\mist-hud\\\\templates\" -name \"*.hbs\" -type f -exec sh -c 'echo \"\"{}:\"\"; wc -l \"\"{}\"\"' ;)",
+      "Bash(find \"C:\\\\Users\\\\Gus\\\\Documents\\\\FoundryVTT-WindowsPortable-13.346\\\\Data\\\\modules\\\\mist-hud\\\\styles\" -name \"*.css\" -type f -exec sh -c 'echo \"\"{}:\"\"; wc -c \"\"{}\"\"' ;)",
+      "Bash(wc -l:*)"
+    ]
+  }
+}

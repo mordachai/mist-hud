@@ -5,11 +5,19 @@
       Phase 6: a decoration under the name (per-system CSS, Legend's
       underline-1.webp on .mh-cs-portrait-deco), then the biography
       (system.biography) as plain text on a translucent panel; edit mode
-      (owner): the core editor, saved on change like the character card's. --}}
+      (owner): the core editor, saved on change like the character card's.
+      Portrait framing (docs/portrait-framing-plan.md, phase 4): the frame
+      is the window of the framed image (portrait.frame, the shared
+      framing); in edit mode (owner) the portrait tools sit on it
+      (portrait.pf, templates/portrait-tools.hbs). The mask preview shows
+      only while framing a masked Hero Shot. --}}
 <section class="mh-cs-portrait-part" data-mode="{{portrait.mode}}">
   {{#if portrait.shown}}
   <figure class="mh-cs-portrait mh-cs-portrait-{{portrait.mode}}">
-    <div class="mh-cs-portrait-frame"><img src="{{portrait.img}}" alt="{{portrait.name}}"></div>
+    <div class="mh-cs-portrait-frame mh-pf-window"><img class="mh-pf-img" src="{{portrait.img}}" alt="{{portrait.name}}" draggable="false" style="{{portrait.frame}}"><span class="mh-cs-mask-preview" aria-hidden="true"></span></div>
+    {{#if portrait.pf}}
+    {{> "modules/mist-hud/templates/portrait-tools.hbs" portrait.pf}}
+    {{/if}}
     <figcaption class="mh-cs-portrait-name" data-fit data-fit-lines="2">{{portrait.name}}</figcaption>
     <span class="mh-cs-portrait-deco" aria-hidden="true"></span>
     {{#if portrait.bio.shown}}

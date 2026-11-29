@@ -38,9 +38,11 @@ import { LEGEND_ACTIONS, changeRelationshipTarget, toggleBackpack } from "./lege
 import { OTHERSCAPE_ACTIONS } from "./otherscape-actions.js";
 import { readUiState, writeUiState, cleanFlips, deckState, portraitMode, largeSheet, toggleLargeSheet } from "./ui-state.js";
 import {
-  PORTRAIT_COLUMN, REF_CARD_W, nextPortraitMode, portraitContext, portraitBiography, applyPortraitMask, clearMaskChecks,
-  applyLookFlags, applyCardTilts, barPosition,
+  PORTRAIT_COLUMN, PORTRAIT_FRAME, REF_CARD_W, nextPortraitMode, portraitContext, portraitBiography, applyPortraitMask,
+  clearMaskChecks, portraitMaskPicker, setPortraitMask, applyLookFlags, applyCardTilts, barPosition,
 } from "./portrait.js";
+import { PortraitFrameEditor, frameStyle } from "../portrait-frame.js";
+import { PORTRAIT_TOOL_ACTIONS, bindPortraitPaste, portraitToolsContext } from "../portrait-tools.js";
 import { CharacterNotes } from "./notes.js";
 import { focusSelector, restoreFocus } from "./focus-keep.js";
 import {
@@ -48,7 +50,7 @@ import {
   openDeckWindow, deckWindowFor, refreshAllDeckWindows,
 } from "./tags-deck.js";
 import { SheetSettingsForm } from "../settings-forms.js";
-import { getActiveSystem } from "../constants.js";
+import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "../constants.js";
 
 /**
  * Extra window height per game, over the reference size. Legend (user,
@@ -106,6 +108,7 @@ export const CARD_SHEET_TEMPLATES = [
   DECK_TEMPLATES.card,
   `${TEMPLATE_DIR}/portrait.hbs`,
   `${TEMPLATE_DIR}/backpack.hbs`,
+  "modules/mist-hud/templates/portrait-tools.hbs",
 ];
 
 const PORTRAIT_TEMPLATE = `${TEMPLATE_DIR}/portrait.hbs`;
@@ -130,6 +133,10 @@ const LAYER2_ACTOR_FIELDS = new Set([
 
 /** Actor fields the portrait shows (the biography under the name since phase 6). */
 const PORTRAIT_ACTOR_FIELDS = new Set(["name", "img", "system.biography"]);
+
+/** The portrait's framing flag (portrait-frame.js): its changes show in the portrait only. */
+const PORTRAIT_FRAME_FLAG = `flags.${MODULE_ID}.${FLAG_KEYS.PORTRAIT_FRAME}`;
+const isPortraitField = key => PORTRAIT_ACTOR_FIELDS.has(key) || key === PORTRAIT_FRAME_FLAG || key.startsWith(`${PORTRAIT_FRAME_FLAG}.`);
 
 /** Theme fields that change only that theme's card (not the layer order or art). */
 const THEME_TEXT_FIELDS = new Set(["name", "system.mystery"]);
@@ -169,6 +176,7 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setActiveExtra:  MistCardSheet.#onSetActiveExtra,
       cyclePortrait:   MistCardSheet.#onCyclePortrait,
       ...EDIT_ACTIONS,
+      ...PORTRAIT_TOOL_ACTIONS,
       ...CHARACTER_ACTIONS,
       ...PLAY_ACTIONS,
       ...DECK_ACTIONS,
@@ -249,6 +257,21 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   get portraitMode() {
     return portraitMode(this.actor);
   }
+
+  /**
+   * Frame mode on the Portrait / Hero Shot, in place (portrait-frame.js,
+   * docs/portrait-framing-plan.md § 2.3): the portrait tools sit on the
+   * frame in edit mode; the framing is shared by both modes.
+   */
+  portraitFramer = new PortraitFrameEditor({
+    actor: () => this.actor,
+    root: () => this.element?.querySelector(".mh-cs-portrait-part > .mh-cs-portrait") ?? null,
+    render: () => this.render({ parts: ["portrait"] }),
+    defaults: PORTRAIT_FRAME,
+  });
+
+  /** Ctrl+V over the portrait (edit mode): unbinds it. */
+  #unbindPaste = null;
 
   /** The layer in front: 1 (main themes) or 2 (character, crew, extras). */
   get frontLayer() {
@@ -357,11 +380,11 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (renderContext === "updateActor") {
       const keys = changedKeys(renderData);
       if (!keys.length) return null;
-      if (keys.every(k => LAYER2_ACTOR_FIELDS.has(k) || PORTRAIT_ACTOR_FIELDS.has(k))) {
+      if (keys.every(k => LAYER2_ACTOR_FIELDS.has(k) || isPortraitField(k))) {
         const parts = [];
         if (keys.some(k => LAYER2_ACTOR_FIELDS.has(k))) parts.push("layer2");
         // The portrait, and the Portrait button's miniature in the move bar.
-        if (keys.some(k => PORTRAIT_ACTOR_FIELDS.has(k))) parts.push("portrait", "moves");
+        if (keys.some(k => isPortraitField(k))) parts.push("portrait", "moves");
         return parts;
       }
       // The lock: the cards, the deck, and the Portrait button (it picks the image in edit mode).
@@ -521,10 +544,20 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       case "moves":
         await this._prepareBarContext(context);
         break;
-      case "portrait":
+      case "portrait": {
+        const edit = this.editMode && this.actor.isOwner;
         context.portrait = portraitContext(this.actor);
-        context.portrait.bio = await portraitBiography(this.actor, this.editMode && this.actor.isOwner);
+        context.portrait.bio = await portraitBiography(this.actor, edit);
+        // One framing for both modes (plan § 2.1); frame mode ends with its image or edit mode.
+        const img = context.portrait.img;
+        this.portraitFramer.validate(img, edit && context.portrait.shown);
+        context.portrait.frame = frameStyle(this.portraitFramer.frameFor(img));
+        context.portrait.pf = edit && context.portrait.shown ? portraitToolsContext(this.actor, this.portraitFramer, img) : null;
+        if (context.portrait.pf && !context.portrait.pf.framing && context.portrait.mode === "hero") {
+          context.portrait.pf.maskPicker = portraitMaskPicker();
+        }
         break;
+      }
       case "backpack":
         context.backpack = buildBackpackContext(this.actor);
         break;
@@ -585,7 +618,11 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     applyLookFlags(this.element);
     this.#syncLockControl();
     if (!options.parts || options.parts.some(p => LAYER_PARTS.includes(p))) applyCardTilts(this.element);
-    if (!options.parts || options.parts.includes("portrait")) void applyPortraitMask(this.element);
+    if (!options.parts || options.parts.includes("portrait")) {
+      void applyPortraitMask(this.element);
+      // Frame mode survives a re-render: the draft is drawn again, with its ghost.
+      if (this.portraitFramer.active) this.portraitFramer.paint();
+    }
     // The bar at the bottom: the move pages are a selector (user, 2026-11-26).
     const moveSelect = this.element.querySelector(".mh-cs-move-select:not([data-bound])");
     if (moveSelect) {
@@ -618,6 +655,13 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // The deck: Esc / a click beside the cards closes its focus or spread
     // view; system draggables dropped on the sheet go to the actor.
     bindDeckListeners(this);
+    // The portrait tools (edit mode): frame mode's drag / wheel, Ctrl+V.
+    this.portraitFramer.bind(this.element);
+    this.element.addEventListener("change", event => {
+      if (!event.target.matches(".mh-cs-mask-select") || !this.editMode || !this.actor.isOwner) return;
+      void setPortraitMask(event.target.value);
+    });
+    this.#unbindPaste = bindPortraitPaste(() => this.actor, () => this.#overPortrait());
     // A deck left detached opens its window again with the sheet.
     if (deckState(this.actor).detached) openDeckWindow(this.actor);
     // The backpack card (Legend): Enter / Space on its band brings it
@@ -695,7 +739,16 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     button.setAttribute("aria-pressed", String(edit));
   }
 
+  /** The pointer is over the portrait tools, in edit mode, not framing. */
+  #overPortrait() {
+    if (!this.rendered || !this.editMode || this.portraitFramer.active) return false;
+    return !!this.element.querySelector(".mh-cs-portrait > .mh-pf-tools")?.matches(":hover");
+  }
+
   _onClose(options) {
+    this.portraitFramer.destroy();
+    this.#unbindPaste?.();
+    this.#unbindPaste = null;
     for (const unwatch of Object.values(this.#unwatchFit)) unwatch?.();
     this.#unwatchFit = {};
     // The detached deck closes with its sheet, and stays detached for next time.

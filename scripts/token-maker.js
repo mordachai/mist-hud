@@ -2,16 +2,13 @@
 // (docs/portrait-framing-plan.md § 3).
 //
 // The maker (TokenMaker, in the TokenMakerApp popup) shows the whole source
-// image with a solid circle (the token's edge; the output is the square
-// around it, its corners transparent) and a dashed circle with 80% of its
-// diameter (the crop circle). Inside the dashed circle the image always
-// shows; between the circles the Reveal and Hide brushes paint which parts of
-// the art break out of the frame. The view pans and zooms.
+// image with a dashed crop circle and a four-line grid guide. Reveal and
+// Mask paint the image outside the crop. The red mask preview is editor-only.
 //
 // The box is kept in % of the image ({ x, y } its centre in % of the image's
 // width / height, `size` its side in % of the image's width), so it stays on
-// the same part of the image whatever the view. The paint is a 512 × 512
-// mask in token space: it moves and scales with the box.
+// the same part of the image whatever the view. The mask is in image space
+// so brush strokes stay on the portrait details when the crop moves.
 //
 // The portrait tools' Token button opens it (TokenMakerApp.open; NPC card,
 // PC card sheet). It was in place on the portrait first (phase 2), where it
@@ -20,7 +17,7 @@
 // Saving (GM, or users allowed to upload files) draws the token off-screen at
 // 512 × 512 from the full-resolution image, uploads it with its mask to
 // worlds/<world>/mist-hud/tokens/, keeps the settings in the actor flag
-// `mist-hud.token-maker` { src, box, mask, ring, fit } and sets the token
+// `mist-hud.token-maker` { src, box, mask, maskSpace, ring, fit } and sets the token
 // image (the prototype token and every linked token, or an unlinked token's
 // own token; the rule of the NPC card's alias).
 //
@@ -36,8 +33,11 @@ import { coreRingBand } from "./foundry-ring.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
-/** The output token, and the painted mask, in px. */
+/** The base token export size. Pop-outs can extend beyond this square. */
 export const TOKEN_SIZE = 512;
+const MAX_EXPORT_SIZE = 2048;
+const MASK_LONG_SIDE = 1536;
+const MASK_PREVIEW_DEFAULT = 45;
 /**
  * The crop circle's diameter, as a part of the token's. A ring's inner edge
  * is this circle (plan § 4: 820 px of a 1024 canvas). The output, the paint
@@ -54,14 +54,14 @@ export const FIT_SCALE = 1.25;
 const BRUSH_MIN = 6;
 const BRUSH_MAX = 160;
 const BRUSH_DEFAULT = 32;
-export const BRUSH_STEP = 1.25;
 /** The box's side, in % of the image's width. */
 const SIZE_MIN = 5;
 const SIZE_MAX = 400;
 /** One wheel notch (box size or brush size). */
 const WHEEL_STEP = 1.06;
-/** Undo steps kept (each a 1 MB snapshot of the mask). */
+/** Undo history limits for portrait-sized mask snapshots. */
 const UNDO_STEPS = 10;
+const UNDO_BYTES = 32 * 1024 * 1024;
 /** The token's webp quality; the mask is lossless. */
 const TOKEN_QUALITY = 0.92;
 /**
@@ -71,8 +71,6 @@ const TOKEN_QUALITY = 0.92;
  */
 const SEAM = 2;
 
-/** On screen: outside the token the image is darkened by this. */
-const OUTSIDE_DARK = 0.55;
 /** The view: at zoom 1 the whole image fits the stage, at this part of its size (room for the circles). */
 const VIEW_MARGIN = 0.9;
 const VIEW_MIN = 0.25;
@@ -80,9 +78,8 @@ const VIEW_MAX = 8;
 /** One zoom button press, one Ctrl+wheel notch. */
 const VIEW_STEP = 1.25;
 const VIEW_WHEEL = 1.1;
-/** The resize handle on the solid circle (layout px), on its right. */
+/** The resize handle on the grid guide's right edge, in layout px. */
 const HANDLE_R = 6;
-const HANDLE_ANGLE = 0;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const round = (v, digits) => Number(v.toFixed(digits));
@@ -113,9 +110,10 @@ function fileBase(actor) {
   return actor.token ? `${actor.id}-${actor.token.id}` : actor.id;
 }
 
-function newCanvas(size) {
+function newCanvas(width, height = width) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
+  canvas.width = width;
+  canvas.height = height;
   return canvas;
 }
 
@@ -174,13 +172,20 @@ export function loadRing(key) {
   return ringChecks.get(key);
 }
 
-/** The saved grayscale mask back into a mask canvas (white = painted → alpha). */
-async function loadMask(mask, src) {
+/** The saved mask uses alpha. Legacy grayscale files store strokes in white. */
+async function loadMask(mask, src, legacyBox) {
   const img = await loadImage(src);
-  const tmp = newCanvas(TOKEN_SIZE);
-  const t = tmp.getContext("2d", { willReadFrequently: true });
-  t.drawImage(img, 0, 0, TOKEN_SIZE, TOKEN_SIZE);
-  const data = t.getImageData(0, 0, TOKEN_SIZE, TOKEN_SIZE);
+  const t = mask.getContext("2d", { willReadFrequently: true });
+  if (!legacyBox) {
+    t.drawImage(img, 0, 0, mask.width, mask.height);
+    return;
+  }
+  // Old saves mapped their mask to the crop box. Convert once on load.
+  t.fillStyle = "#000";
+  t.fillRect(0, 0, mask.width, mask.height);
+  const { cx, cy, R } = boxPx(legacyBox, mask.width, mask.height);
+  t.drawImage(img, cx - R, cy - R, 2 * R, 2 * R);
+  const data = t.getImageData(0, 0, mask.width, mask.height);
   const px = data.data;
   for (let i = 0; i < px.length; i += 4) {
     px[i + 3] = px[i];
@@ -205,35 +210,58 @@ function boxPx(box, nw, nh) {
   return { cx: (box.x / 100) * nw, cy: (box.y / 100) * nh, R: side / 2 };
 }
 
-/** The ring between the circles, as a path to clip to (even-odd). */
-function ringPath(ctx, cx, cy, R, r) {
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, TAU);
-  ctx.moveTo(cx + r, cy);
-  ctx.arc(cx, cy, r, 0, TAU);
+/** Extend the export symmetrically so the crop stays centred on the token. */
+function exportRadius(mask, image, cx, cy, radius, drawingScale) {
+  const { width, height } = mask;
+  const pixels = mask.getContext("2d").getImageData(0, 0, width, height).data;
+  let left = width, right = 0, top = height, bottom = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!pixels[(y * width + x) * 4 + 3]) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  if (right === 0) return radius;
+  const dx = image.naturalWidth / width;
+  const dy = image.naturalHeight / height;
+  const extent = Math.max(cx - left * dx, right * dx - cx, cy - top * dy, bottom * dy - cy);
+  return Math.max(radius, extent * drawingScale);
+}
+
+/** Fit the crop to the inside of Foundry's dynamic ring. */
+function ringDrawingScale(band) {
+  return band ? clamp(band.inner / CROP, 0.5, 1) : 1;
+}
+
+function gridRatio({ fit, ring, coreBand }) {
+  if (!fit) return 1;
+  return !ring && coreBand ? coreBand.outer : CROP;
 }
 
 // ── The output ───────────────────────────────────────────────────────────────
 
 /**
- * The token, 512 × 512, from the full-resolution image (plan § 3.2): the
+ * The token from the full-resolution image: the
  * ring's back, the image clipped to the crop circle, the ring, then the
  * pop-out (the image through the painted mask) on top, so the painted parts
  * cover the ring. With no ring, just the circle and the pop-out on
  * transparency. The ring layers stay inside the token's circle.
  * @param {{ ring: HTMLImageElement, back: HTMLImageElement|null }|null} ring
  */
-function renderToken(image, box, mask, ring = null) {
-  const S = TOKEN_SIZE;
+function renderToken(image, box, mask, ring, drawingScale) {
   const { cx, cy, R } = boxPx(box, image.naturalWidth, image.naturalHeight);
-  const k = S / (2 * R);
-  const drawImage = ctx => {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.setTransform(k, 0, 0, k, -(cx - R) * k, -(cy - R) * k);
-    ctx.drawImage(image, 0, 0);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  };
+  const radius = exportRadius(mask, image, cx, cy, R, drawingScale);
+  const expansion = radius / R;
+  const S = Math.min(MAX_EXPORT_SIZE, Math.ceil(TOKEN_SIZE * expansion));
+  const k = (S / (2 * radius)) * drawingScale;
+  const x = S / 2 - cx * k;
+  const y = S / 2 - cy * k;
+  const width = image.naturalWidth * k;
+  const height = image.naturalHeight * k;
+  const r = R * k;
   const out = newCanvas(S);
   const o = out.getContext("2d");
   o.imageSmoothingEnabled = true;
@@ -242,63 +270,38 @@ function renderToken(image, box, mask, ring = null) {
     if (!img) return;
     o.save();
     o.beginPath();
-    o.arc(S / 2, S / 2, S / 2, 0, TAU);
+    o.arc(S / 2, S / 2, r, 0, TAU);
     o.clip();
-    o.drawImage(img, 0, 0, S, S);
+    o.drawImage(img, S / 2 - r, S / 2 - r, 2 * r, 2 * r);
     o.restore();
   };
   ringLayer(ring?.back);
   o.save();
   o.beginPath();
-  o.arc(S / 2, S / 2, (S / 2) * CROP, 0, TAU);
+  o.arc(S / 2, S / 2, r * CROP, 0, TAU);
   o.clip();
-  drawImage(o);
+  o.drawImage(image, x, y, width, height);
   o.restore();
   ringLayer(ring?.ring);
   const pop = newCanvas(S);
   const p = pop.getContext("2d");
-  drawImage(p);
+  p.imageSmoothingQuality = "high";
+  p.drawImage(image, x, y, width, height);
   p.globalCompositeOperation = "destination-in";
-  p.drawImage(mask, 0, 0);
+  p.drawImage(mask, x, y, width, height);
   o.drawImage(pop, 0, 0);
-  return out;
-}
-
-/**
- * The token drawn `scale` times smaller about its centre (Foundry's dynamic
- * ring: the crop circle lands on the ring's inner edge).
- */
-function shrinkToken(token, scale) {
-  if (!(scale > 0 && scale < 1)) return token;
-  const S = TOKEN_SIZE;
-  const out = newCanvas(S);
-  const o = out.getContext("2d");
-  o.imageSmoothingEnabled = true;
-  o.imageSmoothingQuality = "high";
-  const side = S * scale;
-  o.drawImage(token, (S - side) / 2, (S - side) / 2, side, side);
-  return out;
-}
-
-/** The mask as a grayscale image (white = painted). */
-function renderMask(mask) {
-  const out = newCanvas(TOKEN_SIZE);
-  const o = out.getContext("2d");
-  o.fillStyle = "#000";
-  o.fillRect(0, 0, TOKEN_SIZE, TOKEN_SIZE);
-  o.drawImage(mask, 0, 0);
-  return out;
+  return { canvas: out, expansion };
 }
 
 /**
  * Set the token image (the rule of the NPC card's alias): an unlinked
  * token's actor sets its own token; otherwise the prototype token (in the
- * same update as `extra`), then every linked token on the scenes. Fit to
- * grid sets the texture scale too. `coreBand`: the token was drawn for
- * Foundry's dynamic ring (foundry-ring.js), so the ring keeps its own size
- * and Fit puts its outer edge on the grid's.
+ * same update as `extra`), then every linked token on the scenes.
+ * Compensate for the extra canvas around pop-outs so the grid guide still
+ * matches the token on the scene. Also compensate the dynamic ring shader
+ * so the ring does not grow with the larger token canvas.
  */
-async function setTokenImage(actor, src, fit, extra = {}, { coreBand = null } = {}) {
+async function setTokenImage(actor, src, fit, extra, { coreBand, expansion }) {
   // Fit to grid: the crop circle fills the grid square; with Foundry's ring
   // on (and the token drawn for it, `coreBand`), the ring's outer edge meets
   // the grid's.
@@ -306,8 +309,8 @@ async function setTokenImage(actor, src, fit, extra = {}, { coreBand = null } = 
   const path = p => String(p ?? "").split("?")[0];
   const dataFor = doc => {
     const data = { "texture.src": src };
-    // The token is drawn for the ring at its own size.
-    if (coreBand) data["ring.subject.scale"] = 1;
+    // A larger UV scale keeps the dynamic ring centred at its original size.
+    if (coreBand && doc?.ring?.enabled) data["ring.subject.scale"] = expansion;
     // A ring subject texture on the old token image (Foundry draws it instead
     // of texture.src while the ring is on): it follows the new version.
     // (The stored value: the prepared one falls back to texture.src.)
@@ -315,10 +318,9 @@ async function setTokenImage(actor, src, fit, extra = {}, { coreBand = null } = 
     if (subjectTexture && (path(subjectTexture) === path(src) || subjectTexture === doc.texture?.src)) {
       data["ring.subject.texture"] = src;
     }
-    if (fit) {
-      const scale = coreBand && doc?.ring?.enabled ? ringFit : FIT_SCALE;
-      Object.assign(data, { "texture.scaleX": scale, "texture.scaleY": scale });
-    }
+    const baseScale = coreBand && doc?.ring?.enabled ? ringFit : FIT_SCALE;
+    const scale = expansion * (fit ? baseScale : 1);
+    Object.assign(data, { "texture.scaleX": scale, "texture.scaleY": scale });
     return data;
   };
   if (actor.token) {
@@ -342,7 +344,7 @@ async function setTokenImage(actor, src, fit, extra = {}, { coreBand = null } = 
 
 // ── The editor ───────────────────────────────────────────────────────────────
 
-/** The checker the ring shows where nothing is painted (= transparent in the token, the frame's space). */
+/** Checker behind transparent portions of the portrait preview. */
 let checker = null;
 function checkerPattern(ctx) {
   if (!checker) {
@@ -402,7 +404,7 @@ export class TokenMaker {
   }
 
   /**
-   * { src, image, box, mask, fit, tool, brush, undo, ringKey, rings, ring }
+   * { src, image, box, mask, maskPreview, fit, tool, brush, undo, ringKey, rings, ring, coreBand }
    * once started, else null. `rings` is the game's ring images (null: no
    * ring file for this game), `ring` the flag's value: `ringKey` when the
    * Ring toggle is on, else "".
@@ -417,7 +419,7 @@ export class TokenMaker {
   #frame = 0;
   /** Off-screen layers of the on-screen view, reused. */
   #comp = null;
-  #ring = null;
+  #overlay = null;
   #saving = false;
 
   get active() {
@@ -431,6 +433,14 @@ export class TokenMaker {
     const hasRing = !!d.rings;
     return {
       tool: d.tool,
+      brush: d.brush,
+      brushMin: BRUSH_MIN,
+      brushMax: BRUSH_MAX,
+      maskPreview: d.maskPreview,
+      zoom: Math.log2(this.view.z),
+      zoomMin: Math.log2(VIEW_MIN),
+      zoomMax: Math.log2(VIEW_MAX),
+      zoomPercent: Math.round(this.view.z * 100),
       fit: d.fit,
       canUndo: d.undo.length > 0,
       hasRing,
@@ -460,29 +470,40 @@ export class TokenMaker {
     }
     const flag = tokenMakerFlag(actor);
     const same = flag.src === src && flag.box;
-    const mask = newCanvas(TOKEN_SIZE);
+    const maskScale = MASK_LONG_SIDE / Math.max(image.naturalWidth, image.naturalHeight);
+    const mask = newCanvas(
+      Math.max(1, Math.round(image.naturalWidth * maskScale)),
+      Math.max(1, Math.round(image.naturalHeight * maskScale)),
+    );
+    mask.getContext("2d", { willReadFrequently: true });
     if (same && flag.mask) {
       try {
-        await loadMask(mask, flag.mask);
+        await loadMask(mask, flag.mask, flag.maskSpace === "image" ? null : cleanBox(flag.box));
       } catch (err) {
         console.warn(`${MODULE_ID} | token maker: can't load the mask ${flag.mask}`, err);
       }
     }
     // The game's ring, only when its file loads; on again if the last save had it.
     const key = ringKey();
-    const rings = await loadRing(key);
+    const doc = actor.token ?? actor.prototypeToken;
+    const [rings, coreBand] = await Promise.all([
+      loadRing(key),
+      doc?.ring?.enabled ? coreRingBand(Math.min(doc.width ?? 1, doc.height ?? 1) || 1) : null,
+    ]);
     if (this.draft) return true;
     this.draft = {
       src,
       image,
       box: same ? cleanBox(flag.box) : defaultBox(image, frame),
       mask,
+      maskPreview: MASK_PREVIEW_DEFAULT,
       fit: flag.fit ?? true,
       tool: "move",
       brush: BRUSH_DEFAULT,
       undo: [],
       ringKey: key,
       rings,
+      coreBand,
       ring: rings && flag.ring === key ? key : "",
     };
     this.view = { z: 1, x: 0, y: 0 };
@@ -505,10 +526,12 @@ export class TokenMaker {
     this.paint();
   }
 
-  /** Brush size − / + (one step, or a wheel notch). */
-  brushSize(factor) {
+  /** Set the brush radius from the slider or the wheel. */
+  setBrushSize(size) {
     if (!this.draft) return;
-    this.draft.brush = round(clamp(this.draft.brush * factor, BRUSH_MIN, BRUSH_MAX), 2);
+    this.draft.brush = round(clamp(size, BRUSH_MIN, BRUSH_MAX), 2);
+    const slider = this.getRoot()?.querySelector(".mh-tm-brush-slider");
+    if (slider) slider.value = this.draft.brush;
     this.paint();
   }
 
@@ -517,6 +540,7 @@ export class TokenMaker {
     if (!this.draft) return;
     this.draft.fit = !this.draft.fit;
     this.#syncTools();
+    this.paint();
   }
 
   /** Ring on / off (the game's ring; only when its file loads). */
@@ -531,6 +555,7 @@ export class TokenMaker {
   /** Undo (Ctrl+Z): the paint before the last stroke or Clear. */
   undo() {
     const d = this.draft;
+    if (this.#saving) return;
     const snap = d?.undo.pop();
     if (!snap) return;
     d.mask.getContext("2d").putImageData(snap, 0, 0);
@@ -543,7 +568,7 @@ export class TokenMaker {
     const d = this.draft;
     if (!d) return;
     this.#pushUndo();
-    d.mask.getContext("2d").clearRect(0, 0, TOKEN_SIZE, TOKEN_SIZE);
+    d.mask.getContext("2d").clearRect(0, 0, d.mask.width, d.mask.height);
     this.#syncTools();
     this.paint();
   }
@@ -563,13 +588,22 @@ export class TokenMaker {
     const cx = g.W / 2 + this.view.x;
     const cy = g.H / 2 + this.view.y;
     this.view = { z, x: p.x + (cx - p.x) * f - g.W / 2, y: p.y + (cy - p.y) * f - g.H / 2 };
+    this.#syncZoomSlider();
     this.paint();
   }
 
   /** The whole image in view again. */
   fitView() {
     this.view = { z: 1, x: 0, y: 0 };
+    this.#syncZoomSlider();
     this.paint();
+  }
+
+  #syncZoomSlider() {
+    const slider = this.getRoot()?.querySelector(".mh-tm-zoom-slider");
+    if (!slider) return;
+    slider.value = Math.log2(this.view.z);
+    slider.setAttribute("aria-valuetext", `${Math.round(this.view.z * 100)}%`);
   }
 
   /**
@@ -590,6 +624,7 @@ export class TokenMaker {
     try {
       let tokenBlob;
       let maskBlob;
+      let expansion;
       // Foundry's dynamic ring on the token (and no baked ring): the token is
       // drawn smaller, so the ring lies in the frame band (foundry-ring.js).
       const doc = actor.token ?? actor.prototypeToken;
@@ -598,10 +633,10 @@ export class TokenMaker {
         : null;
       try {
         const ring = d.ring ? d.rings : null;
-        let token = renderToken(d.image, d.box, d.mask, ring);
-        if (coreBand) token = shrinkToken(token, clamp(coreBand.inner / CROP, 0.5, 1));
-        tokenBlob = await toBlob(token, "image/webp", TOKEN_QUALITY);
-        maskBlob = await toBlob(renderMask(d.mask), "image/webp", 1);
+        const output = renderToken(d.image, d.box, d.mask, ring, ringDrawingScale(coreBand));
+        expansion = output.expansion;
+        tokenBlob = await toBlob(output.canvas, "image/webp", TOKEN_QUALITY);
+        maskBlob = await toBlob(d.mask, "image/webp", 1);
       } catch (err) {
         // A tainted canvas (an image from another site without CORS).
         console.warn(`${MODULE_ID} | token maker: can't draw the token`, err);
@@ -626,12 +661,13 @@ export class TokenMaker {
         src: d.src,
         box: { x: round(d.box.x, 3), y: round(d.box.y, 3), size: round(d.box.size, 3) },
         mask: `${maskRes.path}?v=${v}`,
+        maskSpace: "image",
         ring: d.ring && d.rings ? d.ring : "",
         fit: d.fit,
       };
       await setTokenImage(actor, `${tokenRes.path}?v=${v}`, flag.fit, {
         [`flags.${MODULE_ID}.${FLAG_KEYS.TOKEN_MAKER}`]: flag,
-      }, { coreBand });
+      }, { coreBand, expansion });
       ui.notifications.info(L("MistHUD.portrait.tokenSaved", { name: actor.name }));
       this.#end();
       await this.closeRoot();
@@ -660,7 +696,11 @@ export class TokenMaker {
   }
 
   #busy(on) {
-    this.getRoot()?.querySelector(".mh-tm-tools")?.classList.toggle("mh-pf-busy", on);
+    const root = this.getRoot();
+    root?.querySelector(".mh-tm-tools")?.classList.toggle("mh-pf-busy", on);
+    for (const control of root?.querySelectorAll(".mh-tm-zoom :is(button, input), .mh-tm-tools input[type='range']") ?? []) {
+      control.disabled = on;
+    }
   }
 
   /** Esc cancels, Ctrl+Z undoes, while the popup is the active window (before Foundry's own). */
@@ -668,7 +708,7 @@ export class TokenMaker {
     if (this.#onKey) return;
     this.#onKey = event => {
       if (!this.draft || !this.isActive()) return;
-      const editable = event.target?.closest?.("input, textarea, [contenteditable], prose-mirror");
+      const editable = event.target?.closest?.("input:not([type='range']), textarea, [contenteditable], prose-mirror");
       if (event.key === "Escape" && !editable) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -686,8 +726,10 @@ export class TokenMaker {
 
   #pushUndo() {
     const d = this.draft;
-    d.undo.push(d.mask.getContext("2d").getImageData(0, 0, TOKEN_SIZE, TOKEN_SIZE));
-    if (d.undo.length > UNDO_STEPS) d.undo.shift();
+    const { width, height } = d.mask;
+    const limit = Math.min(UNDO_STEPS, Math.floor(UNDO_BYTES / (width * height * 4)));
+    if (d.undo.length >= limit) d.undo.shift();
+    d.undo.push(d.mask.getContext("2d").getImageData(0, 0, width, height));
   }
 
   /** The tools' pressed / enabled state, without a re-render. */
@@ -754,12 +796,6 @@ export class TokenMaker {
     };
   }
 
-  /** A layout point in token px (0–512 across the box). */
-  #toToken(p, g) {
-    const k = TOKEN_SIZE / (2 * g.R);
-    return { x: (p.x - (g.cx - g.R)) * k, y: (p.y - (g.cy - g.R)) * k };
-  }
-
   /** Repaint on the next frame (pointer moves). */
   #schedule() {
     if (this.#frame) return;
@@ -769,13 +805,7 @@ export class TokenMaker {
     });
   }
 
-  /**
-   * Draw the editor on the stage's canvas: the whole image, darkened
-   * outside the token. Inside the dashed circle the image at full opacity:
-   * the crop. Between the circles the space is kept for the frame: an empty
-   * checker (with the ring, when on), only the painted parts showing the
-   * image. Then the circles, the resize handle and the brush cursor.
-   */
+  /** Draw the red quick mask behind the visible token, then the editing guides. */
   paint() {
     const root = this.getRoot();
     const stage = root?.querySelector(".mh-tm-stage");
@@ -810,10 +840,12 @@ export class TokenMaker {
       ctx.setTransform(s, 0, 0, s, 0, 0);
       return [c, ctx];
     };
-    const { image, mask } = this.draft;
+    const { image, mask, maskPreview, tool } = this.draft;
     const rings = this.draft.ring ? this.draft.rings : null;
     const { cx, cy, R } = g;
     const r = R * CROP;
+    const grid = R * gridRatio(this.draft);
+    const imageRect = [g.image.x, g.image.y, g.image.w, g.image.h];
     // A ring layer over the token's square, inside its circle.
     const ringLayer = (ctx, img) => {
       if (!img) return;
@@ -825,76 +857,79 @@ export class TokenMaker {
       ctx.restore();
     };
 
-    // The image (over the ring's back), darkened outside the token.
+    // The true token artwork, with the portrait clipped at the main crop.
     const [comp, c] = layer(this.#comp);
     this.#comp = comp;
     c.imageSmoothingQuality = "high";
     ringLayer(c, rings?.back);
-    c.drawImage(image, g.image.x, g.image.y, g.image.w, g.image.h);
     c.save();
     c.beginPath();
-    c.rect(g.image.x, g.image.y, g.image.w, g.image.h);
-    c.moveTo(cx + R, cy);
-    c.arc(cx, cy, R, 0, TAU);
-    c.clip("evenodd");
-    c.fillStyle = `rgba(0, 0, 0, ${OUTSIDE_DARK})`;
-    c.fillRect(g.image.x, g.image.y, g.image.w, g.image.h);
+    c.arc(cx, cy, r, 0, TAU);
+    c.clip();
+    c.drawImage(image, ...imageRect);
     c.restore();
-
-    // The band between the circles: an empty checker (the frame's space),
-    // the ring's back and the ring over it (live, as baked), then the paint
-    // cut out of it all, so the painted parts cover the ring.
-    const [ring, rc] = layer(this.#ring);
-    this.#ring = ring;
-    rc.imageSmoothingQuality = "high";
-    rc.save();
-    ringPath(rc, cx, cy, R, r);
-    rc.clip("evenodd");
-    rc.fillStyle = checkerPattern(rc);
-    rc.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-    ringLayer(rc, rings?.back);
-    rc.restore();
-    ringLayer(rc, rings?.ring);
-    rc.save();
-    rc.globalCompositeOperation = "destination-out";
-    rc.drawImage(mask, cx - R, cy - R, 2 * R, 2 * R);
-    rc.restore();
-    c.save();
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(ring, 0, 0);
-    c.restore();
+    ringLayer(c, rings?.ring);
+    const [overlay, oc] = layer(this.#overlay);
+    this.#overlay = overlay;
+    oc.drawImage(image, ...imageRect);
+    oc.save();
+    oc.globalCompositeOperation = "destination-in";
+    oc.drawImage(mask, ...imageRect);
+    oc.restore();
+    c.drawImage(overlay, 0, 0, g.W, g.H);
 
     const ctx = canvas.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, pw, ph);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.fillStyle = checkerPattern(ctx);
+    ctx.fillRect(...imageRect);
+    if (maskPreview > 0) {
+      oc.clearRect(0, 0, g.W, g.H);
+      oc.drawImage(image, ...imageRect);
+      oc.save();
+      oc.globalCompositeOperation = "source-atop";
+      oc.fillStyle = "rgba(204, 43, 57, 0.48)";
+      oc.fillRect(...imageRect);
+      oc.restore();
+      ctx.save();
+      ctx.globalAlpha = maskPreview / 100;
+      ctx.drawImage(overlay, 0, 0, g.W, g.H);
+      ctx.restore();
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(comp, 0, 0);
     ctx.setTransform(s, 0, 0, s, 0, 0);
 
-    // The circles: the token's edge (solid) and the crop circle (dashed).
-    const line = (radius, width, dash) => {
-      ctx.setLineDash(dash);
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, TAU);
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
-      ctx.lineWidth = width + 2;
-      ctx.stroke();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = width;
-      ctx.stroke();
-    };
-    line(R, 2, []);
-    line(r, 1.5, [6, 5]);
-    ctx.setLineDash([]);
-    // The resize handle.
-    const hx = cx + R * Math.cos(HANDLE_ANGLE);
-    const hy = cy + R * Math.sin(HANDLE_ANGLE);
+    // Four thin lines mark one grid square. Painting can cross them.
     ctx.beginPath();
-    ctx.arc(hx, hy, HANDLE_R, 0, TAU);
-    ctx.fillStyle = "#fff";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
+    for (const side of [-grid, grid]) {
+      ctx.moveTo(cx + side, 0);
+      ctx.lineTo(cx + side, g.H);
+      ctx.moveTo(0, cy + side);
+      ctx.lineTo(g.W, cy + side);
+    }
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.strokeStyle = "#fff";
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    ctx.setLineDash([]);
+    if (tool === "move") {
+      ctx.beginPath();
+      ctx.arc(cx + grid, cy, HANDLE_R, 0, TAU);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.stroke();
+    }
     // The brush cursor.
     if (this.draft.tool !== "move" && this.#pointer) {
       const br = (this.draft.brush * 2 * R) / TOKEN_SIZE;
@@ -909,36 +944,56 @@ export class TokenMaker {
     }
   }
 
-  /** Paint one stroke segment on the mask (token px), clipped to the ring. */
-  #stroke(from, to) {
+  /** Paint in portrait coordinates anywhere outside the main crop. */
+  #stroke(from, to, g) {
     const d = this.draft;
     const m = d.mask.getContext("2d");
-    const half = TOKEN_SIZE / 2;
+    const { width, height } = d.mask;
+    const scaleX = width / g.image.w;
+    const scaleY = height / g.image.h;
+    const radius = g.R * 2 * d.brush / TOKEN_SIZE;
+    const crop = g.R * (CROP - 2 * SEAM / TOKEN_SIZE);
     m.save();
-    ringPath(m, half, half, half, half * CROP - SEAM);
+    m.setTransform(scaleX, 0, 0, scaleY, -g.image.x * scaleX, -g.image.y * scaleY);
+    m.beginPath();
+    m.rect(g.image.x, g.image.y, g.image.w, g.image.h);
+    m.moveTo(g.cx + crop, g.cy);
+    m.arc(g.cx, g.cy, crop, 0, TAU);
     m.clip("evenodd");
     m.globalCompositeOperation = d.tool === "hide" ? "destination-out" : "source-over";
     m.strokeStyle = m.fillStyle = "#fff";
     m.lineCap = m.lineJoin = "round";
-    m.lineWidth = d.brush * 2;
+    m.lineWidth = radius * 2;
     m.beginPath();
     m.moveTo(from.x, from.y);
     m.lineTo(to.x, to.y);
     m.stroke();
     m.beginPath();
-    m.arc(to.x, to.y, d.brush, 0, TAU);
+    m.arc(to.x, to.y, radius, 0, TAU);
     m.fill();
     m.restore();
   }
 
   /**
    * The popup's listeners, once (delegated, so they survive the re-renders):
-   * in Move, drag the circles (or the handle) and drag outside them to pan;
+   * in Move, drag inside the grid (or use the handle) and drag outside it to pan;
    * with a brush, paint; the middle button always pans. The wheel resizes
    * the box (Move) or the brush; Ctrl+wheel zooms the view.
    */
   bind(element) {
     const area = ".mh-tm-area";
+    element.addEventListener("input", event => {
+      if (!this.draft || this.#saving) return;
+      const slider = event.target;
+      if (slider.matches(".mh-tm-zoom-slider")) {
+        this.zoomView(2 ** slider.valueAsNumber / this.view.z);
+      } else if (slider.matches(".mh-tm-brush-slider")) {
+        this.setBrushSize(slider.valueAsNumber);
+      } else if (slider.matches(".mh-tm-mask-slider")) {
+        this.draft.maskPreview = slider.valueAsNumber;
+        this.paint();
+      }
+    });
     element.addEventListener("pointerdown", event => {
       if (!this.draft || this.#saving || (event.button !== 0 && event.button !== 1)) return;
       const target = event.target.closest?.(area);
@@ -948,21 +1003,20 @@ export class TokenMaker {
       event.preventDefault();
       const p = this.#toLayout(event, g);
       const d = this.draft;
-      const hx = g.cx + g.R * Math.cos(HANDLE_ANGLE);
-      const hy = g.cy + g.R * Math.sin(HANDLE_ANGLE);
-      const inside = Math.hypot(p.x - g.cx, p.y - g.cy) <= g.R;
-      if (event.button === 1 || (d.tool === "move" && !inside && Math.hypot(p.x - hx, p.y - hy) > HANDLE_R + 5)) {
+      const grid = g.R * gridRatio(d);
+      const inside = Math.max(Math.abs(p.x - g.cx), Math.abs(p.y - g.cy)) <= grid;
+      const atHandle = Math.hypot(p.x - g.cx - grid, p.y - g.cy) <= HANDLE_R + 5;
+      if (event.button === 1 || (d.tool === "move" && !inside && !atHandle)) {
         this.#drag = { kind: "pan", start: { x: event.clientX, y: event.clientY }, from: { ...this.view }, scale: g.scale };
         target.classList.add("mh-tm-panning");
-      } else if (Math.hypot(p.x - hx, p.y - hy) <= HANDLE_R + 5) {
+      } else if (d.tool === "move" && atHandle) {
         this.#drag = { kind: "resize" };
       } else if (d.tool === "move") {
         this.#drag = { kind: "move", start: p, from: { ...d.box } };
       } else {
         this.#pushUndo();
-        const t = this.#toToken(p, g);
-        this.#stroke(t, t);
-        this.#drag = { kind: "paint", last: t };
+        this.#stroke(p, p, g);
+        this.#drag = { kind: "paint", last: p };
         this.#syncTools();
       }
       target.classList.add("mh-pf-dragging");
@@ -1001,12 +1055,13 @@ export class TokenMaker {
       if (!this.draft || !event.target.closest?.(area)) return;
       event.preventDefault();
       event.stopPropagation();
+      if (this.#saving) return;
       const up = event.deltaY < 0;
       if (event.ctrlKey || event.metaKey) {
         const g = this.#geometry();
         if (g) this.zoomView(up ? VIEW_WHEEL : 1 / VIEW_WHEEL, this.#toLayout(event, g));
       } else if (this.draft.tool === "move") this.#resizeBy(up ? WHEEL_STEP : 1 / WHEEL_STEP);
-      else this.brushSize(up ? WHEEL_STEP : 1 / WHEEL_STEP);
+      else this.setBrushSize(this.draft.brush * (up ? WHEEL_STEP : 1 / WHEEL_STEP));
     }, { passive: false });
   }
 
@@ -1020,7 +1075,7 @@ export class TokenMaker {
   #onDrag(event) {
     const drag = this.#drag;
     const d = this.draft;
-    if (!drag || !d) return;
+    if (!drag || !d || this.#saving) return;
     if (drag.kind === "pan") {
       this.view.x = drag.from.x + (event.clientX - drag.start.x) / drag.scale;
       this.view.y = drag.from.y + (event.clientY - drag.start.y) / drag.scale;
@@ -1036,12 +1091,11 @@ export class TokenMaker {
       d.box.x = round(clamp(drag.from.x + (dx / g.nw) * 100, 0, 100), 3);
       d.box.y = round(clamp(drag.from.y + (dy / g.nh) * 100, 0, 100), 3);
     } else if (drag.kind === "resize") {
-      const R = Math.hypot(p.x - g.cx, p.y - g.cy);
+      const R = Math.hypot(p.x - g.cx, p.y - g.cy) / gridRatio(d);
       d.box.size = round(clamp(((2 * R) / g.k / g.nw) * 100, SIZE_MIN, SIZE_MAX), 3);
     } else {
-      const t = this.#toToken(p, g);
-      this.#stroke(drag.last, t);
-      drag.last = t;
+      this.#stroke(drag.last, p, g);
+      drag.last = p;
       this.#pointer = p;
     }
     this.#schedule();
@@ -1071,7 +1125,6 @@ export class TokenMakerApp extends HandlebarsApplicationMixin(ApplicationV2) {
     position: { width: 640, height: 660 },
     actions: {
       tokenTool:   TokenMakerApp.#onTool,
-      tokenBrush:  TokenMakerApp.#onBrush,
       tokenUndo:   function () { this.maker.undo(); },
       tokenClear:  function () { this.maker.clear(); },
       tokenFit:    function () { this.maker.toggleFit(); },
@@ -1169,10 +1222,6 @@ export class TokenMakerApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onTool(event, target) {
     this.maker.setTool(target.dataset.tool);
-  }
-
-  static #onBrush(event, target) {
-    this.maker.brushSize(Number(target.dataset.step) < 0 ? 1 / BRUSH_STEP : BRUSH_STEP);
   }
 
   /** The game's ring on / off (disabled without a ring file: only the tooltip). */

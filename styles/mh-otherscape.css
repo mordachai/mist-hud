@@ -16,7 +16,7 @@
   --negative-tag-color: rgba(235, 153, 70, 0.676);
   --negative-tag-borderColor: rgba(250, 193, 137, 0.841);
   --destroyed-tag-color: rgba(255, 40, 40, 0.825);
-  --spectrum-color: var(--mh-limit-bg);   /* limits: mh-tag-palette.css */
+  --spectrum-color: #abff00; /* UI accent. Inline limit mentions use --mh-limit-bg. */
   /* Story tags and statuses: mh-tag-palette.css (the move-text colours) */
   --status-color: var(--mh-status-move-bg);
   --storytag-color: var(--mh-tag-move-bg);

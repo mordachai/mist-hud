@@ -752,6 +752,14 @@
   font-family: var(--mh-cs-hand-font);
 }
 
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row > .mh-cs-delete {
+  grid-column: 3;
+}
+
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row:not(:hover, :focus-within) > .mh-cs-delete {
+  opacity: 0.8;
+}
+
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-companion {
   padding-right: 1.4cqw;
   border-right: 0.3cqw solid var(--mh-cs-rule);
@@ -1542,23 +1550,25 @@
   letter-spacing: 0.02em;
 }
 
-/* The relationships: the companion column wider, so "COMPANION" fits; a
-   long name or "RELATION TAG" goes on two lines instead of being cut. */
+/* Keep the Hero card's compact relationship table on one line. Labrada is
+   clearer than the handwritten face at this size; long user content is
+   clipped with an ellipsis instead of breaking through the middle of words. */
 .application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card :is(.mh-cs-rel-head, .mh-cs-rel-row) {
-  grid-template-columns: 46% 1fr auto;
+  grid-template-columns: 42% minmax(0, 1fr) auto;
 }
 
 .application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card :is(.mh-cs-rel-head, .mh-cs-rel-col) {
-  font-size: max(11px, 5cqw);
+  font-size: max(10px, 4.6cqw);
   line-height: 1.1;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card span.mh-cs-rel-companion {
-  overflow: visible;
-  white-space: normal;
-  line-height: 1.05;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card .mh-cs-front .mh-cs-band-bottom,
@@ -1585,6 +1595,28 @@
 
 .application.mh-card-sheet:not(#mh-cs-min) .mh-cs-card :is(.mh-cs-relationship-tag, .mh-cs-story-tag) .mh-cs-tag-name {
   font-size: max(14px, 7.6cqw);
+}
+
+/* Relationship rows are substantially narrower than ordinary story-tag
+   rows, so they need their own type scale and wrapping rules. */
+.application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card .mh-cs-rel-row :is(.mh-cs-rel-companion, .mh-cs-tag-name, .mh-cs-tag-text) {
+  font-family: var(--mh-cs-tag-font);
+  font-size: max(12px, 6cqw);
+  font-style: normal;
+  line-height: 1.1;
+}
+
+.application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card .mh-cs-rel-row .mh-cs-tag-name {
+  overflow: hidden;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.application.mh-card-sheet:not(#mh-cs-min) .mh-cs-character-card .mh-cs-rel-row .mh-cs-tag-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The biography under the portrait. */

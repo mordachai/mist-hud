@@ -613,6 +613,7 @@
 }
 
 .mh-card-sheet .mh-cs-portrait {
+  position: relative;
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -635,14 +636,14 @@
   aspect-ratio: 340 / 500;
 }
 
+/* The image is framed (portrait-frame.css, .mh-pf-img): top centre at cover
+   size unless the actor has a framing (portrait.js, PORTRAIT_FRAME). */
 .mh-card-sheet .mh-cs-portrait-frame img {
   display: block;
   width: 100%;
   height: 100%;
   margin: 0;
   border: none;
-  object-fit: cover;
-  object-position: top center;
 }
 
 /* The mask image: white shows, black hides, stretched to the frame. */
@@ -651,6 +652,76 @@
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-position: center;
+}
+
+/* ── The portrait tools (templates/portrait-tools.hbs, portrait-frame.css;
+   docs/portrait-framing-plan.md § 2.3, phase 4): in edit mode the outline
+   and the buttons sit on the frame; frame mode drags the image there. The
+   column is click-through, the tools are not. Sized in the column's cqw:
+   the Portrait is narrower than the Hero Shot, its buttons a bit larger. */
+.mh-card-sheet .mh-cs-portrait > .mh-pf-tools {
+  --mh-pf-btn: 9cqw;
+  --mh-pf-gap: 1.8cqw;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4cqw;
+  pointer-events: auto;
+}
+
+.mh-card-sheet .mh-cs-portrait-hero > .mh-pf-tools {
+  --mh-pf-btn: 7cqw;
+  --mh-pf-gap: 1.4cqw;
+  aspect-ratio: 340 / 500;
+  border-radius: 2.4cqw;
+}
+
+.mh-card-sheet .mh-cs-portrait-hero .mh-cs-mask-select {
+  width: 33cqw;
+  height: var(--mh-pf-btn);
+  min-height: 0;
+  padding-block: 0;
+  border: 0;
+  border-radius: 1.4cqw;
+  background-color: rgba(255, 255, 255, 0.95);
+  color: #1d1d22;
+  font-size: clamp(10px, 4cqw, 13px);
+  cursor: pointer;
+}
+
+.mh-card-sheet .mh-cs-portrait-hero:has(> .mh-pf-tools.mh-pf-framing, .mh-cs-mask-select) > .mh-cs-portrait-name {
+  visibility: hidden;
+}
+
+/* Lift the Hero Shot mask while framing. Its inverse tints the hidden
+   pixels red and keeps the visible pixels in their original colours. */
+.mh-card-sheet .mh-cs-portrait-frame > .mh-cs-mask-preview {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-portrait:has(> .mh-pf-tools.mh-pf-framing) > .mh-cs-portrait-frame.mh-cs-masked {
+  mask-image: none !important;
+  z-index: 0;
+}
+
+.mh-card-sheet .mh-cs-portrait:has(> .mh-cs-portrait-frame.mh-cs-masked):has(> .mh-pf-tools.mh-pf-framing) > .mh-pf-ghost {
+  z-index: -1;
+  filter: grayscale(1) sepia(1) saturate(3) hue-rotate(315deg);
+}
+
+.mh-card-sheet .mh-cs-portrait:has(> .mh-pf-tools.mh-pf-framing) > .mh-cs-portrait-frame.mh-cs-masked > .mh-cs-mask-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  background: rgb(210 36 53 / 52%);
+  mask-image: linear-gradient(#fff, #fff), var(--mh-cs-mask);
+  mask-mode: alpha, luminance;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+  pointer-events: none;
 }
 
 /* The character name under the image, in the Mythos theme title's style

@@ -2612,32 +2612,20 @@
   text-shadow: 0 0.2cqw 0 rgba(255, 250, 235, 0.8);
 }
 
-/* Rank: the printed card's skulls, in the ink. Role: small Fell capitals. */
-.mh-npc-card[data-game="legend"] .mh-cs-front .mh-npc-band:not(.mh-npc-band-edit):has(.mh-npc-rank-role) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: 2.4cqw;
-  row-gap: 0.6cqw;
+/* Rank and role (play): keep this as a separate top line, matching the
+   Otherscape card's hierarchy. Edit mode still keeps the controls in the
+   name band. */
+.mh-npc-card[data-game="legend"] .mh-cs-front > .mh-npc-rank-role {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  max-width: calc(100% - 2 * var(--mh-npc-band-side));
+  margin: var(--mh-npc-front-top) var(--mh-npc-band-side) 0;
+  color: var(--mh-npc-litm-brown);
+  -webkit-text-fill-color: currentColor;
 }
 
-.mh-npc-card[data-game="legend"] .mh-npc-band:not(.mh-npc-band-edit) .mh-npc-title {
-  display: contents;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-band:has(.mh-npc-title > .mh-npc-rank-role) > .mh-npc-avatar {
-  grid-area: 1 / 1 / span 2;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-title > .mh-npc-name {
-  grid-area: 1 / 2;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-band:has(.mh-npc-title > .mh-npc-rank-role) > .mh-npc-influence {
-  grid-area: 1 / 3;
-}
-
-.mh-npc-card[data-game="legend"] .mh-npc-title > .mh-npc-rank-role {
-  grid-area: 2 / 2 / auto / -1;
+.mh-npc-card[data-game="legend"] .mh-cs-front > .mh-npc-rank-role + .mh-npc-band {
+  margin-top: 0;
 }
 
 .mh-npc-card[data-game="legend"] .mh-npc-rank-role {
@@ -2834,7 +2822,18 @@
 }
 
 .mh-npc-card[data-game="legend"] .mh-npc-threat-name {
-  margin-bottom: 0.9cqw;
+  margin-right: 0.6cqw;
+  margin-bottom: 0;
+}
+
+/* Keep a named threat's description on the same line as its name plate,
+   like named special features. It can still wrap naturally when the
+   remaining line is too short. */
+.mh-npc-card[data-game="legend"] .mh-npc-threat-name + .mh-npc-threat-text {
+  display: inline;
+  margin: 0;
+  padding-left: 0;
+  text-indent: 0;
 }
 
 /* As printed: the threat in italics, its consequences in bold. */

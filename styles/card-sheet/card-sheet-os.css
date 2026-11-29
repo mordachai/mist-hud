@@ -2086,13 +2086,15 @@
   color: var(--mh-cs-ink);
 }
 
-/* The relationship tag in white while the character card is in front (user,
-   2026-11-21: the dark ink is fine behind), a dark halo keeping it readable
-   on the pale panel. */
-.mh-card-sheet:not([data-front="2"]) .mh-cs-layer1 .mh-cs-character-card .mh-cs-rel-row > .mh-cs-tag-name,
-.mh-card-sheet[data-front="2"] .mh-cs-layer2 .mh-cs-character-card .mh-cs-rel-row > .mh-cs-tag-name {
-  color: #fff;
-  text-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.85), 0 0.2cqw 0.8cqw rgba(0, 0, 0, 0.6);
+/* Relationship tags use the Character Card's three flat semantic states.
+   Neutral has no chip background and keeps dark ink on the pale panel. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row > .mh-cs-tag-name,
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row .mh-cs-tag-text,
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row:not(.mh-cs-selected) .mh-cs-select-name:hover .mh-cs-tag-text {
+  background: transparent;
+  box-shadow: none;
+  color: #000;
+  text-shadow: none;
 }
 
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-row .mh-cs-tag-mark {
@@ -2104,24 +2106,28 @@
   opacity: 0.6;
 }
 
-/* A selected relationship tag: a glow on its name (cyan; red for −1). */
+/* Relationship selection is carried by the tag chip, not the whole row. */
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected {
   filter: none;
 }
 
-/* On the pale panel the name sits on the dark glass, glowing (cyan; red
-   for −1), so it reads as selected. */
-.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected .mh-cs-tag-text {
+/* Positive is blue with white ink; negative is red with white ink. */
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected-positive .mh-cs-tag-text,
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected-positive .mh-cs-select-name:hover .mh-cs-tag-text {
   padding: 0.4cqw 1.6cqw 0.2cqw;
-  background: var(--os-glass);
-  box-shadow: 0 0 0.4cqw var(--os-cyan), 0 0 1.6cqw color-mix(in srgb, var(--os-cyan) 60%, transparent);
+  background: #2567a5;
+  box-shadow: none;
   color: #fff;
-  text-shadow: 0 0 1cqw var(--os-cyan);
+  text-shadow: none;
 }
 
-.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected-negative .mh-cs-tag-text {
-  box-shadow: 0 0 0.4cqw #ff3b30, 0 0 1.6cqw rgba(255, 59, 48, 0.6);
-  text-shadow: 0 0 1cqw #ff3b30;
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected-negative .mh-cs-tag-text,
+.mh-card-sheet .mh-cs-character-card .mh-cs-rel-row.mh-cs-selected-negative .mh-cs-select-name:hover .mh-cs-tag-text {
+  padding: 0.4cqw 1.6cqw 0.2cqw;
+  background: #a63f42;
+  box-shadow: none;
+  color: #fff;
+  text-shadow: none;
 }
 
 .mh-card-sheet .mh-cs-character-card .mh-cs-rel-row .mh-cs-icon-btn {
@@ -3302,7 +3308,7 @@
    the neutral row keeps the white glow but takes grey ink: white on the
    light row did not read. Weakness rows (and a power tag reversed to −1,
    which takes the weakness row) keep theirs. */
-.mh-card-sheet .mh-cs-card:not(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise, .mh-cs-type-loadout) .mh-cs-tag.mh-cs-selected-positive .mh-cs-tag-text {
+.mh-card-sheet .mh-cs-card:not(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise, .mh-cs-type-loadout) .mh-cs-tag:not(.mh-cs-relationship-tag).mh-cs-selected-positive .mh-cs-tag-text {
   color: #585c58;
 }
 
