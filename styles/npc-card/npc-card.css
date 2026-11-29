@@ -241,6 +241,38 @@
   opacity: 1;
 }
 
+/* City of Mist (user, 2026-11-29): the character card sheet's page tabs
+   (card-sheet-com.css) — heavy condensed capitals in felt-tip pen ink on
+   the torn paper, no box; the tab showing on the book's yellow highlight. */
+.application.mh-npc-card.mh-npc-card[data-game="city-of-mist"] > .window-header .mh-npc-tab {
+  height: auto;
+  padding: 2px 6px 1px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: rgba(30, 37, 80, 0.55);
+  text-shadow: none;
+  font: 900 15px/1.1 "MH Card Heading", "Fira Sans Extra Condensed", sans-serif;
+  letter-spacing: 0.04em;
+  opacity: 1;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="city-of-mist"] > .window-header .mh-npc-tab:is(:hover, :focus-visible) {
+  color: #1e2550;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="city-of-mist"] > .window-header .mh-npc-tab:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -2px;
+}
+
+.application.mh-npc-card.mh-npc-card[data-game="city-of-mist"] > .window-header .mh-npc-tab.active {
+  background: #fff1a2;
+  color: #1e2550;
+  text-shadow: 0 0 1px rgba(30, 37, 80, 0.45);
+}
+
 .mh-npc-card .mh-npc-themes-face {
   position: absolute;
   inset: 0;
