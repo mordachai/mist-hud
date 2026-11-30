@@ -8,7 +8,7 @@
 
 For **City of Mist**, **Otherscape** and **Legend in the Mist**, on the [City of Mist system by Taragnor](https://foundryvtt.com/packages/city-of-mist).
 
-![Otherscape card sheet](external_files/readme/card-sheet-os.png)
+![Otherscape card sheet](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-os.png)
 
 - **Card Sheets.** Characters and crews as flip cards, one card per theme.
 - **NPC Cards.** Dangers and threats as two-sided cards: play on the front, story on the back.
@@ -67,9 +67,9 @@ Enable **Mist Engine HUD** in your world under **Manage Modules**.
 
 A character sheet made of **flip cards**. It works for player characters and for crews, and each game has its own look.
 
-![City of Mist card sheet](external_files/readme/card-sheet-com.png)
+![City of Mist card sheet](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-com.png)
 
-![Legend in the Mist card sheet](external_files/readme/card-sheet-litm.png)
+![Legend in the Mist card sheet](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-litm.png)
 
 ### The cards
 
@@ -78,7 +78,7 @@ A character sheet made of **flip cards**. It works for player characters and for
 - **Character card.** Name, player, Mythos and Logos (or the game's own fields), the crew's Help and Hurt, and story tags. Flip it for the short description and the biography.
 - **Portrait or Hero Shot.** A portrait, or a tall Hero Shot cut by the game's mask.
 
-![The second layer: character card and crew themes](external_files/readme/card-sheet-layers.png)
+![The second layer: character card and crew themes](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-layers.png)
 
 ### The tags-deck
 
@@ -89,7 +89,7 @@ Statuses and story tags (plus clues and juice in City of Mist) sit as small card
 - **Detach** moves the deck to its own window.
 - Selected cards lift and turn green (+) or red (−).
 
-![The tags-deck spread out](external_files/readme/card-sheet-deck.png)
+![The tags-deck spread out](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-deck.png)
 
 ### Rolling
 
@@ -97,7 +97,7 @@ The **move bar** runs along the sheet. Its chevron switches between the core mov
 
 A move opens the system's roll dialog with your selection. The number beside the bar shows what your selection adds to the roll.
 
-![Tags selected for a roll](external_files/readme/card-sheet-selected.png)
+![Tags selected for a roll](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-selected.png)
 
 ### Play and edit
 
@@ -109,7 +109,7 @@ The **lock** switches between play mode (select and roll) and edit mode. Everyth
 
 Dangers and threats as a **two-sided card**.
 
-![City of Mist NPC cards](external_files/readme/npc-card-com.png)
+![City of Mist NPC cards](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/npc-card-com.png)
 
 - **Front: the play face.** A small portrait, the name, the short description, Spectrums / Limits, Collective Size or Scale, tags and statuses, and the moves grouped the way each game groups them. Long move lists scroll; the limits stay in place.
 - **Back: the story face.** The big portrait, the identity lines, the description and the biography. GM notes show to the GM only.
@@ -117,9 +117,9 @@ Dangers and threats as a **two-sided card**.
 - **Edit mode.** Tags, statuses, spectrums, moves and templates, all edited on the card. Play mode locks it for the table.
 - **Drag** tags and statuses from the moves onto tokens.
 
-![Otherscape NPC cards, with the Themes tab](external_files/readme/npc-card-os.png)
+![Otherscape NPC cards, with the Themes tab](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/npc-card-os.png)
 
-![Legend in the Mist NPC cards](external_files/readme/npc-card-litm.png)
+![Legend in the Mist NPC cards](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/npc-card-litm.png)
 
 ---
 
@@ -156,7 +156,7 @@ _Pasting and making tokens need Foundry's file upload permission (the GM by defa
 
 An always-open panel for rolling fast. **Select tags and statuses, click a move, read the result in chat.**
 
-![Player HUDs in City of Mist, Otherscape and Legend in the Mist](external_files/readme/hud-players.png)
+![Player HUDs in City of Mist, Otherscape and Legend in the Mist](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/hud-players.png)
 
 ### Tags
 
@@ -190,7 +190,7 @@ The move buttons follow your game. Rolling with a weakness tag adds Attention / 
 
 A compact HUD for dangers and threats. Open it with **H** or **Mist HUD** in the token's right-click menu.
 
-![NPC HUDs in the three games](external_files/readme/hud-npcs.png)
+![NPC HUDs in the three games](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/hud-npcs.png)
 
 - **Click** a tag or status to cycle it. **Positive and negative states change the players' rolls.**
 - **+** creates a tag or status, **double-click** edits it, **right-click** deletes it.
@@ -210,8 +210,8 @@ Write moves the way the City of Mist system expects them. The NPC Card and the N
 | `[burning-3]` or `[burning 3]` | A status you can drag onto a token. Collective Size / Scale is added to the tier |
 | `[on fire 2]` | Spaces become hyphens: `on-fire-2` |
 | `[doom-X]` | A status with a variable tier (dropped as tier 1) |
-| `\|burning-3\|` | A status with the tier exactly as written |
-| `\|\|burning-3\|\|` | Same, flagged as auto-apply |
+| <code>&#124;burning-3&#124;</code> | A status with the tier exactly as written |
+| <code>&#124;&#124;burning-3&#124;&#124;</code> | Same, flagged as auto-apply |
 | `{only the MC sees this}` | Text hidden from players |
 | `$name` | The NPC's name |
 | `$pr0`, `$pr1`, `$pr2` | The NPC's pronouns |
@@ -260,7 +260,7 @@ Drag statuses and story tags onto any token. Players can drop on tokens they don
 
 ### Status browser
 
-![The status browser](external_files/readme/status-browser.png)
+![The status browser](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/status-browser.png)
 
 The **list** button in the Token Controls opens a browser of statuses grouped by category. Drag any of them onto a token.
 
@@ -276,7 +276,7 @@ category,status_type,tier_1,tier_2,tier_3,tier_4,tier_5,tier_6
 
 The **skull** button in the Token Controls shows how much each NPC is changing the players' rolls: the ones affecting the scene, or every NPC on it. Click a portrait to select the NPC and pan to it.
 
-<img src="external_files/readme/influence-viewer.png" alt="The influence viewer" width="360">
+<img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/influence-viewer.png" alt="The influence viewer" width="360">
 
 ---
 
@@ -286,7 +286,7 @@ While the module is on, the system's **Visual Style** stays on **External Style*
 
 | City of Mist | Otherscape | Legend in the Mist |
 |:---:|:---:|:---:|
-| ![City of Mist roll dialog and chat card](external_files/readme/look-com.png) | ![Otherscape roll dialog and chat card](external_files/readme/look-os.png) | ![Legend in the Mist roll dialog and chat card](external_files/readme/look-litm.png) |
+| ![City of Mist roll dialog and chat card](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/look-com.png) | ![Otherscape roll dialog and chat card](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/look-os.png) | ![Legend in the Mist roll dialog and chat card](https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/look-litm.png) |
 
 Changing **Game System** resets Visual Style in the system; the module sets it back and tells you. To use the system's own styles, disable the module.
 
@@ -324,4 +324,4 @@ City of Mist, Otherscape and Legend in the Mist are by Son of Oak Game Studio. T
 
 Found a bug? [Open an issue](https://github.com/mordachai/mist-hud/issues).
 
-Licensed under the MIT License. See [LICENSE](LICENSE).
+Licensed under the MIT License. See [LICENSE](https://github.com/mordachai/mist-hud/blob/main/LICENSE).
