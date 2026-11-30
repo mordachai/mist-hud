@@ -56,8 +56,6 @@ export const SETTINGS = {
  *  cards  — the module's card sheet is the default, with the themed skin;
  *  skin   — the system sheet, with the themed skin (External Style);
  *  system — the system sheet and the system's own style.
- * The skin is one Visual Style for the whole game, so it is on when either
- * mode wants it (user, 2026-11-29).
  */
 export const SHEET_MODES = Object.freeze({ CARDS: "cards", SKIN: "skin", SYSTEM: "system" });
 

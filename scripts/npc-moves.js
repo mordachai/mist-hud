@@ -6,7 +6,7 @@
 // nothing here writes to them.
 //
 //  - City of Mist: one group per subtype, in a FIXED order (user, 2026-11-28):
-//    Enter Scene → Custom → Intrusions → Hard → Soft → Downtime. Keys are the
+//    Enter Scene → Intrusions → Custom → Hard → Soft → Downtime. Keys are the
 //    localized group names; groups with no move are left out. A move with an
 //    unknown subtype goes in a last "default" group.
 //  - Otherscape and Legend: { Limits, Specials, Threats, Custom }. A threat is
@@ -21,8 +21,8 @@ import { parseMoveText } from "./npc-helpers.js";
 /** City of Mist's move groups, in the order they are shown, with their label keys. */
 export const COM_MOVE_GROUPS = [
   { subtype: "entrance",  label: "CityOfMist.terms.enterScene" },
-  { subtype: "custom",    label: "CityOfMist.terms.customMoves" },
   { subtype: "intrusion", label: "CityOfMist.terms.intrusions" },
+  { subtype: "custom",    label: "CityOfMist.terms.customMoves" },
   { subtype: "hard",      label: "CityOfMist.terms.hardMoves" },
   { subtype: "soft",      label: "CityOfMist.terms.softMove" },
   { subtype: "downtime",  label: "CityOfMist.terms.downtimeMoves" },

@@ -437,6 +437,12 @@
   --mh-cs-stage-peek: 0;
 }
 
+/* In play mode the crew has no empty slots (card-sheet-context.js): its
+   themes start at the portrait instead of in the middle of the row. */
+.mh-card-sheet.mh-cs-crew-sheet .mh-cs-cards {
+  justify-content: flex-start;
+}
+
 /* Sheet Settings "Header Bar Position: Bottom" (user, 2026-11-19): the bar
    (portrait button, moves, notes, window controls) under the cards. The
    cards keep their size: the stage starts 6 px down (room for the tilted
@@ -2086,6 +2092,7 @@
 }
 
 .mh-card-sheet .mh-cs-total {
+  pointer-events: auto;
   display: inline-flex;
   align-items: baseline;
   gap: 5px;

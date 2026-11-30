@@ -1,16 +1,10 @@
 /* ==========================================================================
    Mist HUD — External Style: City of Mist
-   Loaded by settings.js (applyExternalCSS) only while the "Restyle system
-   sheets" setting is on and the active system is City of Mist
-   (getActiveSystem() === "city-of-mist").
-
-   Applies when the system's Visual Style is "External Style" (body.style-custom).
-   Under that style the system still loads city.css and com.css, but every
-   .style-city-of-mist rule stops matching. This file brings those back and
-   then restyles on top.
-
-   Root is `.style-custom` (not `body.style-custom`) so specificity matches the
-   system's `.style-city-of-mist` rules exactly. Everything is nested under it.
+   Loaded by settings.js (applyExternalCSS) while City of Mist is active.
+   The scope covers the Foundry interface when Mist Engine style is selected
+   (`body.mh-themed-chat`) and individual themed system sheets
+   (`.mh-themed-sheet`). It stops at every non-themed `.sheet`, so choosing an
+   Original system sheet still leaves that sheet untouched.
 
    Not ported, because they are unscoped in the system's com.css and still
    apply under External Style: the :root tokens (--mythos-pink,
@@ -63,7 +57,7 @@
   font-display: swap;
 }
 
-.style-custom {
+@scope (.mh-themed-chat, .mh-themed-sheet) to (.sheet:not(.mh-themed-sheet)) {
 
   /* ────────────────────────────────────────────────────────────────────────
      Phase 1 — parity port of city-of-mist 4.5.3 styles/com.css
@@ -373,7 +367,7 @@
      system's unscoped com.css tokens, with fallbacks. Art paths are
      absolute: these tokens resolve inside this file but are read from
      rules anywhere in it. */
-  & {
+  :scope {
     --mhx-paper:        #ece5d6;                          /* canvas base */
     --mhx-paper-hi:     #f5f0e6;
     --mhx-paper-lo:     #d9cfbb;
@@ -728,6 +722,20 @@
 
   .city-roll .roll-modifiers li.mh-mod-negative .name {
     --mhx-hl: var(--mhx-negative);
+  }
+
+  /* The roll window's faces (§ 6b): story tags and statuses in the italic
+     body serif, power and other theme tags in the cards' tag face,
+     upright */
+  .city-roll .roll-modifiers li:is(.mh-mod-story, .mh-mod-status) .name {
+    font-style: italic;
+  }
+
+  .city-roll .roll-modifiers li:is(.mh-mod-theme, .mh-mod-weakness) .name {
+    padding: 0.05em 0.3em;
+    font-family: var(--mhx-font-tags);
+    font-size: 1.05em;
+    font-weight: 400;
   }
 
   .city-roll .roll-modifiers .name:hover {
@@ -8748,7 +8756,7 @@
      combinator).
      ──────────────────────────────────────────────────────────────────────── */
 
-  & {
+  :scope {
     --mhx-night-art:   url(/modules/mist-hud/ui/com_sheet_BG.webp);
     --mhx-night-base:  #120a20;
     --mhx-night-text:  #ece6f2;                         /* the dark window's pale ink (§ 2) */

@@ -737,8 +737,8 @@ export const CREW_SLOTS = 3;
 
 /**
  * The crew card sheet (user, 2026-11-29): the crew's themes as the same
- * theme cards (the crew art, as on the characters' layer 2), padded with
- * empty slots that add a theme. More themes than slots fan out.
+ * theme cards (the crew art, as on the characters' layer 2), padded in edit
+ * mode with empty slots that add a theme. More themes than slots fan out.
  * @param {Actor}  actor  the crew
  * @param {object} flips  { [cardId]: true }
  */
@@ -750,8 +750,11 @@ export function buildCrewLayerContext(actor, flips = {}) {
   const cards = order
     .filter(id => byId.has(id))
     .map(id => ({ ...themeCard(actor, byId.get(id), flips), type }));
-  const canAdd = !!actor.isOwner;
-  while (cards.length < CREW_SLOTS) cards.push({ id: `empty-${cards.length}`, empty: true, canAdd });
+  // The empty Add Theme slots only in edit mode (user, 2026-11-30): in play
+  // mode the crew shows just its themes, from the left (card-sheet.css).
+  if (actor.isOwner && isEditMode(actor)) {
+    while (cards.length < CREW_SLOTS) cards.push({ id: `empty-${cards.length}`, empty: true, canAdd: true });
+  }
   return { activeSystem: getActiveSystem(), cards };
 }
 

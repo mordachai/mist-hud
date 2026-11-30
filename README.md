@@ -75,7 +75,7 @@ Once installed and activated, a player's HUD appears when they select their char
 - the **HUD** button in the sheet header (it closes the sheet; the HUD's own header has the button back to the sheet),
 - the keyboard shortcut **H** (selected token, or your own character; press again to fold it).
 
-Several HUDs can be open at once, and each character's HUD reopens where you left it. In the module settings, **Open HUD When a Token Is Selected** picks when selecting a token opens it (by default: players yes, GM no), and **Fold Idle HUDs** folds a HUD down to its header after some seconds without use. Click a folded header or portrait to unfold it.
+Several HUDs can be open at once, and each character's HUD reopens where you left it. In **Personal Settings**, choose which selections open the HUD and what it does when idle. Click a folded header or portrait to unfold it.
 
 Choose your game in the City of Mist game settings: _City of Mist_ or _Otherscape_. Legends in the Mist is not supported by the HUD (yet).
 
@@ -249,22 +249,16 @@ If for any reason the player's rolls are not using the correct value click on **
 
 ## Settings
 
-![image](external_files/settings.png)
-
-In the Mist HUD settings, you can:
-
-- set the initial state of accordion menus (open or closed)
-- activate game-like notifications of dropped tags/statuses
-- Choose between using hotbar macros or side buttons for rolls
-- Choose between using hotbar macros or side buttons for rolls
-- choose if the moves roll buttons should be displayed as text (good if you're using other language than English)
-- determine if your Statuses List displays as divided categories or all in one page
+- **Personal Settings** controls automatic HUD opening, idle behavior, move buttons and dice appearance. Dice appearance is available with Dice So Nice. Open these preferences from Module Settings or the HUD menu.
+- **World Settings** lets the GM choose player/crew sheets and NPC/danger sheets independently. For example, choose **System sheet** for players and **Mist Engine Cards** for NPCs. The token drop animation switch applies to tags and statuses.
+- **Mist Engine look for system sheets, chat and dialogs**: while Mist HUD is enabled, it keeps the system's **Visual Style** on **External Style (requires Module)**. The system resets Visual Style when **Game System** changes; Mist HUD (the active GM's client) sets it back and shows a notice. To use the system's own styles, disable Mist HUD.
+- Adjust HUD width in the HUD header, reading size in the card sheet menu, and the Hero Shot mask in the portrait editor. The status browser groups multiple categories automatically. NPC HUD sections remember your choice.
 
 ## Compendiums
 
 ![image](external_files/compendium.png)
 
-Drag and drop them on your hotbar if you want or just execute them from the compendiums. The _Load Moves for All_ and _Set Macros Ownership_ allow the MC to fast assign the macros to the players if you opt to roll using the hotbar instead of the side buttons in the module settings. 
+Drag and drop them on your hotbar if you want or just execute them from the compendiums. The _Load Moves for All_ and _Set Macros Ownership_ allow the MC to fast assign the macros to the players when your group uses hotbar macros.
  
 ### Dynamite Rolls and Dynamite Move Control Panel (City of Mist only)
 

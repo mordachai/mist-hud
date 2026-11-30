@@ -3083,7 +3083,7 @@
   text-shadow: 0 0 4px rgba(0, 222, 246, 0.6);
 }
 
-.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-group > label {
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.form-group > label, details > summary) {
   flex: 0 0 46%;
   font-family: var(--os-dlg-rift);
   font-size: 15px;

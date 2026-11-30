@@ -1,15 +1,10 @@
 /* ==========================================================================
    Mist HUD — External Style: Otherscape
-   Loaded by settings.js (applyExternalCSS) only while the "Restyle system
-   sheets" setting is on and the active system is Otherscape.
-
-   Applies when the system's Visual Style is "External Style" (body.style-custom).
-   Under that style the system still loads city.css and otherscape.css, but
-   every .style-otherscape rule stops matching. This file brings those back
-   and then restyles on top.
-
-   Root is `.style-custom` (not `body.style-custom`) so specificity matches the
-   system's `.style-otherscape` rules exactly. Everything is nested under it.
+   Loaded by settings.js (applyExternalCSS) while Otherscape is active.
+   The scope covers the Foundry interface when Mist Engine style is selected
+   (`body.mh-themed-chat`) and individual themed system sheets
+   (`.mh-themed-sheet`). It stops at every non-themed `.sheet`, so choosing an
+   Original system sheet still leaves that sheet untouched.
 
    Not ported, because they are unscoped in the system's otherscape.css and
    still apply: the :root tokens (--green-OS-text, --self-*, --mythos-*,
@@ -21,7 +16,7 @@
    paths, never ../ (that resolves against this module).
    ========================================================================== */
 
-.style-custom {
+@scope (.mh-themed-chat, .mh-themed-sheet) to (.sheet:not(.mh-themed-sheet)) {
 
   /* ────────────────────────────────────────────────────────────────────────
      Phase 1 — parity port of city-of-mist 4.5.3 styles/otherscape.css
@@ -29,11 +24,13 @@
      ──────────────────────────────────────────────────────────────────────── */
 
   /* Body-level rules (source lines 228 and 442; 442's color wins) */
-  font-family: "Orbitron";
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background-color: rgb(48, 40, 49);
-  color: white;
+  :scope {
+    font-family: "Orbitron";
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background-color: rgb(48, 40, 49);
+    color: white;
+  }
 
   .tag .positive-selected {
     color: black;
@@ -445,7 +442,7 @@
      Built on the HUD palette in mh-otherscape.css / mist-hud.css so the
      sheets and the HUD match. Fallbacks keep it working if those are
      missing. */
-  & {
+  :scope {
     --mhx-panel:        rgba(3, 13, 33, 0.88);          /* --dark-color */
     --mhx-panel-hi:     rgba(29, 45, 59, 0.92);         /* --hud-bg-color2 */
     --mhx-line:         var(--roll-shadow-color, #00def6);
@@ -632,11 +629,13 @@
     background: linear-gradient(90deg, transparent, rgba(var(--mhx-out-rgb), 0.16), transparent);
   }
 
-  .chat-message:is(.mh-roll-failure, .mh-roll-success) .city-roll .roll-modifiers .name:not(.strikeout) {
+  /* Tags and statuses keep their roll-window chip (§ 1 chat); the other
+     modifiers take the outcome tint */
+  .chat-message:is(.mh-roll-failure, .mh-roll-success) .city-roll .roll-modifiers li:not(.mh-mod-tag, .mh-mod-status) .name:not(.strikeout) {
     background: rgba(var(--mhx-out-rgb), 0.1);
   }
 
-  .chat-message:is(.mh-roll-failure, .mh-roll-success) .city-roll .roll-modifiers .name:not(.strikeout):hover {
+  .chat-message:is(.mh-roll-failure, .mh-roll-success) .city-roll .roll-modifiers li:not(.mh-mod-tag, .mh-mod-status) .name:not(.strikeout):hover {
     background: rgba(var(--mhx-out-rgb), 0.25);
     box-shadow: 0 0 8px rgba(var(--mhx-out-rgb), 0.5);
   }
@@ -876,6 +875,61 @@
     background: rgba(255, 40, 40, 0.08);
     border-color: rgba(255, 40, 40, 0.4);
     opacity: 0.8;
+  }
+
+  /* Tags and statuses: the roll window's chips (§ 6b), so the card says
+     what each one is (init.js marks the rows). Power and other theme tags
+     cyan, story tags yellow, statuses green; whatever counts against the
+     roll (weaknesses, inverted tags, negative statuses) the weakness
+     orange. Struck-out rows keep the red strike above. */
+  .city-roll .roll-modifiers li.mh-mod-theme {
+    --mhx-mod-ink:  #fff;
+    --mhx-mod-bg:   rgba(0, 222, 246, 0.34);
+    --mhx-mod-edge: var(--mhx-line-dim);
+  }
+
+  .city-roll .roll-modifiers li.mh-mod-story {
+    --mhx-mod-ink:  var(--mhx-hl-tag-text);
+    --mhx-mod-bg:   var(--mhx-hl-tag);
+    --mhx-mod-edge: color-mix(in srgb, var(--mh-tag-hue, #f3e04e) 70%, transparent);
+  }
+
+  .city-roll .roll-modifiers li.mh-mod-status {
+    --mhx-mod-ink:  var(--mhx-hl-status-text);
+    --mhx-mod-bg:   var(--mhx-hl-status);
+    --mhx-mod-edge: color-mix(in srgb, var(--mh-status-hue, #8edb5f) 70%, transparent);
+  }
+
+  .city-roll .roll-modifiers li:is(.mh-mod-tag, .mh-mod-status).mh-mod-negative {
+    --mhx-mod-ink:  #fff3e3;
+    --mhx-mod-bg:   rgba(255, 166, 77, 0.38);
+    --mhx-mod-edge: rgba(255, 190, 120, 0.45);
+  }
+
+  .city-roll .roll-modifiers li:is(.mh-mod-tag, .mh-mod-status) .name:not(.strikeout) {
+    color: var(--mhx-mod-ink);
+    -webkit-text-fill-color: var(--mhx-mod-ink);
+    background: var(--mhx-mod-bg);
+    border-color: var(--mhx-mod-edge);
+  }
+
+  .city-roll .roll-modifiers li:is(.mh-mod-tag, .mh-mod-status) .name:not(.strikeout):hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 6px var(--mhx-mod-edge);
+  }
+
+  /* Theme tags in the theme bars' Rift caps, story tags and statuses in
+     the body face, lowercase (as in the roll window) */
+  .city-roll .roll-modifiers li.mh-mod-theme .name {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .city-roll .roll-modifiers li:is(.mh-mod-story, .mh-mod-status) .name {
+    font-family: var(--mhx-font-body);
+    font-size: 1.1em;
+    letter-spacing: normal;
+    text-transform: lowercase;
   }
 
   .city-roll .roll-modifiers .burns-on-use,

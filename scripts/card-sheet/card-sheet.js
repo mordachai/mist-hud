@@ -652,6 +652,12 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    *  click goes through the flipCard action). */
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
+    this.element.addEventListener("focusin", event => {
+      if (event.target.matches(".mh-cs-total")) game.tooltip.activate(event.target);
+    });
+    this.element.addEventListener("focusout", event => {
+      if (event.target.matches(".mh-cs-total")) game.tooltip.deactivate();
+    });
     // The deck: Esc / a click beside the cards closes its focus or spread
     // view; system draggables dropped on the sheet go to the actor.
     bindDeckListeners(this);

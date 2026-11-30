@@ -26,7 +26,7 @@ function closeInsteadOfFold() {
 
 /** Put a HUD away: fold it to its header, or close it (setting "autoFoldClose"). */
 export function foldAway(app) {
-  return closeInsteadOfFold() ? app.close() : app.minimize();
+  return app.minimize();
 }
 
 /** The HUD still counts as in use even though the pointer left its window. */
@@ -55,7 +55,8 @@ export function scheduleFold(app) {
     app._mhFoldTimer = null;
     if (!app.rendered || app.minimized) return;
     if (isBusy(app)) return scheduleFold(app);
-    foldAway(app);
+    if (closeInsteadOfFold()) app.close();
+    else foldAway(app);
   }, delay * 1000);
 }
 

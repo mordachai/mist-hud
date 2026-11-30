@@ -6,7 +6,7 @@
   {{!-- What the selection adds to the next roll (setting: deck cards, tags + cards, or all). --}}
   <div class="mh-cs-totals" aria-live="polite">
     {{#each moveBar.totals}}
-    <span class="mh-cs-total mh-cs-total-{{sign}}" data-tooltip="{{label}}"><span class="mh-cs-total-label">{{label}}</span><span class="mh-cs-total-value">{{value}}</span></span>
+    <span class="mh-cs-total mh-cs-total-{{sign}}" tabindex="0" data-tooltip="{{detail}}" aria-label="{{label}} {{value}}. {{detail}}"><span class="mh-cs-total-label">{{label}}</span><span class="mh-cs-total-value">{{value}}</span></span>
     {{/each}}
   </div>
   {{#if moveBar.tabs}}

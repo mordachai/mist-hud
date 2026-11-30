@@ -4,8 +4,8 @@
 // Other files export classes/functions; this file wires them to Foundry events.
 
 import { MODULE_ID, SETTINGS, SHEET_MODES, SOCKET_NAME, getActiveSystem } from "./constants.js";
-import { sheetMode } from "./settings.js";
-import { playerHudRegistry, openHud, toggleHud, sys, systemReady, applyWideLayoutAll, closeAllHuds } from "./player-hud.js";
+import { sheetMode, styleSystemSheet } from "./settings.js";
+import { playerHudRegistry, openHud, toggleHud, sys, systemReady, applyWideLayoutAll } from "./player-hud.js";
 import { NpcHUD } from "./npc-hud.js";
 import { hudKey } from "./hud-state.js";
 import { BonusManager }              from "./bonus-manager.js";
@@ -95,21 +95,6 @@ Hooks.on("controlToken", (token, controlled) => {
   _openHudFor(token.actor, token);
 });
 
-// "HUD for player characters" / "HUD for NPCs" changed (client settings,
-// fixes phase 5): off closes the open HUDs of that kind; on opens the HUD of
-// the selected token, as selecting it would.
-Hooks.on("mistHudVisibility", (kind, enabled) => {
-  if (!enabled) {
-    if (kind === "pc")  closeAllHuds();
-    if (kind === "npc") NpcHUD.closeAll();
-    return;
-  }
-  const controlled = canvas.tokens?.controlled ?? [];
-  if (controlled.length !== 1) return;
-  const token = controlled[0];
-  if (_hudKind(token.actor) === kind && _openOnSelect(kind)) _openHudFor(token.actor, token);
-});
-
 // The card sheet's "HUD" header button (it closes the sheet first).
 Hooks.on("mistHudOpenHud", (actor, token) => _openHudFor(actor, token ?? actor?.getActiveTokens?.()[0] ?? null));
 
@@ -158,11 +143,18 @@ Hooks.on("getActorSheetHeaderButtons", (app, buttons) => {
 // Core adds "Sheet" / "Token" after the hook above runs, so the HUD button
 // would sit right of them: move it to the left of "Sheet".
 Hooks.on("renderActorSheet", (app) => {
+  styleSystemSheet(app);
   const header = app.element?.[0]?.querySelector(".window-header");
   const hud    = header?.querySelector(".header-button.mh-open-hud");
   const sheet  = header?.querySelector(".header-button.configure-sheet");
   if (hud && sheet && hud.nextElementSibling !== sheet) sheet.before(hud);
 });
+
+// Tags, statuses, themes, moves and the other system Item sheets have their
+// own rules in the external stylesheet. They need the same explicit scope as
+// actor sheets; the system's former global `style-custom` class supplied it
+// implicitly, which hid this omission.
+Hooks.on("renderItemSheet", app => styleSystemSheet(app));
 
 // Keyboard shortcut: the selected token's HUD, else the player's own character.
 // Folds the HUD when it is already showing.
@@ -253,7 +245,9 @@ function wantedDefaultSheet(kind) {
 // every type that follows it into the core's Default Sheets
 // (core.sheetClasses), in one write, so the core moves it on every client
 // and closes the open sheets, as when it is picked in the core config.
-Hooks.on("mistHudSheetMode", async mode => {
+let syncingSheetDefaults = false;
+let pendingSheetDefaults = Promise.resolve();
+async function syncSheetDefaults(mode) {
   if (game.user !== game.users.activeGM) return;
   const current = game.settings.get("core", "sheetClasses") ?? {};
   const next = foundry.utils.deepClone(current);
@@ -265,14 +259,22 @@ Hooks.on("mistHudSheetMode", async mode => {
     (next.Actor ??= {})[type] = wanted;
     changed = true;
   }
-  if (changed) await game.settings.set("core", "sheetClasses", next);
+  if (!changed) return;
+  syncingSheetDefaults = true;
+  try { await game.settings.set("core", "sheetClasses", next); }
+  finally { syncingSheetDefaults = false; }
+}
+
+Hooks.on("mistHudSheetMode", mode => {
+  pendingSheetDefaults = pendingSheetDefaults.then(() => syncSheetDefaults(mode))
+    .catch(error => console.error("mist-hud | Could not sync default sheets", error));
 });
 
 // The other way: a default picked in the core config moves the mode (the
 // card sheet → "cards"; another sheet while "cards" → "themed skin", which
 // keeps the look). Crews follow the characters' mode and don't move it.
 Hooks.on("updateSetting", async setting => {
-  if (setting.key !== "core.sheetClasses" || game.user !== game.users.activeGM) return;
+  if (syncingSheetDefaults || setting.key !== "core.sheetClasses" || game.user !== game.users.activeGM) return;
   const defaults = game.settings.get("core", "sheetClasses")?.Actor ?? {};
   for (const [kind, { type }] of Object.entries(CARD_SHEETS)) {
     if (modeOf(kind) !== kind) continue;
@@ -281,7 +283,7 @@ Hooks.on("updateSetting", async setting => {
     const key = kind === "pc" ? SETTINGS.PC_SHEET_MODE : SETTINGS.NPC_SHEET_MODE;
     const mode = sheetMode(kind);
     if (picked === cardSheetId(kind) && mode !== SHEET_MODES.CARDS) await game.settings.set(MODULE_ID, key, SHEET_MODES.CARDS);
-    else if (picked !== cardSheetId(kind) && mode === SHEET_MODES.CARDS) await game.settings.set(MODULE_ID, key, SHEET_MODES.SKIN);
+    else if (picked !== cardSheetId(kind) && mode === SHEET_MODES.CARDS) await game.settings.set(MODULE_ID, key, SHEET_MODES.SYSTEM);
   }
 });
 
@@ -373,7 +375,9 @@ const ROLL_OUTCOME_CLASSES = ["mh-roll-failure", "mh-roll-partial", "mh-roll-suc
 
 // Each modifier row gets its kind and sign, which the template doesn't
 // print as classes, so the External Style CSS can colour it:
-// mh-mod-tag | mh-mod-status | mh-mod-other, plus mh-mod-negative when it
+// mh-mod-tag | mh-mod-status | mh-mod-other; a tag also gets its kind,
+// mh-mod-story | mh-mod-weakness | mh-mod-theme (power and the other theme
+// tags), as the roll window's chips show it; plus mh-mod-negative when it
 // counts against the roll.
 const MODIFIER_CLASS = /^mh-mod-/;
 
@@ -385,6 +389,10 @@ function markModifiers(roll, html) {
     if (!mod) continue;
     const kind = ["tag", "status"].includes(mod.type) ? mod.type : "other";
     li.classList.add(`mh-mod-${kind}`);
+    if (kind === "tag") {
+      const sub = ["story", "weakness"].includes(mod.subtype) ? mod.subtype : "theme";
+      li.classList.add(`mh-mod-${sub}`);
+    }
     if (Number(mod.amount) < 0) li.classList.add("mh-mod-negative");
   }
 }
@@ -443,6 +451,9 @@ const TRACK_CELLS = 6;
 function decorateTrackingCards(app, root) {
   if (getActiveSystem() !== "city-of-mist") return;
   if (!document.querySelector("link[data-mh-external]")) return;
+  styleSystemSheet(app);
+  const frame = app.element?.[0] ?? app.element;
+  if (!frame?.classList?.contains("mh-themed-sheet")) return;
   const actor = app.actor ?? app.document;
   const blocks = root.querySelectorAll(
     "#juice-section section.juice-data-block, .clues-section section:is(.clue-data-block, .cluejournal-data-block)"

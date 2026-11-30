@@ -257,8 +257,6 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     }
    
     _prepareBasicData(data) {
-        // Pass npcAccordionState to the template
-        data.npcAccordionState = game.settings.get('mist-hud', 'npcAccordionState');
     
         // Retrieve the prototype token name
         data.tokenName = this.actor.prototypeToken?.name || this.actor.name;

@@ -3,7 +3,7 @@
 
 import { MODULE_ID, SETTINGS, SHEET_MODES, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
 import { rescheduleAllFolds } from "./hud-fold.js";
-import { HudSettingsForm, SheetSettingsForm } from "./settings-forms.js";
+import { HudSettingsForm, SheetSettingsForm, WorldSettingsForm } from "./settings-forms.js";
 
 export { MODULE_ID };
 
@@ -78,8 +78,10 @@ export function applyCardSheetCSS(system) {
 
 // ── External Style (system Visual Style "custom") ─────────────────────────────
 // Sheet/chat/sidebar restyle for the system's "External Style (requires Module)"
-// visual style. Each file is rooted under body.style-custom, and only systems
-// listed here can use it (others keep the system's own style).
+// visual style. The module keeps the system on it while Mist HUD is enabled
+// (enforceExternalStyle, below); the CSS still follows the setting, so if it is
+// ever off (e.g. before the active GM has logged in), none of these files is
+// loaded and no sheet carries our classes.
 
 const EXTERNAL_CSS_MAP = {
   "city-of-mist": "/modules/mist-hud/styles/external/mh-ext-city-of-mist.css",
@@ -87,40 +89,54 @@ const EXTERNAL_CSS_MAP = {
   "legend":     "/modules/mist-hud/styles/external/mh-ext-legend.css",
 };
 
-export function hasExternalStyle(system) {
-  return Object.hasOwn(EXTERNAL_CSS_MAP, system);
-}
-
 const SHEET_MODE_KEYS = { pc: SETTINGS.PC_SHEET_MODE, npc: SETTINGS.NPC_SHEET_MODE };
 
-/** The world's sheet mode for player characters ("pc") or dangers ("npc"). */
+/**
+ * The world's sheet mode for player characters ("pc") or dangers ("npc"):
+ * the card sheet ("cards") or the system sheet ("system"). The former
+ * "skin" mode is the system sheet now; how it looks is the Visual Style's call.
+ */
 export function sheetMode(kind) {
-  try { return game.settings.get(MODULE_ID, SHEET_MODE_KEYS[kind]) ?? SHEET_MODES.CARDS; }
-  catch { return SHEET_MODES.CARDS; }
+  let mode;
+  try { mode = game.settings.get(MODULE_ID, SHEET_MODE_KEYS[kind]); } catch { /* not registered yet */ }
+  if (mode === SHEET_MODES.SKIN) return SHEET_MODES.SYSTEM;
+  return mode ?? SHEET_MODES.CARDS;
 }
 
-/** The themed skin is one Visual Style for the whole game: on when either mode wants it. */
-function externalStyleEnabled() {
-  return sheetMode("pc") !== SHEET_MODES.SYSTEM || sheetMode("npc") !== SHEET_MODES.SYSTEM;
+/** The GM picked the system's "External Style (requires Module)" Visual Style. */
+export function externalStyleOn() {
+  try { return game.settings.get("city-of-mist", "visualStyle") === "custom"; }
+  catch { return false; }
 }
 
 /**
- * Set both modes that are `from` to `to` (the GM picked a Visual Style by
- * hand). The modes' onChange leaves the Visual Style alone meanwhile, so a
- * half-done change doesn't flip it back and forth; the caller settles it.
+ * Put one system document sheet inside the external stylesheet's scope, or
+ * take it out. Under External Style the system turns its own styles off on
+ * the whole page, so every system sheet (actor or item) is ours to style;
+ * under any other Visual Style none is.
  */
-let syncingModes = false;
-async function setSheetModes(from, to) {
-  syncingModes = true;
-  try {
-    for (const key of Object.values(SHEET_MODE_KEYS)) {
-      if (game.settings.get(MODULE_ID, key) === from) await game.settings.set(MODULE_ID, key, to);
-    }
-  } finally { syncingModes = false; }
+export function styleSystemSheet(app) {
+  const root = app.element?.[0] ?? app.element;
+  if (!root?.classList) return;
+  root.classList.toggle("mh-themed-sheet", externalStyleOn());
 }
 
+/** Re-scope every open system sheet (after the Visual Style changed). */
+function restyleOpenSheets() {
+  const open = new Set([
+    ...Object.values(ui.windows ?? {}),
+    ...foundry.applications.instances.values(),
+  ]);
+  for (const app of open) if (app.actor || app.item || app.document) styleSystemSheet(app);
+}
+
+// Kept as an API alias for macros or integrations which imported it.
+export const styleActorSheet = styleSystemSheet;
+
 export function applyExternalCSS(system) {
-  const cssPath = externalStyleEnabled() ? EXTERNAL_CSS_MAP[system] : undefined;
+  const on = externalStyleOn();
+  document.body.classList.toggle("mh-themed-chat", on);
+  const cssPath = on ? EXTERNAL_CSS_MAP[system] : undefined;
   // Titles the system's templates don't print (the threat sheet's Statuses
   // card, the CoM theme card's Power Tags / Weakness Tags labels): handed to
   // the CSS as localized strings for `content:`.
@@ -147,36 +163,6 @@ export function applyExternalCSS(system) {
   document.head.insertBefore(link, firstModuleSheet);
 }
 
-const VISUAL_STYLE_KEY = "city-of-mist.visualStyle";
-const isActiveGM = () => game.user === game.users.activeGM;
-const getVisualStyle = () => game.settings.get("city-of-mist", "visualStyle");
-const setVisualStyle = style => game.settings.set("city-of-mist", "visualStyle", style);
-
-// The system's onChangeTo() re-runs itself (setting `system` fires its onChange
-// again), so one Game System change resets visualStyle several times. Show
-// each notice once per burst.
-const NOTICE_WINDOW_MS = 5000;
-const lastNotice = new Map();
-function noticeOnce(level, key) {
-  const now = Date.now();
-  if (now - (lastNotice.get(key) ?? 0) < NOTICE_WINDOW_MS) return;
-  lastNotice.set(key, now);
-  ui.notifications[level](game.i18n.localize(key));
-}
-
-/** Put the system on External Style if our setting wants it. Active GM only. */
-async function enforceExternalStyle() {
-  if (!isActiveGM() || !externalStyleEnabled()) return;
-  const system = getActiveSystem();
-  if (!hasExternalStyle(system)) {
-    noticeOnce("warn", "MistHUD.notify.externalStyleUnavailable");
-    return;
-  }
-  if (getVisualStyle() === "custom") return;
-  await setVisualStyle("custom");
-  noticeOnce("info", "MistHUD.notify.externalStyleRestored");
-}
-
 export async function detectActiveSystem() {
   const system = getActiveSystem();
   applySystemCSS(system ?? null);
@@ -186,16 +172,6 @@ export async function detectActiveSystem() {
 }
 
 // ── Settings registration ─────────────────────────────────────────────────────
-// Grouped (fixes phase 5):
-//  - HUD Settings (client): a form of its own (settings-forms.js), opened from
-//    the core list and the HUDs' ⋮ menu. The two "show the HUD" toggles are
-//    also in the core list.
-//  - Sheet Settings (client): a form of its own, opened from the core list and
-//    the card sheet's header.
-//  - World (GM): in the core list.
-//  - Dice (client): in the core list.
-// Settings with no UI (state kept for the user) come last.
-
 Hooks.once("init", () => {
   const K = key => `MistHUD.settings.${key}`;
 
@@ -219,23 +195,28 @@ Hooks.once("init", () => {
     restricted: false,
   });
 
+  game.settings.registerMenu(MODULE_ID, "worldSettings", {
+    name:  "MistHUD.settingsForm.world.title",
+    label: "MistHUD.settingsForm.world.button",
+    hint:  "MistHUD.settingsForm.world.hint",
+    icon:  "fa-solid fa-globe",
+    type:  WorldSettingsForm,
+    restricted: true,
+  });
+
   // ── HUD Settings (client) ───────────────────────────────────────────────────
 
-  // Show the HUD for player characters / for NPCs and dangers, per user. Off:
-  // selecting a token of that kind no longer opens its HUD, and the open ones
-  // close; on again, the selected token's HUD opens. Also in the core list.
+  // Backing values shared by the personal auto-open control.
   game.settings.register(MODULE_ID, SETTINGS.HUD_FOR_PCS, {
     name: K("hudForPCs.name"),
     hint: K("hudForPCs.hint"),
-    scope: "client", config: true, type: Boolean, default: true,
-    onChange: enabled => Hooks.callAll("mistHudVisibility", "pc", enabled),
+    scope: "client", config: false, type: Boolean, default: true,
   });
 
   game.settings.register(MODULE_ID, SETTINGS.HUD_FOR_NPCS, {
     name: K("hudForNPCs.name"),
     hint: K("hudForNPCs.hint"),
-    scope: "client", config: true, type: Boolean, default: true,
-    onChange: enabled => Hooks.callAll("mistHudVisibility", "npc", enabled),
+    scope: "client", config: false, type: Boolean, default: true,
   });
 
   // When selecting a token opens its HUD. Per user; "auto" = players yes, GM no.
@@ -261,7 +242,7 @@ Hooks.once("init", () => {
     onChange: () => rescheduleAllFolds(),
   });
 
-  // Idle HUDs (and the keyboard toggle) close instead of folding to their header
+  // Idle HUDs close instead of folding to their header
   game.settings.register(MODULE_ID, SETTINGS.AUTO_FOLD_CLOSE, {
     name: K("autoFoldClose.name"),
     hint: K("autoFoldClose.hint"),
@@ -292,7 +273,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, SETTINGS.CARD_SHEET_TILT, {
     name: K("cardSheetTilt.name"),
     hint: K("cardSheetTilt.hint"),
-    scope: "client", config: false, type: Boolean, default: true,
+    scope: "client", config: false, type: Boolean, default: false,
     onChange: () => Hooks.callAll("mistHudCardSheetLook"),
   });
 
@@ -370,82 +351,67 @@ Hooks.once("init", () => {
       split: K("cardSheetModifierTotal.split"),
       all:   K("cardSheetModifierTotal.all"),
     },
-    default: "cards",
+    default: "all",
     onChange: () => Hooks.callAll("mistHudCardSheetTotals"),
+  });
+
+  game.settings.register(MODULE_ID, "npcSections", {
+    scope: "user", config: false, type: Object, default: {},
   });
 
   // ── World (GM, core list) ───────────────────────────────────────────────────
 
   // Which sheet players' characters and the GM's dangers open with: the
-  // card sheet (with the themed skin), the system sheet with the themed skin
-  // (the system's "External Style" Visual Style), or the system sheet as is.
+  // card sheet or the system sheet. The system sheet's look follows the
+  // system's Visual Style (External Style = our skin).
   const sheetModeChoices = {
     [SHEET_MODES.CARDS]:  K("sheetMode.cards"),
-    [SHEET_MODES.SKIN]:   K("sheetMode.skin"),
     [SHEET_MODES.SYSTEM]: K("sheetMode.system"),
   };
   for (const [kind, key] of Object.entries(SHEET_MODE_KEYS)) {
     game.settings.register(MODULE_ID, key, {
       name: K(`${key}.name`),
       hint: K(`${key}.hint`),
-      scope: "world", config: true, type: String,
+      scope: "world", config: false, type: String,
       choices: sheetModeChoices,
       default: SHEET_MODES.CARDS,
-      onChange: async () => {
-        Hooks.callAll("mistHudSheetMode", kind);
-        applyExternalCSS(getActiveSystem());
-        if (!isActiveGM() || syncingModes) return;
-        if (externalStyleEnabled()) await enforceExternalStyle();
-        // Skin no longer wanted: drop back to the system's own style, unless
-        // the GM already picked another style by hand.
-        else if (getVisualStyle() === "custom") await setVisualStyle("base");
-      },
+      onChange: () => Hooks.callAll("mistHudSheetMode", kind),
     });
   }
 
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_STATUS_NOTIFICATIONS, {
     name: K("statusNotifications.name"),
     hint: K("statusNotifications.hint"),
-    scope: "world", config: true, type: Boolean, default: true,
+    scope: "world", config: false, type: Boolean, default: true,
   });
 
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_TAG_NOTIFICATIONS, {
     name: K("tagNotifications.name"),
     hint: K("tagNotifications.hint"),
-    scope: "world", config: true, type: Boolean, default: true,
+    scope: "world", config: false, type: Boolean, default: true,
   });
 
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_STATUS_TABS, {
     name: K("statusTabs.name"),
     hint: K("statusTabs.hint"),
-    scope: "world", config: true, type: Boolean, default: true,
-    onChange: () => ui.notifications.info(game.i18n.localize("MistHUD.notify.statusTabsChanged")),
+    scope: "world", config: false, type: Boolean, default: true,
   });
 
   game.settings.register(MODULE_ID, SETTINGS.NPC_ACCORDION_STATE, {
     name: K("npcAccordionState.name"),
     hint: K("npcAccordionState.hint"),
-    scope: "world", config: true, type: String,
+    scope: "world", config: false, type: String,
     choices: {
       allExpanded: K("npcAccordionState.allExpanded"),
       allClosed:   K("npcAccordionState.allClosed"),
     },
     default: "allClosed",
-    onChange: async () => {
-      ui.notifications.info(game.i18n.localize("MistHUD.notify.accordionRefresh"));
-      const refresh = await foundry.applications.api.DialogV2.confirm({
-        window:  { title: game.i18n.localize("MistHUD.dialog.refreshTitle") },
-        content: `<p>${game.i18n.localize("MistHUD.dialog.refreshContent")}</p>`,
-        rejectClose: false,
-      });
-      if (refresh) window.location.reload();
-    },
   });
 
   game.settings.register(MODULE_ID, SETTINGS.DEBUG_MODE, {
     name: K("debugMode.name"),
     hint: K("debugMode.hint"),
-    scope: "world", config: true, type: Boolean, default: false,
+    scope: "world", config: false, type: Boolean, default: false,
   });
 
   // ── Dice (client, core list) ────────────────────────────────────────────────
@@ -454,14 +420,14 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, SETTINGS.AUTO_DICE_SET, {
     name: K("autoDiceSet.name"),
     hint: K("autoDiceSet.hint"),
-    scope: "client", config: true, type: Boolean, default: true,
+    scope: "client", config: false, type: Boolean, default: true,
   });
 
   // Legends in the Mist: acorn die or the standard LitM die (only listed when LitM is active)
   game.settings.register(MODULE_ID, SETTINGS.LITM_DICE_TYPE, {
     name: K("litmDiceType.name"),
     hint: K("litmDiceType.hint"),
-    scope: "client", config: true, type: String,
+    scope: "client", config: false, type: String,
     choices: { acorn: K("litmDiceType.acorn"), litm: K("litmDiceType.litm") },
     default: "acorn",
   });
@@ -513,58 +479,47 @@ Hooks.once("init", () => {
   });
 });
 
-// Only show the Legends dice choice while Legends in the Mist is the active system.
-Hooks.on("renderSettingsConfig", (app, html) => {
-  if (getActiveSystem() === "legend") return;
-  const root = html instanceof HTMLElement ? html : html[0];
-  root?.querySelector(`[name="${MODULE_ID}.${SETTINGS.LITM_DICE_TYPE}"]`)
-    ?.closest(".form-group")?.remove();
-});
-
 Hooks.once("ready", async () => {
-  await detectActiveSystem();
-  // Fallback: a Game System change reloads the world and may have left the
-  // system on its own visual style.
+  // The former "Themed system sheet" mode is the system sheet now (our own
+  // setting; the look is the Visual Style's call).
+  if (game.user === game.users.activeGM) {
+    for (const key of Object.values(SHEET_MODE_KEYS)) {
+      if (game.settings.get(MODULE_ID, key) === SHEET_MODES.SKIN) await game.settings.set(MODULE_ID, key, SHEET_MODES.SYSTEM);
+    }
+  }
   await enforceExternalStyle();
+  await detectActiveSystem();
 });
 
-// Changing Game System runs the system's onChangeTo(), which writes
-// baseSystem/system and then sets visualStyle to that system's own style.
-// A visualStyle change right after a system change is that reset (undo it).
-// Otherwise the sheet modes follow the GM's own Visual Style choice:
-// External Style turns "system sheet only" into "themed skin" (supported
-// systems only); any other style turns "themed skin" into "system sheet only"
-// (the card sheets keep the skin).
-let lastSystemChange = 0;
-const SYSTEM_CHANGE_WINDOW_MS = 5000;
+// While Mist HUD is on, the system's Visual Style stays External Style (the
+// user's rule, 2026-11-30). The system puts its own game style back on every
+// Game System change (its onChangeTo, which re-runs itself, so several
+// writes per change), and the GM may pick another style by hand: the active
+// GM sets it back each time. One notice per burst.
+const NOTICE_WINDOW_MS = 5000;
+let lastNotice = 0;
+async function enforceExternalStyle() {
+  if (game.user !== game.users.activeGM || externalStyleOn()) return;
+  await game.settings.set("city-of-mist", "visualStyle", "custom");
+  if (Date.now() - lastNotice < NOTICE_WINDOW_MS) return;
+  lastNotice = Date.now();
+  ui.notifications.info(game.i18n.localize("MistHUD.notify.externalStyleRestored"));
+}
 
-Hooks.on("updateSetting", async setting => {
-  if (setting.key !== VISUAL_STYLE_KEY || !isActiveGM()) return;
-  const isCustom = getVisualStyle() === "custom";
-  const enabled  = externalStyleEnabled();
-
-  // External Style picked by hand while both modes say "system sheet only":
-  // they become "system sheet, themed skin".
-  if (isCustom) {
-    if (!enabled && hasExternalStyle(getActiveSystem())) await setSheetModes(SHEET_MODES.SYSTEM, SHEET_MODES.SKIN);
-    return;
-  }
-  if (!enabled) return;
-  if (Date.now() - lastSystemChange < SYSTEM_CHANGE_WINDOW_MS) {
-    await enforceExternalStyle();
-    return;
-  }
-  // Another style picked by hand: "themed skin" modes become "system sheet
-  // only". The card sheets come with the skin, so while one mode still says
-  // cards the skin is put back.
-  await setSheetModes(SHEET_MODES.SKIN, SHEET_MODES.SYSTEM);
-  if (externalStyleEnabled()) await enforceExternalStyle();
-});
+// The Visual Style changed: put External Style back if needed, then load or
+// drop the skin and re-scope the open sheets.
+async function onVisualStyle(setting) {
+  if (setting.key !== "city-of-mist.visualStyle") return;
+  await enforceExternalStyle();
+  applyExternalCSS(getActiveSystem() ?? null);
+  restyleOpenSheets();
+}
+Hooks.on("createSetting", onVisualStyle);
+Hooks.on("updateSetting", onVisualStyle);
 
 // Re-apply CSS and re-render HUDs when the system setting changes at runtime.
 Hooks.on("updateSetting", async setting => {
   if (!["city-of-mist.system", "city-of-mist.baseSystem"].includes(setting.key)) return;
-  lastSystemChange = Date.now();
   await detectActiveSystem();
   for (const app of foundry.applications.instances.values()) {
     if (app.constructor?.name === "PlayerHUD" && app.rendered) app.render({ force: true });

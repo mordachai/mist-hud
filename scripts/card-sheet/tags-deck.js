@@ -41,7 +41,7 @@
 // both of which have `actor`, `editMode`, `renderDeck()` and the deck's UI
 // state (deckView, deckFocus, deckNew, deckArmed).
 
-import { MODULE_ID, SETTINGS, getActiveSystem } from "../constants.js";
+import { MODULE_ID, getActiveSystem } from "../constants.js";
 import { getDeckItems } from "../getters.js";
 import { isEditMode, selectionView } from "./card-sheet-context.js";
 import {
@@ -476,24 +476,21 @@ function rollValue(rows) {
 const signed = n => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 
 /**
- * The totals shown next to the move bar for this actor's sheet, per the
- * client setting: "cards" (the selected deck cards only, default), "split"
- * (the other selected tags, then the deck cards) or "all" (the whole
- * selection, as the roll counts it).
+ * The full roll modifier and the independently calculated contributions.
  * @returns {{label: string, value: string, sign: string}[]}
  */
 export function selectionTotals(actor) {
-  let mode = "cards";
-  try { mode = game.settings.get(MODULE_ID, SETTINGS.CARD_SHEET_MOD_TOTAL) ?? "cards"; } catch { /* default */ }
   const rows = getSystemSelection();
-  const cards = rows.filter(r => isDeckRow(actor, r));
   const others = rows.filter(r => !isDeckRow(actor, r));
   const entry = (label, n) => ({ label: L(label), value: signed(n), sign: n > 0 ? "positive" : n < 0 ? "negative" : "zero" });
-  switch (mode) {
-    case "all":   return [entry("MistHUD.cardSheet.total.all", rollValue(rows))];
-    case "split": return [entry("MistHUD.cardSheet.total.tags", rollValue(others)), entry("MistHUD.cardSheet.total.cards", rollValue(cards))];
-    default:      return [entry("MistHUD.cardSheet.total.cards", rollValue(cards))];
-  }
+  const sum = rollValue(rows);
+  const themes = rollValue(others);
+  const total = entry("MistHUD.cardSheet.total.all", sum);
+  // Only the strongest statuses count across both groups. Show what the
+  // selected cards actually add to the other selections.
+  total.detail = [entry("MistHUD.cardSheet.total.tags", themes), entry("MistHUD.cardSheet.total.cards", sum - themes)]
+    .map(part => `${part.label} ${part.value}`).join(" · ");
+  return [total];
 }
 
 // ── Actions ──────────────────────────────────────────────────────────────────

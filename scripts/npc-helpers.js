@@ -273,22 +273,21 @@ export function bindNpcDragSources(root, getActor, { exclude = "" } = {}) {
  * @param {HTMLElement} root  The rendered HUD element
  */
 export function initializeAccordions(root) {
-  const state = game.settings.get("mist-hud", "npcAccordionState");
-  root.querySelectorAll(".accordion-container").forEach(container => {
-    container.querySelectorAll(".accordion-header").forEach(header => {
-      const content = header.nextElementSibling;
-      if (state === "allExpanded") {
-        header.classList.add("active");
-        content?.classList.add("active");
-      } else {
-        header.classList.remove("active");
-        content?.classList.remove("active");
-      }
-      header.addEventListener("click", () => {
-        header.classList.toggle("active");
-        content?.classList.toggle("active");
-        header.querySelector(".fa-chevron-left")?.classList.toggle("rotated");
-      });
-    });
-  });
+  for (const header of root.querySelectorAll("[data-npc-section]")) {
+    const key = header.dataset.npcSection;
+    const sections = game.settings.get("mist-hud", "npcSections");
+    const expanded = sections[key] ?? (game.settings.get("mist-hud", "npcAccordionState") === "allExpanded");
+    const show = open => {
+      header.classList.toggle("active", open);
+      header.nextElementSibling?.classList.toggle("active", open);
+      header.setAttribute("aria-expanded", String(open));
+    };
+    show(expanded);
+    header.onclick = () => {
+      const open = !header.classList.contains("active");
+      show(open);
+      const saved = game.settings.get("mist-hud", "npcSections");
+      return game.settings.set("mist-hud", "npcSections", {...saved, [key]: open});
+    };
+  }
 }

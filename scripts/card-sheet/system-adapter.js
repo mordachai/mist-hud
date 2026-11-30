@@ -744,8 +744,15 @@ export async function threatById(id) {
   }
 }
 
-/** The system's own sheet class per actor type (the NPC card: threats). */
-const SYSTEM_SHEET_CLASS = { character: "CityCharacterSheet", threat: "CityThreatSheet" };
+/** The system's own sheet class per actor type (the crew card: crews; the NPC card: threats). */
+const SYSTEM_SHEET_CLASS = { character: "CityCharacterSheet", crew: "CityCrewSheet", threat: "CityThreatSheet" };
+
+/** The system sheet class registered for this type, by name; else the one we imported. */
+function systemSheetClass(sys, type) {
+  const name = SYSTEM_SHEET_CLASS[type] ?? "CityCharacterSheet";
+  const registered = Object.values(CONFIG.Actor.sheetClasses[type] ?? {}).find(s => s.cls?.name === name)?.cls;
+  return registered ?? sys[name] ?? sys.CityCharacterSheet;
+}
 
 /**
  * Open the system's own sheet for this actor (character or threat), whatever
@@ -758,7 +765,7 @@ export async function openSystemSheet(actor) {
   if (!actor) return;
   let sheet = systemSheets.get(actor);
   if (!sheet) {
-    const SheetClass = sys[SYSTEM_SHEET_CLASS[actor.type] ?? "CityCharacterSheet"];
+    const SheetClass = systemSheetClass(sys, actor.type);
     sheet = new SheetClass(actor);
     systemSheets.set(actor, sheet);
   }

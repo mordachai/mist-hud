@@ -27,14 +27,14 @@ export class StatusScreen extends HandlebarsApplicationMixin(ApplicationV2) {
         : await this.#loadCSV("modules/mist-hud/data/status-collection-default.csv");
     }
 
-    const enableTabs = game.settings.get(MODULE_ID, SETTINGS.ENABLE_STATUS_TABS);
+    const enableTabs = new Set(this.#statuses.map(s => s.category)).size > 1;
 
     if (enableTabs) {
       const statusesGrouped = this.#statuses.reduce((acc, s) => {
         if (!acc[s.category]) acc[s.category] = [];
         acc[s.category].push(s);
         return acc;
-      }, {});
+      }, Object.create(null));
       return { enableTabs, statusesGrouped };
     }
 
@@ -46,20 +46,20 @@ export class StatusScreen extends HandlebarsApplicationMixin(ApplicationV2) {
     const html = $(this.element);
 
     if (context.enableTabs) {
-      const stored = game.settings.get(MODULE_ID, SETTINGS.LAST_SELECTED_TAB)
-        || html.find(".status-tab").first().data("tab");
+      const previous = game.settings.get(MODULE_ID, SETTINGS.LAST_SELECTED_TAB);
+      const stored = Object.hasOwn(context.statusesGrouped, previous) ? previous : html.find(".status-tab").first().data("tab");
 
       html.find(".status-tab").removeClass("active");
       html.find(".tab-content").hide();
-      html.find(`.tab-content[data-tab="${stored}"]`).show();
-      html.find(`.status-tab[data-tab="${stored}"]`).addClass("active");
+      html.find(".tab-content").filter((_, el) => el.dataset.tab === String(stored)).show();
+      html.find(".status-tab").filter((_, el) => el.dataset.tab === String(stored)).addClass("active");
 
       html.find(".status-tab").on("click", (event) => {
-        const tab = $(event.currentTarget).data("tab");
+        const tab = event.currentTarget.dataset.tab;
         html.find(".status-tab").removeClass("active");
         $(event.currentTarget).addClass("active");
         html.find(".tab-content").hide();
-        html.find(`.tab-content[data-tab="${tab}"]`).show();
+        html.find(".tab-content").filter((_, el) => el.dataset.tab === String(tab)).show();
         game.settings.set(MODULE_ID, SETTINGS.LAST_SELECTED_TAB, tab);
         this.#resetWindowSize();
         this.#makeStatusesDraggable(html);

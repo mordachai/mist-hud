@@ -795,7 +795,7 @@
   gap: 4px;
 }
 
-.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .form-group > label {
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.form-group > label, details > summary) {
   flex: 0 0 46%;
   color: var(--mh-cs-dlg-ink);
   font-family: "MH Card Heading", "Fira Sans Extra Condensed", sans-serif;

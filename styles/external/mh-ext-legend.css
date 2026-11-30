@@ -1,16 +1,10 @@
 /* ==========================================================================
    Mist HUD — External Style: Legend in the Mist
-   Loaded by settings.js (applyExternalCSS) only while the "Restyle system
-   sheets" setting is on and the active system is Legend in the Mist
-   (getActiveSystem() === "legend").
-
-   Applies when the system's Visual Style is "External Style" (body.style-custom).
-   Under that style the system still loads city.css and legend.css, but every
-   .style-legend (and .style-base) rule stops matching. This file brings those
-   back and then restyles on top.
-
-   Root is `.style-custom` (not `body.style-custom`) so specificity matches the
-   system's `.style-legend` rules exactly. Everything is nested under it.
+   Loaded by settings.js (applyExternalCSS) while Legend in the Mist is active.
+   The scope covers the Foundry interface when Mist Engine style is selected
+   (`body.mh-themed-chat`) and individual themed system sheets
+   (`.mh-themed-sheet`). It stops at every non-themed `.sheet`, so choosing an
+   Original system sheet still leaves that sheet untouched.
 
    Not ported, because they are unscoped in the system's legend.css and still
    apply: the :root tokens (--litm-font-header, --litm-font-body,
@@ -59,7 +53,7 @@
   font-display: swap;
 }
 
-.style-custom {
+@scope (.mh-themed-chat, .mh-themed-sheet) to (.sheet:not(.mh-themed-sheet)) {
 
   /* ────────────────────────────────────────────────────────────────────────
      Phase 1 — parity port of city-of-mist 4.5.3 styles/legend.css
@@ -262,7 +256,7 @@
      and the HUD match. Fallbacks keep it working if that file is missing.
      Art paths are absolute: these tokens resolve inside this file but are
      read from rules anywhere in it. */
-  & {
+  :scope {
     --mhx-paper:        #efe7d6;                          /* HUD NPC panel base */
     --mhx-paper-hi:     #f6eddc;
     --mhx-paper-lo:     #e2d2a8;
@@ -758,6 +752,40 @@
     text-decoration-thickness: 1px;
     background: none;
     opacity: 0.75;
+  }
+
+  /* Tags and statuses: the roll window's chips (§ 6b), so the card says
+     what each one is (init.js marks the rows). Theme tags keep the bar
+     above; story tags and statuses take the highlighter stroke, full
+     height as in the roll; whatever counts against the roll (weaknesses,
+     inverted tags, negative statuses) the weakness bar in dark red ink.
+     Struck-out rows keep the plain strike above. */
+  .city-roll .roll-modifiers li:is(.mh-mod-story, .mh-mod-status):not(.mh-mod-negative) .name:not(.strikeout) {
+    --mhx-hl: var(--mhx-storytag);
+    padding: 0 0.3em;
+    font-weight: 700;
+    text-transform: lowercase;
+    border-radius: var(--mhx-hl-radius);
+    background:
+      linear-gradient(97deg,
+        color-mix(in srgb, var(--mhx-hl) 40%, transparent) 0,
+        var(--mhx-hl) 0.3em,
+        color-mix(in srgb, var(--mhx-hl) 86%, transparent) 55%,
+        var(--mhx-hl) calc(100% - 0.35em),
+        color-mix(in srgb, var(--mhx-hl) 35%, transparent) 100%)
+      center / 100% 100% no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .city-roll .roll-modifiers li.mh-mod-status:not(.mh-mod-negative) .name:not(.strikeout) {
+    --mhx-hl: var(--mhx-status);
+  }
+
+  .city-roll .roll-modifiers li:is(.mh-mod-tag, .mh-mod-status).mh-mod-negative .name:not(.strikeout) {
+    color: var(--adventure-dark-color, #4a1319);
+    -webkit-text-fill-color: var(--adventure-dark-color, #4a1319);
+    background: var(--mhx-bar-weakness) center / 100% 100% no-repeat;
   }
 
   .city-roll .roll-modifiers .burns-on-use,
@@ -7723,7 +7751,7 @@
      line break would be a descendant combinator).
      ──────────────────────────────────────────────────────────────────────── */
 
-  & {
+  :scope {
     --mhx-leather-art: url(/modules/mist-hud/ui/header-neutral-litm.webp);
     --mhx-chrome-text: #f1e2c4;                         /* parchment ink on leather */
     --mhx-chrome-dim:  rgba(241, 226, 196, 0.72);
