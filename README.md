@@ -2,281 +2,328 @@
 
 ![Foundry v14](https://img.shields.io/badge/foundry-v14-blue?style=for-the-badge) ![Github All Releases](https://img.shields.io/github/downloads/mordachai/mist-hud/total.svg?style=for-the-badge) ![GitHub Release](https://img.shields.io/github/v/release/mordachai/mist-hud?display_name=tag&style=for-the-badge&label=Current%20version)
 
-> **v3.0 — Foundry v14 update!** We are back in full force for Foundry v14. From this version on the module supports **Foundry v14 only**. If you are still on v13, stay on the latest 2.x release. Found a bug? Please open an issue — we will be happy to fix it.
-
-
 # Mist Engine HUD
 
-**Mist Engine HUD:** is a simple always-open, never-in-the-way HUD for _City of Mist_, _Otherscape_ AND ***LEGEND IN THE MIST! [NEW!]*** game systems made [by Taragnor for Foundry](https://foundryvtt.com/packages/city-of-mist). It allows players to quickly select tags and statuses and do the Moves rolls, with no questions or menus to answer. Just select what you need and roll using the Moves in the Hotbar. Fast and streamlined like any _action-packed game_ should be! (this module completely replaces the CoM Character HUD, you can uninstall it).
+**Your whole Mist Engine table in Foundry: cards, HUDs, tokens and dice.**
 
-![image](external_files/pcsHUDs.png)
+For **City of Mist**, **Otherscape** and **Legend in the Mist**, on the [City of Mist system by Taragnor](https://foundryvtt.com/packages/city-of-mist).
 
-## NEW ADDITION: Legend in the Mist HUD!
+![Otherscape card sheet](external_files/readme/card-sheet-os.png)
 
-[![LitM Setup Tutorial - Maia Wilson](external_files/LitMScreen.png)](https://www.loom.com/share/63649a72e05d40fa87f72f73b9bbbd24?sid=e7649bf9-b358-4540-ad70-5a78f297cf46)
+- **Card Sheets.** Characters and crews as flip cards, one card per theme.
+- **NPC Cards.** Dangers and threats as two-sided cards: play on the front, story on the back.
+- **Portraits and tokens.** Frame any portrait, paste images from the clipboard, make pop-out tokens.
+- **HUDs.** Select tags, click a move, roll. No menus, no questions.
+- **MC tools.** A status browser, drag-and-drop tags and statuses, and an influence viewer.
+- **One look.** The system's sheets, chat cards and dialogs dressed for the active game.
+- **Dice.** Custom Dice So Nice sets for each game, including the Acorn die.
 
-Click on the image for an awesome setup tutorial made by McMaia
+---
 
-## Features
+## Contents
 
-**Always-visible HUD**: Provides quick access to theme tags and statuses. You only have to select a PC token
+1. [Installation](#installation)
+2. [Getting started](#getting-started)
+3. [Card Sheet](#card-sheet)
+4. [NPC Card](#npc-card)
+5. [Portraits and tokens](#portraits-and-tokens)
+6. [Player HUD](#player-hud)
+7. [NPC HUD](#npc-hud)
+8. [Writing NPC moves](#writing-npc-moves)
+9. [MC tools](#mc-tools)
+10. [The Mist Engine look](#the-mist-engine-look)
+11. [Dice](#dice)
+12. [Settings](#settings)
+13. [Credits and license](#credits-and-license)
 
-![image](external_files/OSScreen.png)
-
-**Danger/Threats HUD**: Keep the enemies close and at hand. Right-click a Danger/Threat token and click the **Mist HUD** button to call the HUD
-
-![image](external_files/npcHUDs.png)
-
-**Statuses and Tags Dragn'Drop**: you can drag statuses and story tags over the tokens to assign them.
-
-![image](external_files/droppedStatus.png)
-
-**Four Awesome Dice Sets**: the characteristic modified D6 to a D12 with faces from one to six. One set for _City of Mist_ and three sets for _Otherscape_: Noise, Mythos, and Self
-
-![image](external_files/dice.png)
-
-**Quick Roll**: Roll by selecting tags and clicking on the moves button. No questions asked!
-
-![image](external_files/CoMScreen.png)
-
-**Draggable**: Drag it around, see your game while playing it! Double-click the header to minimize it.
-
-![image](external_files/minimized.png)
-
-### Other features (see pics along the text below)
-
-- **Dynamite Moves Control Panel**: an easy way for the MC to determine which move is always Dynamite for a character
-- **Hide Scene Window**: Toggle the scene tags window with a click
-- **MC Statuses List**: Lots of statuses organized by category, no more missing the screen just because you're playing online
-- **NPC influence Viewer**: keep tabs on your threats in a simple panel and jump to any of them with a click  
+---
 
 ## Installation
 
-In Foundry VTT, go to the Add-on Modules tab and click Install Module. Then:
+**You need:** Foundry VTT **v14** and the **City of Mist** system.
+**Recommended:** [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) for the custom dice.
 
-1. Search in the top bar for "mist hud" and click on the Install button of the module
-2. Enable the module in your Game Settings under Manage Modules
-
-OR
-
-1. Paste the following manifest URL into the bottom Manifest URL field:
+In Foundry, open **Add-on Modules → Install Module**, then either search for **"mist hud"**, or paste this in **Manifest URL**:
 
 ```
-https://github.com/mordachai/mist-hud/releases/latest/download/module.zip
+https://github.com/mordachai/mist-hud/raw/main/module.json
 ```
 
-2. Enable the module in your Game Settings under Manage Modules
+Enable **Mist Engine HUD** in your world under **Manage Modules**.
 
-## Usage
+---
 
-Once installed and activated, a player's HUD appears when they select their character token, and opens on its own for their assigned character when they join. Every HUD (characters and NPCs) can also be opened from:
+## Getting started
 
-- the **Mist HUD** button in the token's right-click menu,
-- the **HUD** button in the sheet header (it closes the sheet; the HUD's own header has the button back to the sheet),
-- the keyboard shortcut **H** (selected token, or your own character; press again to fold it).
+1. **Pick your game.** In the City of Mist system settings, set **Game System** to City of Mist, Otherscape or Legend in the Mist. Everything in the module follows that choice.
+2. **Pick your sheets** (GM). In **World Settings**, choose **Mist Engine Cards** or the **System sheet**, separately for player characters / crews and for NPCs / dangers.
+3. **Play.** Players open their card sheet or their HUD, select tags and statuses, and click a move.
 
-Several HUDs can be open at once, and each character's HUD reopens where you left it. In **Personal Settings**, choose which selections open the HUD and what it does when idle. Click a folded header or portrait to unfold it.
+**Opening a HUD:** select your token, press **H**, use **Mist HUD** in the token's right-click menu, or the **HUD** button in the sheet header.
 
-Choose your game in the City of Mist game settings: _City of Mist_ or _Otherscape_. Legends in the Mist is not supported by the HUD (yet).
+---
 
-![image](external_files/selectSystem.png)
+## Card Sheet
 
-## Character's HUD: Tags! Statuses! Roll!
+A character sheet made of **flip cards**. It works for player characters and for crews, and each game has its own look.
 
-1. Select your character token.
-2. Choose TAGS (Power, Weakness, Story, Loadout) from the HUD. SCENE story tags and statuses can be used, select them normally.
-    - You can mark a tag to be burned on the next roll, giving you an edge at a price as in the game rules. Burned tags cannot be selected, click on the fire icon again to "unburn" the tag and recover it.
-    - Invert a weakness to be used as a _power tag_ by clicking on the double arrow icon. You can also invert story tags.
-3. Choose STATUSES. Click on them to toggle if they are positive, negative, or neutral (CoM, LitM / Otherscape):
-    - Yellow / Blue (+): will add their tier to the roll result
-    - Red / Orange  (-): will subtract their tier from the roll result
-    - No Color (0): will do nothing to the roll. If a status has no use in the next roll let it be like this
+![City of Mist card sheet](external_files/readme/card-sheet-com.png)
 
-4. Click the corresponding move button on the left side of the HUD. There are moves for City of Mist and Otherscape available, depending on the selected system in the City of Mist game settings.
+![Legend in the Mist card sheet](external_files/readme/card-sheet-litm.png)
 
-![image](external_files/osTags.png)
+### The cards
 
-Roll results, outcomes, and move effects will be displayed on the chat. Clicking on the modifiers below the dice results shows the tags and statuses that were used. Each icon represents a type of modifier:
+- **Theme cards.** One per theme. The front has the theme's title, Attention and Crack / Fade, the Identity or Mystery, and the power and weakness tags. **Click the header band to flip the card**: the back holds the improvements.
+- **Two layers.** The front layer holds your four main themes. The layer behind holds the character card, the crew themes and every extra theme. Click a header band to bring that layer forward.
+- **Character card.** Name, player, Mythos and Logos (or the game's own fields), the crew's Help and Hurt, and story tags. Flip it for the short description and the biography.
+- **Portrait or Hero Shot.** A portrait, or a tall Hero Shot cut by the game's mask.
 
-![image](external_files/rollSubtitles.png)
+![The second layer: character card and crew themes](external_files/readme/card-sheet-layers.png)
 
-Clicking on the Tracked Outcomes (Otherscape) displays suggested tags.
+### The tags-deck
 
-![image](external_files/rollAccordion.png)
+Statuses and story tags (plus clues and juice in City of Mist) sit as small cards behind the sheet.
 
-### Burning Tags
+- Click a card to bring it forward and work on it.
+- **Spread** lays every card out in front of the sheet.
+- **Detach** moves the deck to its own window.
+- Selected cards lift and turn green (+) or red (−).
 
-You can select tags to burn before you roll. Click on the burn icon, select other tags or statuses if needed and roll. The roll message in the chat will display the tags that were burned and the HUD will update the tags to the burned state.
+![The tags-deck spread out](external_files/readme/card-sheet-deck.png)
 
-City of Mist: Burn to Hit >> only one "to burn" tag is counted
-![image](external_files/burnCoM.png)
+### Rolling
 
-Otherscape: Burn for Power >> multiple "to burn" tags are counted
-![image](external_files/burnOS.png)
+The **move bar** runs along the sheet. Its chevron switches between the core moves, the special moves and the big moves (Stop Holding Back, or the game's version).
 
-Click on the burn icon to toggle between the states: unburned, to burn and burned. A burned tag cannot be selected until you restore the state to unburned.
+A move opens the system's roll dialog with your selection. The number beside the bar shows what your selection adds to the roll.
 
+![Tags selected for a roll](external_files/readme/card-sheet-selected.png)
 
-### Help & Hurt (City of Mist only)
+### Play and edit
 
-On the side panel, use the **Help & Hurt** section to give the bonus modifier to your crew members. The arrow direction helps you remember if it's a positive (help) or negative (hurt) modifier. You must create the item on the character sheet.
+The **lock** switches between play mode (select and roll) and edit mode. Everything is edited **on the card itself**: names, tags, trackers, improvements, deck cards. No pop-up dialogs.
 
-![image](external_files/helpHurt.png)
+---
 
-When one of your companions gives you the bonus it appears on the bottom of the HUD, hover over the image to see the name.
+## NPC Card
 
-_In Otherscape: Relationships of the crew members are done with **Story Tags**, you need to inform the player and he/she can apply the appropriate modifier using the +/- buttons at the bottom of the HUD._
+Dangers and threats as a **two-sided card**.
 
-### Improvements and Automatic Attention/Upgrades
+![City of Mist NPC cards](external_files/readme/npc-card-com.png)
 
-When you roll using a weakness tag the hud automatically registers one point of Attention/Upgrade. Mouse over the themebook icon to check your current points (only informative).
+- **Front: the play face.** A small portrait, the name, the short description, Spectrums / Limits, Collective Size or Scale, tags and statuses, and the moves grouped the way each game groups them. Long move lists scroll; the limits stay in place.
+- **Back: the story face.** The big portrait, the identity lines, the description and the biography. GM notes show to the GM only.
+- **Themes tab.** An NPC with themes shows them as the same theme cards the players use.
+- **Edit mode.** Tags, statuses, spectrums, moves and templates, all edited on the card. Play mode locks it for the table.
+- **Drag** tags and statuses from the moves onto tokens.
 
-![image](external_files/improvements.png)
+![Otherscape NPC cards, with the Themes tab](external_files/readme/npc-card-os.png)
 
-When you gain an improvement a star appears on the themebook title. Open the character sheet to update your Rift (flip the themebook to locate it).
+![Legend in the Mist NPC cards](external_files/readme/npc-card-litm.png)
 
-## NPC's HUD: Easy Control for the MC
+---
 
-**RIGHT-CLICK** any Danger/Threat token and click the **Mist HUD** button to bring their HUD up (or use the **HUD** button on the sheet).
+## Portraits and tokens
 
-If there is any  Description / Biography for your Danger you can click the title to reveal the text. If there isn't, this title section is hidden to save space.
+[![Watch: framing a portrait and making a token (1:52)](external_files/readme/video-portraits-tokens.jpg)](https://github.com/mordachai/mist-hud/raw/main/external_files/readme/Portrait_MistHUD.mp4)
 
-![image](external_files/npcHUDs.png)
+_Click the picture to watch the video (1:52)._
 
-The plus signs on the Tags & Statuses section create new items for each one.
-Tags have 4 states: neutral, negative, positive, burned
-Statuses have 3 states: neutral, negative, and positive
+In edit mode, every portrait on the NPC Card and the Card Sheet has small tools along its bottom edge.
 
-Clicking on them toggle their states. **Positive and negative states affect the rolls of the players.**
+### Frame
 
-**Delete any tag or status by Right Click** on them. There is no confirmation dialog or undo option, create a new one to replace wrongfully deleted ones. (Hey, fast paced has a price...)
+Drag to move the image, use the wheel to zoom, double-click to reset. The framing is shared everywhere the portrait shows, so the round avatar and the big portrait always match. The image file itself is never changed.
 
-**Edit any tag or status by Double Click** on them.
+### Paste
 
-### Collective Size / Scale
+Copy an image from anywhere (a web page, an image editor, a screenshot) and paste it with the **Paste** button, or **Ctrl+V** over the portrait. It's saved as a webp in your world's folder. **Restore previous** undoes a wrong paste.
 
-![image](external_files/scale.png)
+### Token maker (GM)
 
-Click on the bar to set the Collective Size / Scale of the Dangers/Threats. Clicking on the label to zero it. The value will be added automatically to all statuses inflicted by this npc.
+Turn a portrait into a round token with a transparent background:
 
-### Writing Moves: tags, statuses and limits in the text
+- drag and resize the circle over the part of the image you want;
+- paint with **Reveal** and **Hide** to let parts of the art break out of the circle (pop-out tokens);
+- add a **ring**: Foundry's dynamic ring, or your own ring art for each game;
+- **Fit to grid** makes the circle fill the grid square while the pop-out spills over it.
 
-Write your Danger/Threat moves exactly as the City of Mist system expects them. The HUD reads the same notation as the system's own sheet, so there is nothing extra to learn: what works on the sheet works on the HUD.
+**Save** updates the prototype token and every linked token. Your paint is kept, so you can reopen the maker later and keep working.
+
+_Pasting and making tokens need Foundry's file upload permission (the GM by default). The Paste button needs `https` or `localhost`; on plain `http`, use Ctrl+V._
+
+---
+
+## Player HUD
+
+An always-open panel for rolling fast. **Select tags and statuses, click a move, read the result in chat.**
+
+![Player HUDs in City of Mist, Otherscape and Legend in the Mist](external_files/readme/hud-players.png)
+
+### Tags
+
+- Power, weakness, story and loadout tags, plus the scene's story tags.
+- **Burn** a tag (fire icon) for an edge on the next roll. Click again to cycle: unburned → to burn → burned.
+- **Invert** a weakness or a story tag (double arrow) to use it the other way.
+- Create story tags, statuses, clues and juice right on the HUD.
+
+### Statuses
+
+Click a status to cycle it: **positive** adds its tier, **negative** subtracts it, **neutral** is left out of the roll.
+
+### Moves
+
+The move buttons follow your game. Rolling with a weakness tag adds Attention / Upgrade on its own; a star on a theme means an improvement is waiting.
+
+- **City of Mist:** Help and Hurt between crewmates, and the **Dynamite** toggle.
+- **Otherscape:** crew relationships and the loadout.
+- **Legend in the Mist:** fellowship, Quintessences and Sacrifice.
+
+### Your HUD, your way
+
+- Several HUDs can be open at once (handy for the GM).
+- Drag a HUD anywhere: it reopens where you left it.
+- Press **H** to fold it; click the folded header or portrait to unfold it.
+- One or two columns, picture or text move buttons, and fold or close when idle (Personal Settings).
+
+---
+
+## NPC HUD
+
+A compact HUD for dangers and threats. Open it with **H** or **Mist HUD** in the token's right-click menu.
+
+![NPC HUDs in the three games](external_files/readme/hud-npcs.png)
+
+- **Click** a tag or status to cycle it. **Positive and negative states change the players' rolls.**
+- **+** creates a tag or status, **double-click** edits it, **right-click** deletes it.
+- Set **Collective Size / Scale** on its bar: it's added to every status this NPC inflicts.
+- Drag tags and statuses from the moves onto tokens.
+- Sections remember whether you left them open.
+
+---
+
+## Writing NPC moves
+
+Write moves the way the City of Mist system expects them. The NPC Card and the NPC HUD read the same notation as the system sheet.
 
 | You type | You get |
 |----------|---------|
 | `[broken window]` | A story tag you can drag onto a token |
 | `[burning-3]` or `[burning 3]` | A status you can drag onto a token. Collective Size / Scale is added to the tier |
-| `[on fire 2]` | Spaces in a status name become hyphens: `on-fire-2` |
-| `[doom-X]` | A status with a variable tier (dropped as tier 1, edit it after) |
-| `\|burning-3\|` | A status, with the tier exactly as written (no Collective Size) |
+| `[on fire 2]` | Spaces become hyphens: `on-fire-2` |
+| `[doom-X]` | A status with a variable tier (dropped as tier 1) |
+| `\|burning-3\|` | A status with the tier exactly as written |
 | `\|\|burning-3\|\|` | Same, flagged as auto-apply |
 | `{only the MC sees this}` | Text hidden from players |
-| `$name` | The Danger's name |
-| `$pr0`, `$pr1`, `$pr2` | The Danger's pronouns, as set on its sheet |
+| `$name` | The NPC's name |
+| `$pr0`, `$pr1`, `$pr2` | The NPC's pronouns |
+| `[hurt:4]` | A limit |
+| `(gain wounded-2)` | A status with Collective Size / Scale added |
 
-Anything inside brackets that ends in a number (or `X`) is a status; anything else is a story tag.
+Anything in brackets that ends in a number (or `X`) is a status; anything else is a story tag.
 
-**Options** go before a colon inside the brackets, and can be combined with commas, like `[t,i:stunned-2]`:
+**Options** go before a colon and can be combined, like `[t,i:stunned-2]`:
 
 | Option | Meaning |
 |--------|---------|
-| `i` | Ignore Collective Size / Scale for this status |
+| `i` | Ignore Collective Size / Scale |
 | `t` | Temporary |
 | `p` | Permanent |
-| `s` | Scene tag/status |
+| `s` | Scene tag / status |
 | `a` | Auto-apply |
 
-**Move Header.** The HUD follows the header chosen in the system: the _Danger Move starting text_ world setting, or the _Move Header_ option of each individual move.
+### Move types in Otherscape and Legend
 
-- **Symbols:** › for soft moves, » for hard moves, and an icon for intrusions, custom, downtime and enter-scene moves.
-- **Text:** the system's phrases, like "As a soft move, _Name_ ...". Write the description so it continues that sentence.
-- **None:** just your text.
+Pick the move type on the sheet and the move shows in the game's format:
 
-**HUD extras** (these work on the HUD only, not on the system sheet):
+| Move type on the sheet | Shows as |
+|------------------------|----------|
+| Intrusion | **Limit** |
+| Hard Move | **Special** (give it a name) |
+| Soft Move | **Threat** |
+| A Soft Move's sub-move | **Consequence** |
+| Custom (Legend) | **Might**, with the icon below |
 
-- `[hurt:4]` shows a limit.
-- `(gain wounded-2)` shows a status with the Collective Size / Scale added.
+| You type | Icon |
+|----------|------|
+| `--G-- Mighty Strike` | ![greatness](https://github.com/user-attachments/assets/aa747c43-35f3-43da-bb02-e30a14805cd0) Greatness |
+| `--A-- Swift Movement` | ![adventure](https://github.com/user-attachments/assets/2a02c1f1-944f-43df-b4c2-203e464dbe84) Adventure |
+| `--O-- Old Wisdom` | ![origin](https://github.com/user-attachments/assets/d27523ca-7574-4ea6-a105-2f992f8a03cd) Origin |
 
-### Otherscape and LitM Threat Moves How to:
+A Might runs until the next comma or line break, and tags and statuses work inside it.
 
-Choosing the right type of moves in your Danger sheet will present them with the correct format when the active system is Otherscape. Check below:
+---
 
-![image](external_files/osMovesSystem.png)
+## MC tools
 
-- **Limits:** Intrusions >> the battery icon will be added automatically
-- **Specials:** Hard Moves >> don't forget the move name
-- **Threats:** Soft Moves >> the › marker is added automatically
-- **Consequences:** Soft Move submove (click on the + inside the parent Soft Move/Threat) >> the » marker is added automatically
-- **Might (_LitM only_):** Custom moves >> check the table below to learn how to display the correct icon and the description text you want
+### Drag and drop
 
-| Input Syntax | Icon Type | Example Input | Rendered Output |
-|--------------|-----------|---------------|-----------------|
-| `--G--` | Greatness | `--G-- Mighty Strike` | ![greatness-color_litm_icn](https://github.com/user-attachments/assets/aa747c43-35f3-43da-bb02-e30a14805cd0) Mighty Strike |
-| `--A--` | Adventure | `--A-- Swift Movement` | ![adventure-color_litm_icn](https://github.com/user-attachments/assets/2a02c1f1-944f-43df-b4c2-203e464dbe84) Swift Movement |
-| `--O--` | Origin | `--O-- Old Wisdom` | ![origin-color_litm_icn](https://github.com/user-attachments/assets/d27523ca-7574-4ea6-a105-2f992f8a03cd) Old Wisdom | 
+Drag statuses and story tags onto any token. Players can drop on tokens they don't own: the GM's client applies the change, so values can't be faked.
 
-The text of a Might runs until the next comma or line break. Tags, statuses and the rest of the notation above work inside it too, like `--G-- Crushing Blow [stunned-2]`.
+### Status browser
 
+![The status browser](external_files/readme/status-browser.png)
 
-![image](external_files/OsMoves.png)
+The **list** button in the Token Controls opens a browser of statuses grouped by category. Drag any of them onto a token.
 
-_City of Mist Dangers don't need any of this: moves are grouped by type (Soft Move, Hard Moves, Intrusions...) and follow the Move Header as described above._
+To use your own list, click **Get Sample**, fill in the CSV and **Import CSV**. Keep the first line as it is:
 
-## Statuses MC Screen
+```
+category,status_type,tier_1,tier_2,tier_3,tier_4,tier_5,tier_6
+```
 
-There is a list statuses organized by categories. Click on the List button on the Token Controls to activate it. You can drag and drop the statuses from the list on any token to assign it to it.
+**Reset** brings the default list back.
 
-![image](external_files/statusList.png)
+### Influence viewer
 
-If you want to create your own list of statuses, you can click on the **Get Sample** button to export an example CSV (Comma Separated Values). Fill it with your own data, save it, and import the CSV using the **Import CSV button**, this will replace the default list. Remember that you need to keep the first line, or header, as is: 
+The **skull** button in the Token Controls shows how much each NPC is changing the players' rolls: the ones affecting the scene, or every NPC on it. Click a portrait to select the NPC and pan to it.
 
-**category,status_type,tier_1,tier_2,tier_3,tier_4,tier_5,tier_6**
+<img src="external_files/readme/influence-viewer.png" alt="The influence viewer" width="360">
 
-If you want to go back to the default list use the **Reset** button.
+---
 
-## NPC Influence Viewer
+## The Mist Engine look
 
-Clicking on the skull icon in the Token Controls displays the NPC Influence Viewer. It displays the total value of the current influence of your Dangers/Threats over the PCs rolls. There are two tabs: one displays only NPCs influencing the scene and the other displays all the NPCs on the scene.
+While the module is on, the system's **Visual Style** stays on **External Style**, so the system's own sheets, chat cards and dialogs match the cards and HUDs of the active game.
 
-![image](external_files/npcInfluence.png)
+| City of Mist | Otherscape | Legend in the Mist |
+|:---:|:---:|:---:|
+| ![City of Mist roll dialog and chat card](external_files/readme/look-com.png) | ![Otherscape roll dialog and chat card](external_files/readme/look-os.png) | ![Legend in the Mist roll dialog and chat card](external_files/readme/look-litm.png) |
 
-- Token tag: means the NPC is not sharing data with the other instances (Link Actor Data is off)
-- Scale tag: shows the current Collective size / Scale of the threat.
-- Click on the image automatically selects and pans your view to the NPC on the game map.
+Changing **Game System** resets Visual Style in the system; the module sets it back and tells you. To use the system's own styles, disable the module.
 
-If for any reason the player's rolls are not using the correct value click on **Sync Scene** to update the rolls modifiers. To update the viewer with the actual values click on the **Refresh** button.
+---
+
+## Dice
+
+With [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice), each game rolls its own dice:
+
+- **City of Mist:** Logos, Mythos and Mist.
+- **Otherscape:** Noise, Mythos and Self.
+- **Legend in the Mist:** the **Acorn die**, or the standard Legend die.
+
+---
 
 ## Settings
 
-- **Personal Settings** controls automatic HUD opening, idle behavior, move buttons and dice appearance. Dice appearance is available with Dice So Nice. Open these preferences from Module Settings or the HUD menu.
-- **World Settings** lets the GM choose player/crew sheets and NPC/danger sheets independently. For example, choose **System sheet** for players and **Mist Engine Cards** for NPCs. The token drop animation switch applies to tags and statuses.
-- **Mist Engine look for system sheets, chat and dialogs**: while Mist HUD is enabled, it keeps the system's **Visual Style** on **External Style (requires Module)**. The system resets Visual Style when **Game System** changes; Mist HUD (the active GM's client) sets it back and shows a notice. To use the system's own styles, disable Mist HUD.
-- Adjust HUD width in the HUD header, reading size in the card sheet menu, and the Hero Shot mask in the portrait editor. The status browser groups multiple categories automatically. NPC HUD sections remember your choice.
+Open them from **Module Settings**, or from the HUD's menu.
 
-## Compendiums
+| Window | For | Inside |
+|--------|-----|--------|
+| **Personal Settings** | Everyone | When the HUD opens, idle fold or close, layout, move buttons, dice |
+| **Sheet Settings** | Everyone | Card tilt, header bar position, reading size, tag tints, roll total, Hero Shot mask |
+| **World Settings** | GM | Sheets for players / crews and for NPCs / dangers, token drop animation |
 
-![image](external_files/compendium.png)
+Rebind **H** in Foundry's **Configure Controls**.
 
-Drag and drop them on your hotbar if you want or just execute them from the compendiums. The _Load Moves for All_ and _Set Macros Ownership_ allow the MC to fast assign the macros to the players when your group uses hotbar macros.
- 
-### Dynamite Rolls and Dynamite Move Control Panel (City of Mist only)
+---
 
-If your next roll can be Dynamite, click first on the _Is Dynamite!_ button then on the roll button. If you got 12+ the correct outcome will appear in the chat roll. When you have an improvement that makes a move Dynamite check if you have it correctly assigned in your Improvements section of the character sheet. In this case, the effect will be automatic, no need to activate the button first.
+## Credits and license
 
-Now, if one of the Rifts movements is always Dynamite the MC can toggle this by using the **Dynamite Move Control Panel** macro in the compendiums.
+Made by **Gus** and **Snagov**.
 
-![image](external_files/dynamitePanel.png)
+City of Mist, Otherscape and Legend in the Mist are by Son of Oak Game Studio. The City of Mist system for Foundry is by Taragnor.
 
-## Known Issues
+Found a bug? [Open an issue](https://github.com/mordachai/mist-hud/issues).
 
-- The NPC Influence viewer not always displays the updated values. Use the buttons there to solve this issue.
-- Help and Hurt bonuses only works correctly between players, but not if thye MC do the roll. the players must have the correct ownership of the character and also need to have limited ownership of the others.
-
-## Compatibility
-
-This module is designed for Foundry VTT version 12.
-
-## License
-
-This project is licensed under the MIT License. Check the LICENSE file for more details.
+Licensed under the MIT License. See [LICENSE](LICENSE).
