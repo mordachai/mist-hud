@@ -209,17 +209,15 @@ export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicati
     return this.actor?.name || this.actor?.id || super.title;
   }
 
-  /** Card slots across layer 1 (the CSS's --mh-cs-slots). */
-  static CARD_SLOTS = 4;
-
   /**
-   * A subclass's own default window size (the crew sheet), before the
-   * portrait column; null = this sheet's (DEFAULT_OPTIONS and the per-game
+   * A subclass's own default window size, including the portrait column.
+   * Null uses this sheet's (DEFAULT_OPTIONS and the per-game
    * extras below).
    * @param {string} system  the active game
+   * @param {Actor} actor    the sheet's actor
    * @returns {{width: number, height: number}|null}
    */
-  static defaultWindowSize(system) {
+  static defaultWindowSize(system, actor) {
     return null;
   }
 
@@ -332,12 +330,12 @@ export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicati
     const defaultWidth = options.position?.width === MistCardSheet.DEFAULT_OPTIONS.position.width;
     const defaultHeight = options.position?.height === MistCardSheet.DEFAULT_OPTIONS.position.height;
     const system = getActiveSystem();
-    const own = this.constructor.defaultWindowSize(system);
+    const own = this.constructor.defaultWindowSize(system, actor);
     if (own) {
       if (defaultWidth) options.position.width = own.width;
       if (defaultHeight) options.position.height = own.height;
     }
-    if (column?.k && defaultWidth) {
+    if (!own && column?.k && defaultWidth) {
       options.position.width += Math.round(column.k * REF_CARD_W + column.gap);
     }
     const extraW = own ? 0 : EXTRA_WINDOW_WIDTH[system] ?? 0;
@@ -953,7 +951,7 @@ export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicati
     if (!layer?.offsetWidth) return null;
     const css = getComputedStyle(el);
     const gap = parseFloat(css.getPropertyValue("--mh-cs-gap")) || 0;
-    const slots = this.constructor.CARD_SLOTS;
+    const slots = parseInt(css.getPropertyValue("--mh-cs-slots"), 10) || 4;
     const cardW = (layer.offsetWidth - (slots - 1) * gap) / slots;
     if (!(cardW > 0)) return null;
     const part = el.querySelector(".mh-cs-portrait-part");

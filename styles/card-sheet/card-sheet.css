@@ -437,10 +437,16 @@
   --mh-cs-stage-peek: 0;
 }
 
-/* In play mode the crew has no empty slots (card-sheet-context.js): its
-   themes start at the portrait instead of in the middle of the row. */
-.mh-card-sheet.mh-cs-crew-sheet .mh-cs-cards {
-  justify-content: flex-start;
+/* A locked crew with only one or two themes uses a two-card-wide stage.
+   Edit mode returns to all three slots for the Add Theme cards. A single
+   locked card is centred in that compact row (top and bottom bars share
+   --mh-cs-row-w, so both follow the same width). */
+.mh-card-sheet.mh-cs-crew-sheet[data-crew-compact="true"] {
+  --mh-cs-slots: 2;
+}
+
+.mh-card-sheet.mh-cs-crew-sheet[data-crew-compact="true"] .mh-cs-cards {
+  justify-content: center;
 }
 
 /* Sheet Settings "Header Bar Position: Bottom" (user, 2026-11-19): the bar
