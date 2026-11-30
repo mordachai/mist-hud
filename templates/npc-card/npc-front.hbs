@@ -144,18 +144,25 @@
       <button type="button" class="mh-npc-add-move" data-action="addMove" data-subtype="{{limitAdd}}">
         <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "MistHUD.npcCard.addLimitMove"}}
       </button>
-      {{else if limitMoves.length}}
-      <ul class="mh-npc-limit-moves">
-        {{#each limitMoves}}
-        <li class="mh-npc-move" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
-          {{> npcMovePlay}}
-          <span class="mh-npc-move-text">{{{html}}}</span>
-        </li>
-        {{/each}}
-      </ul>
       {{/if}}
     </section>
     {{/if}}
+
+    {{!-- Only the sections above stay fixed (the limit chips included):
+         the limit moves' texts, Tags & Statuses and the moves scroll below
+         them, so a long limit move can't push the rest off the card (edit
+         mode: the whole body scrolls). --}}
+    <div class="mh-npc-scroll mh-npc-moves" data-scroll-key="front-moves">
+    {{#if (and showSpectrums limitMoves.length)}}{{#unless limitAdd}}
+    <ul class="mh-npc-limit-moves">
+      {{#each limitMoves}}
+      <li class="mh-npc-move" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+        {{> npcMovePlay}}
+        <span class="mh-npc-move-text">{{{html}}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/unless}}{{/if}}
 
     <section class="mh-npc-section mh-npc-tags">
       <h3 class="mh-npc-heading">
@@ -266,9 +273,6 @@
       {{/if}}
     </section>
 
-    {{!-- The moves scroll below the fixed sections (edit mode: the whole
-         body scrolls). --}}
-    <div class="mh-npc-scroll mh-npc-moves" data-scroll-key="front-moves">
       {{#if showMoves}}
       {{#each moveSections}}
       <section class="mh-npc-section mh-npc-move-section" data-section="{{key}}">

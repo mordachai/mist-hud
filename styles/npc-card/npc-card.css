@@ -3505,3 +3505,9 @@
   font-weight: 600;
   letter-spacing: 0.08em;
 }
+
+/* The limit moves' texts open the scrolling area, under the fixed limit
+   chips (the chips' section already leaves the gap above). */
+.mh-npc-card .mh-npc-face .mh-npc-scroll > .mh-npc-limit-moves {
+  margin: 0 0 1.8cqw;
+}
