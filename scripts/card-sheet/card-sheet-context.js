@@ -21,6 +21,11 @@ import { getSelectionDirection } from "../hud-state.js";
 /** Layer 1 always shows four slots, like the system sheet (mainFourThemes). */
 const MAIN_SLOTS = 4;
 
+/** The character card and the compact sheet header use the same icon. */
+export function characterCardIcon(system = getActiveSystem()) {
+  return { legend: "fa-leaf", otherscape: "fa-user" }[system] ?? "fa-user-secret";
+}
+
 const pips = track => (track ?? []).map(v => ({ filled: !!v }));
 
 /**
@@ -554,7 +559,8 @@ function relationshipsView(actor, perms, newTag, kind = "fellowship") {
 }
 
 async function characterCard(actor, flips, storyTags, newStoryTag) {
-  const config = CHARACTER_CARD[getActiveSystem()] ?? {};
+  const system = getActiveSystem();
+  const config = CHARACTER_CARD[system] ?? {};
   const sys = actor.system ?? {};
   const perms = permissions(actor, actor);
   const TextEditor = foundry.applications.ux.TextEditor.implementation;
@@ -569,6 +575,7 @@ async function characterCard(actor, flips, storyTags, newStoryTag) {
     type:        "character",
     flipped:     !!flips.character,
     category:    "Character",
+    fontIcon:    characterCardIcon(system),
     themebook:   game.i18n.localize(config.label ?? "MistHUD.cardSheet.characterCard"),
     title:       actor.name,
     player:      playerNames(actor),

@@ -85,41 +85,6 @@
   opacity: 1;
 }
 
-/* Minimised: a plain window bar, the name and × only (user, 2026-11-28). */
-.application.mh-npc-card.mh-npc-card.minimized > .window-content {
-  display: none;
-}
-
-.application.mh-npc-card.mh-npc-card.minimized > .window-header {
-  position: relative;
-  inset: auto;
-  padding: 0 4px 0 12px;
-  border-radius: 6px;
-  background: rgba(12, 12, 14, 0.88);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.application.mh-npc-card.mh-npc-card.minimized > .window-header .window-title {
-  overflow: hidden;
-  visibility: visible;
-  color: whitesmoke;
-  -webkit-text-fill-color: whitesmoke;
-  font-size: 14px;
-  font-weight: bold;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.application.mh-npc-card.mh-npc-card.minimized > .window-header .header-control:not([data-action="close"]) {
-  display: none;
-}
-
-.application.mh-npc-card.mh-npc-card.minimized > .window-header .header-control[data-action="close"] {
-  color: whitesmoke;
-  -webkit-text-fill-color: whitesmoke;
-  text-shadow: none;
-}
-
 /* Over a portrait (the Legend and Otherscape backs): light, with a shadow. */
 .mh-npc-card {
   --mh-npc-ctl-photo-ink: whitesmoke;

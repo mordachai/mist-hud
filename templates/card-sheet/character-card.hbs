@@ -22,7 +22,7 @@
   <div class="mh-cs-card-inner"{{#if back}} inert{{/if}}>
 
     <section class="mh-cs-face mh-cs-front"{{#if card.flipped}} inert{{/if}}>
-      {{> "modules/mist-hud/templates/card-sheet/card-band.hbs" title=card.title icon=card.category label=card.themebook}}
+      {{> "modules/mist-hud/templates/card-sheet/card-band.hbs" title=card.title icon=card.category fontIcon=card.fontIcon label=card.themebook}}
       <div class="mh-cs-body">
         {{#if card.edit}}
         <input type="text" class="mh-cs-title mh-cs-character-name mh-cs-name-input" id="{{@root.uid}}-character-name" data-edit="actor" data-field="name" value="{{card.title}}" spellcheck="false" aria-label="{{localize 'MistHUD.cardSheet.characterName'}}" placeholder="{{localize 'MistHUD.cardSheet.characterName'}}">
@@ -224,7 +224,7 @@
     </section>
 
     <section class="mh-cs-face mh-cs-back"{{#unless card.flipped}} inert{{/unless}}>
-      {{> "modules/mist-hud/templates/card-sheet/card-band.hbs" title=card.title icon=card.category label=card.themebook}}
+      {{> "modules/mist-hud/templates/card-sheet/card-band.hbs" title=card.title icon=card.category fontIcon=card.fontIcon label=card.themebook}}
       <div class="mh-cs-body">
         {{#if card.evolution}}
         {{!-- Otherscape (phase 7.3): Evolution, the checklist of the

@@ -80,6 +80,74 @@
   opacity: 1;
 }
 
+/* Compact sheets (the header is double-clicked): use a normal title strip
+   instead of keeping the full card's header geometry in Foundry's small
+   minimised frame. The deliberately repeated class gives this shared state
+   precedence over each sheet type's later, full-size header placement.
+   Keep the application's controls menu and close button; sheet-only tools
+   remain available again when the sheet is restored. */
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized {
+  --mh-fs-strip: 32px;
+  --header-height: var(--mh-fs-strip);
+  --minimized-width: 100vw;
+  /* Foundry keeps the expanded width inline while minimised. Size to the
+     title and controls instead, without the card layout's size containment. */
+  width: max-content !important;
+  min-width: min(200px, var(--minimized-width));
+  container-type: normal;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized > .window-content {
+  display: none;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized > .window-header {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: var(--mh-fs-strip);
+  min-height: var(--mh-fs-strip);
+  padding: 0 4px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: rgba(12, 12, 14, 0.88);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized > .window-header .window-title {
+  position: static;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 16px 0 0;
+  padding: 0;
+  line-height: 1.2;
+  overflow: hidden;
+  visibility: visible;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--mh-cs-label-font, var(--mh-npc-font, var(--font-sans, "Signika", sans-serif)));
+  font-size: 14px;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized > .window-header .header-control:not([data-action="toggleControls"]):not([data-action="close"]),
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized > .window-header .mh-npc-tabs {
+  display: none;
+}
+
+.application.mh-floating-sheet.mh-floating-sheet.mh-floating-sheet.minimized > .window-header .header-control:where([data-action="toggleControls"], [data-action="close"]) {
+  display: inline-flex;
+  flex: 0 0 24px;
+  color: whitesmoke;
+  -webkit-text-fill-color: whitesmoke;
+  text-shadow: none;
+}
+
 .application.mh-floating-sheet.mh-floating-sheet > .window-content {
   position: relative;
   z-index: 1;

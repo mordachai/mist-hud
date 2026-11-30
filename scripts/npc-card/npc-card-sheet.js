@@ -28,6 +28,7 @@
 // card-sheet/system-adapter.js.
 
 import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "../constants.js";
+import { CompactSheetPositionMixin } from "../floating-sheet.js";
 import { applyAutoStatus, postGMMove, statusDrop } from "../card-sheet/system-adapter.js";
 import { cycleNpcStatus, cycleNpcTag } from "../hud-state.js";
 import { bindNpcDragSources } from "../npc-helpers.js";
@@ -99,7 +100,7 @@ const AVATAR_FRAME = { x: 50, y: 50, z: 1 };
 /** How deep danger templates are followed (the system's MAX_TEMPLATE_DEPTH). */
 const TEMPLATE_DEPTH = 3;
 
-export class MistNpcCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplicationMixin(ActorSheetV2)) {
   static DEFAULT_OPTIONS = {
     classes: ["mh-floating-sheet", "mh-npc-card"],
     // Six px each side and 12 px below the card for its shadow.

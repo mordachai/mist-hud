@@ -1447,15 +1447,25 @@
   text-transform: uppercase;
 }
 
-/* ── Character card icon (no SVG yet) ───────────────────────────────────── */
+/* ── Character card icon ────────────────────────────────────────────────── */
 
 .mh-card-sheet .mh-cs-type-icon.Character::before {
-  content: "\f21b"; /* user-secret */
   display: block;
-  font: var(--fa-font-solid);
   font-size: 5.6cqw;
   line-height: 7cqw;
   text-align: center;
+}
+
+.application.mh-card-sheet > .window-header > .mh-cs-compact-icon {
+  display: none;
+}
+
+.application.mh-card-sheet.minimized > .window-header > .mh-cs-compact-icon {
+  display: block;
+  flex: none;
+  margin-inline-end: 5px;
+  font-size: 14px;
+  line-height: 1;
 }
 
 /* ── Extra themes: the active one ────────────────────────────────────────── */

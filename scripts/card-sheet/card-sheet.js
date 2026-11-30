@@ -25,7 +25,7 @@
 // between Otherscape's move tabs, and a Limited user gets the system's
 // limited view (portrait, name, biography) instead of the cards.
 
-import { buildLayer1Context, buildLayer2Context, buildBackpackContext, isEditMode } from "./card-sheet-context.js";
+import { buildLayer1Context, buildLayer2Context, buildBackpackContext, characterCardIcon, isEditMode } from "./card-sheet-context.js";
 import { watchFit } from "./card-fit.js";
 import { prepareMoveBar, executeMove } from "./move-bar.js";
 import {
@@ -51,6 +51,7 @@ import {
 } from "./tags-deck.js";
 import { SheetSettingsForm } from "../settings-forms.js";
 import { FLAG_KEYS, MODULE_ID, getActiveSystem } from "../constants.js";
+import { CompactSheetPositionMixin } from "../floating-sheet.js";
 
 /**
  * Extra window height per game, over the reference size. Legend (user,
@@ -143,7 +144,7 @@ const THEME_TEXT_FIELDS = new Set(["name", "system.mystery"]);
 
 // The sheet's own UI state (flips, front layer, the deck) is in ui-state.js.
 
-export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicationMixin(ActorSheetV2)) {
   static DEFAULT_OPTIONS = {
     classes: ["mh-floating-sheet", "mh-card-sheet"],
     // Reference size (user, 2026-11-18): four ~204 x 520 City of Mist cards
@@ -200,6 +201,12 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** For tags-deck.js, which can't import this class (it is imported by it). */
   get isMistCardSheet() {
     return true;
+  }
+
+  /** The compact header uses the actor name, with the document prefix for crews. */
+  get title() {
+    if (this.actor?.type === "crew") return super.title;
+    return this.actor?.name || this.actor?.id || super.title;
   }
 
   /** Card slots across layer 1 (the CSS's --mh-cs-slots). */
@@ -797,6 +804,12 @@ export class MistCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     frame.dataset.portrait = this.portraitMode;
     applyLookFlags(frame);
     const header = frame.querySelector(".window-header");
+    if (header && this.actor.type !== "crew") {
+      const icon = document.createElement("i");
+      icon.className = `mh-cs-compact-icon fa-solid ${characterCardIcon()}`;
+      icon.setAttribute("aria-hidden", "true");
+      header.prepend(icon);
+    }
     const close = header?.querySelector('[data-action="close"]');
     const addControl = (className, action, label) => {
       const button = document.createElement("button");
