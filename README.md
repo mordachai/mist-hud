@@ -125,9 +125,7 @@ Dangers and threats as a **two-sided card**.
 
 ## Portraits and tokens
 
-[![Watch: framing a portrait and making a token (1:52)](external_files/readme/video-portraits-tokens.jpg)](https://github.com/mordachai/mist-hud/raw/main/external_files/readme/Portrait_MistHUD.mp4)
-
-_Click the picture to watch the video (1:52)._
+https://github.com/user-attachments/assets/0a91df73-f6af-42d4-a2a8-aa516fc0cffa
 
 In edit mode, every portrait on the NPC Card and the Card Sheet has small tools along its bottom edge.
 
