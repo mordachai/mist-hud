@@ -52,7 +52,19 @@ export function npcMoves(actor) {
  * @returns {object} the groups, keyed as described at the top of this file
  */
 export function groupNpcMoves(actor, system = getActiveSystem(), { moves = npcMoves(actor) } = {}) {
-  if (system === "otherscape") return groupThreatMoves(moves);
+  if (system === "otherscape") {
+    const groups = groupThreatMoves(moves);
+    for (const threat of groups.Threats) {
+      // Imported consequence-only groups have a soft parent for superMoveId.
+      const description = threat.system.description ?? "";
+      for (const [, , classes] of description.matchAll(/\sclass\s*=\s*(["'])([^"']*)\1/gi)) {
+        if (!classes.split(/\s+/).includes("otherscape-consequence-group")) continue;
+        threat.standaloneConsequences = true;
+        break;
+      }
+    }
+    return groups;
+  }
   if (system === "legend") {
     const groups = groupThreatMoves(moves);
     groups.Custom = groups.Custom.map(move => legendMightMove(actor, move));

@@ -1,4 +1,5 @@
-import { bindNpcDragSources, initializeAccordions, registerNpcHelpers } from './npc-helpers.js';
+import { bindNpcDragSources, formatNpcBiography, initializeAccordions, registerNpcHelpers } from './npc-helpers.js';
+import { applyAutoStatus } from './card-sheet/system-adapter.js';
 import { groupNpcMoves } from './npc-moves.js';
 import { detectActiveSystem } from './settings.js';
 import { attachFoldBehaviour, scheduleFold, cancelFold, foldAway } from './hud-fold.js';
@@ -275,7 +276,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
         const hasContent = description.trim().length > 0 || biography.trim().length > 0;
     
         data.hasDescriptionBiography = hasContent;
-        data.descriptionBiography = `${description.trim()}${biography.trim() ? "" + biography.trim() : ""}`;
+        data.descriptionBiography = formatNpcBiography(description.trim()) + formatNpcBiography(biography.trim());
     }
     
     async _prepareSystemData(data) {
@@ -540,6 +541,25 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
             
             // Statuses and story tags (chips and move-text spans) drag onto tokens.
             bindNpcDragSources(this.element, () => this.actor);
+
+            if (this.actor.isOwner) {
+                for (const span of this.element.querySelectorAll(".npc-description-biography .npc-status-moves.auto-status")) {
+                    if (!span.dataset.statusName || !Number.isFinite(Number(span.dataset.tier))) continue;
+                    span.dataset.tooltip = game.i18n.localize("MistHUD.npcCard.applyAutoStatus");
+                    span.setAttribute("role", "button");
+                    span.tabIndex = 0;
+                    span.addEventListener("click", event => {
+                        event.stopPropagation();
+                        const actor = this.actor;
+                        if (actor.isOwner) void applyAutoStatus(actor, span.dataset.statusName, Number(span.dataset.tier));
+                    });
+                    span.addEventListener("keydown", event => {
+                        if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
+                        event.preventDefault();
+                        span.click();
+                    });
+                }
+            }
 
             // Create NPC Story Tag
             html.find('.create-npc-tag').on("click", async (event) => {

@@ -3299,6 +3299,10 @@
   font-weight: 700;
 }
 
+.mh-npc-card[data-game="otherscape"] .mh-npc-standalone-consequences > .mh-npc-consequence {
+  margin-left: 0;
+}
+
 .mh-npc-card[data-game="otherscape"] .mh-npc-consequence > .mh-npc-marker {
   letter-spacing: -0.06em;
 }

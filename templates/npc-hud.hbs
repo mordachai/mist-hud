@@ -181,9 +181,11 @@
                 <div class="npc-subtitle-text">›Threats / »Consequences</div>
             </div>
             {{#each moveGroups.Threats}}
-            <div class="npc-threat">
+            <div class="npc-threat{{#if standaloneConsequences}} npc-standalone-consequences{{/if}}">
+                {{#unless standaloneConsequences}}
                 <span class="npc-tc-marker">›</span>
                 <span class="npc-threat-description">{{parseStatus system.description move=this marked=true}}</span>
+                {{/unless}}
                 <ul>
                 {{#each consequences}}
                     <li>

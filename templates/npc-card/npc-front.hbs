@@ -288,9 +288,11 @@
         {{/if}}
         {{else if (eq kind "threats")}}
         {{#each moves}}
-        <div class="mh-npc-threat" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+        <div class="mh-npc-threat{{#if standaloneConsequences}} mh-npc-standalone-consequences{{/if}}" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+          {{#unless standaloneConsequences}}
           {{#if (and showName (eq ../../game "legend"))}}<span class="mh-npc-threat-name" data-action="playMove" role="button" tabindex="0" data-tooltip="{{localize "MistHUD.npcCard.postMove"}}">{{name}}</span>{{/if}}
           <p class="mh-npc-threat-text">{{#unless (and showName (eq ../../game "legend"))}}<span class="mh-npc-marker" data-action="playMove" role="button" tabindex="0" data-tooltip="{{#if showName}}{{name}}{{else}}{{localize "MistHUD.npcCard.postMove"}}{{/if}}">›</span>{{/unless}}{{{html}}}</p>
+          {{/unless}}
           {{#each consequences}}
           <p class="mh-npc-consequence" data-move-id="{{id}}"><span class="mh-npc-marker" data-action="playMove" role="button" tabindex="0" data-tooltip="{{#if showName}}{{name}}{{else}}{{localize "MistHUD.npcCard.postMove"}}{{/if}}">{{#if (eq ../../../game "legend")}}&gt;&gt;{{else}}»{{/if}}</span>{{{html}}}</p>
           {{/each}}

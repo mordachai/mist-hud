@@ -50,6 +50,9 @@ import { PORTRAIT_TOOL_ACTIONS, bindPortraitPaste, portraitToolsContext } from "
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
+const NPC_PROSE = ".mh-npc-face.mh-cs-back :is(.mh-npc-description, .mh-npc-biography)";
+const NPC_AUTO_STATUS = `:is(.mh-npc-face.mh-cs-front, ${NPC_PROSE}) .npc-status-moves.auto-status`;
+
 const TEMPLATE_DIR = "modules/mist-hud/templates/npc-card";
 
 /** Every NPC card template, preloaded in init.js. */
@@ -399,13 +402,15 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
   }
 
   /**
-   * Play on the front: chips and move-text spans drag onto tokens. Might
+   * Play on the card: chips in moves and prose drag onto tokens. Might
    * icons post their move, and owners can apply an ||auto|| status.
    */
   #preparePlay() {
     const front = this.element.querySelector(".mh-npc-face.mh-cs-front");
     if (!front) return;
     bindNpcDragSources(front, () => this.actor, { exclude: ".missing" });
+    const prose = this.element.querySelectorAll(NPC_PROSE);
+    for (const section of prose) bindNpcDragSources(section, () => this.actor);
     const postLabel = game.i18n.localize("MistHUD.npcCard.postMove");
     for (const icon of front.querySelectorAll(".mh-npc-might .mighty-icon")) {
       icon.dataset.action = "playMove";
@@ -415,7 +420,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     }
     if (!this.actor.isOwner || this.editMode) return;
     const label = game.i18n.localize("MistHUD.npcCard.applyAutoStatus");
-    for (const span of front.querySelectorAll(".npc-status-moves.auto-status")) {
+    for (const span of this.element.querySelectorAll(NPC_AUTO_STATUS)) {
       span.dataset.tooltip = label;
       span.setAttribute("role", "button");
       span.tabIndex = 0;
@@ -544,7 +549,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     // An ||auto|| span gives its status to the NPC.
     this.element.addEventListener("click", event => {
       if (this.editMode) return;
-      const auto = event.target.closest?.(".mh-cs-front .npc-status-moves.auto-status");
+      const auto = event.target.closest?.(`${NPC_AUTO_STATUS}[role="button"]`);
       if (auto) {
         event.preventDefault();
         event.stopPropagation();
@@ -822,7 +827,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     if (move) await postGMMove(move, actor);
   }
 
-  /** ||name-N|| in a move: give that status to the NPC (as the system does when the move runs). */
+  /** Apply a marked ||name-N|| status to the NPC. */
   async #applyAutoStatus(span) {
     if (!this.actor.isOwner) return;
     const name = span.dataset.statusName;

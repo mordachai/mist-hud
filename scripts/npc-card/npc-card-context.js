@@ -5,7 +5,7 @@
 // exactly what the HUD shows.
 
 import { COM_MOVE_GROUPS, groupNpcMoves, npcMoves } from "../npc-moves.js";
-import { moveMarkerHtml, parseMoveText } from "../npc-helpers.js";
+import { formatNpcBiography, moveMarkerHtml, parseMoveText } from "../npc-helpers.js";
 import { getSelectionDirection, isTagBurned, selectionInfluence } from "../hud-state.js";
 import { MODULE_ID } from "../constants.js";
 
@@ -126,6 +126,7 @@ function moveView(move, actor, { marked = false, edit = null } = {}) {
 function threatView(threat, actor, edit = null) {
   return {
     ...moveView(threat, actor, { marked: true, edit }),
+    standaloneConsequences: threat.standaloneConsequences,
     consequences: (threat.consequences ?? []).map(c => moveView(c, actor, { marked: true, edit })),
   };
 }
@@ -411,8 +412,8 @@ export async function buildBackContext(actor, { game, isGM, edit = false, limite
     edit,
     identity,
     shortDescription: limited ? "" : (sys.short_description ?? "").trim(),
-    description,
-    biography,
+    description: edit ? description : formatNpcBiography(description),
+    biography: edit ? biography : formatNpcBiography(biography),
     gmnotes,
     gmnotesLabel: loc("MistHUD.npcCard.gmNotes"),
     hasText: !!(description || biography || gmnotes),

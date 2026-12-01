@@ -611,6 +611,19 @@ margin: 5px;
     margin-left: -4px;
 }
 
+.npc-threat.npc-standalone-consequences {
+    padding-left: 0;
+}
+
+:is(#npc-hud, .application.npc-hud) .npc-standalone-consequences > ul {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.npc-standalone-consequences > ul > li {
+    margin-left: 0;
+}
+
 /* Double arrow markers in list items */
 .npc-threat ul li .npc-tc-marker {
     flex-shrink: 0;

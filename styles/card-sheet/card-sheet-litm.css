@@ -1035,6 +1035,59 @@
   background-image: url("../../ui/card-sheet/litm/leaf_burned.webp");
 }
 
+/* The story tag leaves (yellow, burned; user, 2026-12-01): "TAG" printed at
+   the top, one wide light patch across the middle (x 70-415, y 81-191 of
+   500 x 270) and no boxes. The name sits centred on the patch; no tier
+   numbers, no boxes. */
+.mh-card-sheet .mh-cs-deck-kind-tag {
+  --mh-cs-deck-band-x: 18%;   --mh-cs-deck-band-y: 32%;   --mh-cs-deck-band-w: 62%;  --mh-cs-deck-band-h: 37%;
+  --mh-cs-deck-name-x: 18%;   --mh-cs-deck-name-y: 36%;   --mh-cs-deck-name-w: 62%;  --mh-cs-deck-name-h: 29%;
+}
+
+.mh-card-sheet .mh-cs-deck-kind-tag .mh-cs-deck-pips {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-deck-kind-tag input.mh-cs-deck-name {
+  text-align: center;
+}
+
+/* A story tag's icons in one row along the bottom of the leaf, under the
+   patch (user, 2026-12-01): the three toggles (temporary, permanent,
+   crispy) close together at the left, the tools (burn, delete) apart at the
+   right. The row stays inside the leaf's bottom edge (x 25-72%). */
+.mh-card-sheet .mh-cs-deck-kind-tag .mh-cs-deck-foot {
+  display: flex;
+  left: 25%;
+  top: 74.5%;
+  width: 47%;
+  height: 12%;
+  padding: 0;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mh-card-sheet .mh-cs-deck-kind-tag .mh-cs-deck-flags {
+  position: static;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4cqw;
+}
+
+.mh-card-sheet .mh-cs-deck-kind-tag .mh-cs-deck-tools {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin-left: auto;
+  opacity: 1;
+}
+
+.mh-card-sheet .mh-cs-deck-kind-tag :is(.mh-cs-deck-flag, .mh-cs-deck-tool) {
+  position: static;
+  translate: none;
+}
+
 /* The name on the patch, in thick felt-pen strokes. */
 .mh-card-sheet .mh-cs-deck-band {
   justify-content: center;

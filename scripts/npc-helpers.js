@@ -62,18 +62,6 @@ export function parseMoveText(description, ctx = {}) {
       .replace(/\$name/g, characterName)
       .replace(/\$pr([0-2])\b/gi, (match, i) => pronouns[Number(i)] ?? "");
 
-    // Builds a draggable status span from "name-N", "name N" or "name-X".
-    // Returns null when the text is not a status.
-    const statusSpan = (text, { addCollective = false, sceneTag = false, temporary = false, permanent = false, autoApply = false } = {}) => {
-      const m = text.trim().match(/^(\p{L}[\p{L}\d\s'-]*?)[-\s](\d+|X)$/u);
-      if (!m) return null;
-      const name = m[1].trim().replace(/\s+/g, "-");
-      const tier = m[2] === "X" ? "X" : parseInt(m[2], 10) + (addCollective ? collectiveSize : 0);
-      const id   = foundry.utils.randomID();
-      const cls  = `npc-status-moves${sceneTag ? " scene-tag" : ""}${autoApply ? " auto-status" : ""}`;
-      return `<span class="${cls}" data-status-name="${name}" data-tier="${tier}" data-status-id="${id}" data-temporary="${temporary}" data-permanent="${permanent}" data-scene-tag="${sceneTag}" data-auto-apply="${autoApply}">${name}-${tier}</span>`;
-    };
-
     // Pattern: "text (gain StatusName-N)"
     out = out.replace(/([^(]+)\(gain ([^)]+)\)/g, (match, before, statusText) => {
       const action   = before.trim();
@@ -101,6 +89,30 @@ export function parseMoveText(description, ctx = {}) {
       return `${action} (<span class="npc-status-moves" data-status-name="${name}" data-tier="${finalTier}" data-status-id="${id}" data-temporary="${temporary}" data-permanent="${permanent}" data-scene-tag="${sceneTag}">${name}-${finalTier}</span>)`;
     });
 
+    out = formatNpcNotation(out, { collectiveSize });
+
+    // GM-only text inside {curly braces}
+    out = out.replace(/\{([^}]+)\}/g, (match, content) =>
+      game.user.isGM ? `<span class="gm-only-text">${content}</span>` : "");
+
+    out = out.replace(/\n/g, "<br>");
+
+    return out;
+}
+
+function formatNpcNotation(out, { collectiveSize = 0, escape = value => value } = {}) {
+    // Builds a draggable status span from "name-N", "name N" or "name-X".
+    // Returns null when the text is not a status.
+    const statusSpan = (text, { addCollective = false, sceneTag = false, temporary = false, permanent = false, autoApply = false } = {}) => {
+      const m = text.trim().match(/^(\p{L}[\p{L}\d\s'-]*?)[-\s](\d+|X)$/u);
+      if (!m) return null;
+      const name = escape(m[1].trim().replace(/\s+/g, "-"));
+      const tier = m[2] === "X" ? "X" : parseInt(m[2], 10) + (addCollective ? collectiveSize : 0);
+      const id   = foundry.utils.randomID();
+      const cls  = `npc-status-moves${sceneTag ? " scene-tag" : ""}${autoApply ? " auto-status" : ""}`;
+      return `<span class="${cls}" data-status-name="${name}" data-tier="${tier}" data-status-id="${id}" data-temporary="${temporary}" data-permanent="${permanent}" data-scene-tag="${sceneTag}" data-auto-apply="${autoApply}">${name}-${tier}</span>`;
+    };
+
     // Bracket syntax: [tag], [status-2], [limit:3], with optional modifier
     // prefix (i = ignore collective size, s = scene tag, t = temporary,
     // p = permanent), e.g. [t:burning-2] or [s,p:on fire].
@@ -125,7 +137,7 @@ export function parseMoveText(description, ctx = {}) {
 
       // 1. Contains ":" → limit
       if (body.includes(":")) {
-        return `<span class="npc-limit-moves">${body.replace(/:\s*/g, ": ")}</span>`;
+        return `<span class="npc-limit-moves">${escape(body.replace(/:\s*/g, ": "))}</span>`;
       }
 
       // 2. Ends in "-N", " N" or "-X" → status
@@ -133,7 +145,7 @@ export function parseMoveText(description, ctx = {}) {
       if (status) return status;
 
       // 3. Anything else → story tag
-      return `<span class="npc-story-tag-moves${sceneTag ? " scene-tag" : ""}" data-temporary="${temporary}" data-permanent="${permanent}" data-scene-tag="${sceneTag}">${body}</span>`;
+      return `<span class="npc-story-tag-moves${sceneTag ? " scene-tag" : ""}" data-temporary="${temporary}" data-permanent="${permanent}" data-scene-tag="${sceneTag}">${escape(body)}</span>`;
     });
 
     // System pipe syntax: ||status-2|| (auto-apply) and |status-2|.
@@ -143,13 +155,40 @@ export function parseMoveText(description, ctx = {}) {
       return statusSpan(auto ?? plain, { autoApply: auto !== undefined }) ?? match;
     });
 
-    // GM-only text inside {curly braces}
-    out = out.replace(/\{([^}]+)\}/g, (match, content) =>
-      game.user.isGM ? `<span class="gm-only-text">${content}</span>` : "");
-
-    out = out.replace(/\n/g, "<br>");
-
     return out;
+}
+
+/** Render explicit tag and status notation in rich NPC prose, at the printed tier. */
+export function formatNpcBiography(html) {
+  if (!html || !/[\[|]/.test(html)) return html;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+  let changed = false;
+  for (const node of textNodes) {
+    if (node.parentElement?.closest("a, code, pre, script, style, textarea, .npc-status-moves, .npc-story-tag-moves, .npc-limit-moves")) continue;
+    const text = node.nodeValue;
+    let fragment;
+    let offset = 0;
+    // Keep HTML attributes, Foundry inline rolls, and unmarked prose intact.
+    for (const match of text.matchAll(/(?<!\[)\[(?!\[)[^\[\]\n]+\](?!\])|\|\|[^|\n]+\|\||\|[^|\n]+\|/g)) {
+      const markup = formatNpcNotation(match[0], { escape: foundry.utils.escapeHTML });
+      if (markup === match[0]) continue;
+      fragment ??= document.createDocumentFragment();
+      fragment.append(text.slice(offset, match.index));
+      const chip = document.createElement("template");
+      chip.innerHTML = markup;
+      fragment.append(chip.content);
+      offset = match.index + match[0].length;
+    }
+    if (!fragment) continue;
+    fragment.append(text.slice(offset));
+    node.replaceWith(fragment);
+    changed = true;
+  }
+  return changed ? template.innerHTML : html;
 }
 
 // Header symbols per move subtype. Soft/hard use the book's › and » markers.
