@@ -1010,7 +1010,7 @@
   margin: 0 0 1.5cqw;
 }
 
-.mh-npc-card .mh-npc-story img {
+.mh-npc-card :is(.mh-npc-story, .mh-npc-power-description) img {
   max-width: 100%;
   height: auto;
 }
@@ -1711,7 +1711,7 @@
   overflow: visible;
 }
 
-.mh-npc-card .mh-npc-back-edit {
+.mh-npc-card :is(.mh-npc-back-edit, .mh-npc-back-edit > .mh-npc-back-challenge) {
   display: flex;
   flex-direction: column;
   gap: 1.8cqw;
@@ -3494,6 +3494,15 @@
 
 .mh-npc-card[data-game="otherscape"] .mh-npc-moves:has(> .mh-npc-power-set) > .mh-npc-challenge-scroll {
   padding-inline: var(--mh-npc-front-side);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-back-body > .mh-npc-scroll:has(> .mh-npc-power-set) {
+  margin-inline: -4.1cqw;
+  padding-inline: 0;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-back-body > .mh-npc-scroll:has(> .mh-npc-power-set) > .mh-npc-back-challenge {
+  padding-inline: 4.1cqw;
 }
 
 .mh-npc-card[data-game="otherscape"] .mh-npc-power-theme-mythos { --mh-npc-power-color: var(--mythosOS-light-color, #c160e8); }

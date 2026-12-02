@@ -23,6 +23,18 @@ export function npcPowerSetFlags(actor) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 
+/** Resolve the same linked Power Sets and theme art for both faces. */
+function attachedPowerSets(actor, flags) {
+  if (!Object.keys(flags).length) return [];
+  let attached;
+  try { attached = actor.getAttachedTemplates?.() ?? []; } catch { return []; }
+  return attached.filter(source => flags[source.id]).map(source => {
+    const savedTheme = flags[source.id];
+    const theme = POWER_SET_THEMES.has(savedTheme) ? savedTheme : powerSetTheme(source);
+    return { source, id: source.id, name: source.name, theme };
+  });
+}
+
 /** Resolve a power set's Otherscape family from its themebook, then hints. */
 export function powerSetTheme(actor) {
   const themes = actor?.mainThemes?.length
@@ -385,13 +397,10 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
   edit = edit && actor.isOwner;
   const moveEdit = edit && isGM ? { game, newId } : null;
   const savedPowerSets = game === "otherscape" ? npcPowerSetFlags(actor) : {};
-  let attached = [];
-  try { attached = actor.getAttachedTemplates?.() ?? []; } catch { attached = []; }
-  const powerSets = attached.filter(a => savedPowerSets[a.id]).map(source => {
-    const theme = POWER_SET_THEMES.has(savedPowerSets[source.id]) ? savedPowerSets[source.id] : powerSetTheme(source);
+  const powerSets = attachedPowerSets(actor, savedPowerSets).map(({ source, id, name, theme }) => {
     const ownMoves = source.items?.filter?.(item => item.type === "gmmove") ?? [];
     const result = moveSections(actor, game, null, { moves: ownMoves, powerSets: { [source.id]: theme } });
-    return { id: source.id, name: source.name, theme, moveSections: result.sections };
+    return { id, name, theme, moveSections: result.sections };
   });
   const powerSetIds = new Set(powerSets.map(set => set.id));
   const challengeMoves = sortedMoves(actor).filter(move => {
@@ -442,9 +451,9 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
 export async function buildBackContext(actor, { game, isGM, edit = false, limited = false }) {
   const sys = actor.system;
   edit = !limited && edit && actor.isOwner;
-  const enrich = html => (html?.trim()
+  const enrich = (html, owner = actor) => (html?.trim()
     ? foundry.applications.ux.TextEditor.implementation.enrichHTML(html, {
-      secrets: actor.isOwner, relativeTo: actor, rollData: actor.getRollData?.() ?? {},
+      secrets: owner.isOwner, relativeTo: owner, rollData: owner.getRollData?.() ?? {},
     })
     : "");
   const identity = [
@@ -453,10 +462,16 @@ export async function buildBackContext(actor, { game, isGM, edit = false, limite
     { key: "logos", label: loc(game === "city-of-mist" ? "CityOfMist.terms.logos" : "MistHUD.npcCard.logosOther"),
       icon: "modules/mist-hud/ui/icons/logos_icn.svg", text: (sys.logos ?? "").trim() },
   ].filter(line => !limited && line.text);
-  const [description, biography, gmnotes] = await Promise.all([
+  const sources = game === "otherscape" && isGM && !limited
+    ? attachedPowerSets(actor, npcPowerSetFlags(actor)) : [];
+  const [description, biography, gmnotes, powerSets] = await Promise.all([
     enrich(sys.description),
     enrich(sys.biography),
     isGM ? enrich(sys.gmnotes) : "",
+    Promise.all(sources.map(async ({ source, id, name, theme }) => ({
+      id, name, theme,
+      description: formatNpcBiography(await enrich(source.system.description, source)),
+    }))),
   ]);
   const back = {
     edit,
@@ -465,8 +480,9 @@ export async function buildBackContext(actor, { game, isGM, edit = false, limite
     description: edit ? description : formatNpcBiography(description),
     biography: edit ? biography : formatNpcBiography(biography),
     gmnotes,
+    powerSets,
     gmnotesLabel: loc("MistHUD.npcCard.gmNotes"),
-    hasText: !!(description || biography || gmnotes),
+    hasText: !!(description || biography || gmnotes || powerSets.length),
   };
   if (!edit) return back;
 

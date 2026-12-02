@@ -38,7 +38,7 @@ import { PLAY_ACTIONS, selectTagReversedByKey } from "../card-sheet/play-actions
 import { cleanFlips, largeSheet, readUiState, toggleLargeSheet, writeUiState } from "../card-sheet/ui-state.js";
 import { buildDangerThemeCards } from "../card-sheet/card-sheet-context.js";
 import { fitCards, watchFit } from "../card-sheet/card-fit.js";
-import { buildBackContext, buildFrontContext, npcPortrait } from "./npc-card-context.js";
+import { buildBackContext, buildFrontContext, NPC_CARD_FLAG, npcPowerSetFlags, npcPortrait } from "./npc-card-context.js";
 import { NPC_EDIT_ACTIONS, changeNpcField, dropTemplate, onNpcFieldKey } from "./npc-card-actions.js";
 import {
   MOVE_EDIT_ACTIONS, MOVE_HELP_TEMPLATE, bindMoveDrag, changeMoveField, growTextarea, leaveNewItem,
@@ -50,7 +50,7 @@ import { PORTRAIT_TOOL_ACTIONS, bindPortraitPaste, portraitToolsContext } from "
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
-const NPC_PROSE = ".mh-npc-face.mh-cs-back :is(.mh-npc-description, .mh-npc-biography)";
+const NPC_PROSE = ".mh-npc-face.mh-cs-back :is(.mh-npc-description, .mh-npc-biography, .mh-npc-power-description)";
 const NPC_AUTO_STATUS = `:is(.mh-npc-face.mh-cs-front, ${NPC_PROSE}) .npc-status-moves.auto-status`;
 
 const TEMPLATE_DIR = "modules/mist-hud/templates/npc-card";
@@ -91,6 +91,7 @@ const BACK_ONLY = ["system.description", "system.biography", "system.gmnotes", "
 const BOTH_FACES = [
   "name", "img", "system.short_description", "prototypeToken", "system.locked", "system.pronouns", "system.template_ids",
   `flags.${MODULE_ID}.${FLAG_KEYS.PORTRAIT_FRAME}`, `flags.${MODULE_ID}.${FLAG_KEYS.TOKEN_MAKER}`,
+  `flags.${MODULE_ID}.${NPC_CARD_FLAG}.powerSets`,
 ];
 
 /**
@@ -370,7 +371,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     this.#unwatchFit = watchFit(card);
     this.#fitHeight();
     // An image in the story (enriched HTML) changes the back's height when it loads.
-    for (const img of card?.querySelectorAll(".mh-npc-story img") ?? []) {
+    for (const img of card?.querySelectorAll(":is(.mh-npc-story, .mh-npc-power-description) img") ?? []) {
       if (!img.complete) img.addEventListener("load", () => this.#fitHeight(), { once: true });
     }
     this.#preparePlay();
@@ -458,7 +459,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     const natural = Math.max(0, ...[...sides].map(side => side.offsetHeight));
     card.classList.remove("mh-npc-measuring");
     const powerSetCount = this.element.dataset.game === "otherscape"
-      ? this.element.querySelectorAll(".mh-npc-power-set").length : 0;
+      ? card.querySelectorAll(".mh-cs-front .mh-npc-power-set").length : 0;
     const powerSetExtra = powerSetCount * (largeSheet() ? 20 : 50);
     const referenceHeight = Math.min(MAX_H, Math.max(MIN_H, Math.ceil(natural * REF_W / width)));
     const height = referenceHeight * width / REF_W + powerSetExtra;
@@ -987,13 +988,15 @@ export const refreshNpcCardSelection = foundry.utils.debounce(() => {
 /**
  * A threat changed (updateActor) or one of its items did: the cards of the
  * NPCs that use it as a danger template show its moves, limits and
- * starting tags, so their fronts follow.
+ * starting tags. Power Set descriptions on the back follow the source too.
  * @param {Actor} actor
  */
 export function refreshNpcCardsForTemplate(actor) {
   if (actor?.type !== "threat") return;
   for (const app of openNpcCards()) {
-    if (app.usesTemplate(actor)) app.render({ parts: ["front"] });
+    if (!app.usesTemplate(actor)) continue;
+    const powerSet = npcPowerSetFlags(app.actor)[actor.id];
+    app.render({ parts: powerSet ? ["front", "back"] : ["front"] });
   }
 }
 

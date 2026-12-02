@@ -6,6 +6,20 @@
      then the alias, Mythos and Logos on separate rows, "Use the token image", "Is a
      template" and the danger templates (GM), and the core editors (compact
      menu). --}}
+{{#*inline "npcPowerSetDescriptions"}}
+  {{#each powerSets}}
+  <section class="mh-npc-power-set mh-npc-power-theme-{{theme}}" data-power-set-id="{{id}}">
+    <div class="mh-npc-power-set-header" aria-hidden="true"></div>
+    <div class="mh-npc-power-set-body">
+      <div class="mh-npc-power-set-title">
+        <button type="button" class="mh-npc-power-set-name" data-action="openTemplate" data-template-id="{{id}}"
+          data-tooltip="{{localize 'MistHUD.npcCard.openPowerSet'}}">{{name}}</button>
+      </div>
+      {{#if description}}<div class="mh-npc-power-description">{{{description}}}</div>{{/if}}
+    </div>
+  </section>
+  {{/each}}
+{{/inline}}
 <section class="mh-cs-face mh-cs-back mh-npc-face{{#if edit}} mh-npc-editing{{/if}}">
   <div class="mh-npc-portrait mh-pf-window"><img class="mh-pf-img" src="{{img}}" alt="" draggable="false" style="{{portraitFrame}}"></div>
   <div class="mh-npc-bg" aria-hidden="true"></div>
@@ -19,6 +33,7 @@
   <div class="mh-npc-back-body">
     {{#if edit}}
     <div class="mh-npc-scroll mh-npc-back-edit" data-scroll-key="back-edit">
+      <div class="mh-npc-back-challenge">
       <div class="mh-npc-fields">
         <label class="mh-npc-field">
           <span>{{localize "CityOfMist.terms.alias"}}</span>
@@ -74,6 +89,8 @@
         <prose-mirror class="mh-npc-editor" name="{{field}}" data-npc-field="{{field}}" value="{{raw}}" toggled>{{{html}}}</prose-mirror>
       </section>
       {{/each}}
+      </div>
+      {{> npcPowerSetDescriptions}}
     </div>
     {{else}}
     {{#if shortDescription}}<p class="mh-npc-short mh-npc-short-back" data-tooltip="{{shortDescription}}">{{shortDescription}}</p>{{/if}}
@@ -89,6 +106,7 @@
     {{/if}}
 
     <div class="mh-npc-scroll mh-npc-story" data-scroll-key="back-story">
+      <div class="mh-npc-back-challenge">
       {{#if description}}<div class="mh-npc-description">{{{description}}}</div>{{/if}}
       {{#if biography}}<div class="mh-npc-biography">{{{biography}}}</div>{{/if}}
       {{#if gmnotes}}
@@ -98,6 +116,8 @@
       </section>
       {{/if}}
       {{#unless (or hasText shortDescription)}}<p class="mh-npc-empty">{{localize "MistHUD.npcCard.noStory"}}</p>{{/unless}}
+      </div>
+      {{> npcPowerSetDescriptions}}
     </div>
     {{/if}}
   </div>
