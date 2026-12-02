@@ -7587,7 +7587,7 @@
      cyan stripe, Rift caps labels, glass fields, outline buttons with
      the confirming one (Yes / OK / the default) filled. The system's
      `form button` painted the buttons purple. */
-  .application.dialog {
+  :is(.application.dialog, .application.sidebar-popout) {
     --mhx-dlg-accent: var(--mhx-line);
     --mhx-field-bg: rgba(2, 10, 26, 0.72);
     --color-scrollbar: var(--mhx-line);
@@ -7771,7 +7771,7 @@
      them), cyan outline on hover, close red. The ⋮ controls dropdown in
      glass. The Player HUD and NPC HUD get the same keys from
      mh-otherscape.css, External Style or not. */
-  .application.dialog > .window-header .header-control {
+  :is(.application.dialog, .application.sidebar-popout) > .window-header .header-control {
     --button-text-color: var(--mhx-text-dim);
     --button-hover-text-color: var(--mhx-bright);
     --button-size: 22px;
@@ -7799,7 +7799,7 @@
 
   }
 
-  .application.dialog .controls-dropdown {
+  :is(.application.dialog, .application.sidebar-popout) .controls-dropdown {
     font-family: var(--mhx-font-label);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -7827,12 +7827,12 @@
 
   /* ── Sidebar ─────────────────────────────────────────────────────────── */
 
-  :is(#sidebar, #chat-notifications, #context-menu) {
+  :is(#sidebar, #chat-notifications, #context-menu, .application.sidebar-popout) {
     --color-scrollbar: var(--mhx-line);
     --color-scrollbar-track: transparent;
   }
 
-  :is(#sidebar, #chat-notifications, #context-menu) * {
+  :is(#sidebar, #chat-notifications, #context-menu, .application.sidebar-popout) * {
     scrollbar-color: var(--mhx-line) transparent;
   }
 
@@ -7878,7 +7878,7 @@
   }
 
   /* Every tab's panel: the § 4 glass with a cyan stripe on the left */
-  #sidebar-content > .sidebar-tab {
+  :is(#sidebar-content > .sidebar-tab, .application.sidebar-popout > .window-content) {
     font-family: var(--mhx-font-body);
     letter-spacing: normal;
     text-transform: none;
@@ -7896,7 +7896,7 @@
 
   /* ── Directories (actors, items, journal, scenes, tables, cards, macros,
      playlists, compendiums) ───────────────────────────────────────────── */
-  #sidebar .directory {
+  :is(#sidebar .directory, .application.sidebar-popout) {
     --sidebar-separator: 1px solid var(--mhx-line-faint);
     --sidebar-folder-color: var(--mhx-line-dim);
     --sidebar-entry-hover-bg: rgba(0, 222, 246, 0.1);

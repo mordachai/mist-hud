@@ -4,7 +4,8 @@
    rooted under .mh-npc-card, so the card looks the same whatever Visual
    Style is chosen. The card's sizes are in card widths (cqw: 1 px at the
    340 px reference = 100/340 cqw). Its height fits the taller face, up to
-   640 px (npc-card-sheet.js #fitHeight sets the aspect ratio).
+   640 px at the reference width, plus room for Power Sets (npc-card-sheet.js
+   #fitHeight sets the aspect ratio).
 
    Phase 1: the read-only structure. Each game's background is on (stretched
    in the middle only, its top and bottom edges kept: border-image), the
@@ -3477,6 +3478,138 @@
 
 /* The limit moves' texts open the scrolling area, under the fixed limit
    chips (the chips' section already leaves the gap above). */
-.mh-npc-card .mh-npc-face .mh-npc-scroll > .mh-npc-limit-moves {
+.mh-npc-card .mh-npc-face .mh-npc-challenge-scroll > .mh-npc-limit-moves {
   margin: 0 0 1.8cqw;
+}
+
+/* ══ Otherscape Power Sets ═══════════════════════════════════════════════════
+   A dropped Power Set inherits through the system's danger-template model,
+   but its ordinary moves form a visually separate tail. The challenge part
+   retains its normal background; only this divider and tail use themed art. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-moves:has(> .mh-npc-power-set) {
+  margin-right: calc(-1 * var(--mh-npc-front-side));
+  margin-left: calc(-1 * var(--mh-npc-front-side));
+  padding-right: 0;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-moves:has(> .mh-npc-power-set) > .mh-npc-challenge-scroll {
+  padding-inline: var(--mh-npc-front-side);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-theme-mythos { --mh-npc-power-color: var(--mythosOS-light-color, #c160e8); }
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-theme-noise  { --mh-npc-power-color: var(--noise-dark-color, #04e6fb); }
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-theme-self   { --mh-npc-power-color: var(--self-dark-color, #f7106e); }
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set {
+  --mh-npc-power-bg: none;
+  flex: 0 0 auto;
+  margin: 1.2cqw 0 0;
+  color: var(--mh-npc-ink);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set.mh-npc-power-theme-mythos {
+  --mh-npc-power-header: url("../../ui/card-sheet/os/header_powerset_mythos_bg.webp");
+  --mh-npc-power-bg: url("../../ui/card-sheet/os/powerset_mythos_bg.webp");
+}
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set.mh-npc-power-theme-noise {
+  --mh-npc-power-header: url("../../ui/card-sheet/os/header_powerset_noise_bg.webp");
+  --mh-npc-power-bg: url("../../ui/card-sheet/os/powerset_noise_bg.webp");
+}
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set.mh-npc-power-theme-self {
+  --mh-npc-power-header: url("../../ui/card-sheet/os/header_powerset_self_bg.webp");
+  --mh-npc-power-bg: url("../../ui/card-sheet/os/powerset_self_bg.webp");
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set-header {
+  width: 100%;
+  min-height: 14.4cqw;
+  background: var(--mh-npc-power-header) center / 100% 100% no-repeat;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2cqw;
+  margin-bottom: 2.4cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] button.mh-npc-power-set-name {
+  display: block;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mh-npc-power-color);
+  -webkit-text-fill-color: currentColor;
+  font: italic 700 calc(4.7cqw + 2px)/1 var(--mh-npc-os-title);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 0 1cqw var(--mh-npc-power-color),
+    0 0 2.8cqw color-mix(in srgb, var(--mh-npc-power-color) 75%, transparent),
+    0.3cqw 0.3cqw 0.5cqw #000;
+  scale: 1 1.12;
+}
+
+.mh-npc-card[data-game="otherscape"] button.mh-npc-power-set-name:is(:hover, :focus-visible) {
+  filter: brightness(1.25);
+  outline: 1px solid var(--mh-npc-power-color);
+  outline-offset: 0.6cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set-remove {
+  flex-shrink: 0;
+  color: var(--mh-npc-power-color);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set-body {
+  min-height: 22cqw;
+  padding: 4.1cqw var(--mh-npc-front-side) 7.2cqw;
+  background: var(--mh-npc-power-bg) center top / 100% 100% no-repeat;
+}
+
+/* Lay the footer's transparent upper edge over the end of the themed panel. */
+.mh-npc-card[data-game="otherscape"] .mh-cs-front:has(.mh-npc-power-set) > .mh-npc-footer {
+  margin-block-start: -10cqw;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set .mh-npc-heading {
+  color: var(--mh-npc-power-color);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set .mh-npc-heading::after {
+  background: color-mix(in srgb, var(--mh-npc-power-color) 55%, transparent);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-set :is(.mh-npc-marker, .npc-move-header.npc-tc-marker) {
+  color: var(--mh-npc-power-color);
+}
+
+/* Power-set limits remain in the challenge's normal top section but swap
+   spectrum lime for their theme's bright colour. The geometry and type are
+   the same as every other Otherscape limit chip. */
+.mh-npc-card[data-game="otherscape"] .mh-npc-face:not(.mh-npc-editing) .mh-npc-spectrum[class*="mh-npc-power-theme-"] {
+  border: 0;
+  background: var(--mh-npc-power-color);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 3cqw 100%, 0 calc(100% - 3cqw));
+  box-shadow: inset 0 0 0 max(1px, 0.3cqw) rgba(11, 22, 38, 0.8);
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-spectrum[class*="mh-npc-power-theme-"] .mh-npc-spectrum-tier {
+  color: var(--mh-npc-power-color);
+  -webkit-text-fill-color: currentColor;
+}
+
+.mh-npc-card[data-game="otherscape"] .mh-npc-power-limit .mh-npc-move-name {
+  color: var(--mh-npc-power-color);
 }

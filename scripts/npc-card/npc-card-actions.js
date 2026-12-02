@@ -15,12 +15,12 @@
 //
 // Every action is an ApplicationV2 action: `this` is the MistNpcCardSheet.
 
-import { MODULE_ID } from "../constants.js";
+import { MODULE_ID, getActiveSystem } from "../constants.js";
 import {
   adjustStatus, dangerTemplateChoices, itemEditDialog, logModification, singleChoiceBox, threatById, updateDefaultEntry,
 } from "../card-sheet/system-adapter.js";
 import { editTagItem, once } from "../card-sheet/edit-actions.js";
-import { NPC_CARD_FLAG, RANK_MAX, parseTieredName } from "./npc-card-context.js";
+import { NPC_CARD_FLAG, RANK_MAX, npcPowerSetFlags, parseTieredName, powerSetTheme } from "./npc-card-context.js";
 import { setPortraitImage } from "../portrait-frame.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -429,6 +429,19 @@ async function removeTemplate(event, target) {
   const id = target.closest("[data-template-id]")?.dataset.templateId;
   if (!actor || !id || !game.user.isGM) return;
   await actor.removeTemplate(id);
+  const powerSets = { ...npcPowerSetFlags(actor) };
+  if (id in powerSets) {
+    await actor.update({ [`flags.${MODULE_ID}.${NPC_CARD_FLAG}.powerSets.-=${id}`]: null });
+  }
+}
+
+/** Remove the power set from its divider on the front while editing. */
+async function removePowerSet(event, target) {
+  const actor = ownedNpc(this);
+  const id = target.closest("[data-power-set-id]")?.dataset.powerSetId;
+  if (!actor || !id || !game.user.isGM || !sure(event, target)) return;
+  await actor.removeTemplate(id);
+  await actor.update({ [`flags.${MODULE_ID}.${NPC_CARD_FLAG}.powerSets.-=${id}`]: null });
 }
 
 /** A template's name, or the edit button of anything it gives: open the template's own sheet (§ 3.4). */
@@ -450,8 +463,16 @@ async function openTemplate(event, target) {
 export async function dropTemplate(sheet, dropped) {
   const actor = sheet.actor;
   if (!game.user.isGM || !actor.isOwner || dropped?.type !== "threat") return null;
-  if (dropped.id === actor.id || dropped.uuid === actor.uuid || actor.hasTemplate?.(dropped.id)) return null;
-  await actor.addTemplate(dropped.id);
+  if (dropped.id === actor.id || dropped.uuid === actor.uuid) return null;
+  const attached = actor.hasTemplate?.(dropped.id);
+  if (!attached) await actor.addTemplate(dropped.id);
+  if (getActiveSystem() === "otherscape") {
+    await actor.update({
+      [`flags.${MODULE_ID}.${NPC_CARD_FLAG}.powerSets.${dropped.id}`]: powerSetTheme(dropped),
+    });
+  } else if (attached) {
+    return null;
+  }
   return dropped;
 }
 
@@ -595,5 +616,6 @@ export const NPC_EDIT_ACTIONS = {
   useTokenImage,
   addTemplate,
   removeTemplate,
+  removePowerSet,
   openTemplate,
 };

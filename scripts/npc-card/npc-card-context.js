@@ -14,6 +14,37 @@ const loc = key => game.i18n.localize(key);
 /** The card's one module flag (plan § 2.4, user 2026-11-28): display-only rank and role. */
 export const NPC_CARD_FLAG = "npcCard";
 
+/** Otherscape power-set art variants supplied by the card assets. */
+const POWER_SET_THEMES = new Set(["mythos", "noise", "self"]);
+
+/** The power sets explicitly attached through Mist HUD: { [actorId]: theme }. */
+export function npcPowerSetFlags(actor) {
+  const value = actor.getFlag?.(MODULE_ID, NPC_CARD_FLAG)?.powerSets;
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+/** Resolve a power set's Otherscape family from its themebook, then hints. */
+export function powerSetTheme(actor) {
+  const themes = actor?.mainThemes?.length
+    ? actor.mainThemes
+    : actor?.items?.filter?.(i => i.type === "theme") ?? [];
+  for (const theme of themes) {
+    let book = theme?.themebook;
+    if (book?.isThemeKit?.()) book = book.themebook;
+    let type = book?.system?.subtype || theme?.system?.subtype || "";
+    if (!type || /^(default|unknown)$/i.test(type)) {
+      try { type = theme?.getThemeType?.() || type; } catch { /* use the stored type */ }
+    }
+    type = String(type).toLowerCase();
+    if (POWER_SET_THEMES.has(type)) return type;
+  }
+  const hints = [];
+  for (let folder = actor?.folder; folder; folder = folder.folder) hints.push(folder.name);
+  hints.push(actor?.name, actor?.system?.mythos, actor?.system?.logos);
+  const text = hints.filter(Boolean).join(" ").toLowerCase();
+  return [...POWER_SET_THEMES].find(type => new RegExp(`\\b${type}\\b`).test(text)) ?? "self";
+}
+
 /** Rank goes 0–5. */
 export const RANK_MAX = 5;
 
@@ -75,7 +106,7 @@ function textContext(actor) {
 // ── Front ─────────────────────────────────────────────────────────────────────
 
 /** Spectrums (City of Mist) or limits (Otherscape, Legend): own and inherited. */
-function spectrumChips(actor, { newId = null } = {}) {
+function spectrumChips(actor, { newId = null, powerSets = {} } = {}) {
   const list = typeof actor.getSpectrums === "function"
     ? [...actor.getSpectrums()]
     : actor.items.filter(i => i.type === "spectrum");
@@ -89,6 +120,7 @@ function spectrumChips(actor, { newId = null } = {}) {
       tier: value === 999 ? "–" : value,
       template: template?.name ?? "",
       templateId: template?.id ?? "",
+      powerSetTheme: template ? powerSets[template.id] ?? "" : "",
       own: !template,
       isNew: s.id === newId,
       // The edit chevrons' number: 0 is "–" (no max, the system's 999).
@@ -102,7 +134,7 @@ function spectrumChips(actor, { newId = null } = {}) {
  * marker. A list move whose name is hidden gets its subtype's marker
  * (`marker`, HTML) instead: in play, the name or the marker posts the move.
  */
-function moveView(move, actor, { marked = false, edit = null } = {}) {
+function moveView(move, actor, { marked = false, edit = null, powerSets = {} } = {}) {
   const id = move._id ?? move.id;
   const own = actor.ownsMove?.(id) ?? true;
   const template = own ? null : actor.getGMMoves?.().find(m => m.id === id)?.parent;
@@ -117,17 +149,19 @@ function moveView(move, actor, { marked = false, edit = null } = {}) {
     marker: ownMarker ? moveMarkerHtml(subtype) : "",
     html: parseMoveText(move.system?.description ?? "", { ...textContext(actor), move, marked: marked || ownMarker }),
     template: template?.name ?? (own ? "" : "?"),
+    templateId: template?.id ?? "",
+    powerSetTheme: template ? powerSets[template.id] ?? "" : "",
   };
   if (edit) Object.assign(view, moveEditView(move, { own, template, game: edit.game, newId: edit.newId }));
   return view;
 }
 
 /** A threat (soft move) with its consequences. */
-function threatView(threat, actor, edit = null) {
+function threatView(threat, actor, edit = null, powerSets = {}) {
   return {
-    ...moveView(threat, actor, { marked: true, edit }),
+    ...moveView(threat, actor, { marked: true, edit, powerSets }),
     standaloneConsequences: threat.standaloneConsequences,
-    consequences: (threat.consequences ?? []).map(c => moveView(c, actor, { marked: true, edit })),
+    consequences: (threat.consequences ?? []).map(c => moveView(c, actor, { marked: true, edit, powerSets })),
   };
 }
 
@@ -203,14 +237,14 @@ function sortedMoves(actor) {
  * get a last "other" group, so they can be fixed.
  * @param {object} [edit]  { game, newId } in edit mode
  */
-function moveSections(actor, game, edit = null) {
-  const moves = sortedMoves(actor);
+function moveSections(actor, game, edit = null, { moves = null, powerSets = {} } = {}) {
+  moves = moves ? [...moves] : sortedMoves(actor);
   const groups = groupNpcMoves(actor, game, { moves });
   const sections = [];
   const add = (key, label, kind, list, addKind) => {
     if (list?.length || edit) sections.push({ key, label, kind, moves: list ?? [], add: edit ? addKind : null });
   };
-  const view = m => moveView(m, actor, { edit });
+  const view = m => moveView(m, actor, { edit, powerSets });
   const shown = new Set();
   const mark = list => {
     for (const m of list ?? []) {
@@ -221,8 +255,8 @@ function moveSections(actor, game, edit = null) {
 
   if (game === "otherscape" || game === "legend") {
     for (const key of ["Limits", "Threats", "Specials", "Custom"]) mark(groups[key]);
-    const limitMoves = (groups.Limits ?? []).map(m => moveView(m, actor, { marked: true, edit }));
-    const threats = (groups.Threats ?? []).map(t => threatView(t, actor, edit));
+    const limitMoves = (groups.Limits ?? []).map(m => moveView(m, actor, { marked: true, edit, powerSets }));
+    const threats = (groups.Threats ?? []).map(t => threatView(t, actor, edit, powerSets));
     const specials = (groups.Specials ?? []).map(view);
     if (game === "legend") {
       // Might lines: the -G- / -O- / -A- markers are already icons (npc-moves.js).
@@ -350,13 +384,27 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
   // Editing needs ownership; the moves are the GM's (plan § 3.5).
   edit = edit && actor.isOwner;
   const moveEdit = edit && isGM ? { game, newId } : null;
+  const savedPowerSets = game === "otherscape" ? npcPowerSetFlags(actor) : {};
+  let attached = [];
+  try { attached = actor.getAttachedTemplates?.() ?? []; } catch { attached = []; }
+  const powerSets = attached.filter(a => savedPowerSets[a.id]).map(source => {
+    const theme = POWER_SET_THEMES.has(savedPowerSets[source.id]) ? savedPowerSets[source.id] : powerSetTheme(source);
+    const ownMoves = source.items?.filter?.(item => item.type === "gmmove") ?? [];
+    const result = moveSections(actor, game, null, { moves: ownMoves, powerSets: { [source.id]: theme } });
+    return { id: source.id, name: source.name, theme, moveSections: result.sections };
+  });
+  const powerSetIds = new Set(powerSets.map(set => set.id));
+  const challengeMoves = sortedMoves(actor).filter(move => {
+    const source = templateOf(move, actor);
+    return !source || !powerSetIds.has(source.id) || move.system?.subtype === "intrusion";
+  });
   const { sections, limitMoves, limitAdd } = isGM
-    ? moveSections(actor, game, moveEdit)
+    ? moveSections(actor, game, moveEdit, { moves: challengeMoves, powerSets: savedPowerSets })
     : { sections: [], limitMoves: [], limitAdd: null };
   const collective = Math.max(0, Math.min(COLLECTIVE_MAX, Number(sys.collectiveSize) || 0));
   const { rank, role } = npcCardFlag(actor);
   const rankIcon = RANK_ICONS[game] ?? "";
-  const spectrums = spectrumChips(actor, { newId });
+  const spectrums = spectrumChips(actor, { newId, powerSets: savedPowerSets });
   return {
     edit,
     rankIcon,
@@ -383,6 +431,8 @@ export function buildFrontContext(actor, { game, isGM, edit = false, newId = nul
     canPlay: actor.isOwner,
     showMoves: isGM,
     moveSections: sections,
+    powerSets: isGM ? powerSets : [],
+    hasPowerSets: !!powerSets.length,
   };
 }
 

@@ -124,7 +124,7 @@
             aria-label="{{localize "MistHUD.npcCard.deleteSpectrum"}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
         </li>
         {{else}}
-        <li class="mh-npc-spectrum"{{#if template}} data-tooltip="{{template}}" data-template-id="{{templateId}}"{{/if}}>
+        <li class="mh-npc-spectrum{{#if powerSetTheme}} mh-npc-power-theme-{{powerSetTheme}}{{/if}}"{{#if template}} data-template-id="{{templateId}}"{{#unless powerSetTheme}} data-tooltip="{{template}}"{{/unless}}{{/if}}>
           <span class="mh-npc-spectrum-name">{{name}}</span>
           <span class="mh-npc-spectrum-tier">{{tier}}</span>
           {{#if template}}<i class="fa-solid fa-link mh-npc-template-mark" aria-hidden="true"></i>{{/if}}
@@ -153,10 +153,11 @@
          them, so a long limit move can't push the rest off the card (edit
          mode: the whole body scrolls). --}}
     <div class="mh-npc-scroll mh-npc-moves" data-scroll-key="front-moves">
+    <div class="mh-npc-challenge-scroll">
     {{#if (and showSpectrums limitMoves.length)}}{{#unless limitAdd}}
     <ul class="mh-npc-limit-moves">
       {{#each limitMoves}}
-      <li class="mh-npc-move" data-move-id="{{id}}"{{#if template}} data-tooltip="{{template}}"{{/if}}>
+      <li class="mh-npc-move{{#if powerSetTheme}} mh-npc-power-limit mh-npc-power-theme-{{powerSetTheme}}{{/if}}" data-move-id="{{id}}"{{#if template}}{{#unless powerSetTheme}} data-tooltip="{{template}}"{{/unless}}{{/if}}>
         {{> npcMovePlay}}
         <span class="mh-npc-move-text">{{{html}}}</span>
       </li>
@@ -316,6 +317,55 @@
       </section>
       {{/each}}
       {{/if}}
+      </div>
+
+      {{!-- A dropped Otherscape Power Set keeps its limits/tags above with
+           the challenge, while its ordinary moves live in this themed tail. --}}
+      {{#each powerSets}}
+      <section class="mh-npc-power-set mh-npc-power-theme-{{theme}}" data-power-set-id="{{id}}">
+        <div class="mh-npc-power-set-header" aria-hidden="true"></div>
+        <div class="mh-npc-power-set-body">
+          <div class="mh-npc-power-set-title">
+            <button type="button" class="mh-npc-power-set-name" data-action="openTemplate" data-template-id="{{id}}"
+              data-tooltip="{{localize 'MistHUD.npcCard.openPowerSet'}}">{{name}}</button>
+            {{#if ../edit}}
+            <button type="button" class="mh-npc-icon-btn danger mh-npc-power-set-remove" data-action="removePowerSet"
+              data-tooltip="{{localize 'MistHUD.npcCard.removePowerSet'}}" aria-label="{{localize 'MistHUD.npcCard.removePowerSet'}}">
+              <i class="fa-solid fa-trash" aria-hidden="true"></i>
+            </button>
+            {{/if}}
+          </div>
+          {{#each moveSections}}
+          <section class="mh-npc-section mh-npc-move-section" data-section="{{key}}">
+            <h3 class="mh-npc-heading"><span>{{label}}</span></h3>
+            {{#if (eq kind "threats")}}
+              {{#each moves}}
+              <div class="mh-npc-threat{{#if standaloneConsequences}} mh-npc-standalone-consequences{{/if}}" data-move-id="{{id}}">
+                {{#unless standaloneConsequences}}
+                <p class="mh-npc-threat-text"><span class="mh-npc-marker" data-action="playMove" role="button" tabindex="0"
+                  data-tooltip="{{#if showName}}{{name}}{{else}}{{localize 'MistHUD.npcCard.postMove'}}{{/if}}">›</span>{{{html}}}</p>
+                {{/unless}}
+                {{#each consequences}}
+                <p class="mh-npc-consequence" data-move-id="{{id}}"><span class="mh-npc-marker" data-action="playMove" role="button" tabindex="0"
+                  data-tooltip="{{#if showName}}{{name}}{{else}}{{localize 'MistHUD.npcCard.postMove'}}{{/if}}">»</span>{{{html}}}</p>
+                {{/each}}
+              </div>
+              {{/each}}
+            {{else}}
+              <ul class="mh-npc-move-list">
+                {{#each moves}}
+                <li class="mh-npc-move" data-move-id="{{id}}">
+                  {{> npcMovePlay}}
+                  <span class="mh-npc-move-text">{{{html}}}</span>
+                </li>
+                {{/each}}
+              </ul>
+            {{/if}}
+          </section>
+          {{/each}}
+        </div>
+      </section>
+      {{/each}}
     </div>
   </div>
   <div class="mh-npc-footer" aria-hidden="true"></div>

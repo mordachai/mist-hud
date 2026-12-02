@@ -8792,7 +8792,7 @@
     .dialog:has(> .window-content > .dialog-content > form .slidecontainer > input.HelpHurt),
     .dialog:has(> .window-content > .dialog-buttons > .dialog-button.none + .dialog-button:is(.help, .hurt))
   ),
-  .application.dialog {
+  :is(.application.dialog, .application.sidebar-popout) {
     /* The resize bracket: charcoal on the paper windows, pale on the
        PC and crew sheets' night (set below) */
     --mhx-chrome-handle: var(--mhx-charcoal);
@@ -9077,7 +9077,7 @@
      Pale on the night strip (Phase 1's `button` look and core's rounded
      keys go), a faint pale key on hover, Close the Execute Move key. The
      ⋮ controls dropdown on the canvas. */
-  .application.dialog > .window-header .header-control {
+  :is(.application.dialog, .application.sidebar-popout) > .window-header .header-control {
     --button-text-color: var(--mhx-night-dim);
     --button-hover-text-color: var(--mhx-night-text);
     --button-size: 22px;
@@ -9103,7 +9103,7 @@
     }
   }
 
-  .application.dialog .controls-dropdown {
+  :is(.application.dialog, .application.sidebar-popout) .controls-dropdown {
     font-family: var(--mhx-font-label);
     letter-spacing: normal;
     text-transform: none;
@@ -9131,12 +9131,12 @@
   /* ── Sidebar ─────────────────────────────────────────────────────────── */
 
   /* Pale scrollbars on the night; charcoal on the paper context menu */
-  :is(#sidebar, #chat-notifications) {
+  :is(#sidebar, #chat-notifications, .application.sidebar-popout) {
     --color-scrollbar: rgba(236, 230, 242, 0.3);
     --color-scrollbar-track: transparent;
   }
 
-  :is(#sidebar, #chat-notifications) * {
+  :is(#sidebar, #chat-notifications, .application.sidebar-popout) * {
     scrollbar-color: rgba(236, 230, 242, 0.3) transparent;
   }
 
@@ -9210,7 +9210,7 @@
 
   /* Every tab's panel framed as a recessed board; pale text in the body
      face */
-  #sidebar-content > .sidebar-tab {
+  :is(#sidebar-content > .sidebar-tab, .application.sidebar-popout > .window-content) {
     font-family: var(--mhx-font-body);
     letter-spacing: normal;
     text-transform: none;
@@ -9224,7 +9224,7 @@
 
   /* ── Directories (actors, items, journal, scenes, tables, cards, macros,
      playlists, compendiums) ───────────────────────────────────────────── */
-  #sidebar .directory {
+  :is(#sidebar .directory, .application.sidebar-popout) {
     --sidebar-separator: 1px solid var(--mhx-night-line);
     --sidebar-folder-color: var(--mhx-night-rim);
     --sidebar-entry-hover-bg: var(--mhx-night-wash);

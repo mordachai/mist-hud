@@ -9,7 +9,7 @@
 // (spectrums / limits, collective, Tags & Statuses, the moves; the themes on
 // their own Themes tab) and the back for the story (portrait, identity lines,
 // description, biography, GM notes). The card's height fits the taller face,
-// up to 640 px at the reference width.
+// up to 640 px at the reference width, plus room for Power Sets.
 // Phase 2, play (plan § 3.3), the NPC HUD's behaviour: a chip cycles the
 // system's selection (tags: −1, +1, burned), a faded starting chip comes
 // back, chips and move-text spans drag onto tokens, an ||auto|| span gives
@@ -444,7 +444,8 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
    * width, so the flip never changes the size. Past MAX_H the moves (front)
    * and the story (back) scroll. Measured with the faces in their natural
    * height (.mh-npc-measuring), then set as the card's aspect ratio, so it
-   * scales with the window like everything else in cqw.
+   * scales with the window like everything else in cqw. The Power Set
+   * allowance is in window pixels, so the large-sheet scale doesn't grow it.
    */
   #fitHeight() {
     const card = this.element?.querySelector(".mh-npc-card-card");
@@ -456,8 +457,12 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
       : card.querySelectorAll(":scope > .mh-cs-card-inner > .mh-npc-face");
     const natural = Math.max(0, ...[...sides].map(side => side.offsetHeight));
     card.classList.remove("mh-npc-measuring");
-    const height = Math.min(MAX_H, Math.max(MIN_H, Math.ceil(natural * REF_W / width)));
-    card.style.aspectRatio = `${REF_W} / ${height}`;
+    const powerSetCount = this.element.dataset.game === "otherscape"
+      ? this.element.querySelectorAll(".mh-npc-power-set").length : 0;
+    const powerSetExtra = powerSetCount * (largeSheet() ? 20 : 50);
+    const referenceHeight = Math.min(MAX_H, Math.max(MIN_H, Math.ceil(natural * REF_W / width)));
+    const height = referenceHeight * width / REF_W + powerSetExtra;
+    card.style.aspectRatio = `${width} / ${height}`;
   }
 
   /** Keep the scroll position of the moves and the story across a re-render. */

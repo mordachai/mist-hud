@@ -7788,7 +7788,7 @@
     .dialog:has(> .window-content > .dialog-content > form .slidecontainer > input.HelpHurt),
     .dialog:has(> .window-content > .dialog-buttons > .dialog-button.none + .dialog-button:is(.help, .hurt))
   ),
-  .application.dialog {
+  :is(.application.dialog, .application.sidebar-popout) {
     /* The leather's tint: none (brown), or the threat sheet's dark red */
     --mhx-chrome-tint: transparent;
 
@@ -8109,7 +8109,7 @@
      Parchment on the leather (Phase 1's `button` look and core's rounded
      keys go), gold outline on hover, close red leather. The ⋮ controls
      dropdown on parchment. */
-  .application.dialog > .window-header .header-control {
+  :is(.application.dialog, .application.sidebar-popout) > .window-header .header-control {
     --button-text-color: var(--mhx-chrome-dim);
     --button-hover-text-color: #fff6dc;
     --button-size: 22px;
@@ -8136,7 +8136,7 @@
     }
   }
 
-  .application.dialog .controls-dropdown {
+  :is(.application.dialog, .application.sidebar-popout) .controls-dropdown {
     font-family: var(--mhx-font-label);
     letter-spacing: normal;
     text-transform: none;
@@ -8164,12 +8164,12 @@
   /* ── Sidebar ─────────────────────────────────────────────────────────── */
 
   /* Moss scrollbars, as on the HUD */
-  :is(#sidebar, #chat-notifications, #context-menu) {
+  :is(#sidebar, #chat-notifications, #context-menu, .application.sidebar-popout) {
     --color-scrollbar: var(--scrollbar-thumb-color, #4f7354);
     --color-scrollbar-track: transparent;
   }
 
-  :is(#sidebar, #chat-notifications, #context-menu) * {
+  :is(#sidebar, #chat-notifications, #context-menu, .application.sidebar-popout) * {
     scrollbar-color: var(--scrollbar-thumb-color, #4f7354) transparent;
   }
 
@@ -8218,7 +8218,7 @@
 
   /* Every tab's panel: § 1's dark wood, framed as a recessed board;
      parchment text in the body face (Phase 1 left it dark ink) */
-  #sidebar-content > .sidebar-tab {
+  :is(#sidebar-content > .sidebar-tab, .application.sidebar-popout > .window-content) {
     font-family: var(--mhx-font-body);
     letter-spacing: normal;
     text-transform: none;
@@ -8232,7 +8232,7 @@
 
   /* ── Directories (actors, items, journal, scenes, tables, cards, macros,
      playlists, compendiums) ───────────────────────────────────────────── */
-  #sidebar .directory {
+  :is(#sidebar .directory, .application.sidebar-popout) {
     --sidebar-separator: 1px solid var(--mhx-wood-line);
     --sidebar-folder-color: rgba(212, 175, 55, 0.4);
     --sidebar-entry-hover-bg: rgba(212, 175, 55, 0.12);
