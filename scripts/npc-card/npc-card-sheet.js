@@ -99,6 +99,7 @@ const BOTH_FACES = [
  * back's window shows the top of the image, the round avatar its centre.
  */
 const BACK_FRAME = { x: 50, y: 20, z: 1 };
+const COM_BACK_FRAME = { ...BACK_FRAME, y: 0 };
 const AVATAR_FRAME = { x: 50, y: 50, z: 1 };
 
 /** How deep danger templates are followed (the system's MAX_TEMPLATE_DEPTH). */
@@ -218,7 +219,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     actor: () => this.actor,
     root: () => this.element?.querySelector(".mh-npc-face.mh-cs-back") ?? null,
     render: () => this.render({ parts: ["back"] }),
-    defaults: BACK_FRAME,
+    defaults: getActiveSystem() === "city-of-mist" ? COM_BACK_FRAME : BACK_FRAME,
   });
 
   /** card-fit.js watcher for the names. */
@@ -362,6 +363,8 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     }
     this.element.dataset.face = flipped ? "back" : "front";
     this.element.dataset.game = context.game ?? "";
+    const dangerTheme = this.actor.getFlag(MODULE_ID, NPC_CARD_FLAG)?.theme;
+    this.element.dataset.dangerTheme = context.game === "city-of-mist" ? dangerTheme ?? "mythos" : "";
     this.element.dataset.limited = String(context.limited);
     this.element.dataset.tooltipClass = "mh-cs-tooltip";
     this.#syncLockControl();

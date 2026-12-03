@@ -464,15 +464,21 @@ export async function dropTemplate(sheet, dropped) {
   const actor = sheet.actor;
   if (!game.user.isGM || !actor.isOwner || dropped?.type !== "threat") return null;
   if (dropped.id === actor.id || dropped.uuid === actor.uuid) return null;
-  const attached = actor.hasTemplate?.(dropped.id);
-  if (!attached) await actor.addTemplate(dropped.id);
   if (getActiveSystem() === "otherscape") {
-    await actor.update({
-      [`flags.${MODULE_ID}.${NPC_CARD_FLAG}.powerSets.${dropped.id}`]: powerSetTheme(dropped),
+    return once(sheet, async () => {
+      const ids = actor.system.template_ids ?? [];
+      // The system's addTemplate mutates the live array before updating it.
+      // Send a fresh array so Foundry detects the change and saves both fields.
+      const update = {
+        [`flags.${MODULE_ID}.${NPC_CARD_FLAG}.powerSets.${dropped.id}`]: powerSetTheme(dropped),
+      };
+      if (!ids.includes(dropped.id)) update["system.template_ids"] = [...ids, dropped.id];
+      await actor.update(update);
+      return dropped;
     });
-  } else if (attached) {
-    return null;
   }
+  if (actor.hasTemplate?.(dropped.id)) return null;
+  await actor.addTemplate(dropped.id);
   return dropped;
 }
 

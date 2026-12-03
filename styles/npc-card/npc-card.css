@@ -908,8 +908,7 @@
 
 /* ── The back: the portrait under the art's window, the name over its
    bottom edge, then the story (scrolls). */
-/* The window of the framed image (portrait-frame.css; default framing
-   50% 20%, set by the sheet). */
+/* The window of the framed image (portrait-frame.css). */
 .mh-npc-card .mh-npc-portrait {
   position: absolute;
   inset: 0 0 auto;
@@ -1044,6 +1043,13 @@
      strip y 0–80 = 40 px). */
   --mh-npc-ctl-top: 7px;
   --mh-npc-front-top: 10cqw;
+}
+
+/* Start the crop below the torn-paper header and keep its bottom edge. */
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-portrait {
+  --mh-npc-portrait-inset: 48px;
+  top: var(--mh-npc-portrait-inset);
+  height: calc(var(--mh-npc-portrait-h) - var(--mh-npc-portrait-inset));
 }
 
 .mh-npc-card[data-game="legend"] {
@@ -2107,6 +2113,27 @@
   --mh-npc-field-bg: rgba(255, 255, 255, 0.6);
 }
 
+.mh-npc-card[data-game="city-of-mist"][data-danger-theme="logos"] {
+  --mh-npc-rule: rgba(104, 100, 96, 0.45);
+  --mh-npc-accent: #803b25;
+  --mh-npc-chip-bg: rgba(104, 100, 96, 0.13);
+  --mh-npc-band-ink: #f0e7de;
+  --mh-npc-com-magenta: var(--mh-npc-accent);
+  --mh-npc-com-label: #6d6965;
+  --mh-npc-com-tier-ink: var(--mh-npc-band-ink);
+  --mh-npc-com-brush-filter: grayscale(1) sepia(1) saturate(3) hue-rotate(-30deg) brightness(0.8);
+}
+
+.mh-npc-card[data-game="city-of-mist"][data-danger-theme="mist"] {
+  --mh-npc-rule: rgba(70, 106, 129, 0.45);
+  --mh-npc-accent: #37576c;
+  --mh-npc-chip-bg: rgba(70, 106, 129, 0.13);
+  --mh-npc-band-ink: var(--mist-verylight-color, #d7e5f5);
+  --mh-npc-com-magenta: #355a72;
+  --mh-npc-com-label: #466a81;
+  --mh-npc-com-brush-filter: hue-rotate(-48deg) saturate(0.75);
+}
+
 /* ── Name band: the dark purple brush, white Rift capitals ─────────────── */
 .mh-npc-card[data-game="city-of-mist"] .mh-npc-band:not(.mh-npc-back-band) {
   min-height: 14.7cqw;
@@ -2174,6 +2201,36 @@
 /* The rule after the text stays as the spacer, unseen on the band. */
 .mh-npc-card[data-game="city-of-mist"] .mh-npc-heading::after {
   background: none;
+}
+
+.mh-npc-card[data-game="city-of-mist"]:is([data-danger-theme="logos"], [data-danger-theme="mist"])
+  :is(.mh-npc-band:not(.mh-npc-back-band), .mh-npc-heading) {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+
+.mh-npc-card[data-game="city-of-mist"]:is([data-danger-theme="logos"], [data-danger-theme="mist"])
+  :is(.mh-npc-band:not(.mh-npc-back-band), .mh-npc-heading)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--mh-npc-com-brush) center / 100% 100% no-repeat;
+  filter: var(--mh-npc-com-brush-filter);
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-band:not(.mh-npc-back-band) {
+  --mh-npc-com-brush: url("../../ui/npc-card/com/brush-band.svg");
+}
+
+.mh-npc-card[data-game="city-of-mist"] .mh-npc-heading {
+  --mh-npc-com-brush: url("../../ui/npc-card/com/brush-section.svg");
+}
+
+.mh-npc-card[data-game="city-of-mist"][data-danger-theme="logos"] .mh-npc-heading {
+  --mh-npc-com-brush-filter: grayscale(1) brightness(1.15);
 }
 
 /* The heading's buttons (+, ↺) sit on the band's pale
@@ -2287,8 +2344,8 @@
   padding: 0.3cqw 0 0;
   border-radius: 50%;
   background: var(--mh-npc-com-magenta);
-  color: white;
-  -webkit-text-fill-color: white;
+  color: var(--mh-npc-com-tier-ink, white);
+  -webkit-text-fill-color: currentColor;
   font-family: var(--mh-npc-com-title);
   font-size: 4.9cqw;
   font-weight: normal;
@@ -2400,6 +2457,13 @@
   background: linear-gradient(to right, rgba(107, 92, 153, 0.3), rgba(107, 92, 153, 0.16) 60%, rgba(107, 92, 153, 0));
 }
 
+.mh-npc-card[data-game="city-of-mist"][data-danger-theme="logos"] .mh-npc-identity-line {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--mh-npc-com-label) 30%, transparent),
+    color-mix(in srgb, var(--mh-npc-com-label) 16%, transparent) 60%,
+    transparent);
+}
+
 /* The printed card shows the icon and the value: the "Mythos" / "Logos"
    word stays for screen readers. */
 .mh-npc-card[data-game="city-of-mist"] .mh-npc-identity dt span {
@@ -2416,6 +2480,10 @@
   height: 4.4cqw;
   /* The white icons in the labels' purple. */
   filter: brightness(0) saturate(100%) invert(36%) sepia(22%) saturate(1300%) hue-rotate(215deg) brightness(90%);
+}
+
+.mh-npc-card[data-game="city-of-mist"][data-danger-theme="logos"] .mh-npc-identity dt img {
+  filter: brightness(0) invert(25%) sepia(46%) saturate(1669%) hue-rotate(339deg) brightness(90%);
 }
 
 .mh-npc-card[data-game="city-of-mist"] .mh-npc-identity dd {
@@ -3531,7 +3599,8 @@
 
 .mh-npc-card[data-game="otherscape"] .mh-npc-power-set-header {
   width: 100%;
-  min-height: 14.4cqw;
+  height: 80px;
+  margin-top: -30px;
   background: var(--mh-npc-power-header) center / 100% 100% no-repeat;
 }
 
@@ -3589,7 +3658,7 @@
 
 /* Lay the footer's transparent upper edge over the end of the themed panel. */
 .mh-npc-card[data-game="otherscape"] .mh-cs-front:has(.mh-npc-power-set) > .mh-npc-footer {
-  margin-block-start: -10cqw;
+  margin-block-start: -25px;
 }
 
 .mh-npc-card[data-game="otherscape"] .mh-npc-power-set .mh-npc-heading {
