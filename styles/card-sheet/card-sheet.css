@@ -3427,7 +3427,8 @@
   border-radius: 1.5cqw;
 }
 
-.mh-card-sheet .mh-cs-backpack-card .mh-cs-band-top:hover {
+/* Only a band that toggles (Legend); Otherscape's fixed band is a label. */
+.mh-card-sheet .mh-cs-backpack-card .mh-cs-band-top[data-action="toggleBackpack"]:hover {
   background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
 }
 

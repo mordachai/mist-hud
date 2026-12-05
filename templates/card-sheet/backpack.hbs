@@ -4,10 +4,15 @@
       layer); clicking the band brings it forward, clicking it again (or
       Esc) tucks it back. One row per loadout tag: the carried toggle
       (play and edit), the name (play mode: select it for the roll), the burn
-      flame; its weakness tags under it. Edit mode: + (new tag), a weakness +
-      and trash per tag, the name opens the system's edit dialog.
+      flame; its subtags right under it (backpack.tags is flat, each row
+      with its depth): a weakness tag on the weakness row, a loadout tag
+      put under another one on a loadout row of its own (carried or not).
+      Edit mode: + (new tag), a weakness chevron (pointing down: a weakness
+      under this tag; on a loadout tag with no subtag yet, as the system
+      sheet) and trash per tag, the name opens the system's edit dialog.
       Otherscape's loadout (phase 7.2, backpack.fixed) always shows: its band
-      is a plain label, not a toggle.
+      is a plain label, not a toggle, and its edit-mode + (new tag) sits in
+      the band, right where LOADOUT starts.
       Empty for games without a backpack.
       Takes: backpack (buildBackpackContext) or null. --}}
 <section class="mh-cs-backpack-part">
@@ -22,19 +27,32 @@
         {{/if}}
           <span class="mh-cs-themebook">{{backpack.label}}</span>
           <span class="mh-cs-type-icon {{backpack.icon}}" aria-hidden="true"></span>
+          {{#if backpack.fixed}}{{#if backpack.exists}}{{#if backpack.edit}}
+          <button type="button" class="mh-cs-icon-btn mh-cs-band-add" data-action="addLoadoutTag" data-tooltip="{{backpack.strings.add}}" aria-label="{{backpack.strings.add}}"></button>
+          {{/if}}{{/if}}{{/if}}
         </header>
         <div class="mh-cs-body">
           {{#if backpack.exists}}
-          {{#if backpack.edit}}
+          {{#if backpack.edit}}{{#unless backpack.fixed}}
           <div class="mh-cs-top-row">
             <span class="mh-cs-edit-tools">
               <button type="button" class="mh-cs-icon-btn" data-action="addLoadoutTag" data-tooltip="{{backpack.strings.add}}" aria-label="{{backpack.strings.add}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
             </span>
           </div>
-          {{/if}}
+          {{/unless}}{{/if}}
           <ul class="mh-cs-scroll mh-cs-tags mh-cs-backpack-tags" style="--mh-cs-bp-rows: {{backpack.rows}}">
             {{#each backpack.tags}}
-            <li class="mh-cs-tag mh-cs-loadout-tag {{burnState}}{{#if carried}} carried{{else}} left-home{{/if}}{{#if selection}} mh-cs-selected mh-cs-selected-{{selection}}{{/if}}" data-tag-id="{{id}}">
+            {{#if weakness}}
+            <li class="mh-cs-tag mh-cs-weakness-tag{{#if depth}} mh-cs-subtag{{/if}} {{burnState}}{{#if selection}} mh-cs-selected mh-cs-selected-{{selection}}{{/if}}" data-tag-id="{{id}}" style="--mh-cs-depth: {{depth}}">
+              {{#if edit}}
+              <button type="button" class="mh-cs-tag-name mh-cs-edit-name" data-action="editTag" data-tooltip="{{localize 'MistHUD.cardSheet.editTag'}}">{{name}}</button>
+              <button type="button" class="mh-cs-icon-btn mh-cs-delete" data-action="deleteTag" data-tooltip="{{localize 'MistHUD.cardSheet.deleteTagHint'}}" aria-label="{{localize 'MistHUD.cardSheet.deleteTag'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+              {{else}}
+              {{> "modules/mist-hud/templates/card-sheet/tag-name.hbs" tag=this}}
+              {{/if}}
+            </li>
+            {{else}}
+            <li class="mh-cs-tag mh-cs-loadout-tag{{#if depth}} mh-cs-subtag{{/if}} {{burnState}}{{#if carried}} carried{{else}} left-home{{/if}}{{#if selection}} mh-cs-selected mh-cs-selected-{{selection}}{{/if}}" data-tag-id="{{id}}" style="--mh-cs-depth: {{depth}}">
               {{#if ../backpack.own}}
               <button type="button" class="mh-cs-carry" data-action="toggleLoadoutTag" aria-pressed="{{#if carried}}true{{else}}false{{/if}}" data-tooltip="{{#if carried}}{{localize 'MistHUD.cardSheet.loadoutCarried'}}{{else}}{{localize 'MistHUD.cardSheet.loadoutLeft'}}{{/if}}" aria-label="{{localize 'MistHUD.cardSheet.loadoutToggle' name=name}}"></button>
               {{else}}
@@ -42,7 +60,9 @@
               {{/if}}
               {{#if edit}}
               <button type="button" class="mh-cs-tag-name mh-cs-edit-name" data-action="editTag" data-tooltip="{{localize 'MistHUD.cardSheet.editTag'}}">{{name}}</button>
-              <button type="button" class="mh-cs-icon-btn mh-cs-add-weakness" data-action="addLoadoutWeakness" data-tooltip="{{localize 'MistHUD.cardSheet.addWeaknessTag'}}" aria-label="{{localize 'MistHUD.cardSheet.addWeaknessTag'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+              {{#if canAddWeakness}}
+              <button type="button" class="mh-cs-icon-btn mh-cs-add-weakness" data-action="addLoadoutWeakness" data-tooltip="{{localize 'MistHUD.cardSheet.addWeaknessTag'}}" aria-label="{{localize 'MistHUD.cardSheet.addWeaknessTag'}}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+              {{/if}}
               <button type="button" class="mh-cs-icon-btn mh-cs-delete" data-action="deleteTag" data-tooltip="{{localize 'MistHUD.cardSheet.deleteTagHint'}}" aria-label="{{localize 'MistHUD.cardSheet.deleteTag'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
               {{else}}
               {{> "modules/mist-hud/templates/card-sheet/tag-name.hbs" tag=this}}
@@ -53,16 +73,7 @@
               <span class="mh-cs-burn {{burnState}}" aria-hidden="true"></span>
               {{/if}}
             </li>
-            {{#each weaknesses}}
-            <li class="mh-cs-tag mh-cs-weakness-tag mh-cs-subtag {{burnState}}{{#if selection}} mh-cs-selected mh-cs-selected-{{selection}}{{/if}}" data-tag-id="{{id}}" style="--mh-cs-depth: 1">
-              {{#if edit}}
-              <button type="button" class="mh-cs-tag-name mh-cs-edit-name" data-action="editTag" data-tooltip="{{localize 'MistHUD.cardSheet.editTag'}}">{{name}}</button>
-              <button type="button" class="mh-cs-icon-btn mh-cs-delete" data-action="deleteTag" data-tooltip="{{localize 'MistHUD.cardSheet.deleteTagHint'}}" aria-label="{{localize 'MistHUD.cardSheet.deleteTag'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-              {{else}}
-              {{> "modules/mist-hud/templates/card-sheet/tag-name.hbs" tag=this}}
-              {{/if}}
-            </li>
-            {{/each}}
+            {{/if}}
             {{else}}
             <li class="mh-cs-none">{{backpack.strings.empty}}</li>
             {{/each}}

@@ -1744,6 +1744,17 @@
     display: none;
   }
 
+  /* The story tag card's faces are story-tag-boxes themselves (the
+     system's tag-status-card.hbs): they keep the system's flip stacking,
+     both faces absolute one over the other. Relative (above) drops the
+     back face under the front, so the turned card showed nothing and the
+     Moment of Fulfillment back was out of reach. Absolute still anchors
+     the frame's overlays. */
+  .city.sheet .flip-card :is(.flip-card-front, .flip-card-back).story-tag-box {
+    position: absolute;
+    inset: 0;
+  }
+
   /* Header band (themebook name / loadout name). The theme icon sits on
      the right as ::after, absolutely placed so the title stays put. */
   .city.sheet div.theme-block div.themebook-name {

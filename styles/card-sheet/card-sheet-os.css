@@ -1043,19 +1043,46 @@
   pointer-events: auto;
 }
 
-/* Edit mode: + (a new tag) at the bottom of the strip. */
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-top-row {
-  position: absolute;
-  left: -7.6cqw;
-  bottom: 0;
+/* Edit mode: + (a new tag) in the strip, right before LOADOUT (read upwards,
+   so just under it), 4 px from the title (the band's gap is 1cqw). The
+   lime accent with a dark green +; electric blue with a white + on hover
+   (user, 2026-12-05). The + is drawn (two bars in currentColor), not the
+   Font Awesome glyph: the glyph's box, not its cross, is what centres, and
+   at this size it sat a pixel off. Solid and in even whole pixels. */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-band-top .mh-cs-band-add {
+  /* Even whole pixels (circle, bars): the bars sit dead centre, no
+     half-pixel blur on one side. */
+  --os-add-size: max(12px, round(3.2cqw, 2px));
+  --os-plus-len: round(calc(var(--os-add-size) * 0.56), 2px);
+  --os-plus-w: 2px;
+  flex: 0 0 auto;
+  display: block;
+  width: var(--os-add-size);
+  height: var(--os-add-size);
   min-height: 0;
+  margin: calc(4px - 1cqw) 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--os-accent);
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-position: center;
+  background-size: var(--os-plus-len) var(--os-plus-w), var(--os-plus-w) var(--os-plus-len);
+  background-repeat: no-repeat;
+  color: #0f1f08;
+  text-shadow: none;
+  box-shadow: 0 0 0.4cqw rgba(0, 0, 0, 0.5);
+  /* Solid: the icon buttons' 0.7 let the strip's art show through. */
+  opacity: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-top-row .mh-cs-icon-btn {
-  width: 5cqw;
-  height: 5cqw;
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-band-top .mh-cs-band-add:is(:hover, :focus-visible) {
+  background-color: #00def6;
   color: #fff;
-  font-size: 2.6cqw;
 }
 
 /* The rows: two columns, filled column by column. */
@@ -1108,6 +1135,13 @@
   z-index: -1;
   background: var(--os-row-bg) center / var(--os-row-size) no-repeat;
   pointer-events: none;
+}
+
+/* A subtag (--mh-cs-depth from the template) steps in, art and all: the
+   row's own padding replaces the shared depth padding. One step per level
+   (a weakness's depth is capped at 1 by buildBackpackContext). */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-backpack-tags > .mh-cs-tag {
+  margin-left: calc(var(--mh-cs-depth, 0) * 2.4cqw);
 }
 
 /* Carried: the checked row only, no glow (user, 2026-11-20: the glow is

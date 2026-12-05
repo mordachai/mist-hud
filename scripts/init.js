@@ -154,7 +154,28 @@ Hooks.on("renderActorSheet", (app) => {
 // own rules in the external stylesheet. They need the same explicit scope as
 // actor sheets; the system's former global `style-custom` class supplied it
 // implicitly, which hid this omission.
-Hooks.on("renderItemSheet", app => styleSystemSheet(app));
+Hooks.on("renderItemSheet", app => {
+  styleSystemSheet(app);
+  keepTagParent(app);
+});
+
+// Works around a city-of-mist bug (reported upstream, 2026-12-05): the tag
+// dialog's "Subtag of" list offers top-level tags only, so a weakness the
+// system put under a subtag ("add weakness" on that subtag) shows "-", and
+// saving the dialog clears its parent. Keep the tag's current parent in the
+// list, selected, and take the tag out of its own list.
+function keepTagParent(app) {
+  const tag = app.document ?? app.item;
+  if (!tag?.parent || (tag.type !== "tag" && tag.system?.type !== "tag")) return;
+  const select = app.element?.[0]?.querySelector('select[name="system.parentId"]');
+  if (!select) return;
+  for (const o of [...select.options]) if (o.value === tag.id) o.remove();
+  const parentId = tag.system?.parentId;
+  const parentTag = parentId ? tag.parent.items.get(parentId) : null;
+  if (!parentTag) return;
+  if (![...select.options].some(o => o.value === parentId)) select.add(new Option(parentTag.name, parentId));
+  select.value = parentId;
+}
 
 // Keyboard shortcut: the selected token's HUD, else the player's own character.
 // Folds the HUD when it is already showing.

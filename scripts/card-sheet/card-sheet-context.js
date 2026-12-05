@@ -643,8 +643,12 @@ const BACKPACK = {
 
 /**
  * The backpack (Legend, phase 6) or loadout (Otherscape, phase 7.2) card:
- * the loadout theme's tags, each with its weakness tags under it. A loadout
- * tag is carried (activated) or left at home. Null in games without one.
+ * the loadout theme's tags as rows, each followed by its subtags, as the
+ * system sheet nests them (system.parentId). A subtag is whatever its
+ * subtype says: a weakness tag (the system's "add weakness"), or a loadout
+ * tag the player put under another one in the tag's edit dialog, which is
+ * carried or left at home on its own. A tag whose parent is gone is listed
+ * at the top. Null in games without one.
  * @param {Actor} actor
  */
 export function buildBackpackContext(actor) {
@@ -652,28 +656,59 @@ export function buildBackpackContext(actor) {
   if (!config || !actor) return null;
   const theme = actor.loadout ?? null;
   const perms = permissions(actor, actor);
-  const view = (tag, depth) => {
-    const base = applyBurnState(actor, tag.id, tag.system?.subtype ?? "loadout");
-    return {
-      ...tagView({ ...base, depth }, actor, perms),
-      weakness: tag.system?.subtype === "weakness",
-      carried:  !!tag.system?.activated_loadout,
-    };
-  };
   const all = theme?.tags?.() ?? [];
   const sorted = list => [...list].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
-  const tags = sorted(all.filter(t => !t.system?.parentId)).map(tag => ({
-    ...view(tag, 0),
-    weaknesses: sorted(all.filter(t => t.system?.parentId === tag.id)).map(w => view(w, 1)),
-  }));
-  // Legend: the carried tags first (user, 2026-11-20): the first rows peek
-  // out above the cards while the backpack is tucked away. The loadout
-  // always shows: the system's order, so a row stays put when it is toggled.
-  if (!config.fixed) tags.sort((a, b) => Number(b.carried) - Number(a.carried));
+  const ids = new Set(all.map(t => t.id));
+  const parentOf = t => (ids.has(t.system?.parentId) ? t.system.parentId : null);
+  const isWeakness = t => t.system?.subtype === "weakness";
+  const childrenOf = id => sorted(all.filter(t => parentOf(t) === id));
+  // Play mode (both games) and Legend's backpack always: what is equipped
+  // first (user, 2026-12-05: easier to see all at once), at every level. A
+  // branch counts as equipped when its tag or any subtag in it is carried;
+  // it moves as a whole, its weaknesses with it. Otherscape's edit mode
+  // keeps the system's order, so a row stays put when it is toggled.
+  const equippedFirst = !isEditMode(actor) || !config.fixed;
+  const byEquipped = list => {
+    if (!equippedFirst) return list;
+    const on = b => b.some(r => r.carried);
+    return [...list.filter(on), ...list.filter(b => !on(b))];
+  };
+  const view = (tag, depth) => {
+    const subtype = tag.system?.subtype ?? "loadout";
+    const weakness = subtype === "weakness";
+    const base = applyBurnState(actor, tag.id, subtype);
+    return {
+      ...tagView({ ...base, depth }, actor, perms),
+      weakness,
+      carried: !weakness && !!tag.system?.activated_loadout,
+      // The system's canTakeLoadoutWeakness: a loadout tag without subtags.
+      canAddWeakness: subtype === "loadout" && !all.some(t => t.system?.parentId === tag.id),
+    };
+  };
+  // A loadout tag and everything under it (seen: a parent cycle can't
+  // loop): its weaknesses right below it, then its loadout subtags (user,
+  // 2026-12-05: a weakness must follow its parent). A weakness steps in at
+  // most one level: on its own it lines up with the tags, under a tag or a
+  // subtag with the subtags.
+  const seen = new Set();
+  const branch = (tag, depth) => {
+    if (seen.has(tag.id)) return [];
+    seen.add(tag.id);
+    const kids = childrenOf(tag.id);
+    const weak = kids.filter(isWeakness).flatMap(t => branch(t, depth + 1));
+    const subs = byEquipped(kids.filter(t => !isWeakness(t)).map(t => branch(t, depth + 1)));
+    return [view(tag, isWeakness(tag) ? Math.min(depth, 1) : depth), ...weak, ...subs.flat()];
+  };
+  const branches = childrenOf(null).map(tag => branch(tag, 0));
+  // Anything left (a parent cycle) still shows, at the top level.
+  for (const t of sorted(all)) if (!seen.has(t.id)) branches.push(branch(t, 0));
+  // Legend keeps the carried tags first in edit mode too (user, 2026-11-20):
+  // the first rows peek out above the cards while the backpack is tucked away.
+  const tags = byEquipped(branches.filter(b => b.length)).flat();
   let label = game.i18n.localize(config.label);
   if (label === config.label) label = game.i18n.localize(config.fallback);
   // The loadout's two columns are filled column by column: rows per column.
-  const rowCount = tags.reduce((n, t) => n + 1 + t.weaknesses.length, 0);
+  const rowCount = tags.length;
   return {
     id:       "backpack",
     themeId:  theme?.id ?? "",
