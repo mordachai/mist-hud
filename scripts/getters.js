@@ -203,8 +203,11 @@ export function getCrewThemes(actor) {
   const crews = game.actors.filter(a =>
     a.type === "crew" && nonGMOwners.some(u => a.testUserPermission(u, "OWNER"))
   );
+  // A crew can hold the system's internal loadout theme (__LOADOUT__); it is
+  // never one of the crew's themes, so it stays out like on the actor itself.
   return crews.flatMap(crew =>
-    crew.items.filter(i => i.type === "theme").map(theme => _linkedThemeData(theme, crew, "Crew"))
+    crew.items.filter(i => i.type === "theme" && i.name !== "__LOADOUT__")
+      .map(theme => _linkedThemeData(theme, crew, "Crew"))
   );
 }
 
