@@ -1495,3 +1495,194 @@ hr {
   color: var(--text-hud-main-color, whitesmoke);
   text-shadow: none;
 }
+
+/* ── Locked item sheets (scripts/item-sheet-lock.js) ──────────────────────
+   Themebook, theme kit, move, improvement and GM move sheets:
+   locked, the system's form hides everything but the read view, which is
+   its first child. Fonts and colours come from the window (the system's or
+   External Style's); the tag face from mh-tag-palette.css. */
+
+.city-of-mist.sheet.item.mh-item-locked .window-content > form > :not(.mh-item-read) {
+  display: none !important;
+}
+
+.city-of-mist.sheet.item.mh-item-locked .window-content > form {
+  overflow-y: auto;
+}
+
+.mh-item-read {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  padding-bottom: 0.4em;
+}
+
+.mh-item-read .mh-ir-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-bottom: 0.2em;
+}
+
+.mh-item-read .mh-ir-img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border: none;
+}
+
+.mh-item-read .mh-ir-titles {
+  min-width: 0;
+}
+
+.mh-item-read .mh-ir-name {
+  margin: 0;
+  font-size: 1.6em;
+  line-height: 1.1;
+  border: none;
+}
+
+.mh-item-read :is(.mh-ir-subtitle, .mh-ir-meta, .mh-ir-question, .mh-ir-footnote, .mh-ir-empty) {
+  margin: 0;
+}
+
+.mh-item-read .mh-ir-subtitle {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.mh-item-read .mh-ir-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.45em;
+  margin-top: 0.15em;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.mh-item-read .mh-ir-meta > span + span::before {
+  content: "·";
+  margin-right: 0.45em;
+}
+
+.mh-item-read .mh-ir-heading {
+  margin: 0.55em 0 0.15em;
+  font-size: 1.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.mh-item-read .mh-ir-text {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.mh-item-read .mh-ir-text p {
+  margin: 0 0 0.4em;
+}
+
+.mh-item-read .mh-ir-text > :last-child {
+  margin-bottom: 0;
+}
+
+.mh-item-read .mh-ir-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-item-read .mh-ir-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  margin: 0;
+}
+
+/* The letter: a small filled square, as the books print it, centred on
+   the first line (1.3 lines of the row's text: 1.3 / 0.78 = 1.667 of the
+   letter's em, minus its 1.5em box, halved). External Style sets the
+   colours per game (--mh-ir-letter-bg / -ink); without it, a tint of the
+   text colour. */
+.mh-item-read .mh-ir-letter {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 1.3em;
+  height: 1.3em;
+  margin-top: 0.183em; /* (1.3 line ÷ 0.78 font − 1.3 box) ÷ 2: centred on the question's first line */
+  padding: 0 0.2em;
+  font-size: 0.78em;
+  font-weight: bold;
+  line-height: 1.3em;
+  text-align: center;
+  color: var(--mh-ir-letter-ink, inherit);
+  background: var(--mh-ir-letter-bg, color-mix(in srgb, currentColor 18%, transparent));
+}
+
+.mh-item-read .mh-ir-row-body {
+  display: flex;
+  line-height: 1.3;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.5em;
+  min-width: 0;
+}
+
+.mh-item-read .mh-ir-weakness-tag > i {
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+
+.mh-item-read .mh-ir-note {
+  opacity: 0.75;
+}
+
+.mh-item-read .mh-ir-tag + .mh-ir-note::before {
+  content: "— ";
+  opacity: 0.6;
+}
+
+/* Theme kit: the question on the letter's line, a little dimmed, the tag
+   under it. */
+.mh-item-read :is(.mh-ir-question, .mh-ir-question-main) {
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.mh-item-read .mh-ir-question {
+  flex-basis: 100%;
+}
+
+.mh-item-read .mh-ir-imp-name {
+  font-weight: bold;
+}
+
+.mh-item-read .mh-ir-imp-name + .mh-ir-note::before {
+  content: "— ";
+  opacity: 0.6;
+}
+
+.mh-item-read .mh-ir-badge {
+  padding: 0 0.4em;
+  font-size: 0.72em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 3px;
+  opacity: 0.75;
+}
+
+.mh-item-read .mh-ir-inherited {
+  opacity: 0.7;
+}
+
+.mh-item-read :is(.mh-ir-footnote, .mh-ir-empty) {
+  font-size: 0.85em;
+  font-style: italic;
+  opacity: 0.7;
+}

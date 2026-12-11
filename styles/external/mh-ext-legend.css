@@ -4109,6 +4109,8 @@
     :not(:has(> .window-content > .dialog-content > *)):has(> .window-content > .dialog-buttons > .dialog-button.one + .dialog-button.two + .dialog-button.cancel:last-child)) {
     --mhx-item-accent: var(--mhx-effect);
     --mhx-field-bg:    rgba(255, 250, 238, 0.7);           /* the PC move bar's select */
+    --mh-ir-letter-bg:  var(--mhx-item-accent);             /* locked view: the question letters */
+    --mh-ir-letter-ink: #fff8ea;
   }
 
   .city-of-mist.sheet.item:has(:is(.gmmove-sheet, .spectrum-sheet)) {
@@ -4321,6 +4323,7 @@
     .description-header,
     .move-list-header,
     .improvement-name-send,
+    .mh-ir-heading,
     h1:not(.item-name, .charname, .localename)
   ) {
     display: flex;
@@ -4347,6 +4350,7 @@
     .description-header,
     .move-list-header,
     .improvement-name-send,
+    .mh-ir-heading,
     h1:not(.item-name, .charname, .localename)
   )::after {
     content: "";
@@ -4416,7 +4420,8 @@
   }
 
   /* Name: the PC sheet's CCTreasure title, smaller */
-  .city-of-mist.sheet.item .window-content > form header.sheet-header input[name=name] {
+  .city-of-mist.sheet.item .window-content > form header.sheet-header input[name=name],
+  .city-of-mist.sheet.item .window-content > form .mh-item-read .mh-ir-name {
     width: 100%;
     height: auto;
     padding: 0 0.1em;

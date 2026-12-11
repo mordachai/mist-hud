@@ -724,6 +724,17 @@
 "MistHUD.cardSheet.deck.create": "Create",
 "MistHUD.cardSheet.deck.nameFirst": "Give the card a name first.",
 "MistHUD.cardSheet.deck.hide": "Hide the deck",
-"MistHUD.cardSheet.deck.unhide": "Show the deck"
+"MistHUD.cardSheet.deck.unhide": "Show the deck",
+
+"MistHUD.itemLock.lock": "Lock",
+"MistHUD.itemLock.unlock": "Unlock",
+"MistHUD.itemLock.lockHint": "Lock: show the item as text, without the fields",
+"MistHUD.itemLock.unlockHint": "Unlock: show the fields to edit the item",
+"MistHUD.itemLock.basedOn": "Based on {name}",
+"MistHUD.itemLock.fromThemebook": "Also uses the improvements of {name}.",
+"MistHUD.itemLock.uses": "{n} uses",
+"MistHUD.itemLock.usesLeft": "{n} / {max} uses",
+"MistHUD.itemLock.subtag": "Subtag",
+"MistHUD.itemLock.empty": "Nothing filled in yet. Unlock to edit."
 
 }

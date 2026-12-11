@@ -1,0 +1,90 @@
+{{!-- The locked view of a system item sheet (scripts/item-sheet-lock.js):
+      the item's fields as text, no inputs, empty slots left out. Sits as
+      the first child of the system's form, which hides its other children
+      while the window is locked. --}}
+<section class="mh-item-read mh-ir-{{type}}">
+  <header class="mh-ir-head">
+    {{#if img}}<img class="mh-ir-img" src="{{img}}" alt="">{{/if}}
+    <div class="mh-ir-titles">
+      <h2 class="mh-ir-name">{{name}}</h2>
+      {{#if subtitle}}<p class="mh-ir-subtitle">{{subtitle}}</p>{{/if}}
+      {{#if meta.length}}
+      <p class="mh-ir-meta">{{#each meta}}<span>{{this}}</span>{{/each}}</p>
+      {{/if}}
+    </div>
+  </header>
+
+  {{#if description}}
+  <div class="mh-ir-text mh-ir-description">{{{description}}}</div>
+  {{/if}}
+
+  {{#each tagGroups}}
+  <section class="mh-ir-group mh-ir-{{kind}}-group">
+    <h3 class="mh-ir-heading">{{label}}</h3>
+    <ol class="mh-ir-rows">
+      {{#each tags}}
+      <li class="mh-ir-row mh-ir-{{../kind}}">
+        <span class="mh-ir-letter">{{letter}}</span>
+        <div class="mh-ir-row-body">
+          {{!-- The question belongs to the letter, as in the books: it comes
+                first, the answer (the tag) under it. --}}
+          {{#if question}}<p class="mh-ir-question">{{question}}</p>{{/if}}
+          {{#if name}}
+          <span class="mh-ir-tag{{#if ../weakness}} mh-ir-weakness-tag{{/if}}">{{#if ../weakness}}<i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{/if}}<span class="mh-ir-tag-text">{{name}}</span></span>
+          {{/if}}
+          {{#if note}}<span class="mh-ir-note">{{note}}</span>{{/if}}
+          {{#if text}}<span class="mh-ir-question-main">{{text}}</span>{{/if}}
+          {{#if subtag}}<span class="mh-ir-badge">{{localize "MistHUD.itemLock.subtag"}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+  </section>
+  {{/each}}
+
+  {{#if improvements}}
+  <section class="mh-ir-group mh-ir-improvements">
+    <h3 class="mh-ir-heading">{{improvements.label}}</h3>
+    <ul class="mh-ir-rows">
+      {{#each improvements.rows}}
+      <li class="mh-ir-row mh-ir-improvement{{#if inherited}} mh-ir-inherited{{/if}}">
+        <div class="mh-ir-row-body">
+          {{#if name}}<span class="mh-ir-imp-name">{{name}}</span>{{/if}}
+          {{#if description}}<span class="mh-ir-note">{{description}}</span>{{/if}}
+          {{#if uses}}<span class="mh-ir-badge">{{uses}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{#if improvements.inheritedNote}}<p class="mh-ir-footnote">{{improvements.inheritedNote}}</p>{{/if}}
+  </section>
+  {{/if}}
+
+  {{#each sections}}
+  <section class="mh-ir-group mh-ir-section mh-ir-section-{{key}}">
+    <h3 class="mh-ir-heading">{{label}}</h3>
+    <div class="mh-ir-text">{{{html}}}</div>
+  </section>
+  {{/each}}
+
+  {{#if listItems}}
+  <section class="mh-ir-group mh-ir-list">
+    <h3 class="mh-ir-heading">{{listItems.label}}</h3>
+    <ul class="mh-ir-rows">
+      {{#each listItems.items}}
+      <li class="mh-ir-row">
+        <div class="mh-ir-row-body">
+          {{#if condition}}<span class="mh-ir-badge">{{condition}}</span>{{/if}}
+          <span class="mh-ir-list-text">{{text}}</span>
+          {{#if cost}}<span class="mh-ir-badge">{{cost}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if empty}}
+  <p class="mh-ir-empty">{{localize "MistHUD.itemLock.empty"}}</p>
+  {{/if}}
+</section>

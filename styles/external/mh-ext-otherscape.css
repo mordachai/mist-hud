@@ -4184,6 +4184,8 @@
     --mhx-item-accent-soft: rgba(0, 222, 246, 0.1);
     --mhx-item-focus:       rgba(0, 222, 246, 0.45);
     --mhx-field-bg:         rgba(2, 10, 26, 0.72);
+    --mh-ir-letter-bg:      var(--mhx-item-accent);        /* locked view: the question letters */
+    --mh-ir-letter-ink:     #02101f;
     --color-scrollbar:       var(--mhx-line);
     --color-scrollbar-track: transparent;
   }
@@ -4404,6 +4406,7 @@
     .description-header,
     .move-list-header,
     .improvement-name-send,
+    .mh-ir-heading,
     h1:not(.item-name, .charname, .localename)
   ) {
     display: flex;
@@ -4486,7 +4489,8 @@
   }
 
   /* Name: the PC sheet's SDGlitch title, smaller */
-  .city-of-mist.sheet.item header.sheet-header input[name=name] {
+  .city-of-mist.sheet.item header.sheet-header input[name=name],
+  .city-of-mist.sheet.item .window-content > form .mh-item-read .mh-ir-name {
     width: 100%;
     height: auto;
     padding: 0 0.1em;

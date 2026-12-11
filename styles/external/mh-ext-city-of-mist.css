@@ -5164,6 +5164,8 @@
     --mhx-black-rule:  #1f1b17;
     --mhx-field-bg:    rgba(255, 252, 245, 0.75);           /* the PC move bar's select */
     --mhx-scrap:       url(/modules/mist-hud/ui/com_outcome_bg.webp);
+    --mh-ir-letter-bg:  var(--mhx-black-rule);              /* locked view: the question letters */
+    --mh-ir-letter-ink: var(--mhx-paper-hi);
   }
 
   /* ── Window body: the plain canvas, as the danger sheet ────────────── */
@@ -5371,6 +5373,7 @@
     .description-header,
     .move-list-header,
     .improvement-name-send,
+    .mh-ir-heading,
     h1:not(.item-name, .charname, .localename)
   ) {
     display: flex;
@@ -5454,7 +5457,8 @@
   }
 
   /* Name: the danger's Rift Bold caps title, smaller */
-  .city-of-mist.sheet.item .window-content > form header.sheet-header input[name=name] {
+  .city-of-mist.sheet.item .window-content > form header.sheet-header input[name=name],
+  .city-of-mist.sheet.item .window-content > form .mh-item-read .mh-ir-name {
     width: 100%;
     height: auto;
     padding: 0 0.1em;

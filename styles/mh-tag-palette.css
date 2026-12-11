@@ -20,6 +20,12 @@
      --mh-tag-font ........... font family of tags and statuses
      --mh-tag-font-style ..... italic / normal
      --mh-limit-font ......... font family of limits in move texts
+     --mh-theme-tag-font ..... power / weakness tags written out (the theme
+                               cards' tag face): the locked item sheets
+     --mh-theme-tag-size / --mh-theme-tag-ink / --mh-theme-weakness-ink
+                               their size (the faces differ: Rift runs
+                               small) and colours (currentColor = the
+                               window's text)
      --mh-chip-radius ........ corner rounding of every chip (0 = square)
      --mh-tag-hue / --mh-status-hue
                                Otherscape only: the hue its chips are tinted
@@ -46,6 +52,10 @@
   --mh-tag-font-style:  italic;
   --mh-limit-font:      "Barlow Condensed", sans-serif;
   --mh-chip-radius:     0;
+  --mh-theme-tag-font:  var(--font-family-tags, "Roboto Condensed"), sans-serif;   /* power / weakness tags, as the theme cards */
+  --mh-theme-tag-size:  1.12em;
+  --mh-theme-tag-ink:   currentColor;
+  --mh-theme-weakness-ink: currentColor;
 
   /* Tag (neutral) */
   --mh-tag-bg:          #fff2ab;
@@ -93,6 +103,10 @@
   --mh-tag-font-style:  italic;
   --mh-limit-font:      "MH LitM Labrada", "Labrada", serif;
   --mh-chip-radius:     0;
+  --mh-theme-tag-font:  "MH LitM Labrada", "Labrada", serif;   /* power / weakness tags, as the theme cards */
+  --mh-theme-tag-size:  1.15em;
+  --mh-theme-tag-ink:   currentColor;
+  --mh-theme-weakness-ink: currentColor;
 
   /* Sheet tags (the card sheet's theme cards) */
   --mh-sheet-tag-selected-bg:    #efd693;
@@ -146,6 +160,10 @@
   --mh-tag-font-style:  italic;
   --mh-limit-font:      "Roboto Condensed", sans-serif;
   --mh-chip-radius:     0;
+  --mh-theme-tag-font:  "MH OS Rift", "Rift Bold", "Rift", sans-serif;   /* power / weakness tags, as the theme cards */
+  --mh-theme-tag-size:  1.3em;
+  --mh-theme-tag-ink:   #fff3a6;
+  --mh-theme-weakness-ink: #eef5a8;
 
   /* The chips' hues: a tint of each at rest, its outline, the hover tint */
   --mh-tag-hue:         #f3e04e;
@@ -327,4 +345,30 @@
   text-decoration: var(--mh-burned-strike);
   text-decoration-color: var(--mh-burned-ink);
   opacity: 1;
+}
+
+/* Power / weakness tags written out: the locked themebook / theme kit
+   sheets (scripts/item-sheet-lock.js). The theme cards' tag face, no chip;
+   a weakness in italics after its double chevron, on Legend's weakness
+   tint as on its cards. */
+:root[data-mh-system] .mh-item-read .mh-ir-tag {
+  font-family: var(--mh-theme-tag-font);
+  font-size: var(--mh-theme-tag-size);
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--mh-theme-tag-ink);
+}
+
+:root[data-mh-system] .mh-item-read .mh-ir-weakness-tag {
+  color: var(--mh-theme-weakness-ink);
+}
+
+:root[data-mh-system] .mh-item-read .mh-ir-weakness-tag .mh-ir-tag-text {
+  font-style: italic;
+}
+
+:root[data-mh-system="legend"] .mh-item-read .mh-ir-weakness-tag {
+  padding: 0 0.3em;
+  background: color-mix(in srgb, var(--mh-sheet-weakness-bg) var(--mh-sheet-weakness-rest), transparent);
 }

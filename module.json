@@ -53,6 +53,7 @@
     "scripts/card-sheet/card-sheet.js",
     "scripts/card-sheet/crew-card-sheet.js",
     "scripts/npc-card/npc-card-sheet.js",
+    "scripts/item-sheet-lock.js",
     "scripts/init.js"
   ],
   "styles": [

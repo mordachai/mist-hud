@@ -724,6 +724,17 @@
 "MistHUD.cardSheet.deck.create": "Criar",
 "MistHUD.cardSheet.deck.nameFirst": "Dê um nome à carta primeiro.",
 "MistHUD.cardSheet.deck.hide": "Esconder o baralho",
-"MistHUD.cardSheet.deck.unhide": "Mostrar o baralho"
+"MistHUD.cardSheet.deck.unhide": "Mostrar o baralho",
+
+"MistHUD.itemLock.lock": "Travar",
+"MistHUD.itemLock.unlock": "Destravar",
+"MistHUD.itemLock.lockHint": "Travar: mostrar o item como texto, sem os campos",
+"MistHUD.itemLock.unlockHint": "Destravar: mostrar os campos para editar o item",
+"MistHUD.itemLock.basedOn": "Baseado em {name}",
+"MistHUD.itemLock.fromThemebook": "Também usa as melhorias de {name}.",
+"MistHUD.itemLock.uses": "{n} usos",
+"MistHUD.itemLock.usesLeft": "{n} / {max} usos",
+"MistHUD.itemLock.subtag": "Subtag",
+"MistHUD.itemLock.empty": "Nada preenchido ainda. Destrave para editar."
 
 }
