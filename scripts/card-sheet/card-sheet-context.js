@@ -17,6 +17,7 @@ import {
 } from "../getters.js";
 import { gameTerms, isTagSelectable } from "./system-adapter.js";
 import { getSelectionDirection } from "../hud-state.js";
+import { kitChoices } from "../theme-kit.js";
 
 /** Layer 1 always shows four slots, like the system sheet (mainFourThemes). */
 const MAIN_SLOTS = 4;
@@ -55,9 +56,9 @@ const MIST_ENGINE = new Set(["legend", "otherscape"]);
  * other power tags, the theme's notes (system.description, an HTML field)
  * as plain text for the textarea under the quest.
  */
-function mistEngineView(theme, powerTags) {
+function mistEngineView(theme, powerTags, { noTitle = false } = {}) {
   if (!MIST_ENGINE.has(getActiveSystem())) return { mistEngine: false, powerTags };
-  const titleTag = powerTags.find(t => t.isTitle) ?? null;
+  const titleTag = noTitle ? null : powerTags.find(t => t.isTitle) ?? null;
   return {
     mistEngine:  true,
     titleTag,
@@ -137,7 +138,76 @@ function tagView(t, owner, perms) {
     burnAction,
     burnLabel,
     edit:      perms.edit,
+    // The tag's kit letter (the system's question_letter); "_" for bonus tags.
+    letter:    doc?.system?.custom_tag ? "_" : doc?.system?.question_letter ?? "_",
     ...selectionView(doc, perms.edit),
+  };
+}
+
+// ── Theme kits (theme-kit.js) ───────────────────────────────────────────────
+
+/**
+ * Edit mode on a theme made from a kit (user, 2026-12-11): every tag of the
+ * kit, the active ones (its tag items) ticked, the others unticked in letter
+ * order; ticking makes the tag, unticking deletes it. Subtags stay under
+ * their tag, bonus tags after the kit's.
+ * @param {object[]} views   the theme's tagViews of one subtype, in order
+ * @param {object[]} entries kitChoices().power / .weakness
+ */
+function mergeKitTags(views, entries) {
+  const byLetter = new Map(entries.filter(e => e.active).map(e => [e.letter, e]));
+  const blocks = [];
+  for (const view of views) {
+    if (view.depth > 0 && blocks.length) { blocks.at(-1).rows.push(view); continue; }
+    const entry = view.letter !== "_" ? byLetter.get(view.letter) : null;
+    const row = entry ? { ...view, isTitle: false, kitActive: true, kitLetter: entry.letter, kitLabel:
+      game.i18n.format("MistHUD.themeKit.deactivate", { name: entry.name }) } : { ...view, isTitle: false };
+    blocks.push({ letter: view.letter === "_" ? "\uffff" : view.letter, rows: [row] });
+  }
+  for (const entry of entries) {
+    if (entry.active) continue;
+    blocks.push({ letter: entry.letter, rows: [{
+      id:        `kit-${entry.subtype}-${entry.letter}`,
+      kitChoice: true,
+      kitLetter: entry.letter,
+      subtype:   entry.subtype,
+      name:      entry.name,
+      note:      entry.note,
+      kitLabel:  game.i18n.format("MistHUD.themeKit.activate", { name: entry.name }),
+    }] });
+  }
+  blocks.sort((a, b) => a.letter.localeCompare(b.letter));
+  return blocks.flatMap(b => b.rows);
+}
+
+/** The kit's improvements on the back: ticked when the theme has them, the theme's others after. */
+function mergeKitImprovements(views, entries) {
+  const used = new Set();
+  const rows = entries.map(entry => {
+    const label = game.i18n.format(entry.active ? "MistHUD.themeKit.deactivate" : "MistHUD.themeKit.activate", { name: entry.name });
+    const view = entry.active ? views.find(v => v.id === entry.improvementId) : null;
+    if (view) {
+      used.add(view.id);
+      return { ...view, kitActive: true, kitNumber: entry.number, kitLabel: label };
+    }
+    return {
+      id: `kit-imp-${entry.number}`, kitChoice: true, kitNumber: entry.number,
+      name: entry.name, description: entry.description, uses: entry.uses, kitLabel: label,
+    };
+  });
+  return [...rows, ...views.filter(v => !used.has(v.id))];
+}
+
+/** A kit theme in edit mode: its tags and improvements with the kit's choices; otherwise null. */
+function kitView(owner, theme, perms, powerTags, weaknessTags, improvements) {
+  // Player characters' themes (main and extra); not crews or dangers.
+  if (!perms.edit || owner.system?.type !== "character") return null;
+  const choices = kitChoices(owner, theme);
+  if (!choices) return null;
+  return {
+    powerTags:    mergeKitTags(powerTags, choices.power),
+    weaknessTags: mergeKitTags(weaknessTags, choices.weakness),
+    improvements: mergeKitImprovements(improvements, choices.improvements),
   };
 }
 
@@ -189,6 +259,8 @@ function improvementView(imp, perms) {
 function themeControls(actor, theme, perms, unspent, crack) {
   const tbOrKit = theme?.getThemebookOrTK?.() ?? null;
   const isKit = !!tbOrKit?.isThemeKit?.();
+  // Edit mode on a kit theme: the kit's choices replace the add buttons.
+  const kitEdit = perms.edit && isKit && theme?.parent?.system?.type === "character";
   let customThemebook = false;
   try { customThemebook = !!theme?.hasCustomThemebook?.(); } catch { customThemebook = false; }
   let typeToggle = false;
@@ -200,8 +272,35 @@ function themeControls(actor, theme, perms, unspent, crack) {
     editKit:           perms.edit && isKit && (game.user.isGM || !actor.isPC?.()),
     editThemebook:     perms.edit && customThemebook,
     canResetFade:      perms.edit && unspent > 0 && (crack ?? []).some(Boolean),
-    canAddPower:       perms.own && unspent > 0,
-    canAddImprovement: perms.own && unspent > 0,
+    canAddPower:       perms.own && unspent > 0 && !kitEdit,
+    canAddImprovement: perms.own && unspent > 0 && !kitEdit,
+    kitEdit,
+  };
+}
+
+/**
+ * A theme card's tags and improvements (main and linked cards); a kit theme
+ * in edit mode shows the kit's choices with them (kitView).
+ */
+function tagsAndImprovements(owner, theme, perms, t) {
+  const power = (t.powerTags ?? []).map(tag => tagView(tag, owner, perms));
+  const weakness = (t.weaknessTags ?? []).map(tag => tagView(tag, owner, perms));
+  const improvements = owner ? getThemeImprovements(owner, t.id).map(imp => improvementView(imp, perms)) : [];
+  const kit = owner && theme ? kitView(owner, theme, perms, power, weakness, improvements) : null;
+  if (!kit) return { ...mistEngineView(theme, power), weaknessTags: weakness, improvements };
+  const view = mistEngineView(theme, kit.powerTags, { noTitle: true });
+  // Mist Engine: the kit's first tag (A, the title tag once taken) stands in
+  // the title's place, taken or not, so it isn't the title and a row too
+  // (user, 2026-12-11).
+  const title = view.mistEngine ? view.powerTags.find(r => r.kitLetter && !r.depth) : null;
+  if (title) {
+    view.titleTag = title;
+    view.powerTags = view.powerTags.filter(r => r !== title);
+  }
+  return {
+    ...view,
+    weaknessTags: kit.weaknessTags,
+    improvements: kit.improvements,
   };
 }
 
@@ -244,9 +343,7 @@ function themeCard(actor, t, flips) {
     attention:       pips(info.attention),
     crack:           pips(info.crack),
     milestone:       milestoneTrack(theme),
-    ...mistEngineView(theme, (t.powerTags ?? []).map(tag => tagView(tag, actor, perms))),
-    weaknessTags:    (t.weaknessTags ?? []).map(tag => tagView(tag, actor, perms)),
-    improvements:    getThemeImprovements(actor, t.id).map(imp => improvementView(imp, perms)),
+    ...tagsAndImprovements(actor, theme, perms, t),
     improvementsLabel: improvementsLabel(),
     unspent,
     unspentLabel:    unspent > 0 ? game.i18n.format("MistHUD.cardSheet.unspentUpgrades", { count: unspent }) : "",
@@ -297,9 +394,7 @@ function linkedThemeCard(t, flips, actor) {
     attention:       pips(t.attention),
     crack:           pips(t.crack),
     milestone:       milestoneTrack(theme),
-    ...mistEngineView(theme, (t.powerTags ?? []).map(tag => tagView(tag, owner, perms))),
-    weaknessTags:    (t.weaknessTags ?? []).map(tag => tagView(tag, owner, perms)),
-    improvements:    owner ? getThemeImprovements(owner, t.id).map(imp => improvementView(imp, perms)) : [],
+    ...tagsAndImprovements(owner, theme, perms, t),
     improvementsLabel: improvementsLabel(),
     unspent,
     unspentLabel:    unspent > 0 ? game.i18n.format("MistHUD.cardSheet.unspentUpgrades", { count: unspent }) : "",

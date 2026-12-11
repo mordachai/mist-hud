@@ -637,7 +637,7 @@
 "MistHUD.cardSheet.themeSpecials": "Theme Specials",
 "MistHUD.cardSheet.characterName": "Character name",
 "MistHUD.cardSheet.addTrack": "Add {name}",
-"MistHUD.cardSheet.removeTrack": "Remove {name}",
+"MistHUD.cardSheet.removeTrack": "Deactivate {name}",
 "MistHUD.cardSheet.resetFade": "Spend an upgrade to reset",
 "MistHUD.cardSheet.toggleThemeType": "Change the theme type",
 "MistHUD.cardSheet.editThemebook": "Edit the themebook",
@@ -735,6 +735,10 @@
 "MistHUD.itemLock.uses": "{n} uses",
 "MistHUD.itemLock.usesLeft": "{n} / {max} uses",
 "MistHUD.itemLock.subtag": "Subtag",
-"MistHUD.itemLock.empty": "Nothing filled in yet. Unlock to edit."
+"MistHUD.itemLock.empty": "Nothing filled in yet. Unlock to edit.",
+
+"MistHUD.themeKit.activate": "Activate {name}",
+"MistHUD.themeKit.deactivate": "Deactivate {name}",
+"MistHUD.themeKit.noUpgrades": "{name} has no unspent upgrades left."
 
 }

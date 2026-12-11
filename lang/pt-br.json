@@ -637,7 +637,7 @@
 "MistHUD.cardSheet.themeSpecials": "Especiais do Tema",
 "MistHUD.cardSheet.characterName": "Nome do personagem",
 "MistHUD.cardSheet.addTrack": "Adicionar {name}",
-"MistHUD.cardSheet.removeTrack": "Remover {name}",
+"MistHUD.cardSheet.removeTrack": "Desativar {name}",
 "MistHUD.cardSheet.resetFade": "Gastar uma melhoria para zerar",
 "MistHUD.cardSheet.toggleThemeType": "Mudar o tipo do tema",
 "MistHUD.cardSheet.editThemebook": "Editar o livro de tema",
@@ -735,6 +735,10 @@
 "MistHUD.itemLock.uses": "{n} usos",
 "MistHUD.itemLock.usesLeft": "{n} / {max} usos",
 "MistHUD.itemLock.subtag": "Subtag",
-"MistHUD.itemLock.empty": "Nada preenchido ainda. Destrave para editar."
+"MistHUD.itemLock.empty": "Nada preenchido ainda. Destrave para editar.",
+
+"MistHUD.themeKit.activate": "Ativar {name}",
+"MistHUD.themeKit.deactivate": "Desativar {name}",
+"MistHUD.themeKit.noUpgrades": "{name} não tem melhorias livres."
 
 }

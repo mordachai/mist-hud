@@ -3578,3 +3578,134 @@
 .mh-card-sheet .mh-cs-tags-legend {
   display: none;
 }
+
+/* ── Theme kit choices (theme-kit.js, user 2026-12-11) ──────────────────────
+   Edit mode on a theme made from a kit: every kit tag and kit improvement.
+   No box (user, 2026-12-11): clicking a name takes it or gives it back; a
+   tag taken has the game's selected look (the row's mh-cs-selected classes,
+   per-system CSS), one not taken is faded (mh-tag-palette.css:
+   --mh-kit-off-opacity), clearer on hover. */
+.mh-card-sheet .mh-cs-card .mh-cs-kit-row .mh-cs-kit-name {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  color: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-kit-row .mh-cs-kit-name:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 1px;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-kit-row[data-action] {
+  cursor: pointer;
+}
+
+.mh-card-sheet .mh-cs-card .mh-cs-kit-choice { opacity: var(--mh-kit-off-opacity, 0.5); transition: opacity 0.15s; }
+.mh-card-sheet .mh-cs-card .mh-cs-kit-choice:hover { opacity: calc(var(--mh-kit-off-opacity, 0.5) + 0.3); }
+
+/* A kit improvement taken: its name on the game's kit colour, as a marker. */
+.mh-card-sheet .mh-cs-card .mh-cs-improvement.mh-cs-kit-on .mh-cs-kit-name {
+  padding: 0 0.6cqw;
+  border-radius: 0.6cqw;
+  background: color-mix(in srgb, var(--mh-kit-on, currentColor) 40%, transparent);
+  font-weight: bold;
+}
+
+/* The card 25 px taller in a kit's edit mode (user, 2026-12-11), so the whole
+   kit fits; its art stretches. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit {
+  aspect-ratio: auto;
+  height: calc(var(--mh-cs-card-w) / (var(--mh-cs-aspect)) + 25px);
+}
+
+/* Room for the whole kit (user, 2026-12-11): in edit mode a kit theme's tags
+   take the card, so they all show without scrolling. The name field and the
+   quest go to two smaller lines, the notes to one line (the kit's own
+   description says the rest), the tag rows a little tighter. Locked, the
+   card is as before. Per game: card-sheet-litm.css, card-sheet-os.css. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit {
+  --mh-cs-kit-text-k: 0.7;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-body {
+  gap: 1.2cqw;
+}
+
+/* The name and the quest: as tall as their text, two lines at most. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front textarea.mh-cs-title-input {
+  flex: 0 0 auto;
+  field-sizing: content;
+  height: auto;
+  min-height: 0;
+  max-height: calc(1em * 1.05 * 2 + 2cqw);
+  font-size: calc(var(--mh-cs-title-size) * var(--mh-cs-title-input-scale, 0.34) * 0.8);
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front textarea.mh-cs-motivation-input {
+  flex: 0 0 auto;
+  field-sizing: content;
+  height: auto;
+  min-height: 0;
+  max-height: calc(1em * 1.15 * 2 + 1.2cqw);
+  font-size: calc(var(--mh-cs-quest-size, 6cqw) * var(--mh-cs-kit-text-k));
+  line-height: 1.15;
+}
+
+/* Mist Engine: the lower part (tracks, quest, notes) only as tall as it
+   needs, at the bottom; the paper (the tags) takes the rest. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-paper {
+  flex: 1 1 auto;
+  gap: 1cqw;
+  margin-bottom: 0;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  gap: 1cqw;
+  margin-top: 0;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower .mh-cs-theme-notes {
+  flex: 0 0 auto;
+  height: calc(1em * 1.35 + 1.2cqw);
+  min-height: 0;
+  font-size: calc(var(--mh-cs-notes-size, 4.4cqw) * 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower .mh-cs-theme-notes:focus {
+  white-space: pre-wrap;
+  overflow-y: auto;
+}
+
+/* The tag rows: their text a little smaller, the rows closer. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front :is(.mh-cs-me-tags, .mh-cs-scroll, .mh-cs-weakness) {
+  --mh-cs-tag-size: var(--mh-cs-kit-tag-size, 5.6cqw);
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tags {
+  gap: 0.4cqw;
+}
+
+/* City of Mist: the weakness tags all show (not three, then a scroll). */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-weakness-tags {
+  max-height: none;
+}

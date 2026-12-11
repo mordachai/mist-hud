@@ -33,7 +33,38 @@
   <span class="mh-cs-track-label">{{label}}</span>
 </div>
 {{/inline}}
+{{#*inline "mh-cs-kit-name"}}
+{{!-- A kit tag's name (edit mode on a kit theme): clicking takes the tag or
+      gives it back. Taken, the row has the game's selected look; not taken,
+      it is faded (user, 2026-12-11: no box). --}}
+<button type="button" class="mh-cs-tag-name mh-cs-kit-name" data-action="toggleKitTag" data-subtype="{{kind}}" data-letter="{{tag.kitLetter}}" aria-pressed="{{#if tag.kitActive}}true{{else}}false{{/if}}" aria-label="{{tag.kitLabel}}" data-tooltip="{{#if tag.note}}{{tag.note}}<br>{{/if}}{{tag.kitLabel}}"><span class="mh-cs-tag-text">{{tag.name}}</span></button>
+{{/inline}}
 {{#*inline "mh-cs-tag"}}
+{{#if tag.kitChoice}}
+{{!-- A kit tag not taken yet (edit mode only): clicking makes it. --}}
+<li class="mh-cs-tag mh-cs-{{kind}}-tag mh-cs-kit-row mh-cs-kit-choice" data-action="toggleKitTag" data-subtype="{{kind}}" data-letter="{{tag.kitLetter}}">
+  {{#if mark}}
+  <span class="mh-cs-tag-mark" aria-hidden="true">{{#if (eq kind "weakness")}}<i class="fa-solid fa-angles-down"></i>{{/if}}</span>
+  {{/if}}
+  {{> mh-cs-kit-name tag=tag kind=kind}}
+</li>
+{{else if tag.kitActive}}
+{{!-- A kit tag the theme has: the selected look (+1 power, −1 weakness);
+      clicking its name deletes it. The burn mark still works. --}}
+<li class="mh-cs-tag mh-cs-{{kind}}-tag mh-cs-kit-row mh-cs-kit-on {{tag.burnState}} mh-cs-selected mh-cs-selected-{{#if (eq kind "weakness")}}negative{{else}}positive{{/if}}" data-tag-id="{{tag.id}}" data-action="toggleKitTag" data-subtype="{{kind}}" data-letter="{{tag.kitLetter}}">
+  {{#if mark}}
+  <span class="mh-cs-tag-mark" aria-hidden="true">{{#if (eq kind "weakness")}}<i class="fa-solid fa-angles-down"></i>{{/if}}</span>
+  {{/if}}
+  {{#if burn}}
+  {{#if tag.burnAction}}
+  <button type="button" class="mh-cs-burn {{tag.burnState}}" data-action="burnTag" data-tooltip="{{tag.burnLabel}}" aria-label="{{tag.burnLabel}}"></button>
+  {{else}}
+  <span class="mh-cs-burn {{tag.burnState}}" aria-hidden="true"></span>
+  {{/if}}
+  {{/if}}
+  {{> mh-cs-kit-name tag=tag kind=kind}}
+</li>
+{{else}}
 <li class="mh-cs-tag mh-cs-{{kind}}-tag {{tag.burnState}}{{#if tag.isTitle}} mh-cs-title-tag{{/if}}{{#if tag.depth}} mh-cs-subtag{{/if}}{{#if tag.selection}} mh-cs-selected mh-cs-selected-{{tag.selection}}{{/if}}" data-tag-id="{{tag.id}}" style="--mh-cs-depth: {{tag.depth}}">
   {{#if mark}}
   {{!-- Mist Engine cards: a dot before a power tag, the double chevron before a weakness. --}}
@@ -53,10 +84,26 @@
   {{> "modules/mist-hud/templates/card-sheet/tag-name.hbs" tag=tag}}
   {{/if}}
 </li>
+{{/if}}
 {{/inline}}
 {{#*inline "mh-cs-title-tag"}}
 {{!-- Legend / Otherscape: the theme's title tag in place of the title, big,
-      selected and burned like any tag (its burn mark at the right). --}}
+      selected and burned like any tag (its burn mark at the right).
+      A kit theme in edit mode: the kit's first tag, taken or not. --}}
+{{#if tag.kitLetter}}
+<div class="mh-cs-tag mh-cs-power-tag mh-cs-title-tag mh-cs-kit-row {{#if tag.kitActive}}mh-cs-kit-on {{tag.burnState}} mh-cs-selected mh-cs-selected-positive{{else}}mh-cs-kit-choice{{/if}}"{{#if tag.kitActive}} data-tag-id="{{tag.id}}"{{/if}} data-action="toggleKitTag" data-subtype="power" data-letter="{{tag.kitLetter}}">
+  <h3 class="mh-cs-title" data-fit data-fit-lines="3">
+    {{> mh-cs-kit-name tag=tag kind="power"}}
+  </h3>
+  {{#if tag.kitActive}}
+  {{#if tag.burnAction}}
+  <button type="button" class="mh-cs-burn {{tag.burnState}}" data-action="burnTag" data-tooltip="{{tag.burnLabel}}" aria-label="{{tag.burnLabel}}"></button>
+  {{else}}
+  <span class="mh-cs-burn {{tag.burnState}}" aria-hidden="true"></span>
+  {{/if}}
+  {{/if}}
+</div>
+{{else}}
 <div class="mh-cs-tag mh-cs-power-tag mh-cs-title-tag {{tag.burnState}}{{#if tag.selection}} mh-cs-selected mh-cs-selected-{{tag.selection}}{{/if}}" data-tag-id="{{tag.id}}">
   <h3 class="mh-cs-title" data-fit data-fit-lines="3">
     {{#if tag.edit}}
@@ -74,6 +121,7 @@
   <span class="mh-cs-burn {{tag.burnState}}" aria-hidden="true"></span>
   {{/if}}
 </div>
+{{/if}}
 {{/inline}}
 {{#*inline "mh-cs-theme-title"}}
 {{#if card.edit}}
@@ -109,7 +157,7 @@
   </div>
 </article>
 {{else}}
-<article class="mh-cs-card mh-cs-theme-card mh-cs-type-{{card.type}}{{#if card.flipped}} flipped{{/if}}{{#if card.edit}} mh-cs-editable{{/if}}{{#if card.extra}} mh-cs-extra-card{{#if card.extra.active}} mh-cs-active-extra{{/if}}{{/if}}" data-card-id="{{card.id}}" data-theme-id="{{card.id}}" data-owner-id="{{card.ownerId}}">
+<article class="mh-cs-card mh-cs-theme-card mh-cs-type-{{card.type}}{{#if card.flipped}} flipped{{/if}}{{#if card.edit}} mh-cs-editable{{/if}}{{#if card.kitEdit}} mh-cs-kit-edit{{/if}}{{#if card.extra}} mh-cs-extra-card{{#if card.extra.active}} mh-cs-active-extra{{/if}}{{/if}}" data-card-id="{{card.id}}" data-theme-id="{{card.id}}" data-owner-id="{{card.ownerId}}">
   {{> "modules/mist-hud/templates/card-sheet/peek-tab.hbs" layer=layer title=card.title}}
   <div class="mh-cs-card-inner"{{#if back}} inert{{/if}}>
 
@@ -137,6 +185,11 @@
           {{/if}}
           {{#if card.edit}}
           <span class="mh-cs-edit-tools">
+            {{#if (and card.kitEdit card.mistEngine)}}
+            {{!-- A kit's edit mode: the bonus tag here, so the tags get the
+                  line under them. --}}
+            <button type="button" class="mh-cs-icon-btn" data-action="addBonusTag" data-tooltip="{{localize 'MistHUD.cardSheet.addBonusTag'}}" aria-label="{{localize 'MistHUD.cardSheet.addBonusTag'}}"><i class="fa-solid fa-star" aria-hidden="true"></i></button>
+            {{/if}}
             {{#if card.editKit}}
             <button type="button" class="mh-cs-icon-btn" data-action="editThemekit" data-tooltip="{{localize 'MistHUD.cardSheet.editThemekit'}}" aria-label="{{localize 'MistHUD.cardSheet.editThemekit'}}"><i class="fa-solid fa-pencil" aria-hidden="true"></i></button>
             {{/if}}
@@ -178,7 +231,7 @@
               {{> mh-cs-tag tag=this kind="weakness" burn=false mark=true}}
               {{/each}}
             </ul>
-            {{#if (or card.canAddPower card.edit)}}
+            {{#if (and (or card.canAddPower card.edit) (not card.kitEdit))}}
             <div class="mh-cs-tag-tools">
               {{#if card.canAddPower}}
               <button type="button" class="mh-cs-icon-btn" data-action="addTag" data-subtype="power" data-tooltip="{{localize 'MistHUD.cardSheet.addPowerTag'}}" aria-label="{{localize 'MistHUD.cardSheet.addPowerTag'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
@@ -240,7 +293,7 @@
         <div class="mh-cs-weakness">
           <h4 class="mh-cs-section">
             <span class="mh-cs-section-label">{{localize "CityOfMist.terms.weaknessTags"}}</span>
-            {{#if card.edit}}
+            {{#if (and card.edit (not card.kitEdit))}}
             <button type="button" class="mh-cs-icon-btn" data-action="addTag" data-subtype="weakness" data-tooltip="{{localize 'MistHUD.cardSheet.addWeaknessTag'}}" aria-label="{{localize 'MistHUD.cardSheet.addWeaknessTag'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
             {{/if}}
           </h4>

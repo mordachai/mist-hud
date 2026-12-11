@@ -1283,3 +1283,12 @@
 .application.mh-card-sheet.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
   background: url("../../ui/card-sheet/com/header_bg.webp") center / 100% 100% no-repeat;
 }
+
+/* ── A theme kit in edit mode: the whole kit on the card (user, 2026-12-11) ──
+   The quest smaller and two lines at most (Rock Salt keeps its 1.55 line);
+   card-sheet.css lets the tags take the rest. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front textarea.mh-cs-motivation-input {
+  font-size: 4.4cqw;
+  line-height: 1.55;
+  max-height: calc(1em * 1.55 * 2 + 1.2cqw);
+}

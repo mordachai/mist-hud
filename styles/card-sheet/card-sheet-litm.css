@@ -2094,3 +2094,89 @@
 .application.mh-card-sheet.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
   background: url("../../ui/card-sheet/litm/header_bg.webp") center / 100% 100% no-repeat;
 }
+
+/* ── A theme kit in edit mode: the whole kit on the card (user, 2026-12-11) ──
+   card-sheet.css makes the tags take the card; here the rows sit closer
+   (still centred, the burn mark's room only on the taken ones), the three
+   tracks stay on one row, close under the tags. On Origin / Adventure /
+   Greatness the list runs over the colour half, so it gets a paper wash
+   there to keep the dark ink readable. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tag:not(.mh-cs-title-tag) {
+  min-height: 0;
+  padding-block: 0.2cqw;
+  padding-inline: calc(var(--mh-cs-burn-w) + 0.6cqw);
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tag.mh-cs-kit-choice {
+  padding-inline: 0.6cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tag:not(.mh-cs-title-tag) .mh-cs-tag-name {
+  line-height: 1.2;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-title-tag.mh-cs-kit-row .mh-cs-tag-name {
+  line-height: 1.15;
+}
+
+/* Taken kit tags keep the book's weight and brown ink: the brush alone says
+   "taken" (bold black pushed long names onto a second line, user 2026-12-11). */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tag.mh-cs-kit-row.mh-cs-selected .mh-cs-tag-text {
+  font-weight: inherit;
+  color: var(--mh-cs-ink, #2c2219);
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tag .mh-cs-burn {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-paper > .mh-cs-title-tag {
+  margin-top: 1cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit:is(.mh-cs-type-origin, .mh-cs-type-adventure, .mh-cs-type-greatness) .mh-cs-front .mh-cs-me-tags {
+  border-radius: 1.2cqw;
+  background: rgba(244, 236, 219, 0.9);
+  box-shadow: 0 0 1.6cqw 0.8cqw rgba(244, 236, 219, 0.9);
+}
+
+/* Improve, Abandon and Milestone on one row with their − / +: smaller
+   circles and buttons, no wrap. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower .mh-cs-tracks {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0 0.8cqw;
+  margin: 1cqw -2cqw 0;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tracks > * {
+  flex: 0 1 auto;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-track-row {
+  gap: 0.2cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tracks .mh-cs-pips {
+  gap: 0.6cqw;
+  padding: 0;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tracks .mh-cs-pip {
+  width: 5cqw;
+  height: 5cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-track-btn {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  font-size: 3.6cqw;
+}
+
+/* The quest in a kit's edit mode: smaller, two lines at most (this file
+   sets its size, so card-sheet.css can't). */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front textarea.mh-cs-motivation-input {
+  max-height: calc(1em * 1.15 * 2 + 1.2cqw);
+  font-size: max(12px, calc(var(--mh-cs-quest-size) * var(--mh-cs-kit-text-k, 0.7)));
+}

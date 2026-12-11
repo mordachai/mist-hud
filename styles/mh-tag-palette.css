@@ -26,6 +26,10 @@
                                their size (the faces differ: Rift runs
                                small) and colours (currentColor = the
                                window's text)
+     --mh-kit-on / --mh-kit-off-opacity
+                               a theme kit's choices in edit mode
+                               (theme-kit.js): the ticked box's colour,
+                               and how faded a tag not taken yet is
      --mh-chip-radius ........ corner rounding of every chip (0 = square)
      --mh-tag-hue / --mh-status-hue
                                Otherscape only: the hue its chips are tinted
@@ -56,6 +60,8 @@
   --mh-theme-tag-size:  1.12em;
   --mh-theme-tag-ink:   currentColor;
   --mh-theme-weakness-ink: currentColor;
+  --mh-kit-on:          #d9a400;   /* a kit choice ticked (theme-kit.js) */
+  --mh-kit-off-opacity: 0.5;
 
   /* Tag (neutral) */
   --mh-tag-bg:          #fff2ab;
@@ -107,6 +113,8 @@
   --mh-theme-tag-size:  1.15em;
   --mh-theme-tag-ink:   currentColor;
   --mh-theme-weakness-ink: currentColor;
+  --mh-kit-on:          #7a4b16;   /* a kit choice ticked (theme-kit.js) */
+  --mh-kit-off-opacity: 0.45;
 
   /* Sheet tags (the card sheet's theme cards) */
   --mh-sheet-tag-selected-bg:    #efd693;
@@ -164,6 +172,8 @@
   --mh-theme-tag-size:  1.3em;
   --mh-theme-tag-ink:   #fff3a6;
   --mh-theme-weakness-ink: #eef5a8;
+  --mh-kit-on:          #00e0b0;   /* a kit choice ticked (theme-kit.js) */
+  --mh-kit-off-opacity: 0.45;
 
   /* The chips' hues: a tint of each at rest, its outline, the hover tint */
   --mh-tag-hue:         #f3e04e;

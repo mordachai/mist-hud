@@ -18,6 +18,7 @@ import {
 } from "./system-adapter.js";
 import { htmlToText, textToHtml } from "./card-sheet-context.js";
 import { getBuildUpImprovements } from "../getters.js";
+import { toggleKitTag as kitTagToggle, toggleKitImprovement as kitImprovementToggle } from "../theme-kit.js";
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -376,6 +377,22 @@ export async function sendImprovement(event, target) {
   await once(this, () => sendImprovementToChat(this.actor, imp));
 }
 
+// ── Theme kits (theme-kit.js) ───────────────────────────────────────────────
+
+/** Edit mode on a kit theme: tick / untick one of the kit's tags. */
+export async function toggleKitTag(event, target) {
+  const ctx = ownedOwner(this, target);
+  if (!ctx?.theme) return;
+  await once(this, () => kitTagToggle(ctx.owner, ctx.theme, target.dataset.subtype, target.dataset.letter));
+}
+
+/** Edit mode on a kit theme: tick / untick one of the kit's improvements. */
+export async function toggleKitImprovement(event, target) {
+  const ctx = ownedOwner(this, target);
+  if (!ctx?.theme) return;
+  await once(this, () => kitImprovementToggle(ctx.owner, ctx.theme, Number(target.dataset.number)));
+}
+
 // ── Build-up (character card) ────────────────────────────────────────────────
 
 /** The game's build-up improvements, minus those the character has (CityCharacterSheet.chooseBuildUpImprovement). */
@@ -475,5 +492,6 @@ export const EDIT_ACTIONS = {
   deleteTag: { handler: deleteTag, buttons: [0, 2] },
   burnTag,
   addImprovement, editImprovement, deleteImprovement, sendImprovement,
+  toggleKitTag, toggleKitImprovement,
   incBuildUp, decBuildUp, addBUImprovement,
 };

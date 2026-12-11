@@ -4,6 +4,17 @@
       the system sheet. Otherwise plain text.
       Takes: imp (improvementView), desc (show the description under the
       name: the theme cards' back; elsewhere it is the row's tooltip). --}}
+{{#if (or imp.kitChoice imp.kitActive)}}
+{{!-- A kit improvement (edit mode on a kit theme): clicking it takes it or
+      gives it back (the name only: the description is to read). Taken, it
+      is marked; not taken, faded (no box). --}}
+<li class="mh-cs-improvement mh-cs-kit-row {{#if imp.kitActive}}mh-cs-kit-on{{#if imp.expended}} expended{{/if}}{{else}}mh-cs-kit-choice{{/if}}"{{#if imp.kitActive}} data-improvement-id="{{imp.id}}"{{/if}}>
+  <button type="button" class="mh-cs-imp-name mh-cs-kit-name" data-action="toggleKitImprovement" data-number="{{imp.kitNumber}}" aria-pressed="{{#if imp.kitActive}}true{{else}}false{{/if}}" aria-label="{{imp.kitLabel}}" data-tooltip="{{imp.kitLabel}}">{{imp.name}}</button>
+  {{#if imp.choice}} <span class="mh-cs-imp-choice">({{imp.choice}})</span>{{/if}}
+  {{#if imp.uses}}<span class="mh-cs-imp-uses">{{imp.uses}}</span>{{/if}}
+  {{#if desc}}{{#if imp.description}}<p class="mh-cs-imp-desc">{{imp.description}}</p>{{/if}}{{/if}}
+</li>
+{{else}}
 <li class="mh-cs-improvement{{#if imp.expended}} expended{{/if}}" data-improvement-id="{{imp.id}}"{{#unless desc}}{{#if imp.description}} data-tooltip="{{imp.description}}"{{/if}}{{/unless}}>
   {{#if imp.edit}}
   <button type="button" class="mh-cs-imp-name mh-cs-edit-name" data-action="editImprovement">{{imp.name}}</button>
@@ -19,3 +30,4 @@
   {{/if}}
   {{#if desc}}{{#if imp.description}}<p class="mh-cs-imp-desc">{{imp.description}}</p>{{/if}}{{/if}}
 </li>
+{{/if}}

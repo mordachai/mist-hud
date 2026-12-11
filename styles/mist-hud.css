@@ -1686,3 +1686,27 @@ hr {
   font-style: italic;
   opacity: 0.7;
 }
+
+/* ── Theme kit choices on the system's character sheet (theme-kit.js) ──────
+   Edit mode on a kit theme: a box in place of the trash of the kit's tags
+   and improvements, ticked when active; the kit's other tags and
+   improvements listed faded. Colours: mh-tag-palette.css (--mh-kit-on). */
+.mh-kit-theme .mh-kit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  cursor: pointer;
+  color: inherit;
+}
+/* The system's sheet colours its links with a layered !important: the
+   glyph's text-fill-color carries the game's colour instead. */
+.mh-kit-theme .mh-kit-toggle.mh-kit-on .mh-kit-box,
+.mh-kit-theme .mh-kit-toggle:hover .mh-kit-box { -webkit-text-fill-color: var(--mh-kit-on, currentColor); }
+.mh-kit-theme .mh-kit-box { font-size: 1.15em; }
+.mh-kit-theme li.mh-kit-choice {
+  list-style: none;
+  padding: 0.1em 0 0.1em 0.15em;
+}
+.mh-kit-theme li.mh-kit-choice .mh-kit-name { opacity: var(--mh-kit-off-opacity, 0.5); }
+.mh-kit-theme li.mh-kit-choice:hover .mh-kit-name { opacity: 0.85; }
+.mh-kit-theme .improvement-block .mh-kit-cell { margin-right: 0.3em; }

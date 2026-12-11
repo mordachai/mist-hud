@@ -3482,3 +3482,66 @@
 .application.mh-card-sheet.mh-card-sheet.mh-cs-crew-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
   background: rgba(3, 13, 33, 0.9);
 }
+
+/* ── A theme kit in edit mode: the whole kit on the card (user, 2026-12-11) ──
+   The tags take the card (card-sheet.css); this file sets the layout's sizes,
+   so the overrides are here. The tag rows are slimmer, the tags legend goes,
+   the Upgrade / Decay strip is smaller and the notes are one line beside it,
+   under the quest (two smaller lines). */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit {
+  --os-strip-w: 9.6cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tags-legend {
+  display: none;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-paper {
+  flex: 1 1 auto;
+  gap: 1cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tags {
+  gap: 0.4cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-weakness-tags {
+  margin-top: 0.6cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tag {
+  --mh-cs-row-h: 8.2cqw;
+  padding-block: 0.8cqw;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-me-tags .mh-cs-tag .mh-cs-burn {
+  height: calc(var(--mh-cs-burn-h) * 0.8);
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-tag-tools {
+  margin-top: 0.6cqw;
+}
+
+/* The lower part: as tall as the strip (and the slanted edge under the
+   notes), the quest and the notes at the strip's left. */
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower {
+  flex: 0 0 auto;
+  gap: 0.8cqw;
+  min-height: calc(9.6cqw + var(--os-strip-h) + 13cqw);
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower .mh-cs-motivation {
+  min-height: 0;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower textarea.mh-cs-motivation-input {
+  max-height: calc(1em * 1.1 * 2 + 2cqw);
+  font-size: max(11px, 4.8cqw);
+  line-height: 1.1;
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-theme-card.mh-cs-kit-edit .mh-cs-front .mh-cs-lower .mh-cs-theme-notes {
+  flex: 0 0 auto;
+  min-height: 0;
+  width: calc(100% - (var(--os-strip-w) / 2 + 1.2cqw + 3px - var(--mh-cs-inset) + 4cqw));
+}
