@@ -40,7 +40,6 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       removeLoadout: TropeSheet.#onRemoveLoadout,
       toggleLock: TropeSheet.#onToggleLock,
       createHero: TropeSheet.#onCreateHero,
-      applyTo: TropeSheet.#onApplyTo,
       addShared: TropeSheet.#onAddShared,
       removeShared: TropeSheet.#onRemoveShared,
     },
@@ -63,8 +62,6 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   static #onCreateHero() { openTropeCreator({ trope: this.document, mode: "create" }); }
-
-  static #onApplyTo() { openTropeCreator({ trope: this.document, mode: "apply" }); }
 
   static #onToggleLock() {
     document.activeElement?.blur?.();

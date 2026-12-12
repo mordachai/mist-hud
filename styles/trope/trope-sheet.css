@@ -128,7 +128,7 @@
 .mh-trope-sheet .window-header .window-title { flex: 0 1 auto; }
 
 /* ── Read view buttons: Create hero / Apply to… ────────────────────────── */
-.mh-trope-sheet .mh-tr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.2em; padding-top: .8em; border-top: 1px solid var(--tr-field-edge, #8886); }
+.mh-trope-sheet .mh-tr-actions { display: flex; gap: 8px; margin-top: 1.2em; padding-top: .8em; border-top: 1px solid var(--tr-field-edge, #8886); }
 .mh-trope-sheet .mh-tr-btn, .mh-trope-creator .mh-tc-btn { width: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: 0 1em; white-space: nowrap; }
 .mh-trope-sheet.mh-themed-sheet .mh-tr-btn, .mh-trope-creator.mh-themed-sheet .mh-tc-btn {
   height: 2.2em; font-family: var(--tr-h-font); letter-spacing: .08em; text-transform: uppercase; font-size: .85em; font-weight: 800; border-radius: 0; cursor: pointer;
@@ -219,3 +219,36 @@
   border-radius: 0; background: transparent; transform: rotate(45deg);
 }
 .mh-trope-creator input:disabled { opacity: .35; cursor: default; }
+
+/* Create hero: one big button at the bottom of the read view */
+.mh-trope-sheet .mh-tr-actions .mh-tr-btn { flex: 1; height: 3em; font-size: 1.05em; }
+
+/* The system's item-sheet title carries a 2px underline of its own */
+:is(.mh-trope-sheet, .mh-trope-creator).mh-themed-sheet .window-header .window-title { border: none; }
+
+/* ── Otherscape: our chrome, not the system's ───────────────────────────
+   Header keys as the dialogs' (dim square keys, cyan outline on hover,
+   close red); the lock follows; buttons are the dialogs' outline, the
+   primary one filled cyan with the cut corner. */
+:root[data-mh-system="otherscape"] :is(.mh-trope-sheet, .mh-trope-creator).mh-themed-sheet {
+  & .window-header .header-control {
+    --button-text-color: var(--mhx-text-dim); --button-hover-text-color: var(--mhx-bright); --button-size: 22px;
+    color: var(--mhx-text-dim); text-shadow: none; background: transparent; border: 1px solid transparent; border-radius: 0; box-shadow: none;
+    transition: color .15s, background .15s, border-color .15s, box-shadow .15s;
+    &:hover { color: var(--mhx-line); background: rgba(0, 222, 246, .1); border-color: var(--mhx-line-dim); box-shadow: 0 0 6px rgba(0, 222, 246, .3); }
+    &[data-action=close]:hover { color: var(--mhx-danger); background: rgba(255, 40, 40, .18); border-color: var(--mhx-danger); box-shadow: 0 0 6px rgba(255, 40, 40, .4); }
+  }
+  & .window-header .mh-trope-lock-head { color: var(--mhx-text-dim); opacity: 1; & > i { color: var(--mhx-line); } &:hover { color: var(--mhx-bright); border-color: var(--mhx-line-dim); background: rgba(0, 222, 246, .1); } }
+  & :is(.mh-tr-btn, .mh-tc-btn) {
+    font-family: var(--mhx-font-label); font-weight: normal; letter-spacing: .1em; color: var(--mhx-text);
+    background: rgba(0, 222, 246, .07); border: 1px solid var(--mhx-line-dim); box-shadow: none;
+    &:hover:not(:disabled) { filter: none; color: var(--mhx-bright); background: rgba(0, 222, 246, .2); border-color: var(--mhx-line); box-shadow: 0 0 8px rgba(0, 222, 246, .45); }
+  }
+  & :is(.mh-tr-btn, .mh-tc-btn) { text-shadow: none !important; }
+  & :is(.mh-tr-btn, .mh-tc-btn) > i { color: inherit !important; }
+  & :is(.mh-tr-primary, .mh-tc-primary) {
+    color: #02121c !important; -webkit-text-fill-color: #02121c !important; background: var(--mhx-line); border: none;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+    &:hover:not(:disabled) { color: #02121c !important; background: color-mix(in srgb, var(--mhx-line) 75%, white); box-shadow: none; }
+  }
+}
