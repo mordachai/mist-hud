@@ -65,17 +65,21 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this.render();
   }
 
-  _getHeaderControls() {
-    const controls = super._getHeaderControls();
-    if (this.isEditable) {
-      const locked = this.locked;
-      controls.push({
-        icon: locked ? "fa-solid fa-lock-open" : "fa-solid fa-lock",
-        label: locked ? "MistHUD.itemLock.unlock" : "MistHUD.itemLock.lock",
-        action: "toggleLock",
-      });
-    }
-    return controls;
+  /** The lock sits in the window header, left of the ⋮ menu, like the system sheets' LOCK. */
+  #syncLockButton() {
+    const header = this.element.querySelector(".window-header");
+    header?.querySelector(".mh-trope-lock-head")?.remove();
+    if (!header || !this.isEditable) return;
+    const locked = this.locked;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mh-trope-lock-head";
+    button.dataset.action = "toggleLock";
+    button.dataset.tooltip = locked ? "MistHUD.itemLock.unlockHint" : "MistHUD.itemLock.lockHint";
+    button.innerHTML = `<i class="fa-solid ${locked ? "fa-lock" : "fa-lock-open"}" inert></i> ${foundry.utils.escapeHTML(L(locked ? "MistHUD.itemLock.unlock" : "MistHUD.itemLock.lock"))}`;
+    const anchor = header.querySelector('[data-action="toggleControls"]');
+    if (anchor) anchor.before(button);
+    else header.append(button);
   }
 
   // ── Context ───────────────────────────────────────────────────────────────
@@ -100,7 +104,6 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     })));
     return Object.assign(context, {
       locked: this.locked,
-      canLock: this.isEditable,
       editable: this.isEditable,
       ...this.#readContext(system, fixed, choices),
       name: item.name,
@@ -193,6 +196,7 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     await super._onRender(context, options);
     // Not styleSystemSheet(): a FORM frame answers element[0] with its first control.
     this.element.classList.toggle("mh-themed-sheet", externalStyleOn());
+    this.#syncLockButton();
     if (!this.isEditable) return;
     const root = this.element;
     const zoneOf = event => event.target.closest?.("[data-drop-zone]");

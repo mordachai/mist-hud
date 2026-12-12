@@ -6,7 +6,6 @@
       <h2 class="mh-ir-name">{{name}}</h2>
       {{#if meta.length}}<p class="mh-ir-meta">{{#each meta}}<span>{{this}}</span>{{/each}}</p>{{/if}}
     </div>
-    {{#if canLock}}<button type="button" class="mh-trope-lock" data-action="toggleLock" data-tooltip="MistHUD.itemLock.unlockHint"><i class="fa-solid fa-lock"></i> {{localize "MistHUD.itemLock.unlock"}}</button>{{/if}}
   </header>
 
   {{#if enrichedDescription}}<div class="mh-ir-text mh-ir-description">{{{enrichedDescription}}}</div>{{/if}}

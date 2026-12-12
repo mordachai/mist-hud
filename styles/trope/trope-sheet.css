@@ -33,8 +33,6 @@
 /* ── Locked read view: the book entry ──────────────────────────────────────
    Chips and fonts come from the shared tag palette (mh-tag-palette.css),
    headings and name reuse the locked item sheets' .mh-item-read rules. */
-.mh-trope-sheet .mh-trope-lock { width: auto; height: auto; line-height: 1.4; padding: 0 8px; font-size: .75em; margin-left: auto; align-self: flex-start; flex: none; }
-.mh-trope-sheet .mh-trope-head-fields > .mh-trope-lock { align-self: flex-end; }
 .mh-trope-sheet .mh-trope-read { padding: 10px 14px 14px; overflow-y: auto; }
 .mh-trope-sheet .mh-trope-read .mh-ir-head { align-items: flex-start; }
 .mh-trope-sheet .mh-trope-read .mh-ir-img { width: 72px; height: 72px; object-fit: cover; }
@@ -115,8 +113,16 @@
 .mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-chip-x { color: inherit; }
 .mh-trope-sheet.mh-themed-sheet .mh-trope-add { font-size: .7em; padding: 0 8px; min-height: 0; height: 1.8em; }
 .mh-trope-sheet.mh-themed-sheet :is(.mh-trope-hint, .mh-trope-empty) { color: var(--tr-dim); }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-lock { color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid var(--tr-field-edge); }
 .mh-trope-sheet .mh-trope-add { white-space: nowrap; flex: none; }
 
 /* The window's corner brackets round the art, as the system item sheets' header */
 .mh-trope-sheet.mh-themed-sheet .mh-trope-img { padding: 4px; object-fit: contain; border-radius: 0; background: var(--mhx-paper, transparent); box-shadow: 0 1px 6px rgba(20, 16, 12, .35); }
+
+/* The lock in the window header */
+.mh-trope-sheet .window-header .mh-trope-lock-head {
+  flex: none; width: auto; height: 20px; margin: 0 2px 0 auto; padding: 0 .55em; display: inline-flex; align-items: center; gap: .35em;
+  font-family: var(--mhx-font-label, inherit); font-size: .85em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1; white-space: nowrap;
+  color: inherit; opacity: .8; background: transparent; border: 1px solid transparent; border-radius: 2px; box-shadow: none;
+}
+.mh-trope-sheet .window-header .mh-trope-lock-head:hover { opacity: 1; background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); }
+.mh-trope-sheet .window-header .window-title { flex: 0 1 auto; }
