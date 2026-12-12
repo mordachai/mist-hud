@@ -1,8 +1,8 @@
 {{!-- The trope creator dialog (docs/trope-plan.md § 8). --}}
-<div class="mh-tc">
+<form class="mh-tc" autocomplete="off">
   {{#if picking}}
   <div class="mh-tc-scroll">
-    <h3 class="mh-tc-heading">{{localize "MistHUD.trope.creator.pick"}}</h3>
+    <div class="description-header mh-tc-heading">{{localize "MistHUD.trope.creator.pick"}}</div>
     <div class="mh-tc-search">
       <input type="search" data-field="query" value="{{query}}" placeholder="{{localize 'MistHUD.trope.creator.search'}}" autocomplete="off">
       <label class="mh-tc-check"><input type="checkbox" data-field="allGames" {{checked allGames}}> {{localize "MistHUD.trope.creator.allGames"}}</label>
@@ -61,7 +61,7 @@
 
     {{#if fixed.length}}
     <section class="mh-tc-section">
-      <h3 class="mh-tc-heading">{{localize "MistHUD.trope.sheet.fixed"}}</h3>
+      <div class="description-header mh-tc-heading">{{localize "MistHUD.trope.sheet.fixed"}}</div>
       <ul class="mh-tc-kits">
         {{#each fixed}}<li>{{#if broken}}<span class="mh-tc-broken"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "MistHUD.trope.sheet.broken"}}</span>{{else}}<span class="mh-tc-kit">{{name}}</span>{{#if book}} <span class="mh-tc-book">({{book}})</span>{{/if}}{{/if}}</li>{{/each}}
       </ul>
@@ -70,7 +70,7 @@
 
     {{#each choices}}
     <section class="mh-tc-section">
-      <h3 class="mh-tc-heading">{{localize "MistHUD.trope.sheet.choices"}}{{#if label}} · {{label}}{{/if}}{{#if multi}} <span class="mh-tc-badge">{{count}}/{{pick}}</span>{{/if}}</h3>
+      <div class="description-header mh-tc-heading">{{localize "MistHUD.trope.sheet.choices"}}{{#if label}} · {{label}}{{/if}}{{#if multi}} <span class="mh-tc-badge">{{count}}/{{pick}}</span>{{/if}}</div>
       <ul class="mh-tc-kits">
         {{#each options}}
         <li>{{#if broken}}<span class="mh-tc-broken"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "MistHUD.trope.sheet.broken"}}</span>{{else}}
@@ -83,7 +83,7 @@
 
     {{#if hasLoadout}}
     <section class="mh-tc-section">
-      <h3 class="mh-tc-heading">{{loadoutLabel}}</h3>
+      <div class="description-header mh-tc-heading">{{loadoutLabel}}</div>
       {{#if loadoutPlain.length}}
       <ul class="mh-tc-kits">
         {{#each loadoutPlain}}<li><span class="mh-tc-tag">{{name}}</span>{{#each weaknesses}} <span class="mh-tc-tag mh-tc-weak"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{this}}</span>{{/each}}</li>{{/each}}
@@ -109,4 +109,4 @@
     </button>
   </footer>
   {{/if}}
-</div>
+</form>

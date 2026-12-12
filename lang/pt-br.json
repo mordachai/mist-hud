@@ -795,6 +795,8 @@
 "MistHUD.trope.read.all": "todas",
 "MistHUD.trope.read.loadout": "Equipamento",
 "MistHUD.trope.read.backpack": "Mochila",
+"MistHUD.trope.header.sheet": "Ficha",
+"MistHUD.trope.header.close": "Fechar",
 "MistHUD.trope.read.createHero": "Criar herói",
 
 "MistHUD.trope.creator.title": "Criar herói",

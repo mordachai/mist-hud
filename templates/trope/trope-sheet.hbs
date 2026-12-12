@@ -1,11 +1,12 @@
+<form class="mh-trope-form trope-sheet" autocomplete="off">
 {{#if locked}}
 {{> "modules/mist-hud/templates/trope/trope-read.hbs"}}
 {{else}}
 <div class="mh-trope-body">
-  <header class="mh-trope-head">
-    <img class="mh-trope-img" src="{{img}}" data-action="editImage" data-edit="img" alt="">
-    <div class="mh-trope-head-fields">
-      <input type="text" name="name" class="mh-trope-name" value="{{name}}" placeholder="{{localize 'MistHUD.trope.sheet.name'}}">
+  <header class="sheet-header">
+    <img class="profile-img" src="{{img}}" data-action="editImage" data-edit="img" alt="">
+    <div class="header-fields">
+      <h1 class="item-name"><input type="text" name="name" value="{{name}}" placeholder="{{localize 'MistHUD.trope.sheet.name'}}"></h1>
       <div class="mh-trope-source">
         <label>{{localize "MistHUD.trope.sheet.game"}}
           <select name="system.system">{{selectOptions systems selected=system.system localize=true}}</select>
@@ -21,12 +22,12 @@
   </header>
 
   <section class="mh-trope-section">
-    <h3>{{localize "MistHUD.trope.sheet.description"}}</h3>
+    <div class="description-header">{{localize "MistHUD.trope.sheet.description"}}</div>
     <prose-mirror name="system.description" value="{{system.description}}" toggled collaborate="false">{{{enrichedDescription}}}</prose-mirror>
   </section>
 
   <section class="mh-trope-section">
-    <h3>{{localize "MistHUD.trope.sheet.fixed"}}</h3>
+    <div class="description-header">{{localize "MistHUD.trope.sheet.fixed"}}</div>
     <p class="mh-trope-hint">{{localize "MistHUD.trope.sheet.fixedHint"}}</p>
     <div class="mh-trope-zone" data-drop-zone="fixed">
       {{#each fixed}}{{> "modules/mist-hud/templates/trope/trope-kit-chip.hbs" zone="fixed" index=0 editable=../editable}}{{else}}
@@ -35,9 +36,9 @@
   </section>
 
   <section class="mh-trope-section">
-    <h3>{{localize "MistHUD.trope.sheet.choices"}}
+    <div class="description-header">{{localize "MistHUD.trope.sheet.choices"}}
       {{#if editable}}<button type="button" class="mh-trope-add" data-action="addChoice"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addChoice"}}</button>{{/if}}
-    </h3>
+    </div>
     {{#each choices}}
     <div class="mh-trope-choice">
       <div class="mh-trope-row">
@@ -56,9 +57,9 @@
   </section>
 
   <section class="mh-trope-section">
-    <h3>{{localize "MistHUD.trope.sheet.loadout"}}
+    <div class="description-header">{{localize "MistHUD.trope.sheet.loadout"}}
       {{#if editable}}<button type="button" class="mh-trope-add" data-action="addLoadout"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addTag"}}</button>{{/if}}
-    </h3>
+    </div>
     <p class="mh-trope-hint">{{localize "MistHUD.trope.sheet.loadoutHint"}}</p>
     {{#each loadout}}
     <div class="mh-trope-tag">
@@ -75,9 +76,9 @@
   </section>
 
   <section class="mh-trope-section">
-    <h3>{{localize "MistHUD.trope.sheet.shared"}}
+    <div class="description-header">{{localize "MistHUD.trope.sheet.shared"}}
       {{#if editable}}<button type="button" class="mh-trope-add" data-action="addShared"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addShared"}}</button>{{/if}}
-    </h3>
+    </div>
     <p class="mh-trope-hint">{{localize "MistHUD.trope.sheet.sharedHint"}}</p>
     {{#each sharedTags}}
     <div class="mh-trope-shared">
@@ -90,3 +91,4 @@
   </section>
 </div>
 {{/if}}
+</form>

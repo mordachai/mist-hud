@@ -27,10 +27,10 @@ const toArray = v => (Array.isArray(v) ? v : Object.keys(v ?? {}).sort((a, b) =>
 
 export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
+    tag: "div",
     classes: ["mh-trope-sheet", "app", "window-app", "city-of-mist", "sheet", "item"],
     position: { width: 580, height: 720 },
     window: { resizable: true, icon: "fa-solid fa-masks-theater" },
-    form: { handler: TropeSheet.#onSubmit, submitOnChange: true, closeOnSubmit: false },
     actions: {
       addChoice: TropeSheet.#onAddChoice,
       removeChoice: TropeSheet.#onRemoveChoice,
@@ -69,21 +69,34 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this.render();
   }
 
-  /** The lock sits in the window header, left of the ⋮ menu, like the system sheets' LOCK. */
-  #syncLockButton() {
+  /**
+   * The system sheets' header keys: SHEET, LOCK, CLOSE as `.header-button`s,
+   * which every game's External Style file already styles. The V2 frame
+   * gives icon-only controls, so they are relabelled once; the lock is ours.
+   */
+  #syncHeaderButtons() {
     const header = this.element.querySelector(".window-header");
-    header?.querySelector(".mh-trope-lock-head")?.remove();
-    if (!header || !this.isEditable) return;
+    if (!header) return;
+    const key = (el, icon, label, extra = "") => {
+      if (el.dataset.mhKey) return;
+      el.dataset.mhKey = "1";
+      el.className = `header-button ${extra}`.trim();
+      el.innerHTML = `<i class="fa-solid ${icon}" inert></i> ${foundry.utils.escapeHTML(label)}`;
+    };
+    const sheet = header.querySelector('[data-action="configureSheet"]');
+    const close = header.querySelector('[data-action="close"]');
+    if (sheet) key(sheet, "fa-gear", L("MistHUD.trope.header.sheet"));
+    if (close) key(close, "fa-xmark", L("MistHUD.trope.header.close"), "close");
+    header.querySelector(".mh-trope-lock-head")?.remove();
+    if (!this.isEditable) return;
     const locked = this.locked;
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "mh-trope-lock-head";
+    button.className = "header-button mh-trope-lock-head";
     button.dataset.action = "toggleLock";
     button.dataset.tooltip = locked ? "MistHUD.itemLock.unlockHint" : "MistHUD.itemLock.lockHint";
     button.innerHTML = `<i class="fa-solid ${locked ? "fa-lock" : "fa-lock-open"}" inert></i> ${foundry.utils.escapeHTML(L(locked ? "MistHUD.itemLock.unlock" : "MistHUD.itemLock.lock"))}`;
-    const anchor = header.querySelector('[data-action="toggleControls"]');
-    if (anchor) anchor.before(button);
-    else header.append(button);
+    (close ?? header.lastElementChild)?.before(button);
   }
 
   // ── Context ───────────────────────────────────────────────────────────────
@@ -200,9 +213,18 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     await super._onRender(context, options);
     // Not styleSystemSheet(): a FORM frame answers element[0] with its first control.
     this.element.classList.toggle("mh-themed-sheet", externalStyleOn());
-    this.#syncLockButton();
+    this.#syncHeaderButtons();
     if (!this.isEditable) return;
     const root = this.element;
+    // The frame is a plain div (the system's .window-content > form rules must match
+    // the part's own <form>), so the form is saved here, as submitOnChange would.
+    const form = root.querySelector("form.mh-trope-form");
+    form?.addEventListener("submit", event => event.preventDefault());
+    form?.addEventListener("change", event => {
+      if (this.locked) return;
+      const data = new foundry.applications.ux.FormDataExtended(form);
+      TropeSheet.#onSubmit.call(this, event, form, data);
+    });
     const zoneOf = event => event.target.closest?.("[data-drop-zone]");
     const hover = zone => {
       root.querySelectorAll(".mh-trope-zone.mh-over").forEach(z => z !== zone && z.classList.remove("mh-over"));

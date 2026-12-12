@@ -795,6 +795,8 @@
 "MistHUD.trope.read.all": "all",
 "MistHUD.trope.read.loadout": "Loadout",
 "MistHUD.trope.read.backpack": "Backpack",
+"MistHUD.trope.header.sheet": "Sheet",
+"MistHUD.trope.header.close": "Close",
 "MistHUD.trope.read.createHero": "Create hero",
 
 "MistHUD.trope.creator.title": "Create hero",

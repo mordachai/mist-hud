@@ -217,6 +217,7 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.classList.toggle("mh-themed-sheet", externalStyleOn());
     const root = this.element;
     const refresh = () => this.render();
+    root.querySelector("form")?.addEventListener("submit", ev => ev.preventDefault());
 
     root.querySelector('[data-field="query"]')?.addEventListener("input", ev => {
       this.#query = ev.currentTarget.value;
