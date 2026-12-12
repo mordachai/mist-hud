@@ -1287,21 +1287,35 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // ── Tooltip ───────────────────────────────────────────────────────────────
 
+  /** How long the pointer rests on a theme icon before its tooltip opens. */
+  static TOOLTIP_DELAY = 4000;
+
   _bindTooltipListeners(html) {
     html.find(".mh-theme-icon").each((_, el) => {
       const themeId   = el.dataset.themeId;
       const themeType = el.dataset.themeType;
       $(el).off("mouseenter mouseleave").on({
-        mouseenter: async ev => {
-          this._cancelTooltipHide();
-          this._removeTooltip();
-          try {
-            const data = this._tooltipData(themeId, themeType);
-            this._currentTooltip = await this._showTooltip(ev, data);
-            this._currentTooltip.data({ themeId, themeType });
-          } catch { /* ignore */ }
+        mouseenter: ev => {
+          this._cancelTooltipShow();
+          // Back on the icon of the open tooltip: keep it.
+          const open = this._currentTooltip?.data();
+          if (open?.themeId === themeId && open?.themeType === themeType) return this._cancelTooltipHide();
+          this._tooltipShowTimer = setTimeout(async () => {
+            if (!el.isConnected) return;
+            this._cancelTooltipHide();
+            this._removeTooltip();
+            try {
+              const data = this._tooltipData(themeId, themeType);
+              this._currentTooltip = await this._showTooltip(ev, data);
+              this._currentTooltip.data({ themeId, themeType });
+              if (!el.matches(":hover")) this._scheduleTooltipHide();
+            } catch { /* ignore */ }
+          }, PlayerHUD.TOOLTIP_DELAY);
         },
-        mouseleave: () => this._scheduleTooltipHide(),
+        mouseleave: () => {
+          this._cancelTooltipShow();
+          this._scheduleTooltipHide();
+        },
       });
     });
   }
@@ -1327,6 +1341,11 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
   _cancelTooltipHide() {
     clearTimeout(this._tooltipHideTimer);
     this._tooltipHideTimer = null;
+  }
+
+  _cancelTooltipShow() {
+    clearTimeout(this._tooltipShowTimer);
+    this._tooltipShowTimer = null;
   }
 
   async _showTooltip(event, data) {
@@ -1485,6 +1504,7 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
   async close(options) {
     cancelFold(this);
     this._closeLoadoutPopup();
+    this._cancelTooltipShow();
     this._cancelTooltipHide();
     $(".mh-tooltip").remove();
     // Only remove our own entry (a newer HUD may already own the key)

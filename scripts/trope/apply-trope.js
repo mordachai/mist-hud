@@ -12,7 +12,8 @@
  * }
  *
  * Everything goes through the city-of-mist system's own helpers (addThemeKit,
- * createLoadoutTheme / Tag / Weakness): no module flags. Nothing blocks: a
+ * addTag, createLoadoutTheme / Tag / Weakness): no module flags. Each new theme
+ * starts with its kit's first power tag active. Nothing blocks: a
  * broken UUID is skipped and reported, a kit of another game only warns.
  */
 import { MODULE_ID, getActiveSystem } from "../constants.js";
@@ -79,13 +80,27 @@ function loadoutEntries(trope, selections) {
  * `tk.displayedName`, which a toObject() copy lacks (the theme would be created
  * without a name and fail validation, leaving a stray kit item). Foundry drops
  * the compendium _id on embedding. addThemeKit also returns undefined silently
- * when it refuses, so success is the theme count growing.
+ * when it refuses, so success is a new theme appearing. Returns that theme.
  */
 async function addKit(actor, kit, isExtra) {
-  const count = () => actor.items.filter(i => i.type === "theme").length;
-  const before = count();
+  const before = new Set(actor.items.filter(i => i.type === "theme").map(i => i.id));
   await actor.addThemeKit(kit, isExtra);
-  return count() > before;
+  return actor.items.find(i => i.type === "theme" && !before.has(i.id)) ?? null;
+}
+
+/**
+ * Every theme must answer its first power tag question, so activate that tag
+ * for the player. It spends one of the new theme's upgrades, as ticking it
+ * would, leaving the free picks. A failure is only logged: the theme stands.
+ */
+async function addFirstPowerTag(actor, theme, kit) {
+  try {
+    const letter = kit.themekit_getTags?.("power")?.find(x => (x.tagname ?? x.name)?.trim())?.letter;
+    if (!letter || !(Number(theme.system.unspent_upgrades) >= 1)) return;
+    await actor.addTag(theme.id, "power", letter, { noEdit: true });
+  } catch (err) {
+    console.warn(`${MODULE_ID} | trope: first power tag of ${kit.name} not added`, err);
+  }
 }
 
 async function applyLoadout(actor, trope, selections, report) {
@@ -161,9 +176,11 @@ export async function applyTrope(trope, actor, selections = {}) {
   let main = actor.getThemes().length;
   for (const kit of kits) {
     const isExtra = main > 3;
-    if (await addKit(actor, kit, isExtra)) {
+    const theme = await addKit(actor, kit, isExtra);
+    if (theme) {
       (isExtra ? report.extra : report.themes).push(kit.name);
       if (!isExtra) main++;
+      await addFirstPowerTag(actor, theme, kit);
     } else report.skipped.push(kit.name);
   }
 
