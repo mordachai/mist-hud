@@ -23,7 +23,7 @@
   <section class="mh-ir-group">
     <h3 class="mh-ir-heading">{{localize "MistHUD.trope.sheet.choices"}}{{#if label}} · {{label}}{{/if}}{{#if (gt pick 1)}} <span class="mh-ir-badge">{{localize "MistHUD.trope.read.pickN" n=pick}}</span>{{/if}}</h3>
     <ul class="mh-tr-kits mh-tr-options">
-      {{#each options}}<li><i class="fa-regular {{#if (gt ../pick 1)}}fa-square{{else}}fa-circle{{/if}} mh-tr-radio" aria-hidden="true"></i>{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}</li>{{/each}}
+      {{#each options}}<li class="{{#if picked}}mh-tr-picked{{/if}}">{{#if broken}}<i class="fa-regular fa-circle mh-tr-radio" aria-hidden="true"></i>{{else}}<a class="mh-tr-pick" data-action="pickKit" data-choice="{{../index}}" data-uuid="{{uuid}}" role="{{#if ../multi}}checkbox{{else}}radio{{/if}}" aria-checked="{{#if picked}}true{{else}}false{{/if}}"><i class="fa-{{#if picked}}solid {{#if ../multi}}fa-square-check{{else}}fa-circle-dot{{/if}}{{else}}regular {{#if ../multi}}fa-square{{else}}fa-circle{{/if}}{{/if}} mh-tr-radio" aria-hidden="true"></i></a>{{/if}}{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}</li>{{/each}}
     </ul>
   </section>
   {{/if}}{{/each}}
@@ -35,7 +35,8 @@
       {{#each loadoutRows}}
       <li class="mh-tr-lrow">
         {{#each options}}{{#unless @first}}<span class="mh-tr-or">{{localize "MistHUD.trope.read.or"}}</span>{{/unless}}
-        <span class="mh-tr-entry">
+        <span class="mh-tr-entry{{#if picked}} mh-tr-picked{{/if}}">
+          {{#if ../alt}}<a class="mh-tr-pick" data-action="pickAlt" data-group="{{../group}}" data-index="{{index}}" role="radio" aria-checked="{{#if picked}}true{{else}}false{{/if}}"><i class="fa-{{#if picked}}solid fa-circle-dot{{else}}regular fa-circle{{/if}} mh-tr-radio" aria-hidden="true"></i></a>{{/if}}
           <span class="mh-tr-tag">{{name}}</span>
           {{#each weaknesses}}<span class="mh-tr-tag mh-tr-weak"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{this}}</span>{{/each}}
           {{#if description}}<span class="mh-ir-note">{{description}}</span>{{/if}}

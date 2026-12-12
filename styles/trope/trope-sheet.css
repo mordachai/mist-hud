@@ -37,6 +37,8 @@
 .mh-trope-sheet .mh-tr-kit { font-weight: bold; font-size: 1.05em; }
 .mh-trope-sheet .mh-tr-book { opacity: .75; }
 .mh-trope-sheet .mh-tr-radio { opacity: .7; }
+.mh-trope-sheet .mh-tr-pick { cursor: pointer; margin-right: .4em; }
+.mh-trope-sheet .mh-tr-picked > .mh-tr-pick .mh-tr-radio, .mh-trope-sheet .mh-tr-picked .mh-tr-radio { opacity: 1; }
 .mh-trope-sheet .mh-tr-lrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em .5em; }
 .mh-trope-sheet .mh-tr-entry { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .2em .4em; }
 .mh-trope-sheet .mh-tr-or { font-style: italic; opacity: .7; }

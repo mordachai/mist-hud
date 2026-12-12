@@ -11,7 +11,7 @@ import { MODULE_ID } from "../constants.js";
 import { externalStyleOn } from "../settings.js";
 import { formatNpcBiography } from "../npc-helpers.js";
 import { TROPE_SYSTEMS, TROPE_TYPE } from "./trope-data.js";
-import { openTropeCreator } from "./trope-creator.js";
+import { createHeroFromTrope } from "./trope-creator.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -40,6 +40,8 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       removeLoadout: TropeSheet.#onRemoveLoadout,
       toggleLock: TropeSheet.#onToggleLock,
       createHero: TropeSheet.#onCreateHero,
+      pickKit: TropeSheet.#onPickKit,
+      pickAlt: TropeSheet.#onPickAlt,
       addShared: TropeSheet.#onAddShared,
       removeShared: TropeSheet.#onRemoveShared,
     },
@@ -57,11 +59,53 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   get locked() {
     if (!this.isEditable) return true;
-    this.#locked ??= !!this.document.pack;
+    this.#locked ??= true;
     return this.#locked;
   }
 
-  static #onCreateHero() { openTropeCreator({ trope: this.document, mode: "create" }); }
+  // ── Picks: the locked view's "Choose One" groups and loadout alternatives are
+  // selectable; Create hero opens the creator on them. Window state, never saved.
+
+  #picks = null;
+
+  /** The picks, kept in step with the trope (a removed kit drops out; an empty group takes its default). */
+  #currentPicks() {
+    const sys = this.document.system;
+    const old = this.#picks;
+    const choices = sys.choices.map((c, i) => {
+      const keep = (old?.choices[i] ?? []).filter(u => c.options.includes(u));
+      return keep.length ? keep : c.options.slice(0, Math.max(1, c.pick));
+    });
+    const groups = {};
+    sys.loadout.forEach((e, i) => {
+      if (!e.group) return;
+      const was = old?.groups[e.group];
+      groups[e.group] = (was !== undefined && sys.loadout[was]?.group === e.group) ? was : (e.group in groups ? groups[e.group] : i);
+    });
+    return (this.#picks = { choices, groups });
+  }
+
+  static #onPickKit(event, target) {
+    const picks = this.#currentPicks();
+    const i = Number(target.dataset.choice);
+    const pick = Math.max(1, this.document.system.choices[i]?.pick ?? 1);
+    const uuid = target.dataset.uuid;
+    let list = picks.choices[i] ?? [];
+    if (pick === 1) list = [uuid];
+    else if (list.includes(uuid)) list = list.filter(u => u !== uuid);
+    else list = [...list, uuid].slice(-pick);
+    picks.choices[i] = list;
+    this.render();
+  }
+
+  static #onPickAlt(event, target) {
+    this.#currentPicks().groups[target.dataset.group] = Number(target.dataset.index);
+    this.render();
+  }
+
+  static #onCreateHero() {
+    return createHeroFromTrope(this.document, this.#currentPicks());
+  }
 
   static #onToggleLock() {
     document.activeElement?.blur?.();
@@ -124,8 +168,10 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     };
     const TextEditor = foundry.applications.ux.TextEditor.implementation;
     const fixed = await Promise.all(system.fixed.map(kitChip));
-    const choices = await Promise.all(system.choices.map(async c => ({
-      label: c.label, pick: c.pick, options: await Promise.all(c.options.map(kitChip)),
+    const picks = this.#currentPicks();
+    const choices = await Promise.all(system.choices.map(async (c, i) => ({
+      index: i, label: c.label, pick: c.pick, multi: c.pick > 1,
+      options: (await Promise.all(c.options.map(kitChip))).map(o => ({ ...o, picked: picks.choices[i].includes(o.uuid) })),
     })));
     return Object.assign(context, {
       locked: this.locked,
@@ -161,13 +207,15 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // Entries sharing a `group` are alternatives: one row, "A or B".
     const rows = [];
     const grouped = new Map();
-    system.loadout.forEach(e => {
+    const groupPicks = this.#currentPicks().groups;
+    system.loadout.forEach((e, i) => {
       if (!has(e.name) && !has(e.description)) return;
-      const entry = { name: e.name, description: e.description, weaknesses: e.weaknesses };
+      const entry = { name: e.name, description: e.description, weaknesses: e.weaknesses, index: i, picked: groupPicks[e.group] === i };
       if (!e.group) return rows.push({ options: [entry] });
-      if (!grouped.has(e.group)) { grouped.set(e.group, { options: [] }); rows.push(grouped.get(e.group)); }
+      if (!grouped.has(e.group)) { grouped.set(e.group, { group: e.group, options: [] }); rows.push(grouped.get(e.group)); }
       grouped.get(e.group).options.push(entry);
     });
+    rows.forEach(r => { r.alt = r.options.length > 1; });
     const names = idx => system.loadout[idx]?.name;
     const sharedRead = system.sharedTags.filter(t => has(t.name)).map(t => ({
       name: t.name, weak: t.kind === "weakness",

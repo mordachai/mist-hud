@@ -72,11 +72,16 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
    * @param {"create"|"apply"} [options.mode]
    * @param {Actor} [options.actor]         preselected character for "apply"
    */
-  constructor({ trope = null, mode = "create", actor = null, ...options } = {}) {
+  constructor({ trope = null, mode = "create", actor = null, picks = null, ...options } = {}) {
     super(options);
     this.#mode = mode === "apply" ? "apply" : "create";
     this.#actorUuid = actor?.uuid ?? "";
-    if (trope?.type === TROPE_TYPE) this.#setTrope(trope);
+    if (trope?.type === TROPE_TYPE) {
+      this.#setTrope(trope);
+      // Picks made on the trope sheet (choices per group, loadout group → index)
+      if (picks?.choices) this.#choices = this.#choices.map((def, i) => (picks.choices[i]?.length ? [...picks.choices[i]] : def));
+      if (picks?.groups) Object.assign(this.#groups, picks.groups);
+    }
   }
 
   get title() { return L(this.#mode === "apply" ? "MistHUD.trope.creator.titleApply" : "MistHUD.trope.creator.title"); }
@@ -339,6 +344,37 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#busy = false;
       if (this.rendered) this.render();
     }
+  }
+}
+
+/**
+ * Create a character from a trope in one step (the sheet's Create hero button):
+ * named after the trope, with its art, and the picks made on the sheet applied.
+ * A user who can't create actors gets the creator on "Apply to…" instead.
+ * @returns {Promise<Actor|null>}
+ */
+export async function createHeroFromTrope(trope, picks = null) {
+  if (!canCreateHero()) { await openTropeCreator({ trope, mode: "apply", picks }); return null; }
+  let actor = null;
+  try {
+    const data = {
+      name: trope.name,
+      type: "character",
+      ownership: { default: 0, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
+    };
+    if (trope.img && !PLACEHOLDER_ART.test(trope.img)) data.img = trope.img;
+    actor = await CONFIG.Actor.documentClass.create(data);
+    if (!actor) return null;
+    const selections = picks ? { choices: picks.choices.map(l => [...l]), groups: { ...picks.groups } } : undefined;
+    const report = await applyTrope(trope, actor, selections);
+    if (!report) { await actor.delete(); return null; }
+    actor.sheet?.render({ force: true });
+    return actor;
+  } catch (err) {
+    console.error(`${MODULE_ID} | create hero failed`, err);
+    ui.notifications.error(L("MistHUD.trope.creator.failed", { error: err.message }));
+    await actor?.delete().catch(() => {});
+    return null;
   }
 }
 
