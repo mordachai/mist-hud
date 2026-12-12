@@ -742,8 +742,8 @@
 "MistHUD.themeKit.noUpgrades": "{name} não tem melhorias livres.",
 
 "MistHUD.trope.confirmTitle": "Aplicar trope",
-"MistHUD.trope.confirmExisting": "{actor} já tem temas. Adicionar os kits de {trope} como temas extras?",
-"MistHUD.trope.confirmYes": "Adicionar como extras",
+"MistHUD.trope.confirmExisting": "{actor} já tem temas. Reescrever o personagem com {trope}? Os temas atuais, suas tags e a mochila serão apagados e substituídos.",
+"MistHUD.trope.confirmYes": "Reescrever personagem",
 "MistHUD.trope.confirmNo": "Cancelar",
 "MistHUD.trope.applied": "{trope} aplicado a {actor}: {themes} temas, {extra} temas extras, {tags} tags de equipamento.",
 "MistHUD.trope.skipped": "Ignorados (ausentes ou não são kits de tema): {list}",

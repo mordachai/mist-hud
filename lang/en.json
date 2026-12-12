@@ -742,8 +742,8 @@
 "MistHUD.themeKit.noUpgrades": "{name} has no unspent upgrades left.",
 
 "MistHUD.trope.confirmTitle": "Apply trope",
-"MistHUD.trope.confirmExisting": "{actor} already has themes. Add the kits of {trope} as extra themes?",
-"MistHUD.trope.confirmYes": "Add as extra themes",
+"MistHUD.trope.confirmExisting": "{actor} already has themes. Rewrite the character with {trope}? Its current themes, their tags and its backpack will be deleted and replaced.",
+"MistHUD.trope.confirmYes": "Rewrite character",
 "MistHUD.trope.confirmNo": "Cancel",
 "MistHUD.trope.applied": "{trope} applied to {actor}: {themes} themes, {extra} extra themes, {tags} loadout tags.",
 "MistHUD.trope.skipped": "Skipped (missing or not a theme kit): {list}",

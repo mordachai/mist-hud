@@ -24,16 +24,31 @@ function hasThemes(actor) {
   return actor.items.some(i => i.type === "theme" && !i.isLoadoutTheme?.());
 }
 
-async function confirmExtra(actor, trope) {
+async function confirmRewrite(actor, trope) {
   const DialogV2 = foundry.applications.api.DialogV2;
   const esc = foundry.utils.escapeHTML;
   return DialogV2.confirm({
     window: { title: t("MistHUD.trope.confirmTitle") },
     content: `<p>${t("MistHUD.trope.confirmExisting", { actor: esc(actor.name), trope: esc(trope.name ?? "") })}</p>`,
-    yes: { label: t("MistHUD.trope.confirmYes") },
+    yes: { label: t("MistHUD.trope.confirmYes"), icon: "fa-solid fa-triangle-exclamation" },
     no:  { label: t("MistHUD.trope.confirmNo") },
     rejectClose: false,
   });
+}
+
+/**
+ * Remove what a trope builds, so the troupe replaces it: every theme (the loadout theme
+ * too) with its embedded kit, tags and improvements, and the loadout tags with their
+ * weaknesses. Story tags, relationship tags, statuses, clues and the rest stay.
+ */
+async function clearBuild(actor) {
+  const themeIds = new Set(actor.items.filter(i => i.type === "theme").map(i => i.id));
+  const gone = new Set(themeIds);
+  const doomed = i => (i.type === "tag" && (themeIds.has(i.system.theme_id) || i.system.subtype === "loadout"))
+    || (i.type === "improvement" && themeIds.has(i.system.theme_id));
+  for (const i of actor.items) if (i.type === "themekit" || doomed(i)) gone.add(i.id);
+  for (const i of actor.items) if (i.type === "tag" && gone.has(i.system.parentId)) gone.add(i.id);
+  await actor.deleteEmbeddedDocuments("Item", [...gone]);
 }
 
 /** The kit uuids of the fixed list plus each choice group's selection (or its default). */
@@ -136,17 +151,16 @@ export async function applyTrope(trope, actor, selections = {}) {
     kits.push(kit);
   }
 
-  // A character that already has themes: ask, then every kit becomes an extra theme.
-  let forceExtra = false;
+  // A character that already has themes: a full rewrite, only after the user agrees.
   if (kits.length && hasThemes(actor)) {
-    if (!await confirmExtra(actor, trope)) return null;
-    forceExtra = true;
+    if (!await confirmRewrite(actor, trope)) return null;
+    await clearBuild(actor);
   }
 
   // addThemeKit refuses a fifth main theme silently: count first, pass isExtra.
   let main = actor.getThemes().length;
   for (const kit of kits) {
-    const isExtra = forceExtra || main > 3;
+    const isExtra = main > 3;
     if (await addKit(actor, kit, isExtra)) {
       (isExtra ? report.extra : report.themes).push(kit.name);
       if (!isExtra) main++;
