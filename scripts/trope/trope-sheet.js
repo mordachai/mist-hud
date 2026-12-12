@@ -30,7 +30,7 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     tag: "div",
     classes: ["mh-trope-sheet", "app", "window-app", "city-of-mist", "sheet", "item"],
     position: { width: 580, height: 720 },
-    window: { resizable: true, icon: "fa-solid fa-masks-theater" },
+    window: { resizable: true, icon: false },
     actions: {
       addChoice: TropeSheet.#onAddChoice,
       removeChoice: TropeSheet.#onRemoveChoice,
@@ -83,6 +83,14 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       el.className = `header-button ${extra}`.trim();
       el.innerHTML = `<i class="fa-solid ${icon}" inert></i> ${foundry.utils.escapeHTML(label)}`;
     };
+    // ⋮ and copy-uuid: links like the system sheets' `.document-id-link`, which the games style
+    for (const el of header.querySelectorAll('button.header-control[data-action="toggleControls"], button.header-control[data-action="copyUuid"]')) {
+      const link = document.createElement("a");
+      for (const { name, value } of el.attributes) if (name !== "class" && name !== "type") link.setAttribute(name, value);
+      link.className = "document-id-link";
+      link.innerHTML = `<i class="fa-solid ${el.dataset.action === "copyUuid" ? "fa-passport" : "fa-ellipsis-vertical"}" inert></i>`;
+      el.replaceWith(link);
+    }
     const sheet = header.querySelector('[data-action="configureSheet"]');
     const close = header.querySelector('[data-action="close"]');
     if (sheet) key(sheet, "fa-gear", L("MistHUD.trope.header.sheet"));

@@ -153,14 +153,9 @@
 /* The system item-sheet title carries a 2px underline of its own */
 :is(.mh-trope-sheet, .mh-trope-creator).mh-themed-sheet .window-header .window-title { border: none; }
 
-/* The V2 header's ⋮ / copy-id keys (the game files only style the dialogs' ones) */
-:root[data-mh-system="otherscape"] :is(.mh-trope-sheet, .mh-trope-creator).mh-themed-sheet .window-header .header-control {
-  --button-text-color: var(--mhx-text-dim); --button-hover-text-color: var(--mhx-bright); --button-size: 22px;
-  color: var(--mhx-text-dim); text-shadow: none; background: transparent; border: 1px solid transparent; border-radius: 0; box-shadow: none;
-}
-:root[data-mh-system="otherscape"] :is(.mh-trope-sheet, .mh-trope-creator).mh-themed-sheet .window-header .header-control:hover {
-  color: var(--mhx-line); background: rgba(0, 222, 246, .1); border-color: var(--mhx-line-dim); box-shadow: 0 0 6px rgba(0, 222, 246, .3);
-}
+/* No window icon (the system item sheets have none); the ⋮ / uuid links take the games' .document-id-link look */
+:is(.mh-trope-sheet, .mh-trope-creator) .window-header .window-icon { display: none; }
+.mh-trope-sheet .window-header a.document-id-link { cursor: pointer; flex: none; }
 
 /* The description editor's toggle: a plain key, not the system's accent button */
 .mh-trope-sheet prose-mirror button.icon.toggle {

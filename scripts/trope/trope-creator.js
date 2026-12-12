@@ -39,7 +39,7 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "mh-trope-creator",
     classes: ["mh-trope-creator", "app", "window-app", "city-of-mist", "sheet", "item"],
     position: { width: 540, height: 700 },
-    window: { resizable: true, icon: "fa-solid fa-masks-theater", title: "MistHUD.trope.creator.title" },
+    window: { resizable: true, icon: false, title: "MistHUD.trope.creator.title" },
     actions: {
       pickTrope: TropeCreator.#onPickTrope,
       back: TropeCreator.#onBack,
