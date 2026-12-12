@@ -25,7 +25,6 @@
 .mh-trope-sheet .mh-trope-tag-fields { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .mh-trope-sheet .mh-trope-tag-fields textarea { resize: vertical; min-height: 2em; }
 .mh-trope-sheet .mh-trope-shared > input[type=text]:first-child { flex: 1; }
-.mh-trope-sheet prose-mirror { min-height: 5em; }
 
 /* ── Locked read view: the book entry ──────────────────────────────────────
    Chips and fonts come from the shared tag palette (mh-tag-palette.css),
@@ -157,9 +156,25 @@
 :is(.mh-trope-sheet, .mh-trope-creator) .window-header .window-icon { display: none; }
 .mh-trope-sheet .window-header a.document-id-link { cursor: pointer; flex: none; }
 
-/* The description editor's toggle: a plain key, not the system's accent button */
-.mh-trope-sheet prose-mirror button.icon.toggle {
-  width: 26px; height: 26px; min-height: 0; padding: 0; background: transparent; border: 1px solid transparent; border-radius: 0; box-shadow: none;
+/* The description editor: the system's purple keys and its zero-height box, in the game's chrome */
+.mh-trope-sheet prose-mirror { position: relative; display: flex; flex-direction: column; min-height: 5em; }
+.mh-trope-sheet prose-mirror .editor-container { min-height: 9em; }
+.mh-trope-sheet prose-mirror.inactive .editor-container { min-height: 0; }
+.mh-trope-sheet prose-mirror .editor-content { padding: 0.35em 0.5em; color: inherit; font: inherit; }
+.mh-trope-sheet prose-mirror.active .editor-container {
+  border: 1px solid var(--mhx-line-dim, currentColor); background: var(--mhx-field-bg, rgba(0, 0, 0, .25));
+}
+.mh-trope-sheet prose-mirror .editor-menu, .mh-trope-sheet prose-mirror menu {
+  flex-wrap: wrap; height: auto; gap: 2px; padding: 3px; margin: 0;
+  background: var(--mhx-field-bg, rgba(3, 13, 33, .9)); border: 1px solid var(--mhx-line-dim, currentColor); border-bottom: none;
+}
+.mh-trope-sheet prose-mirror :is(menu button, button.toggle) {
+  min-height: 0; border: 1px solid transparent; border-radius: 0; background: transparent; box-shadow: none; text-shadow: none;
   color: var(--mhx-text-dim, inherit); --button-text-color: var(--mhx-text-dim, inherit);
 }
-.mh-trope-sheet prose-mirror button.icon.toggle:hover { color: var(--mhx-line, inherit); border-color: var(--mhx-line-dim, currentColor); background: color-mix(in srgb, currentColor 10%, transparent); }
+.mh-trope-sheet prose-mirror menu button { height: 24px; min-width: 26px; width: auto; padding: 0 6px; }
+.mh-trope-sheet prose-mirror :is(menu button, button.toggle):is(:hover, :focus-visible, .active) {
+  color: var(--mhx-line, inherit); border-color: var(--mhx-line-dim, currentColor); background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.mh-trope-sheet prose-mirror button.toggle { position: absolute; top: 0; right: 0; width: 26px; height: 26px; padding: 0; z-index: 1; }
+.mh-trope-sheet prose-mirror.active button.toggle { display: none; }
