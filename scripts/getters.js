@@ -50,15 +50,21 @@ export function getMysteryFromTheme(actor, themeId) {
 
   let realThemebook = theme.themebook;
   if (realThemebook?.isThemeKit?.()) realThemebook = realThemebook.themebook;
-  if (!realThemebook) return _noThemeData(theme.name);
+  // A theme kit with no themebook of its own (the core book's Magic kits): the type
+  // the system gives the theme (CityItem.getThemeType: the kit's own subtype).
+  let category = realThemebook?.system?.subtype || "";
+  if (!category) {
+    try { category = theme.getThemeType?.() || ""; } catch { category = ""; }
+  }
+  if (!realThemebook && !category) return _noThemeData(theme.name);
 
   const system   = getActiveSystem();
-  const category = realThemebook.system?.subtype || "unknown";
+  category = category || "unknown";
   const { prefix, attentionLabel, crackLabel } = _systemLabels(system, category);
 
   return {
     themeName:      theme.name,
-    themebook_name: system === "city-of-mist" ? realThemebook.name : theme.name,
+    themebook_name: system === "city-of-mist" && realThemebook ? realThemebook.name : theme.name,
     category,
     prefix,
     mysteryText:    theme.system.mystery || _noMotivationText(prefix),
@@ -68,7 +74,7 @@ export function getMysteryFromTheme(actor, themeId) {
     crackLabel,
     ..._trackExtras(theme),
     themeInfo: {
-      locale_name: realThemebook.system?.locale_name
+      locale_name: realThemebook?.system?.locale_name
         ? game.i18n.localize(realThemebook.system.locale_name.replace(/^#/, "")) : "",
     },
     activeSystem: system,
