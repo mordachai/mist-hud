@@ -739,6 +739,16 @@
 
 "MistHUD.themeKit.activate": "Ativar {name}",
 "MistHUD.themeKit.deactivate": "Desativar {name}",
-"MistHUD.themeKit.noUpgrades": "{name} não tem melhorias livres."
+"MistHUD.themeKit.noUpgrades": "{name} não tem melhorias livres.",
+
+"MistHUD.trope.confirmTitle": "Aplicar trope",
+"MistHUD.trope.confirmExisting": "{actor} já tem temas. Adicionar os kits de {trope} como temas extras?",
+"MistHUD.trope.confirmYes": "Adicionar como extras",
+"MistHUD.trope.confirmNo": "Cancelar",
+"MistHUD.trope.applied": "{trope} aplicado a {actor}: {themes} temas, {extra} temas extras, {tags} tags de equipamento.",
+"MistHUD.trope.skipped": "Ignorados (ausentes ou não são kits de tema): {list}",
+"MistHUD.trope.otherGame": "Estes kits são de outro jogo: {list}",
+"MistHUD.trope.noLoadout": "Este jogo não tem equipamento: as tags de equipamento do trope foram ignoradas.",
+"MistHUD.trope.loadoutFailed": "Não foi possível criar o equipamento: {error}"
 
 }

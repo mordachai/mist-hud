@@ -55,6 +55,7 @@
     "scripts/npc-card/npc-card-sheet.js",
     "scripts/item-sheet-lock.js",
     "scripts/theme-kit.js",
+    "scripts/trope/apply-trope.js",
     "scripts/init.js"
   ],
   "styles": [

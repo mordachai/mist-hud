@@ -739,6 +739,16 @@
 
 "MistHUD.themeKit.activate": "Activate {name}",
 "MistHUD.themeKit.deactivate": "Deactivate {name}",
-"MistHUD.themeKit.noUpgrades": "{name} has no unspent upgrades left."
+"MistHUD.themeKit.noUpgrades": "{name} has no unspent upgrades left.",
+
+"MistHUD.trope.confirmTitle": "Apply trope",
+"MistHUD.trope.confirmExisting": "{actor} already has themes. Add the kits of {trope} as extra themes?",
+"MistHUD.trope.confirmYes": "Add as extra themes",
+"MistHUD.trope.confirmNo": "Cancel",
+"MistHUD.trope.applied": "{trope} applied to {actor}: {themes} themes, {extra} extra themes, {tags} loadout tags.",
+"MistHUD.trope.skipped": "Skipped (missing or not a theme kit): {list}",
+"MistHUD.trope.otherGame": "These kits belong to another game: {list}",
+"MistHUD.trope.noLoadout": "This game has no loadout: the trope's loadout tags were skipped.",
+"MistHUD.trope.loadoutFailed": "The loadout could not be created: {error}"
 
 }
