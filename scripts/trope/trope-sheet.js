@@ -26,7 +26,7 @@ const toArray = v => (Array.isArray(v) ? v : Object.keys(v ?? {}).sort((a, b) =>
 
 export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["mh-trope-sheet", "city-of-mist", "sheet", "item"],
+    classes: ["mh-trope-sheet", "app", "window-app", "city-of-mist", "sheet", "item"],
     position: { width: 580, height: 720 },
     window: { resizable: true, icon: "fa-solid fa-masks-theater" },
     form: { handler: TropeSheet.#onSubmit, submitOnChange: true, closeOnSubmit: false },

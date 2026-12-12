@@ -18,3 +18,8 @@ Hooks.once("init", () => {
   });
   preloadTropeTemplates();
 });
+
+// A new trope gets the same placeholder as the theme kits (the hooded figure), not the item bag.
+Hooks.on("preCreateItem", (item, data) => {
+  if (item.type === TROPE_TYPE && !data.img) item.updateSource({ img: "icons/svg/mystery-man.svg" });
+});

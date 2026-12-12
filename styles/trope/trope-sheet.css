@@ -55,39 +55,68 @@
 }
 .mh-trope-sheet .mh-tr-tag.mh-tr-weak > i { font-size: .8em; opacity: .8; }
 
-/* ── External Style (mh-themed-sheet): the window is a system item window,
-   but its frame is a FORM, so the game files' `.window-content > form` rules
-   don't reach it. Name, headings and text take the game's variables
-   (--mhx-*, each game file defines its own set; the fallbacks are the text
-   colour). */
-.mh-trope-sheet.mh-themed-sheet .mh-trope-read { color: var(--mhx-ink, inherit); font-family: var(--mhx-font-body, inherit); }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-name {
-  font-family: var(--mhx-font-display, var(--mhx-font-label, inherit));
-  font-weight: normal; font-size: 2em; line-height: 1.15; color: var(--mhx-ink, inherit); text-shadow: none;
+/* ── External Style (mh-themed-sheet) ─────────────────────────────────────
+   The window carries `app window-app city-of-mist sheet item`, so the game
+   file's window rules (page, torn edge, title bar) apply as to the system's
+   item sheets. Its frame is a FORM, so the `.window-content > form …`
+   rules (headings, fields, names) don't reach it: the same looks are
+   written here from each game's own --mhx-* variables. */
+.mh-trope-sheet.mh-themed-sheet {
+  --tr-h-font: var(--mhx-font-label, inherit);
+  --tr-h-size: 1.2em; --tr-h-weight: normal; --tr-h-ls: .05em; --tr-h-case: uppercase;
+  --tr-h-color: var(--mhx-ink, inherit); --tr-h-shadow: none;
+  --tr-h-pad: 0 0 .1em; --tr-h-bg: none; --tr-h-border: 2px solid currentColor;
+  --tr-n-font: var(--mhx-font-title, inherit); --tr-n-size: 2em; --tr-n-style: normal; --tr-n-case: none;
+  --tr-n-color: var(--mhx-ink, inherit); --tr-n-shadow: none;
+  --tr-field-bg: var(--mhx-field-bg, rgba(255, 250, 238, .7)); --tr-field-ink: var(--mhx-ink, inherit);
+  --tr-field-edge: color-mix(in srgb, currentColor 35%, transparent);
+  --tr-dim: var(--mhx-ink-dim, inherit);
 }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-heading {
-  display: flex; align-items: center; gap: .5em;
-  font-family: var(--mhx-font-label, inherit); font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--mhx-npc-sub, var(--mhx-ink, inherit)); border: none; text-shadow: none;
+:root[data-mh-system="city-of-mist"] .mh-trope-sheet.mh-themed-sheet {
+  --tr-h-font: var(--mhx-font-title); --tr-h-size: 1.35em; --tr-h-ls: .03em;
+  --tr-h-border: 2px solid var(--mhx-black-rule, currentColor);
 }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-heading::after {
-  content: ""; flex: 1; height: 2px; opacity: .75; background: var(--mhx-npc-rule, currentColor);
+:root[data-mh-system="legend"] .mh-trope-sheet.mh-themed-sheet {
+  --tr-h-font: var(--mhx-font-label); --tr-h-size: 1.15em; --tr-h-weight: 800; --tr-h-ls: .1em;
+  --tr-h-color: var(--mhx-npc-sub); --tr-h-border: 2px solid var(--mhx-npc-rule, currentColor);
+  --tr-n-font: var(--mhx-font-display, var(--mhx-font-title));
 }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-meta { color: var(--mhx-ink-dim, inherit); }
+:root[data-mh-system="otherscape"] .mh-trope-sheet.mh-themed-sheet {
+  --tr-h-font: var(--mhx-font-label); --tr-h-size: 1.25em; --tr-h-ls: .14em;
+  --tr-h-color: var(--mhx-bright); --tr-h-shadow: var(--mhx-glow); --tr-h-pad: 0 0 .2em 16px; --tr-h-border: none;
+  --tr-h-bg:
+    linear-gradient(var(--mhx-line), var(--mhx-line)) left 0 top calc(50% - 0.1em) / 7px 7px no-repeat,
+    linear-gradient(90deg, var(--mhx-line-dim), transparent 85%) left bottom / 100% 1px no-repeat;
+  --tr-n-style: italic; --tr-n-case: uppercase; --tr-n-color: var(--mhx-bright);
+  --tr-n-shadow: -1px 1px 2px var(--mhx-line), 0 0 14px rgba(0, 123, 191, 0.8);
+  --tr-field-ink: var(--mhx-text, inherit); --tr-field-edge: var(--mhx-line-dim, currentColor);
+  --tr-dim: var(--mhx-text-dim, inherit);
+}
 
-/* The edit view on the book page: same headings, paper fields. */
-.mh-trope-sheet.mh-themed-sheet .mh-trope-body { color: var(--mhx-ink, inherit); font-family: var(--mhx-font-body, inherit); }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-body h3 {
-  font-family: var(--mhx-font-label, inherit); font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--mhx-npc-sub, var(--mhx-ink, inherit)); text-shadow: none; border-bottom: 2px solid var(--mhx-npc-rule, currentColor);
+.mh-trope-sheet.mh-themed-sheet :is(.mh-trope-body, .mh-trope-read) { color: var(--tr-field-ink); font-family: var(--mhx-font-body, inherit); }
+.mh-trope-sheet.mh-themed-sheet :is(.mh-trope-body h3, .mh-trope-read .mh-ir-heading) {
+  display: flex; align-items: center; gap: .5em; margin: .7em 0 .2em; padding: var(--tr-h-pad);
+  font-family: var(--tr-h-font); font-size: var(--tr-h-size); font-weight: var(--tr-h-weight); line-height: 1.15;
+  letter-spacing: var(--tr-h-ls); text-transform: var(--tr-h-case); color: var(--tr-h-color); text-shadow: var(--tr-h-shadow);
+  background: var(--tr-h-bg); border: none; border-bottom: var(--tr-h-border);
 }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-body :is(input, select, textarea) {
-  background: var(--mhx-field-bg, rgba(255, 250, 238, .7)); color: var(--mhx-ink, inherit); border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+.mh-trope-sheet.mh-themed-sheet :is(.mh-trope-name, .mh-trope-read .mh-ir-name) {
+  font-family: var(--tr-n-font); font-size: var(--tr-n-size); font-style: var(--tr-n-style); font-weight: normal;
+  text-transform: var(--tr-n-case); color: var(--tr-n-color); text-shadow: var(--tr-n-shadow); line-height: 1.1;
 }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-name { font-family: var(--mhx-font-display, var(--mhx-font-label, inherit)); }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-chip { color: var(--mhx-ink, inherit); background: color-mix(in srgb, currentColor 10%, transparent); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-name { height: auto; background: none; border: none; border-bottom: 1px solid var(--tr-field-edge); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-meta { color: var(--tr-dim); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body :is(input:not(.mh-trope-name), select, textarea) {
+  background: var(--tr-field-bg); color: var(--tr-field-ink); border: 1px solid var(--tr-field-edge); border-radius: 0;
+}
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body textarea { font-family: inherit; }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body label { color: var(--tr-dim); font-size: .75em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-chip { color: var(--tr-field-ink); background: color-mix(in srgb, currentColor 10%, transparent); }
 .mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-chip-x { color: inherit; }
 .mh-trope-sheet.mh-themed-sheet .mh-trope-add { font-size: .7em; padding: 0 8px; min-height: 0; height: 1.8em; }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-hint, .mh-trope-sheet.mh-themed-sheet .mh-trope-empty { color: var(--mhx-ink-dim, inherit); }
-.mh-trope-sheet.mh-themed-sheet .mh-trope-body h3 { font-size: 1.15em; line-height: 1.2; margin-top: .5em; }
+.mh-trope-sheet.mh-themed-sheet :is(.mh-trope-hint, .mh-trope-empty) { color: var(--tr-dim); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-lock { color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid var(--tr-field-edge); }
 .mh-trope-sheet .mh-trope-add { white-space: nowrap; flex: none; }
+
+/* The window's corner brackets round the art, as the system item sheets' header */
+.mh-trope-sheet.mh-themed-sheet .mh-trope-img { padding: 4px; object-fit: contain; border-radius: 0; background: var(--mhx-paper, transparent); box-shadow: 0 1px 6px rgba(20, 16, 12, .35); }
