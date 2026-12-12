@@ -59,7 +59,7 @@
    item sheets. Its frame is a FORM, so the `.window-content > form …`
    rules (headings, fields, names) don't reach it: the same looks are
    written here from each game's own --mhx-* variables. */
-.mh-trope-sheet.mh-themed-sheet {
+.mh-trope-sheet.mh-themed-sheet, .mh-trope-creator.mh-themed-sheet {
   --tr-h-font: var(--mhx-font-label, inherit);
   --tr-h-size: 1.2em; --tr-h-weight: normal; --tr-h-ls: .05em; --tr-h-case: uppercase;
   --tr-h-color: var(--mhx-ink, inherit); --tr-h-shadow: none;
@@ -70,16 +70,16 @@
   --tr-field-edge: color-mix(in srgb, currentColor 35%, transparent);
   --tr-dim: var(--mhx-ink-dim, inherit);
 }
-:root[data-mh-system="city-of-mist"] .mh-trope-sheet.mh-themed-sheet {
+:root[data-mh-system="city-of-mist"] .mh-trope-sheet.mh-themed-sheet, .mh-trope-creator.mh-themed-sheet {
   --tr-h-font: var(--mhx-font-title); --tr-h-size: 1.35em; --tr-h-ls: .03em;
   --tr-h-border: 2px solid var(--mhx-black-rule, currentColor);
 }
-:root[data-mh-system="legend"] .mh-trope-sheet.mh-themed-sheet {
+:root[data-mh-system="legend"] .mh-trope-sheet.mh-themed-sheet, .mh-trope-creator.mh-themed-sheet {
   --tr-h-font: var(--mhx-font-label); --tr-h-size: 1.15em; --tr-h-weight: 800; --tr-h-ls: .1em;
   --tr-h-color: var(--mhx-npc-sub); --tr-h-border: 2px solid var(--mhx-npc-rule, currentColor);
   --tr-n-font: var(--mhx-font-display, var(--mhx-font-title));
 }
-:root[data-mh-system="otherscape"] .mh-trope-sheet.mh-themed-sheet {
+:root[data-mh-system="otherscape"] .mh-trope-sheet.mh-themed-sheet, .mh-trope-creator.mh-themed-sheet {
   --tr-h-font: var(--mhx-font-label); --tr-h-size: 1.25em; --tr-h-ls: .14em;
   --tr-h-color: var(--mhx-bright); --tr-h-shadow: var(--mhx-glow); --tr-h-pad: 0 0 .2em 16px; --tr-h-border: none;
   --tr-h-bg:
@@ -126,3 +126,96 @@
 }
 .mh-trope-sheet .window-header .mh-trope-lock-head:hover { opacity: 1; background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); }
 .mh-trope-sheet .window-header .window-title { flex: 0 1 auto; }
+
+/* ── Read view buttons: Create hero / Apply to… ────────────────────────── */
+.mh-trope-sheet .mh-tr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.2em; padding-top: .8em; border-top: 1px solid var(--tr-field-edge, #8886); }
+.mh-trope-sheet .mh-tr-btn, .mh-trope-creator .mh-tc-btn { width: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: 0 1em; white-space: nowrap; }
+.mh-trope-sheet.mh-themed-sheet .mh-tr-btn, .mh-trope-creator.mh-themed-sheet .mh-tc-btn {
+  height: 2.2em; font-family: var(--tr-h-font); letter-spacing: .08em; text-transform: uppercase; font-size: .85em; font-weight: 800; border-radius: 0; cursor: pointer;
+  color: var(--tr-h-color, inherit); background: transparent; border: 2px solid var(--tr-h-color, currentColor); text-shadow: none;
+}
+.mh-trope-sheet.mh-themed-sheet .mh-tr-primary, .mh-trope-creator.mh-themed-sheet .mh-tc-primary { background: var(--tr-h-color, #333); color: var(--tr-btn-ink, #fff); }
+:root[data-mh-system="otherscape"] :is(.mh-trope-sheet, .mh-trope-creator).mh-themed-sheet { --tr-btn-ink: #02121c; }
+.mh-trope-creator.mh-themed-sheet .mh-tc-btn:disabled { opacity: .45; cursor: default; }
+.mh-trope-sheet.mh-themed-sheet .mh-tr-btn:hover:not(:disabled), .mh-trope-creator.mh-themed-sheet .mh-tc-btn:hover:not(:disabled) { filter: brightness(1.15); }
+
+/* ── Creator dialog ─────────────────────────────────────────────────────── */
+.mh-trope-creator .window-content { padding: 0; overflow: hidden; }
+.mh-trope-creator .mh-tc { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.mh-trope-creator .mh-tc-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.mh-trope-creator .mh-tc-footer { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 8px 14px 12px; border-top: 1px solid var(--tr-field-edge, #8886); }
+.mh-trope-creator .mh-tc-heading { display: flex; align-items: center; gap: .5em; margin: .4em 0 .2em; border-bottom: 1px solid var(--color-border-light-tertiary, #8884); }
+.mh-trope-creator .mh-tc-name { margin: 0; border: none; font-size: 1.8em; line-height: 1.1; }
+.mh-trope-creator .mh-tc-badge { font-size: .7em; opacity: .75; letter-spacing: 0; }
+.mh-trope-creator .mh-tc-search { display: flex; gap: 10px; align-items: center; }
+.mh-trope-creator .mh-tc-search input[type=search] { flex: 1; }
+.mh-trope-creator .mh-tc-check { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; font-size: .85em; }
+.mh-trope-creator .mh-tc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mh-trope-creator .mh-tc-list li[hidden], .mh-trope-creator .mh-tc-nomatch[hidden] { display: none; }
+.mh-trope-creator .mh-tc-trope { width: 100%; height: auto; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 4px 8px; line-height: 1.2; }
+.mh-trope-creator .mh-tc-trope > :is(img, i) { grid-row: 1 / 3; width: 40px; height: 40px; object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 1.6em; }
+.mh-trope-creator .mh-tc-trope-name { font-weight: bold; }
+.mh-trope-creator .mh-tc-trope-meta { font-size: .8em; opacity: .7; }
+.mh-trope-creator .mh-tc-empty, .mh-trope-creator .mh-tc-nomatch { opacity: .7; font-style: italic; }
+.mh-trope-creator .mh-tc-mode { display: flex; gap: 14px; margin: 0; padding: 0; border: none; font-size: .9em; }
+.mh-trope-creator .mh-tc-mode label { display: inline-flex; gap: 5px; align-items: center; }
+.mh-trope-creator .mh-tc-hero { display: flex; gap: 12px; align-items: flex-end; }
+.mh-trope-creator .mh-tc-portrait { flex: none; width: 76px; height: 76px; display: block; box-shadow: 0 1px 6px rgba(20, 16, 12, .35); }
+.mh-trope-creator .mh-tc-portrait img { width: 100%; height: 100%; object-fit: cover; border: none; }
+.mh-trope-creator .mh-tc-field { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: .75em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.mh-trope-creator .mh-tc-field :is(input, select) { font-size: 1.35em; font-weight: normal; letter-spacing: 0; text-transform: none; }
+.mh-trope-creator .mh-tc-warn { margin: 0; color: var(--color-level-warning, #c80); font-size: .85em; }
+.mh-trope-creator .mh-tc-desc { font-size: .9em; max-height: 9em; overflow-y: auto; padding-right: 4px; }
+.mh-trope-creator .mh-tc-desc > :first-child { margin-top: 0; }
+.mh-trope-creator .mh-tc-kits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3em; }
+.mh-trope-creator .mh-tc-option { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2em .5em; cursor: pointer; }
+.mh-trope-creator .mh-tc-option input { margin: 0; align-self: center; }
+.mh-trope-creator .mh-tc-kit { font-weight: bold; font-size: 1.05em; }
+.mh-trope-creator .mh-tc-book { opacity: .75; }
+.mh-trope-creator .mh-tc-broken { color: var(--color-level-warning, #c80); }
+.mh-trope-creator .mh-tc-or { margin: .2em 0 0; font-style: italic; opacity: .7; font-size: .85em; }
+.mh-trope-creator .mh-tc-tag {
+  display: inline-block; padding: 0 .4em;
+  font-family: var(--mh-tag-font, inherit); font-style: var(--mh-tag-font-style, italic); font-weight: var(--mh-tag-weight, normal);
+  border: var(--mh-tag-edge, none); border-radius: var(--mh-chip-radius, 0);
+  background: var(--mh-tag-bg, #fff2ab); color: var(--mh-tag-ink, #1b1a1a); -webkit-text-fill-color: var(--mh-tag-ink, #1b1a1a);
+}
+.mh-trope-creator .mh-tc-tag.mh-tc-weak > i { font-size: .8em; opacity: .8; }
+
+.mh-trope-creator.mh-themed-sheet :is(.mh-tc-scroll, .mh-tc-footer) { color: var(--tr-field-ink); font-family: var(--mhx-font-body, inherit); }
+.mh-trope-creator.mh-themed-sheet .mh-tc-heading {
+  margin: .7em 0 .2em; padding: var(--tr-h-pad);
+  font-family: var(--tr-h-font); font-size: var(--tr-h-size); font-weight: var(--tr-h-weight); line-height: 1.15;
+  letter-spacing: var(--tr-h-ls); text-transform: var(--tr-h-case); color: var(--tr-h-color); text-shadow: var(--tr-h-shadow);
+  background: var(--tr-h-bg); border: none; border-bottom: var(--tr-h-border);
+}
+.mh-trope-creator.mh-themed-sheet .mh-tc-name {
+  font-family: var(--tr-n-font); font-size: var(--tr-n-size); font-style: var(--tr-n-style); font-weight: normal;
+  text-transform: var(--tr-n-case); color: var(--tr-n-color); text-shadow: var(--tr-n-shadow);
+}
+.mh-trope-creator.mh-themed-sheet :is(input[type=text], input[type=search], select) { background: var(--tr-field-bg); color: var(--tr-field-ink); border: 1px solid var(--tr-field-edge); border-radius: 0; }
+.mh-trope-creator.mh-themed-sheet .mh-tc-field { color: var(--tr-dim); }
+.mh-trope-creator.mh-themed-sheet .mh-tc-trope { color: var(--tr-field-ink); background: color-mix(in srgb, currentColor 7%, transparent); border: 1px solid var(--tr-field-edge); border-radius: 0; }
+.mh-trope-creator.mh-themed-sheet .mh-tc-trope:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.mh-trope-creator.mh-themed-sheet .mh-tc-portrait { padding: 3px; background: var(--mhx-paper, transparent); }
+.mh-trope-creator.mh-themed-sheet :is(.mh-tc-empty, .mh-tc-nomatch, .mh-tc-or, .mh-tc-badge) { color: var(--tr-dim); }
+.mh-trope-creator.mh-themed-sheet .mh-tc-footer { border-top-color: var(--tr-field-edge); }
+
+/* Plain, readable radios / checkboxes (the game files paint their own marks) */
+.mh-trope-creator :is(input[type=radio], input[type=checkbox]) {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; flex: none; width: 15px; height: 15px; margin: 0; cursor: pointer;
+  color: var(--tr-field-ink, currentColor); border: 2px solid currentColor; background: transparent; box-shadow: none; opacity: .85; position: relative;
+}
+.mh-trope-creator input[type=radio] { border-radius: 50%; }
+.mh-trope-creator input[type=checkbox] { border-radius: 2px; }
+.mh-trope-creator :is(input[type=radio], input[type=checkbox])::before { content: none; }
+.mh-trope-creator :is(input[type=radio], input[type=checkbox]):not(:checked)::after { content: none; }
+.mh-trope-creator input[type=radio]:checked::after {
+  content: ""; position: absolute; inset: auto; left: 50%; top: 50%; width: 7px; height: 7px; border: none; border-radius: 50%;
+  transform: translate(-50%, -50%); background: currentColor;
+}
+.mh-trope-creator input[type=checkbox]:checked::after {
+  content: ""; position: absolute; inset: auto; left: 3px; top: -1px; width: 4px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0;
+  border-radius: 0; background: transparent; transform: rotate(45deg);
+}
+.mh-trope-creator input:disabled { opacity: .35; cursor: default; }

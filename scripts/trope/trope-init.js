@@ -6,6 +6,7 @@
 import { MODULE_ID } from "../constants.js";
 import { TROPE_TYPE, TropeDataModel } from "./trope-data.js";
 import { TropeSheet, preloadTropeTemplates } from "./trope-sheet.js";
+import { openTropeCreator, preloadCreatorTemplates } from "./trope-creator.js";
 
 Hooks.once("init", () => {
   CONFIG.Item.dataModels[TROPE_TYPE] = TropeDataModel;
@@ -17,6 +18,9 @@ Hooks.once("init", () => {
     label: "MistHUD.trope.sheet.label",
   });
   preloadTropeTemplates();
+  preloadCreatorTemplates();
+  const mod = game.modules.get(MODULE_ID);
+  if (mod) mod.api = { ...(mod.api ?? {}), openTropeCreator };
 });
 
 // A new trope gets the same placeholder as the theme kits (the hooded figure), not the item bag.

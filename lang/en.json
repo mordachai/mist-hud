@@ -794,6 +794,30 @@
 "MistHUD.trope.read.or": "or",
 "MistHUD.trope.read.all": "all",
 "MistHUD.trope.read.loadout": "Loadout",
-"MistHUD.trope.read.backpack": "Backpack"
+"MistHUD.trope.read.backpack": "Backpack",
+"MistHUD.trope.read.createHero": "Create hero",
+"MistHUD.trope.read.applyTo": "Apply to…",
+
+"MistHUD.trope.creator.title": "Create hero",
+"MistHUD.trope.creator.titleApply": "Apply trope",
+"MistHUD.trope.creator.pick": "Pick a trope",
+"MistHUD.trope.creator.search": "Search tropes…",
+"MistHUD.trope.creator.allGames": "All games",
+"MistHUD.trope.creator.noTropes": "No tropes found for this game.",
+"MistHUD.trope.creator.noMatch": "No trope matches.",
+"MistHUD.trope.creator.world": "World",
+"MistHUD.trope.creator.token": "token",
+"MistHUD.trope.creator.modeCreate": "Create a new hero",
+"MistHUD.trope.creator.modeApply": "Apply to a character",
+"MistHUD.trope.creator.heroName": "Hero name",
+"MistHUD.trope.creator.portrait": "Choose a portrait",
+"MistHUD.trope.creator.applyTo": "Character",
+"MistHUD.trope.creator.apply": "Apply trope",
+"MistHUD.trope.creator.back": "Back",
+"MistHUD.trope.creator.chooseOne": "Choose one",
+"MistHUD.trope.creator.cannotCreate": "You are not allowed to create actors in this world: apply the trope to one of your characters instead.",
+"MistHUD.trope.creator.noCharacters": "You own no character to apply the trope to.",
+"MistHUD.trope.creator.noActor": "That character could not be found.",
+"MistHUD.trope.creator.failed": "The trope could not be applied: {error}"
 
 }

@@ -794,6 +794,30 @@
 "MistHUD.trope.read.or": "ou",
 "MistHUD.trope.read.all": "todas",
 "MistHUD.trope.read.loadout": "Equipamento",
-"MistHUD.trope.read.backpack": "Mochila"
+"MistHUD.trope.read.backpack": "Mochila",
+"MistHUD.trope.read.createHero": "Criar herói",
+"MistHUD.trope.read.applyTo": "Aplicar a…",
+
+"MistHUD.trope.creator.title": "Criar herói",
+"MistHUD.trope.creator.titleApply": "Aplicar trope",
+"MistHUD.trope.creator.pick": "Escolha um trope",
+"MistHUD.trope.creator.search": "Buscar tropes…",
+"MistHUD.trope.creator.allGames": "Todos os jogos",
+"MistHUD.trope.creator.noTropes": "Nenhum trope encontrado para este jogo.",
+"MistHUD.trope.creator.noMatch": "Nenhum trope corresponde.",
+"MistHUD.trope.creator.world": "Mundo",
+"MistHUD.trope.creator.token": "token",
+"MistHUD.trope.creator.modeCreate": "Criar um novo herói",
+"MistHUD.trope.creator.modeApply": "Aplicar a um personagem",
+"MistHUD.trope.creator.heroName": "Nome do herói",
+"MistHUD.trope.creator.portrait": "Escolher um retrato",
+"MistHUD.trope.creator.applyTo": "Personagem",
+"MistHUD.trope.creator.apply": "Aplicar trope",
+"MistHUD.trope.creator.back": "Voltar",
+"MistHUD.trope.creator.chooseOne": "Escolha um",
+"MistHUD.trope.creator.cannotCreate": "Você não pode criar atores neste mundo: aplique o trope a um de seus personagens.",
+"MistHUD.trope.creator.noCharacters": "Você não possui nenhum personagem para receber o trope.",
+"MistHUD.trope.creator.noActor": "Esse personagem não foi encontrado.",
+"MistHUD.trope.creator.failed": "Não foi possível aplicar o trope: {error}"
 
 }

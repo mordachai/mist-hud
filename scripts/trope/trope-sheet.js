@@ -11,6 +11,7 @@ import { MODULE_ID } from "../constants.js";
 import { externalStyleOn } from "../settings.js";
 import { formatNpcBiography } from "../npc-helpers.js";
 import { TROPE_SYSTEMS, TROPE_TYPE } from "./trope-data.js";
+import { openTropeCreator } from "./trope-creator.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -38,6 +39,8 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addLoadout: TropeSheet.#onAddLoadout,
       removeLoadout: TropeSheet.#onRemoveLoadout,
       toggleLock: TropeSheet.#onToggleLock,
+      createHero: TropeSheet.#onCreateHero,
+      applyTo: TropeSheet.#onApplyTo,
       addShared: TropeSheet.#onAddShared,
       removeShared: TropeSheet.#onRemoveShared,
     },
@@ -58,6 +61,10 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this.#locked ??= !!this.document.pack;
     return this.#locked;
   }
+
+  static #onCreateHero() { openTropeCreator({ trope: this.document, mode: "create" }); }
+
+  static #onApplyTo() { openTropeCreator({ trope: this.document, mode: "apply" }); }
 
   static #onToggleLock() {
     document.activeElement?.blur?.();

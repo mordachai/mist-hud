@@ -49,5 +49,10 @@
   </section>
   {{/if}}
 
+  <footer class="mh-tr-actions">
+    <button type="button" class="mh-tr-btn mh-tr-primary" data-action="createHero"><i class="fa-solid fa-user-plus"></i> {{localize "MistHUD.trope.read.createHero"}}</button>
+    <button type="button" class="mh-tr-btn" data-action="applyTo"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "MistHUD.trope.read.applyTo"}}</button>
+  </footer>
+
   {{#if empty}}<p class="mh-ir-empty">{{localize "MistHUD.itemLock.empty"}}</p>{{/if}}
 </article>
