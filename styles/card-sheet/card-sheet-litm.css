@@ -2186,3 +2186,11 @@
   max-height: calc(1em * 1.15 * 2 + 1.2cqw);
   font-size: max(12px, calc(var(--mh-cs-quest-size) * var(--mh-cs-kit-text-k, 0.7)));
 }
+
+/* The picks' numbers: IM Fell's old-style figures are tiny, so Labrada. */
+.mh-card-sheet .mh-cs-pick-count {
+  font-family: "MH LitM Labrada", serif;
+  font-weight: 700;
+  font-size: 1.3em;
+  line-height: 1;
+}

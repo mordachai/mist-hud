@@ -172,10 +172,10 @@
           {{!-- A kit theme in edit mode: the power / weakness tags still to pick. --}}
           <span class="mh-cs-picks">
             {{#if card.picks.power}}
-            <span class="mh-cs-pick" data-tooltip="{{localize 'MistHUD.cardSheet.powerPicks' count=card.picks.power}}" aria-label="{{localize 'MistHUD.cardSheet.powerPicks' count=card.picks.power}}"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{card.picks.power}}</span>
+            <span class="mh-cs-pick" data-tooltip="{{localize 'MistHUD.cardSheet.powerPicks' count=card.picks.power}}" aria-label="{{localize 'MistHUD.cardSheet.powerPicks' count=card.picks.power}}"><i class="fa-solid fa-bolt" aria-hidden="true"></i> <span class="mh-cs-pick-count">{{card.picks.power}}</span></span>
             {{/if}}
             {{#if card.picks.weakness}}
-            <span class="mh-cs-pick" data-tooltip="{{localize 'MistHUD.cardSheet.weaknessPicks' count=card.picks.weakness}}" aria-label="{{localize 'MistHUD.cardSheet.weaknessPicks' count=card.picks.weakness}}"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{card.picks.weakness}}</span>
+            <span class="mh-cs-pick" data-tooltip="{{localize 'MistHUD.cardSheet.weaknessPicks' count=card.picks.weakness}}" aria-label="{{localize 'MistHUD.cardSheet.weaknessPicks' count=card.picks.weakness}}"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> <span class="mh-cs-pick-count">{{card.picks.weakness}}</span></span>
             {{/if}}
           </span>
           {{/if}}
