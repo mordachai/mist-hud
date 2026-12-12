@@ -301,7 +301,19 @@ function tagsAndImprovements(owner, theme, perms, t) {
     ...view,
     weaknessTags: kit.weaknessTags,
     improvements: kit.improvements,
+    picks:        picksLeft(theme, weakness),
   };
+}
+
+/**
+ * The selections a kit theme still asks for, shown in the row under the band:
+ * power tags are the system's unspent upgrades (so a title tag given back
+ * counts again), weakness tags one per theme. Null when there are none left.
+ */
+function picksLeft(theme, weaknessTags) {
+  const power = Number(theme.system.unspent_upgrades) || 0;
+  const weakness = weaknessTags.length ? 0 : 1;
+  return power || weakness ? { power, weakness } : null;
 }
 
 /**

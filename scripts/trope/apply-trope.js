@@ -12,8 +12,8 @@
  * }
  *
  * Everything goes through the city-of-mist system's own helpers (addThemeKit,
- * addTag, createLoadoutTheme / Tag / Weakness): no module flags. Each new theme
- * starts with its kit's first power tag active. Nothing blocks: a
+ * addTag, createLoadoutTheme / Tag / Weakness): no module flags. In Legend and
+ * Otherscape each new theme starts with its kit's first power tag active. Nothing blocks: a
  * broken UUID is skipped and reported, a kit of another game only warns.
  */
 import { MODULE_ID, getActiveSystem } from "../constants.js";
@@ -89,7 +89,7 @@ async function addKit(actor, kit, isExtra) {
 }
 
 /**
- * Every theme must answer its first power tag question, so activate that tag
+ * Mist Engine: every theme must answer its first power tag question, so activate that tag
  * for the player. It spends one of the new theme's upgrades, as ticking it
  * would, leaving the free picks. A failure is only logged: the theme stands.
  */
@@ -180,7 +180,8 @@ export async function applyTrope(trope, actor, selections = {}) {
     if (theme) {
       (isExtra ? report.extra : report.themes).push(kit.name);
       if (!isExtra) main++;
-      await addFirstPowerTag(actor, theme, kit);
+      // City of Mist has no first (title) tag: all its power tags are picks.
+      if (system === "legend" || system === "otherscape") await addFirstPowerTag(actor, theme, kit);
     } else report.skipped.push(kit.name);
   }
 

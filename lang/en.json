@@ -556,6 +556,8 @@
 "MistHUD.cardSheet.emptySlot": "Empty theme slot",
 "MistHUD.cardSheet.noImprovements": "No improvements yet",
 "MistHUD.cardSheet.unspentUpgrades": "Unspent upgrades: {count}",
+"MistHUD.cardSheet.powerPicks": "Power tags still to pick: {count}",
+"MistHUD.cardSheet.weaknessPicks": "Weakness tags still to pick: {count}",
 "MistHUD.cardSheet.characterCard": "Character Card",
 "MistHUD.cardSheet.heroCard": "Hero Card",
 "MistHUD.cardSheet.quintessences": "Quintessences",

@@ -168,6 +168,17 @@
         {{!-- The row under the band: the active-extra state, the owner's
               sheet, and the theme's edit controls (never in the band). --}}
         <div class="mh-cs-top-row">
+          {{#if card.picks}}
+          {{!-- A kit theme in edit mode: the power / weakness tags still to pick. --}}
+          <span class="mh-cs-picks">
+            {{#if card.picks.power}}
+            <span class="mh-cs-pick" data-tooltip="{{localize 'MistHUD.cardSheet.powerPicks' count=card.picks.power}}" aria-label="{{localize 'MistHUD.cardSheet.powerPicks' count=card.picks.power}}"><i class="fa-solid fa-bolt" aria-hidden="true"></i> {{card.picks.power}}</span>
+            {{/if}}
+            {{#if card.picks.weakness}}
+            <span class="mh-cs-pick" data-tooltip="{{localize 'MistHUD.cardSheet.weaknessPicks' count=card.picks.weakness}}" aria-label="{{localize 'MistHUD.cardSheet.weaknessPicks' count=card.picks.weakness}}"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{card.picks.weakness}}</span>
+            {{/if}}
+          </span>
+          {{/if}}
           {{#if card.extra}}
           {{!-- The active extra is the one the system rolls with. --}}
           {{#if card.extra.active}}

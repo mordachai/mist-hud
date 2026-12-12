@@ -25,6 +25,10 @@ import "./move-terms.js"; // Otherscape / Legend names for the threat sheet's GM
 // Prevents HUDs from opening during the brief "game loading" window.
 let _gameJustLoaded = true;
 
+// The system loads its themebooks after "ready": a HUD drawn before then logs
+// "Can't find themebook" for every theme.
+const _themebooksLoaded = new Promise(resolve => Hooks.once("cityDBLoaded", resolve));
+
 // ── ready ─────────────────────────────────────────────────────────────────────
 Hooks.once("ready", () => {
   BonusManager.init();
@@ -35,9 +39,11 @@ Hooks.once("ready", () => {
   globalThis.openNPCInfluenceManager  = openNPCInfluenceManager;
 
   // Clear the load guard after a short delay, then show the player's own
-  // character HUD (it follows the player; see "openOnSelect").
-  setTimeout(() => {
+  // character HUD (it follows the player; see "openOnSelect") once the
+  // themebooks are in.
+  setTimeout(async () => {
     _gameJustLoaded = false;
+    await _themebooksLoaded;
     const own = game.user.character;
     if (!game.user.isGM && own?.type === "character" && own.isOwner && _openOnSelect("pc")) openHud(own);
   }, 2000);

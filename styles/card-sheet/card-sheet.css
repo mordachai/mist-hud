@@ -1489,6 +1489,21 @@
   text-transform: uppercase;
 }
 
+/* A kit theme's selections still to make, at the row's left. */
+.mh-card-sheet .mh-cs-picks {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  white-space: nowrap;
+}
+
+.mh-card-sheet .mh-cs-pick {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+
 /* The extra's state stays on one line; the owner's name gives way (ellipsis). */
 .mh-card-sheet .mh-cs-extra-mark,
 .mh-card-sheet .mh-cs-extra-use {
