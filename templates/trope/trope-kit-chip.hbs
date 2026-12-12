@@ -1,0 +1,10 @@
+<span class="mh-trope-chip{{#if broken}} mh-broken{{/if}}" data-uuid="{{uuid}}">
+  {{#if broken}}
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span class="mh-trope-chip-name" data-tooltip="{{uuid}}">{{localize "MistHUD.trope.sheet.broken"}}</span>
+  {{else}}
+  <a class="mh-trope-chip-name" data-action="openKit" data-uuid="{{uuid}}">{{name}}</a>
+  {{#if book}}<span class="mh-trope-chip-book">{{book}}</span>{{/if}}
+  {{/if}}
+  {{#if editable}}<button type="button" class="mh-trope-chip-x" data-action="removeKit" data-zone="{{zone}}" data-index="{{index}}" data-uuid="{{uuid}}" data-tooltip="MistHUD.trope.sheet.removeKit"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+</span>

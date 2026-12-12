@@ -1,0 +1,227 @@
+/**
+ * TropeSheet — the sheet of the module item subtype `mist-hud.trope`
+ * (docs/trope-plan.md § 5). Phase 2: the edit view only; the book-style read
+ * view (locked) is phase 3.
+ *
+ * Kits are UUID references: a themekit dropped on a zone adds its uuid to the
+ * fixed list or to a "Choose One" group. Every change writes through the
+ * document; arrays are rebuilt from the form rows.
+ */
+import { MODULE_ID } from "../constants.js";
+import { TROPE_SYSTEMS, TROPE_TYPE } from "./trope-data.js";
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { ItemSheetV2 } = foundry.applications.sheets;
+
+const TEMPLATE_DIR = `modules/${MODULE_ID}/templates/trope`;
+export const TROPE_TEMPLATES = [`${TEMPLATE_DIR}/trope-sheet.hbs`, `${TEMPLATE_DIR}/trope-kit-chip.hbs`];
+
+const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+const safe = fn => { try { return fn(); } catch { return null; } };
+
+/** `{0: a, 1: b}` (an expanded form) or an array → array. */
+const toArray = v => (Array.isArray(v) ? v : Object.keys(v ?? {}).sort((a, b) => a - b).map(k => v[k]));
+
+export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["mh-trope-sheet"],
+    position: { width: 580, height: 720 },
+    window: { resizable: true, icon: "fa-solid fa-masks-theater" },
+    form: { handler: TropeSheet.#onSubmit, submitOnChange: true, closeOnSubmit: false },
+    actions: {
+      addChoice: TropeSheet.#onAddChoice,
+      removeChoice: TropeSheet.#onRemoveChoice,
+      removeKit: TropeSheet.#onRemoveKit,
+      openKit: TropeSheet.#onOpenKit,
+      addLoadout: TropeSheet.#onAddLoadout,
+      removeLoadout: TropeSheet.#onRemoveLoadout,
+      addShared: TropeSheet.#onAddShared,
+      removeShared: TropeSheet.#onRemoveShared,
+    },
+  };
+
+  static PARTS = {
+    body: { template: TROPE_TEMPLATES[0], scrollable: [".mh-trope-body"] },
+  };
+
+  // ── Context ───────────────────────────────────────────────────────────────
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const item = this.document;
+    const system = item.system;
+    const kitChip = async uuid => {
+      const kit = await fromUuid(uuid).catch(() => null);
+      if (!kit || kit.type !== "themekit") return { uuid, broken: true };
+      const book = safe(() => kit.themebook);
+      return {
+        uuid, broken: false, name: kit.name,
+        book: book?.type === "themebook" ? (book.displayedName ?? book.name) : "",
+      };
+    };
+    const TextEditor = foundry.applications.ux.TextEditor.implementation;
+    return Object.assign(context, {
+      editable: this.isEditable,
+      name: item.name,
+      img: item.img,
+      system: { ...system.toObject() },
+      systems: Object.fromEntries(TROPE_SYSTEMS.map(s => [s, `MistHUD.trope.system.${s}`])),
+      kinds: { weakness: "MistHUD.trope.kind.weakness", note: "MistHUD.trope.kind.note" },
+      enrichedDescription: await TextEditor.enrichHTML(system.description ?? "", { secrets: item.isOwner, relativeTo: item }),
+      fixed: await Promise.all(system.fixed.map(kitChip)),
+      choices: await Promise.all(system.choices.map(async c => ({
+        label: c.label, pick: c.pick, options: await Promise.all(c.options.map(kitChip)),
+      }))),
+      loadout: system.loadout.map((e, i) => ({
+        number: i + 1, name: e.name, description: e.description, group: e.group,
+        weaknessesText: e.weaknesses.join("\n"),
+      })),
+      sharedTags: system.sharedTags.map(s => ({
+        name: s.name, kind: s.kind, membersText: s.members.map(m => m + 1).join(", "),
+      })),
+    });
+  }
+
+  // ── Form ──────────────────────────────────────────────────────────────────
+
+  static async #onSubmit(event, form, formData) {
+    const data = foundry.utils.expandObject(formData.object);
+    const sys = this.document.system;
+    const s = data.system ?? {};
+    const lines = text => String(text ?? "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const update = {
+      name: data.name || this.document.name,
+      "system.system": s.system,
+      "system.sourceBook": s.sourceBook ?? "",
+      "system.sourcePage": s.sourcePage ?? "",
+      "system.choices": toArray(s.choices).map((c, i) => ({
+        label: c.label ?? "",
+        pick: Math.max(1, Math.round(Number(c.pick)) || 1),
+        options: sys.choices[i]?.options ?? [],
+      })),
+      "system.loadout": toArray(s.loadout).map(e => ({
+        name: e.name ?? "", description: e.description ?? "", group: (e.group ?? "").trim(),
+        weaknesses: lines(e.weaknesses),
+      })),
+      "system.sharedTags": toArray(s.sharedTags).map(t => ({
+        name: t.name ?? "", kind: t.kind === "note" ? "note" : "weakness",
+        members: [...new Set(String(t.members ?? "").split(/[\s,;]+/).map(n => parseInt(n, 10) - 1)
+          .filter(n => Number.isInteger(n) && n >= 0 && n < toArray(s.loadout).length))],
+      })),
+    };
+    if (s.description !== undefined) update["system.description"] = s.description;
+    await this.document.update(update);
+  }
+
+  // ── Drag and drop: a theme kit goes to the hovered zone, else the fixed list ─
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    if (!this.isEditable) return;
+    const root = this.element;
+    const zoneOf = event => event.target.closest?.("[data-drop-zone]");
+    const hover = zone => {
+      root.querySelectorAll(".mh-trope-zone.mh-over").forEach(z => z !== zone && z.classList.remove("mh-over"));
+      zone?.classList.add("mh-over");
+    };
+    root.addEventListener("dragover", event => { event.preventDefault(); hover(zoneOf(event)); });
+    root.addEventListener("dragleave", event => { if (!root.contains(event.relatedTarget)) hover(null); });
+    root.addEventListener("drop", event => {
+      event.preventDefault();
+      const zone = zoneOf(event);
+      hover(null);
+      this.#onDropKit(event, zone);
+    });
+  }
+
+  async #onDropKit(event, zone) {
+    const TextEditor = foundry.applications.ux.TextEditor.implementation;
+    const data = TextEditor.getDragEventData(event);
+    if (data?.type !== "Item" || !data.uuid) return;
+    const kit = await fromUuid(data.uuid).catch(() => null);
+    if (!kit || kit.type !== "themekit") {
+      ui.notifications.warn(L("MistHUD.trope.sheet.notKit"));
+      return;
+    }
+    const sys = this.document.system;
+    if (zone?.dataset.dropZone === "choice") {
+      const index = Number(zone.dataset.index);
+      const choices = sys.toObject().choices;
+      if (!choices[index]) return;
+      if (choices[index].options.includes(kit.uuid)) return;
+      choices[index].options.push(kit.uuid);
+      await this.document.update({ "system.choices": choices });
+    } else {
+      if (sys.fixed.includes(kit.uuid)) return;
+      await this.document.update({ "system.fixed": [...sys.fixed, kit.uuid] });
+    }
+  }
+
+  // ── Actions ───────────────────────────────────────────────────────────────
+
+  static async #onAddChoice() {
+    const choices = this.document.system.toObject().choices;
+    choices.push({ label: "", pick: 1, options: [] });
+    await this.document.update({ "system.choices": choices });
+  }
+
+  static async #onRemoveChoice(event, target) {
+    const choices = this.document.system.toObject().choices;
+    choices.splice(Number(target.dataset.index), 1);
+    await this.document.update({ "system.choices": choices });
+  }
+
+  static async #onRemoveKit(event, target) {
+    const { zone, uuid } = target.dataset;
+    if (zone === "choice") {
+      const choices = this.document.system.toObject().choices;
+      const group = choices[Number(target.dataset.index)];
+      if (!group) return;
+      group.options = group.options.filter(u => u !== uuid);
+      await this.document.update({ "system.choices": choices });
+    } else {
+      await this.document.update({ "system.fixed": this.document.system.fixed.filter(u => u !== uuid) });
+    }
+  }
+
+  static async #onOpenKit(event, target) {
+    const kit = await fromUuid(target.dataset.uuid).catch(() => null);
+    kit?.sheet?.render({ force: true });
+  }
+
+  static async #onAddLoadout() {
+    const loadout = this.document.system.toObject().loadout;
+    loadout.push({ name: "", description: "", weaknesses: [], group: "" });
+    await this.document.update({ "system.loadout": loadout });
+  }
+
+  /** Removing a loadout entry re-indexes the shared tags' members. */
+  static async #onRemoveLoadout(event, target) {
+    const index = Number(target.dataset.index);
+    const obj = this.document.system.toObject();
+    obj.loadout.splice(index, 1);
+    const sharedTags = obj.sharedTags.map(t => ({
+      ...t, members: t.members.filter(m => m !== index).map(m => (m > index ? m - 1 : m)),
+    }));
+    await this.document.update({ "system.loadout": obj.loadout, "system.sharedTags": sharedTags });
+  }
+
+  static async #onAddShared() {
+    const sharedTags = this.document.system.toObject().sharedTags;
+    sharedTags.push({ name: "", kind: "weakness", members: [] });
+    await this.document.update({ "system.sharedTags": sharedTags });
+  }
+
+  static async #onRemoveShared(event, target) {
+    const sharedTags = this.document.system.toObject().sharedTags;
+    sharedTags.splice(Number(target.dataset.index), 1);
+    await this.document.update({ "system.sharedTags": sharedTags });
+  }
+}
+
+/** The kit-chip partial is used through its path: register both templates. */
+export async function preloadTropeTemplates() {
+  await foundry.applications.handlebars.loadTemplates(TROPE_TEMPLATES);
+}
+
+export { TROPE_TYPE };

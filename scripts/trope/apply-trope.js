@@ -108,13 +108,21 @@ async function applyLoadout(actor, trope, selections, report) {
   }
 }
 
+/** A trope item (`mist-hud.trope`) → the plain shape; a plain object passes through. */
+function tropeData(trope) {
+  if (trope?.documentName !== "Item") return trope;
+  const { fixed, choices, loadout, sharedTags } = trope.system.toObject();
+  return { name: trope.name, fixed, choices, loadout, sharedTags };
+}
+
 /**
- * @param {object} trope       trope data (see the file header)
+ * @param {object} trope       trope data (or a trope item) (see the file header)
  * @param {Actor}  actor
  * @param {object} [selections]
  * @returns {Promise<object|null>} the report, or null when cancelled
  */
 export async function applyTrope(trope, actor, selections = {}) {
+  trope = tropeData(trope);
   if (!trope || !actor) return null;
   const system = getActiveSystem();
   const report = { themes: [], extra: [], skipped: [], warned: [], tags: [], weaknesses: 0, loadoutSkipped: false };

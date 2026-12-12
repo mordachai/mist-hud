@@ -56,6 +56,7 @@
     "scripts/item-sheet-lock.js",
     "scripts/theme-kit.js",
     "scripts/trope/apply-trope.js",
+    "scripts/trope/trope-init.js",
     "scripts/init.js"
   ],
   "styles": [
@@ -65,8 +66,14 @@
     "styles/npc-influence-manager.css",
     "styles/card-sheet/card-sheet.css",
     "styles/portrait-frame.css",
-    "styles/npc-card/npc-card.css"
+    "styles/npc-card/npc-card.css",
+    "styles/trope/trope-sheet.css"
   ],
+  "documentTypes": {
+    "Item": {
+      "trope": {}
+    }
+  },
   "socket": true,
 
   "url": "https://github.com/mordachai/mist-hud",
