@@ -37,7 +37,7 @@
 
   <section class="mh-trope-section">
     <div class="description-header">{{localize "MistHUD.trope.sheet.choices"}}
-      {{#if editable}}<button type="button" class="mh-trope-add" data-action="addChoice"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addChoice"}}</button>{{/if}}
+      {{#if editable}}<a class="mh-trope-add" data-action="addChoice"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addChoice"}}</a>{{/if}}
     </div>
     {{#each choices}}
     <div class="mh-trope-choice">
@@ -46,7 +46,7 @@
         <label class="mh-trope-pick">{{localize "MistHUD.trope.sheet.pick"}}
           <input type="number" min="1" step="1" name="system.choices.{{@index}}.pick" value="{{pick}}">
         </label>
-        {{#if ../editable}}<button type="button" class="mh-trope-del" data-action="removeChoice" data-index="{{@index}}" data-tooltip="MistHUD.trope.sheet.removeChoice"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        {{#if ../editable}}<a class="mh-trope-del" data-action="removeChoice" data-index="{{@index}}" data-tooltip="MistHUD.trope.sheet.removeChoice"><i class="fa-solid fa-trash"></i></a>{{/if}}
       </div>
       <div class="mh-trope-zone" data-drop-zone="choice" data-index="{{@index}}">
         {{#each options}}{{> "modules/mist-hud/templates/trope/trope-kit-chip.hbs" zone="choice" index=@../index editable=../../editable}}{{else}}
@@ -58,7 +58,7 @@
 
   <section class="mh-trope-section">
     <div class="description-header">{{localize "MistHUD.trope.sheet.loadout"}}
-      {{#if editable}}<button type="button" class="mh-trope-add" data-action="addLoadout"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addTag"}}</button>{{/if}}
+      {{#if editable}}<a class="mh-trope-add" data-action="addLoadout"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addTag"}}</a>{{/if}}
     </div>
     <p class="mh-trope-hint">{{localize "MistHUD.trope.sheet.loadoutHint"}}</p>
     {{#each loadout}}
@@ -70,14 +70,14 @@
         <textarea name="system.loadout.{{@index}}.weaknesses" rows="1" placeholder="{{localize 'MistHUD.trope.sheet.tagWeaknesses'}}">{{weaknessesText}}</textarea>
         <input type="text" name="system.loadout.{{@index}}.group" value="{{group}}" placeholder="{{localize 'MistHUD.trope.sheet.tagGroup'}}">
       </div>
-      {{#if ../editable}}<button type="button" class="mh-trope-del" data-action="removeLoadout" data-index="{{@index}}" data-tooltip="MistHUD.trope.sheet.removeTag"><i class="fa-solid fa-trash"></i></button>{{/if}}
+      {{#if ../editable}}<a class="mh-trope-del" data-action="removeLoadout" data-index="{{@index}}" data-tooltip="MistHUD.trope.sheet.removeTag"><i class="fa-solid fa-trash"></i></a>{{/if}}
     </div>
     {{/each}}
   </section>
 
   <section class="mh-trope-section">
     <div class="description-header">{{localize "MistHUD.trope.sheet.shared"}}
-      {{#if editable}}<button type="button" class="mh-trope-add" data-action="addShared"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addShared"}}</button>{{/if}}
+      {{#if editable}}<a class="mh-trope-add" data-action="addShared"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addShared"}}</a>{{/if}}
     </div>
     <p class="mh-trope-hint">{{localize "MistHUD.trope.sheet.sharedHint"}}</p>
     {{#each sharedTags}}
@@ -85,7 +85,7 @@
       <input type="text" name="system.sharedTags.{{@index}}.name" value="{{name}}" placeholder="{{localize 'MistHUD.trope.sheet.tagName'}}">
       <select name="system.sharedTags.{{@index}}.kind">{{selectOptions ../kinds selected=kind localize=true}}</select>
       <input type="text" name="system.sharedTags.{{@index}}.members" value="{{membersText}}" placeholder="{{localize 'MistHUD.trope.sheet.sharedMembers'}}">
-      {{#if ../editable}}<button type="button" class="mh-trope-del" data-action="removeShared" data-index="{{@index}}" data-tooltip="MistHUD.trope.sheet.removeShared"><i class="fa-solid fa-trash"></i></button>{{/if}}
+      {{#if ../editable}}<a class="mh-trope-del" data-action="removeShared" data-index="{{@index}}" data-tooltip="MistHUD.trope.sheet.removeShared"><i class="fa-solid fa-trash"></i></a>{{/if}}
     </div>
     {{/each}}
   </section>
