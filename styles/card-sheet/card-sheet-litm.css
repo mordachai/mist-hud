@@ -206,6 +206,12 @@
 .mh-card-sheet .mh-cs-type-adventure .mh-cs-face { background-image: url("../../ui/card-sheet/litm/adventure_theme_bg.webp"); }
 .mh-card-sheet .mh-cs-type-greatness .mh-cs-face { background-image: url("../../ui/card-sheet/litm/greatness_theme_bg.webp"); }
 
+/* The back is the plain page: the same art without the colour splash at the
+   bottom (user, 2026-12-11). */
+.mh-card-sheet .mh-cs-type-origin .mh-cs-back    { background-image: url("../../ui/card-sheet/litm/origin_theme_back-bg.webp"); }
+.mh-card-sheet .mh-cs-type-adventure .mh-cs-back { background-image: url("../../ui/card-sheet/litm/adventure_theme_back-bg.webp"); }
+.mh-card-sheet .mh-cs-type-greatness .mh-cs-back { background-image: url("../../ui/card-sheet/litm/greatness_theme_back-bg.webp"); }
+
 /* The Hero card, the Fellowship and the extras: the neutral art (user,
    2026-11-20). One line each, so their own art later is a one-line change. */
 .mh-card-sheet .mh-cs-type-character .mh-cs-face  { background-image: url("../../ui/card-sheet/litm/neutral_theme_bg.webp"); }
