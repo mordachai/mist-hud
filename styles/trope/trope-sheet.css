@@ -29,3 +29,65 @@
 .mh-trope-sheet .mh-trope-tag-fields textarea { resize: vertical; min-height: 2em; }
 .mh-trope-sheet .mh-trope-shared > input[type=text]:first-child { flex: 1; }
 .mh-trope-sheet prose-mirror { min-height: 5em; }
+
+/* ── Locked read view: the book entry ──────────────────────────────────────
+   Chips and fonts come from the shared tag palette (mh-tag-palette.css),
+   headings and name reuse the locked item sheets' .mh-item-read rules. */
+.mh-trope-sheet .mh-trope-lock { width: auto; height: auto; line-height: 1.4; padding: 0 8px; font-size: .75em; margin-left: auto; align-self: flex-start; flex: none; }
+.mh-trope-sheet .mh-trope-head-fields > .mh-trope-lock { align-self: flex-end; }
+.mh-trope-sheet .mh-trope-read { padding: 10px 14px 14px; overflow-y: auto; }
+.mh-trope-sheet .mh-trope-read .mh-ir-head { align-items: flex-start; }
+.mh-trope-sheet .mh-trope-read .mh-ir-img { width: 72px; height: 72px; object-fit: cover; }
+.mh-trope-sheet .mh-tr-kits, .mh-trope-sheet .mh-tr-loadout { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3em; }
+.mh-trope-sheet .mh-tr-kits li { display: flex; align-items: baseline; gap: .5em; }
+.mh-trope-sheet .mh-tr-kit { font-weight: bold; font-size: 1.05em; }
+.mh-trope-sheet .mh-tr-book { opacity: .75; }
+.mh-trope-sheet .mh-tr-radio { opacity: .7; }
+.mh-trope-sheet .mh-tr-lrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em .5em; }
+.mh-trope-sheet .mh-tr-entry { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .2em .4em; }
+.mh-trope-sheet .mh-tr-or { font-style: italic; opacity: .7; }
+.mh-trope-sheet .mh-tr-shared { margin: .3em 0 0; }
+.mh-trope-sheet .mh-tr-tag {
+  display: inline-block; padding: 0 .4em;
+  font-family: var(--mh-tag-font, inherit); font-style: var(--mh-tag-font-style, italic); font-weight: var(--mh-tag-weight, normal);
+  border: var(--mh-tag-edge, none); border-radius: var(--mh-chip-radius, 0);
+  background: var(--mh-tag-bg, #fff2ab); color: var(--mh-tag-ink, #1b1a1a); -webkit-text-fill-color: var(--mh-tag-ink, #1b1a1a);
+}
+.mh-trope-sheet .mh-tr-tag.mh-tr-weak > i { font-size: .8em; opacity: .8; }
+
+/* ── External Style (mh-themed-sheet): the window is a system item window,
+   but its frame is a FORM, so the game files' `.window-content > form` rules
+   don't reach it. Name, headings and text take the game's variables
+   (--mhx-*, each game file defines its own set; the fallbacks are the text
+   colour). */
+.mh-trope-sheet.mh-themed-sheet .mh-trope-read { color: var(--mhx-ink, inherit); font-family: var(--mhx-font-body, inherit); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-name {
+  font-family: var(--mhx-font-display, var(--mhx-font-label, inherit));
+  font-weight: normal; font-size: 2em; line-height: 1.15; color: var(--mhx-ink, inherit); text-shadow: none;
+}
+.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-heading {
+  display: flex; align-items: center; gap: .5em;
+  font-family: var(--mhx-font-label, inherit); font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mhx-npc-sub, var(--mhx-ink, inherit)); border: none; text-shadow: none;
+}
+.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-heading::after {
+  content: ""; flex: 1; height: 2px; opacity: .75; background: var(--mhx-npc-rule, currentColor);
+}
+.mh-trope-sheet.mh-themed-sheet .mh-trope-read .mh-ir-meta { color: var(--mhx-ink-dim, inherit); }
+
+/* The edit view on the book page: same headings, paper fields. */
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body { color: var(--mhx-ink, inherit); font-family: var(--mhx-font-body, inherit); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body h3 {
+  font-family: var(--mhx-font-label, inherit); font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mhx-npc-sub, var(--mhx-ink, inherit)); text-shadow: none; border-bottom: 2px solid var(--mhx-npc-rule, currentColor);
+}
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body :is(input, select, textarea) {
+  background: var(--mhx-field-bg, rgba(255, 250, 238, .7)); color: var(--mhx-ink, inherit); border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-name { font-family: var(--mhx-font-display, var(--mhx-font-label, inherit)); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-chip { color: var(--mhx-ink, inherit); background: color-mix(in srgb, currentColor 10%, transparent); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body .mh-trope-chip-x { color: inherit; }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-add { font-size: .7em; padding: 0 8px; min-height: 0; height: 1.8em; }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-hint, .mh-trope-sheet.mh-themed-sheet .mh-trope-empty { color: var(--mhx-ink-dim, inherit); }
+.mh-trope-sheet.mh-themed-sheet .mh-trope-body h3 { font-size: 1.15em; line-height: 1.2; margin-top: .5em; }
+.mh-trope-sheet .mh-trope-add { white-space: nowrap; flex: none; }

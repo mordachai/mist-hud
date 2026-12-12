@@ -1,7 +1,11 @@
+{{#if locked}}
+{{> "modules/mist-hud/templates/trope/trope-read.hbs"}}
+{{else}}
 <div class="mh-trope-body">
   <header class="mh-trope-head">
     <img class="mh-trope-img" src="{{img}}" data-action="editImage" data-edit="img" alt="">
     <div class="mh-trope-head-fields">
+      {{#if canLock}}<button type="button" class="mh-trope-lock" data-action="toggleLock" data-tooltip="MistHUD.itemLock.lockHint"><i class="fa-solid fa-lock-open"></i> {{localize "MistHUD.itemLock.lock"}}</button>{{/if}}
       <input type="text" name="name" class="mh-trope-name" value="{{name}}" placeholder="{{localize 'MistHUD.trope.sheet.name'}}">
       <div class="mh-trope-source">
         <label>{{localize "MistHUD.trope.sheet.game"}}
@@ -86,3 +90,4 @@
     {{/each}}
   </section>
 </div>
+{{/if}}

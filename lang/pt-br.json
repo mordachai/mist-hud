@@ -787,6 +787,13 @@
 "MistHUD.trope.system.city-of-mist": "City of Mist",
 "MistHUD.trope.system.any": "Qualquer jogo",
 "MistHUD.trope.kind.weakness": "Fraqueza",
-"MistHUD.trope.kind.note": "Nota"
+"MistHUD.trope.kind.note": "Nota",
+
+"MistHUD.trope.read.bookPage": "{book}, p. {page}",
+"MistHUD.trope.read.pickN": "escolha {n}",
+"MistHUD.trope.read.or": "ou",
+"MistHUD.trope.read.all": "todas",
+"MistHUD.trope.read.loadout": "Equipamento",
+"MistHUD.trope.read.backpack": "Mochila"
 
 }

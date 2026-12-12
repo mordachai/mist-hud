@@ -8,13 +8,15 @@
  * document; arrays are rebuilt from the form rows.
  */
 import { MODULE_ID } from "../constants.js";
+import { externalStyleOn } from "../settings.js";
+import { formatNpcBiography } from "../npc-helpers.js";
 import { TROPE_SYSTEMS, TROPE_TYPE } from "./trope-data.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
 const TEMPLATE_DIR = `modules/${MODULE_ID}/templates/trope`;
-export const TROPE_TEMPLATES = [`${TEMPLATE_DIR}/trope-sheet.hbs`, `${TEMPLATE_DIR}/trope-kit-chip.hbs`];
+export const TROPE_TEMPLATES = ["trope-sheet", "trope-kit-chip", "trope-read", "trope-kit-read"].map(n => `${TEMPLATE_DIR}/${n}.hbs`);
 
 const L = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const safe = fn => { try { return fn(); } catch { return null; } };
@@ -24,7 +26,7 @@ const toArray = v => (Array.isArray(v) ? v : Object.keys(v ?? {}).sort((a, b) =>
 
 export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["mh-trope-sheet"],
+    classes: ["mh-trope-sheet", "city-of-mist", "sheet", "item"],
     position: { width: 580, height: 720 },
     window: { resizable: true, icon: "fa-solid fa-masks-theater" },
     form: { handler: TropeSheet.#onSubmit, submitOnChange: true, closeOnSubmit: false },
@@ -35,6 +37,7 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       openKit: TropeSheet.#onOpenKit,
       addLoadout: TropeSheet.#onAddLoadout,
       removeLoadout: TropeSheet.#onRemoveLoadout,
+      toggleLock: TropeSheet.#onToggleLock,
       addShared: TropeSheet.#onAddShared,
       removeShared: TropeSheet.#onRemoveShared,
     },
@@ -43,6 +46,37 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static PARTS = {
     body: { template: TROPE_TEMPLATES[0], scrollable: [".mh-trope-body"] },
   };
+
+  // ── Lock: a world trope opens unlocked, a compendium one locked ──────────
+  // The state belongs to the open window and is never saved; a trope that
+  // can't be edited is always locked.
+
+  #locked = null;
+
+  get locked() {
+    if (!this.isEditable) return true;
+    this.#locked ??= !!this.document.pack;
+    return this.#locked;
+  }
+
+  static #onToggleLock() {
+    document.activeElement?.blur?.();
+    this.#locked = !this.locked;
+    this.render();
+  }
+
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    if (this.isEditable) {
+      const locked = this.locked;
+      controls.push({
+        icon: locked ? "fa-solid fa-lock-open" : "fa-solid fa-lock",
+        label: locked ? "MistHUD.itemLock.unlock" : "MistHUD.itemLock.lock",
+        action: "toggleLock",
+      });
+    }
+    return controls;
+  }
 
   // ── Context ───────────────────────────────────────────────────────────────
 
@@ -60,18 +94,23 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       };
     };
     const TextEditor = foundry.applications.ux.TextEditor.implementation;
+    const fixed = await Promise.all(system.fixed.map(kitChip));
+    const choices = await Promise.all(system.choices.map(async c => ({
+      label: c.label, pick: c.pick, options: await Promise.all(c.options.map(kitChip)),
+    })));
     return Object.assign(context, {
+      locked: this.locked,
+      canLock: this.isEditable,
       editable: this.isEditable,
+      ...this.#readContext(system, fixed, choices),
       name: item.name,
       img: item.img,
       system: { ...system.toObject() },
       systems: Object.fromEntries(TROPE_SYSTEMS.map(s => [s, `MistHUD.trope.system.${s}`])),
       kinds: { weakness: "MistHUD.trope.kind.weakness", note: "MistHUD.trope.kind.note" },
-      enrichedDescription: await TextEditor.enrichHTML(system.description ?? "", { secrets: item.isOwner, relativeTo: item }),
-      fixed: await Promise.all(system.fixed.map(kitChip)),
-      choices: await Promise.all(system.choices.map(async c => ({
-        label: c.label, pick: c.pick, options: await Promise.all(c.options.map(kitChip)),
-      }))),
+      enrichedDescription: formatNpcBiography(await TextEditor.enrichHTML(system.description ?? "", { secrets: item.isOwner, relativeTo: item })),
+      fixed,
+      choices,
       loadout: system.loadout.map((e, i) => ({
         number: i + 1, name: e.name, description: e.description, group: e.group,
         weaknessesText: e.weaknesses.join("\n"),
@@ -80,6 +119,41 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         name: s.name, kind: s.kind, membersText: s.members.map(m => m + 1).join(", "),
       })),
     });
+  }
+
+  /** What the locked (read) view shows, as the book prints it. */
+  #readContext(system, fixed, choices) {
+    const has = v => typeof v === "string" && v.trim() !== "";
+    const item = this.document;
+    const meta = [
+      has(system.system) && system.system !== "any" ? L(`MistHUD.trope.system.${system.system}`) : "",
+      has(system.sourceBook)
+        ? (has(system.sourcePage) ? L("MistHUD.trope.read.bookPage", { book: system.sourceBook, page: system.sourcePage }) : system.sourceBook) : "",
+    ].filter(Boolean);
+    // Entries sharing a `group` are alternatives: one row, "A or B".
+    const rows = [];
+    const grouped = new Map();
+    system.loadout.forEach(e => {
+      if (!has(e.name) && !has(e.description)) return;
+      const entry = { name: e.name, description: e.description, weaknesses: e.weaknesses };
+      if (!e.group) return rows.push({ options: [entry] });
+      if (!grouped.has(e.group)) { grouped.set(e.group, { options: [] }); rows.push(grouped.get(e.group)); }
+      grouped.get(e.group).options.push(entry);
+    });
+    const names = idx => system.loadout[idx]?.name;
+    const sharedRead = system.sharedTags.filter(t => has(t.name)).map(t => ({
+      name: t.name, weak: t.kind === "weakness",
+      members: t.members.map(names).filter(Boolean).join(", "),
+    }));
+    const kitCount = fixed.length + choices.reduce((n, c) => n + c.options.length, 0);
+    return {
+      meta,
+      readImg: !!item.img && !/(item-bag|mystery-man)\.svg$/.test(item.img),
+      loadoutRows: rows,
+      sharedRead,
+      loadoutLabel: L(system.system === "legend" ? "MistHUD.trope.read.backpack" : "MistHUD.trope.read.loadout"),
+      empty: !has(system.description) && !kitCount && !rows.length,
+    };
   }
 
   // ── Form ──────────────────────────────────────────────────────────────────
@@ -117,6 +191,8 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // Not styleSystemSheet(): a FORM frame answers element[0] with its first control.
+    this.element.classList.toggle("mh-themed-sheet", externalStyleOn());
     if (!this.isEditable) return;
     const root = this.element;
     const zoneOf = event => event.target.closest?.("[data-drop-zone]");

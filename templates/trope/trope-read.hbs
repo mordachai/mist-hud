@@ -1,0 +1,54 @@
+{{!-- The locked view of a trope: the book entry (docs/trope-plan.md § 5). --}}
+<article class="mh-trope-read mh-item-read mh-ir-trope">
+  <header class="mh-ir-head">
+    {{#if readImg}}<img class="mh-ir-img" src="{{img}}" alt="">{{/if}}
+    <div class="mh-ir-titles">
+      <h2 class="mh-ir-name">{{name}}</h2>
+      {{#if meta.length}}<p class="mh-ir-meta">{{#each meta}}<span>{{this}}</span>{{/each}}</p>{{/if}}
+    </div>
+    {{#if canLock}}<button type="button" class="mh-trope-lock" data-action="toggleLock" data-tooltip="MistHUD.itemLock.unlockHint"><i class="fa-solid fa-lock"></i> {{localize "MistHUD.itemLock.unlock"}}</button>{{/if}}
+  </header>
+
+  {{#if enrichedDescription}}<div class="mh-ir-text mh-ir-description">{{{enrichedDescription}}}</div>{{/if}}
+
+  {{#if fixed.length}}
+  <section class="mh-ir-group">
+    <h3 class="mh-ir-heading">{{localize "MistHUD.trope.sheet.fixed"}}</h3>
+    <ul class="mh-tr-kits">
+      {{#each fixed}}<li>{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}</li>{{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#each choices}}{{#if options.length}}
+  <section class="mh-ir-group">
+    <h3 class="mh-ir-heading">{{localize "MistHUD.trope.sheet.choices"}}{{#if label}} · {{label}}{{/if}}{{#if (gt pick 1)}} <span class="mh-ir-badge">{{localize "MistHUD.trope.read.pickN" n=pick}}</span>{{/if}}</h3>
+    <ul class="mh-tr-kits mh-tr-options">
+      {{#each options}}<li><i class="fa-regular {{#if (gt ../pick 1)}}fa-square{{else}}fa-circle{{/if}} mh-tr-radio" aria-hidden="true"></i>{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}</li>{{/each}}
+    </ul>
+  </section>
+  {{/if}}{{/each}}
+
+  {{#if loadoutRows.length}}
+  <section class="mh-ir-group">
+    <h3 class="mh-ir-heading">{{loadoutLabel}}</h3>
+    <ul class="mh-tr-loadout">
+      {{#each loadoutRows}}
+      <li class="mh-tr-lrow">
+        {{#each options}}{{#unless @first}}<span class="mh-tr-or">{{localize "MistHUD.trope.read.or"}}</span>{{/unless}}
+        <span class="mh-tr-entry">
+          <span class="mh-tr-tag">{{name}}</span>
+          {{#each weaknesses}}<span class="mh-tr-tag mh-tr-weak"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{this}}</span>{{/each}}
+          {{#if description}}<span class="mh-ir-note">{{description}}</span>{{/if}}
+        </span>{{/each}}
+      </li>
+      {{/each}}
+    </ul>
+    {{#each sharedRead}}
+    <p class="mh-tr-shared">{{#if weak}}<span class="mh-tr-tag mh-tr-weak"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{name}}</span>{{else}}<span class="mh-tr-tag">{{name}}</span>{{/if}} <span class="mh-ir-note">{{localize "MistHUD.trope.read.all"}}: {{members}}</span></p>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{#if empty}}<p class="mh-ir-empty">{{localize "MistHUD.itemLock.empty"}}</p>{{/if}}
+</article>

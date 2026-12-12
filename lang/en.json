@@ -787,6 +787,13 @@
 "MistHUD.trope.system.city-of-mist": "City of Mist",
 "MistHUD.trope.system.any": "Any game",
 "MistHUD.trope.kind.weakness": "Weakness",
-"MistHUD.trope.kind.note": "Note"
+"MistHUD.trope.kind.note": "Note",
+
+"MistHUD.trope.read.bookPage": "{book}, p. {page}",
+"MistHUD.trope.read.pickN": "pick {n}",
+"MistHUD.trope.read.or": "or",
+"MistHUD.trope.read.all": "all",
+"MistHUD.trope.read.loadout": "Loadout",
+"MistHUD.trope.read.backpack": "Backpack"
 
 }
