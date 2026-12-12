@@ -6,6 +6,7 @@
 import { MODULE_ID } from "../constants.js";
 import { TROPE_TYPE, TropeDataModel } from "./trope-data.js";
 import { TropeSheet, preloadTropeTemplates } from "./trope-sheet.js";
+import "./trope-journal.js";
 import { openTropeCreator, preloadCreatorTemplates } from "./trope-creator.js";
 
 Hooks.once("init", () => {

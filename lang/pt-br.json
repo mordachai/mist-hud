@@ -819,6 +819,9 @@
 "MistHUD.trope.creator.cannotCreate": "Você não pode criar atores neste mundo: aplique o trope a um de seus personagens.",
 "MistHUD.trope.creator.noCharacters": "Você não possui nenhum personagem para receber o trope.",
 "MistHUD.trope.creator.noActor": "Esse personagem não foi encontrado.",
-"MistHUD.trope.creator.failed": "Não foi possível aplicar o trope: {error}"
+"MistHUD.trope.creator.failed": "Não foi possível aplicar o trope: {error}",
+
+"MistHUD.trope.journal.createHero": "Criar herói",
+"MistHUD.trope.journal.missing": "Trope não encontrado"
 
 }

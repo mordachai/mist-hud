@@ -178,3 +178,7 @@
 }
 .mh-trope-sheet prose-mirror button.toggle { position: absolute; top: 0; right: 0; width: 26px; height: 26px; padding: 0; z-index: 1; }
 .mh-trope-sheet prose-mirror.active button.toggle { display: none; }
+
+/* @Trope[...] enricher in journals / chat: link plus an inline Create hero button */
+.mh-trope-enriched button.mh-trope-create { display: inline-block; width: auto; margin: 0 0 0 .4em; padding: 0 .6em; line-height: 1.6; }
+.mh-trope-enriched.broken { opacity: .7; }
