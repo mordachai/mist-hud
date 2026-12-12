@@ -1504,6 +1504,24 @@
   gap: 1cqw;
 }
 
+/* The icons hop now and then: there is still something to pick. */
+.mh-card-sheet .mh-cs-pick i {
+  display: inline-block;
+  animation: mh-cs-pick-bounce 2s ease-in-out infinite;
+}
+
+@keyframes mh-cs-pick-bounce {
+  0%, 55%, 100% { transform: translateY(0); }
+  65% { transform: translateY(-0.28em); }
+  75% { transform: translateY(0); }
+  83% { transform: translateY(-0.12em); }
+  90% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-card-sheet .mh-cs-pick i { animation: none; }
+}
+
 /* The extra's state stays on one line; the owner's name gives way (ellipsis). */
 .mh-card-sheet .mh-cs-extra-mark,
 .mh-card-sheet .mh-cs-extra-use {
