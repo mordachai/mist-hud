@@ -118,7 +118,7 @@ function _systemLabels(system, category) {
       Mist: loc("CityOfMist.terms.directive"), Extra: loc("CityOfMist.terms.extra"),
       Crew: loc("CityOfMist.terms.crewTheme"),
       attentionKey: "CityOfMist.terms.attention",
-      crackKey: (category === "Mythos") ? "CityOfMist.terms.fade" : "CityOfMist.terms.crack",
+      crackKey: { Mythos: "CityOfMist.terms.fade", Mist: "CityOfMist.terms.strike" }[category] ?? "CityOfMist.terms.crack",
     },
     "otherscape": {
       Mythos: loc("Otherscape.terms.ritual"), Self: loc("CityOfMist.terms.identity"),
