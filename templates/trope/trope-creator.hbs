@@ -2,10 +2,15 @@
 <form class="mh-tc" autocomplete="off">
   {{#if picking}}
   <div class="mh-tc-scroll">
-    <div class="description-header mh-tc-heading">{{localize "MistHUD.trope.creator.pick"}}</div>
+    <div class="description-header mh-tc-heading">{{heading}}</div>
+    {{#if kinds.length}}
+    <fieldset class="mh-tc-mode">
+      {{#each kinds}}<label><input type="radio" name="mh-tc-kind" data-field="kind" value="{{side}}" {{checked checked}}> {{label}}</label>{{/each}}
+    </fieldset>
+    {{/if}}
     <div class="mh-tc-search">
       <input type="search" data-field="query" value="{{query}}" placeholder="{{localize 'MistHUD.trope.creator.search'}}" autocomplete="off">
-      <label class="mh-tc-check"><input type="checkbox" data-field="allGames" {{checked allGames}}> {{localize "MistHUD.trope.creator.allGames"}}</label>
+      {{#if anyTrope}}<label class="mh-tc-check"><input type="checkbox" data-field="allGames" {{checked allGames}}> {{localize "MistHUD.trope.creator.allGames"}}</label>{{/if}}
     </div>
     {{#if tropes.length}}
     <ul class="mh-tc-list">
@@ -21,14 +26,35 @@
     </ul>
     <p class="mh-tc-nomatch" hidden>{{localize "MistHUD.trope.creator.noMatch"}}</p>
     {{else}}
-    <p class="mh-tc-empty">{{localize "MistHUD.trope.creator.noTropes"}}</p>
+    <p class="mh-tc-empty">{{emptyText}}</p>
     {{/if}}
   </div>
+  {{#if canBack}}
+  <footer class="mh-tc-footer">
+    <button type="button" class="mh-tc-btn" data-action="back"><i class="fa-solid fa-arrow-left"></i> {{localize "MistHUD.trope.creator.back"}}</button>
+  </footer>
+  {{/if}}
   {{else}}
   <div class="mh-tc-scroll">
+    {{#if halves}}
+    <section class="mh-tc-halves">
+      {{#each halves}}
+      <div class="mh-tc-half" data-side="{{side}}">
+        {{#if img}}<img src="{{img}}" alt="">{{/if}}
+        <div class="mh-tc-half-text">
+          <span class="mh-tc-side">{{sideLabel}}</span>
+          <h2 class="mh-tc-half-name">{{name}}</h2>
+          {{#if description}}<div class="mh-tc-desc">{{{description}}}</div>{{/if}}
+          {{#if canChange}}<a class="mh-tc-change" data-action="changeHalf" data-slot="{{slot}}"><i class="fa-solid fa-rotate"></i> {{localize "MistHUD.trope.creator.change"}}</a>{{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </section>
+    {{else}}
     <header class="mh-tc-head">
       <h2 class="mh-tc-name">{{tropeName}}</h2>
     </header>
+    {{/if}}
 
     {{#if description}}<div class="mh-tc-desc">{{{description}}}</div>{{/if}}
 
@@ -56,6 +82,37 @@
         </select>
       </label>
       {{/if}}
+    </section>
+    {{/if}}
+
+    {{#if halves}}
+    <section class="mh-tc-section">
+      <div class="description-header mh-tc-heading">{{localize "MistHUD.trope.creator.level"}}</div>
+      <div class="mh-tc-levels">
+        {{#each levels}}<label class="mh-tc-option"><input type="radio" name="mh-tc-level" data-field="level" value="{{value}}" {{checked checked}}>
+          <span class="mh-tc-kit">{{label}}</span> <span class="mh-tc-book">{{split}}</span></label>{{/each}}
+      </div>
+    </section>
+    <section class="mh-tc-section">
+      <div class="description-header mh-tc-heading">{{localize "MistHUD.trope.creator.themes"}}</div>
+      <ol class="mh-tc-steps">
+        {{#each steps}}
+        <li class="mh-tc-step" data-side="{{side}}">
+          <span class="mh-tc-side">{{sideLabel}}{{#if label}} · {{label}}{{/if}}</span>
+          <span class="mh-tc-step-kit">
+            {{#if kit.broken}}<span class="mh-tc-broken"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "MistHUD.trope.sheet.broken"}}</span>
+            {{else}}
+            {{#if open}}<select data-step data-half="{{half}}" data-group="{{group}}" data-slot="{{slot}}" aria-label="{{#if label}}{{label}}{{else}}{{sideLabel}}{{/if}}">
+              {{#each options}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}{{#if book}} ({{book}}){{/if}}</option>{{/each}}
+            </select>
+            {{else}}<span class="mh-tc-kit">{{kit.name}}</span>{{#if kit.book}} <span class="mh-tc-book">({{kit.book}})</span>{{/if}}{{/if}}
+            <a class="mh-tc-open" data-action="openKit" data-uuid="{{kit.uuid}}" data-tooltip="MistHUD.trope.creator.openKit" aria-label="{{localize 'MistHUD.trope.creator.openKit'}}"><i class="fa-solid fa-book-open"></i></a>
+            {{/if}}
+          </span>
+        </li>
+        {{/each}}
+      </ol>
+      {{#if incomplete}}<p class="mh-tc-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{incomplete}}</p>{{/if}}
     </section>
     {{/if}}
 

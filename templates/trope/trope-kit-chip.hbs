@@ -1,4 +1,5 @@
 <span class="mh-trope-chip{{#if broken}} mh-broken{{/if}}" data-uuid="{{uuid}}">
+  {{#if step}}<span class="mh-trope-num" data-tooltip="{{levels}}">{{step}}</span>{{/if}}
   {{#if broken}}
   <i class="fa-solid fa-triangle-exclamation"></i>
   <span class="mh-trope-chip-name" data-tooltip="{{uuid}}">{{localize "MistHUD.trope.sheet.broken"}}</span>

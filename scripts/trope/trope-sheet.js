@@ -10,7 +10,8 @@
 import { MODULE_ID } from "../constants.js";
 import { externalStyleOn } from "../settings.js";
 import { formatNpcBiography } from "../npc-helpers.js";
-import { TROPE_SYSTEMS, TROPE_TYPE } from "./trope-data.js";
+import { TROPE_SIDES, TROPE_SYSTEMS, TROPE_TYPE } from "./trope-data.js";
+import { HALF_LEVELS, isHalf, stepLevels } from "./half-tropes.js";
 import { createHeroFromTrope } from "./trope-creator.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -24,6 +25,17 @@ const safe = fn => { try { return fn(); } catch { return null; } };
 
 /** `{0: a, 1: b}` (an expanded form) or an array → array. */
 const toArray = v => (Array.isArray(v) ? v : Object.keys(v ?? {}).sort((a, b) => a - b).map(k => v[k]));
+
+/** Games whose tropes are always a whole character. */
+const WHOLE_ONLY = ["otherscape", "legend"];
+
+/** "Touched, Borderliner": the levels that use a half's step (0-based). The Logos half names the Rift ones. */
+function levelsLabel(side, index) {
+  const levels = stepLevels(side, index);
+  if (!levels.length) return L("MistHUD.trope.read.unused");
+  if (levels.length === HALF_LEVELS.length) return L("MistHUD.trope.read.allLevels");
+  return levels.map(n => L(`MistHUD.trope.level.${side === "mist" ? "mist" : "mythos"}.${n}`)).join(", ");
+}
 
 export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -173,7 +185,21 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       index: i, label: c.label, pick: c.pick, multi: c.pick > 1,
       options: (await Promise.all(c.options.map(kitChip))).map(o => ({ ...o, picked: picks.choices[i].includes(o.uuid) })),
     })));
+    // City of Mist: a half's kits and groups are numbered steps, each used from some level on
+    const half = isHalf(system);
+    if (half) {
+      let index = 0;
+      for (const kit of fixed) Object.assign(kit, { step: index + 1, levels: levelsLabel(system.side, index++) });
+      for (const choice of choices) {
+        const last = index + Math.max(1, choice.pick);
+        Object.assign(choice, { step: choice.pick > 1 ? `${index + 1}–${last}` : index + 1, levels: levelsLabel(system.side, index) });
+        index = last;
+      }
+    }
     return Object.assign(context, {
+      half,
+      showSide: half || !WHOLE_ONLY.includes(system.system),
+      sides: Object.fromEntries(TROPE_SIDES.map(s => [s, `MistHUD.trope.side.${s || "whole"}`])),
       locked: this.locked,
       editable: this.isEditable,
       ...this.#readContext(system, fixed, choices),
@@ -201,6 +227,7 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const item = this.document;
     const meta = [
       has(system.system) && system.system !== "any" ? L(`MistHUD.trope.system.${system.system}`) : "",
+      isHalf(system) ? L(`MistHUD.trope.side.${system.side}`) : "",
       has(system.sourceBook)
         ? (has(system.sourcePage) ? L("MistHUD.trope.read.bookPage", { book: system.sourceBook, page: system.sourcePage }) : system.sourceBook) : "",
     ].filter(Boolean);
@@ -259,6 +286,13 @@ export class TropeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
           .filter(n => Number.isInteger(n) && n >= 0 && n < toArray(s.loadout).length))],
       })),
     };
+    // The other games have no halves; a half's sheet shows no loadout, so keep what is stored.
+    if (WHOLE_ONLY.includes(s.system)) update["system.side"] = "";
+    else if (s.side !== undefined) update["system.side"] = s.side;
+    if (isHalf(sys)) {
+      delete update["system.loadout"];
+      delete update["system.sharedTags"];
+    }
     if (s.description !== undefined) update["system.description"] = s.description;
     await this.document.update(update);
   }

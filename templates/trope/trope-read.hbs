@@ -14,21 +14,21 @@
   <section class="mh-ir-group">
     <h3 class="mh-ir-heading">{{localize "MistHUD.trope.sheet.fixed"}}</h3>
     <ul class="mh-tr-kits">
-      {{#each fixed}}<li>{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}</li>{{/each}}
+      {{#each fixed}}<li>{{#if step}}<span class="mh-tr-step">{{step}}</span>{{/if}}{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}{{#if levels}}<span class="mh-ir-note">{{levels}}</span>{{/if}}</li>{{/each}}
     </ul>
   </section>
   {{/if}}
 
   {{#each choices}}{{#if options.length}}
   <section class="mh-ir-group">
-    <h3 class="mh-ir-heading">{{localize "MistHUD.trope.sheet.choices"}}{{#if label}} · {{label}}{{/if}}{{#if (gt pick 1)}} <span class="mh-ir-badge">{{localize "MistHUD.trope.read.pickN" n=pick}}</span>{{/if}}</h3>
+    <h3 class="mh-ir-heading">{{#if step}}{{step}} · {{/if}}{{localize "MistHUD.trope.sheet.choices"}}{{#if label}} · {{label}}{{/if}}{{#if levels}} <span class="mh-ir-badge">{{levels}}</span>{{/if}}{{#if (gt pick 1)}} <span class="mh-ir-badge">{{localize "MistHUD.trope.read.pickN" n=pick}}</span>{{/if}}</h3>
     <ul class="mh-tr-kits mh-tr-options">
       {{#each options}}<li class="{{#if picked}}mh-tr-picked{{/if}}">{{#if broken}}<i class="fa-regular fa-circle mh-tr-radio" aria-hidden="true"></i>{{else}}<a class="mh-tr-pick" data-action="pickKit" data-choice="{{../index}}" data-uuid="{{uuid}}" role="{{#if ../multi}}checkbox{{else}}radio{{/if}}" aria-checked="{{#if picked}}true{{else}}false{{/if}}"><i class="fa-{{#if picked}}solid {{#if ../multi}}fa-square-check{{else}}fa-circle-dot{{/if}}{{else}}regular {{#if ../multi}}fa-square{{else}}fa-circle{{/if}}{{/if}} mh-tr-radio" aria-hidden="true"></i></a>{{/if}}{{> "modules/mist-hud/templates/trope/trope-kit-read.hbs"}}</li>{{/each}}
     </ul>
   </section>
   {{/if}}{{/each}}
 
-  {{#if loadoutRows.length}}
+  {{#unless half}}{{#if loadoutRows.length}}
   <section class="mh-ir-group">
     <h3 class="mh-ir-heading">{{loadoutLabel}}</h3>
     <ul class="mh-tr-loadout">
@@ -48,7 +48,7 @@
     <p class="mh-tr-shared">{{#if weak}}<span class="mh-tr-tag mh-tr-weak"><i class="fa-solid fa-angles-down" aria-hidden="true"></i> {{name}}</span>{{else}}<span class="mh-tr-tag">{{name}}</span>{{/if}} <span class="mh-ir-note">{{localize "MistHUD.trope.read.all"}}: {{members}}</span></p>
     {{/each}}
   </section>
-  {{/if}}
+  {{/if}}{{/unless}}
 
   <footer class="mh-tr-actions">
     <button type="button" class="mh-tr-btn mh-tr-primary" data-action="createHero"><i class="fa-solid fa-user-plus"></i> {{localize "MistHUD.trope.read.createHero"}}</button>

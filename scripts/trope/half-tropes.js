@@ -35,6 +35,11 @@ export function halfSteps(trope) {
   return steps;
 }
 
+/** The levels that use a half's step (0-based): the first half gives `level` themes, the Logos half the rest. */
+export function stepLevels(side, index) {
+  return HALF_LEVELS.filter(level => index < (side === "logos" ? HALF_THEMES - level : level));
+}
+
 /**
  * Join two halves into the four themes of a character.
  *

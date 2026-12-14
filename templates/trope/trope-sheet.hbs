@@ -11,6 +11,11 @@
         <label>{{localize "MistHUD.trope.sheet.game"}}
           <select name="system.system">{{selectOptions systems selected=system.system localize=true}}</select>
         </label>
+        {{#if showSide}}
+        <label>{{localize "MistHUD.trope.sheet.side"}}
+          <select name="system.side">{{selectOptions sides selected=system.side localize=true}}</select>
+        </label>
+        {{/if}}
         <label>{{localize "MistHUD.trope.sheet.book"}}
           <input type="text" name="system.sourceBook" value="{{system.sourceBook}}">
         </label>
@@ -28,7 +33,7 @@
 
   <section class="mh-trope-section">
     <div class="description-header">{{localize "MistHUD.trope.sheet.fixed"}}</div>
-    <p class="mh-trope-hint">{{localize "MistHUD.trope.sheet.fixedHint"}}</p>
+    <p class="mh-trope-hint">{{#if half}}{{localize "MistHUD.trope.sheet.fixedHintHalf"}}{{else}}{{localize "MistHUD.trope.sheet.fixedHint"}}{{/if}}</p>
     <div class="mh-trope-zone" data-drop-zone="fixed">
       {{#each fixed}}{{> "modules/mist-hud/templates/trope/trope-kit-chip.hbs" zone="fixed" index=0 editable=../editable}}{{else}}
       <span class="mh-trope-empty">{{localize "MistHUD.trope.sheet.dropKit"}}</span>{{/each}}
@@ -42,6 +47,7 @@
     {{#each choices}}
     <div class="mh-trope-choice">
       <div class="mh-trope-row">
+        {{#if step}}<span class="mh-trope-num" data-tooltip="{{levels}}">{{step}}</span>{{/if}}
         <input type="text" name="system.choices.{{@index}}.label" value="{{label}}" placeholder="{{localize 'MistHUD.trope.sheet.choiceLabel'}}">
         <label class="mh-trope-pick">{{localize "MistHUD.trope.sheet.pick"}}
           <input type="number" min="1" step="1" name="system.choices.{{@index}}.pick" value="{{pick}}">
@@ -56,6 +62,7 @@
     {{/each}}
   </section>
 
+  {{#unless half}}
   <section class="mh-trope-section">
     <div class="description-header">{{localize "MistHUD.trope.sheet.loadout"}}
       {{#if editable}}<a class="mh-trope-add" data-action="addLoadout"><i class="fa-solid fa-plus"></i> {{localize "MistHUD.trope.sheet.addTag"}}</a>{{/if}}
@@ -89,6 +96,7 @@
     </div>
     {{/each}}
   </section>
+  {{/unless}}
 </div>
 {{/if}}
 </form>

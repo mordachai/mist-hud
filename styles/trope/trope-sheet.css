@@ -181,6 +181,29 @@
 .mh-trope-sheet prose-mirror button.toggle { position: absolute; top: 0; right: 0; width: 26px; height: 26px; padding: 0; z-index: 1; }
 .mh-trope-sheet prose-mirror.active button.toggle { display: none; }
 
+/* ── City of Mist halves ─────────────────────────────────────────────────
+   Sheet: each kit / group is a numbered step. Creator: the two halves side by
+   side, the level, and the four themes as they stand. */
+.mh-trope-sheet .mh-tr-step { flex: none; min-width: 1.2em; font-weight: bold; opacity: .7; }
+.mh-trope-sheet :is(.mh-trope-chip, .mh-trope-row) .mh-trope-num { min-width: 0; padding: 0; font-weight: bold; }
+
+.mh-trope-creator .mh-tc-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mh-trope-creator .mh-tc-half { display: flex; gap: 10px; min-width: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.mh-trope-creator .mh-tc-half > img { flex: none; width: 48px; height: 48px; object-fit: cover; border: none; }
+.mh-trope-creator .mh-tc-half-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mh-trope-creator .mh-tc-half-name { margin: 0; border: none; font-size: 1.3em; font-family: var(--tr-h-font, inherit); color: var(--tr-h-color, inherit); line-height: 1.15; overflow-wrap: anywhere; }
+.mh-trope-creator .mh-tc-half .mh-tc-desc { max-height: 6em; font-size: .8em; }
+.mh-trope-creator .mh-tc-side { font-size: .75em; font-weight: bold; letter-spacing: .05em; text-transform: uppercase; opacity: .75; }
+.mh-trope-creator .mh-tc-change { margin-top: auto; padding-top: 2px; font-size: .85em; cursor: pointer; }
+.mh-trope-creator .mh-tc-levels { display: flex; flex-direction: column; gap: .3em; }
+.mh-trope-creator .mh-tc-steps { margin: 0; padding: 0; list-style: none; counter-reset: mh-step; display: flex; flex-direction: column; gap: 6px; }
+.mh-trope-creator .mh-tc-step { counter-increment: mh-step; display: grid; grid-template-columns: 1.6em 1fr; align-items: baseline; }
+.mh-trope-creator .mh-tc-step::before { content: counter(mh-step); grid-row: 1 / 3; align-self: center; font-size: 1.3em; font-weight: bold; opacity: .6; }
+.mh-trope-creator .mh-tc-step > * { grid-column: 2; }
+.mh-trope-creator .mh-tc-step-kit { display: flex; align-items: center; gap: .5em; min-width: 0; }
+.mh-trope-creator .mh-tc-step-kit select { flex: 1; min-width: 0; }
+.mh-trope-creator .mh-tc-open { flex: none; margin-left: auto; padding: 4px; cursor: pointer; }
+
 /* @Trope[...] enricher in journals / chat: link plus an inline Create hero button */
 .mh-trope-enriched button.mh-trope-create { display: inline-block; width: auto; margin: 0 0 0 .4em; padding: 0 .6em; line-height: 1.6; }
 .mh-trope-enriched.broken { opacity: .7; }

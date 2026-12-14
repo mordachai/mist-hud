@@ -9,6 +9,11 @@
  *    the trope (Apply to…).
  * 3. Apply: builds `selections` and calls applyTrope.
  *
+ * City of Mist tropes are halves (half-tropes.js, plan § 11): a Mythos or Mist
+ * half and a Logos half are picked one after the other (a half with only one
+ * candidate is taken at once), then the level and the open steps, over a live
+ * list of the four themes; applyHalves builds the character.
+ *
  * Not a form (the window frame of the trope sheet is one, which breaks
  * styleSystemSheet); the per-game look is toggled on this.element like the
  * trope sheet's.
@@ -16,7 +21,8 @@
 import { MODULE_ID, getActiveSystem } from "../constants.js";
 import { externalStyleOn } from "../settings.js";
 import { TROPE_TYPE } from "./trope-data.js";
-import { applyTrope } from "./apply-trope.js";
+import { applyTrope, applyHalves } from "./apply-trope.js";
+import { HALF_LEVELS, HALF_THEMES, isHalf, joinHalves } from "./half-tropes.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -45,6 +51,8 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
       back: TropeCreator.#onBack,
       pickPortrait: TropeCreator.#onPickPortrait,
       submit: TropeCreator.#onSubmit,
+      changeHalf: TropeCreator.#onChangeHalf,
+      openKit: TropeCreator.#onOpenKit,
     },
   };
 
@@ -66,6 +74,14 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
   #busy = false;
   #kitCache = new Map();
 
+  // City of Mist: the two halves instead of #trope
+  #halves = { first: null, logos: null };
+  #picks = { first: [], logos: [] };   // per half, per `choices` group: [uuid…]
+  #level = 2;          // themes from the first half
+  #slot = null;        // the half being changed ("first" | "logos"), null otherwise
+  #kind = "mythos";    // the pick list's Rift / Gatekeeper switch
+  #nameTouched = false;
+
   /**
    * @param {object} [options]
    * @param {Item|string} [options.trope]   trope item or its uuid: opens on the choose step
@@ -76,7 +92,9 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     super(options);
     this.#mode = mode === "apply" ? "apply" : "create";
     this.#actorUuid = actor?.uuid ?? "";
-    if (trope?.type === TROPE_TYPE) {
+    if (trope?.type === TROPE_TYPE && isHalf(trope.system)) {
+      this.#setHalf(trope, picks?.choices);
+    } else if (trope?.type === TROPE_TYPE) {
       this.#setTrope(trope);
       // Picks made on the trope sheet (choices per group, loadout group → index)
       if (picks?.choices) this.#choices = this.#choices.map((def, i) => (picks.choices[i]?.length ? [...picks.choices[i]] : def));
@@ -97,11 +115,54 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     trope.system.loadout.forEach((e, i) => { if (e.group && !(e.group in this.#groups)) this.#groups[e.group] = i; });
   }
 
+  /** Put a half in its place, with the picks made on its sheet. */
+  #setHalf(trope, choices = null) {
+    const slot = trope.system.side === "logos" ? "logos" : "first";
+    this.#trope = null;
+    this.#slot = null;
+    this.#halves[slot] = trope;
+    this.#picks[slot] = (choices ?? []).map(list => [...(list ?? [])]);
+    if (slot === "first") {
+      this.#kind = trope.system.side;
+      if (!this.#nameTouched) this.#name = trope.name;
+    }
+  }
+
+  get #onHalves() { return !!(this.#halves.first || this.#halves.logos); }
+
+  /** The halves that fit a slot, of the same game as the other half. */
+  async #candidates(slot) {
+    const game = this.#halves[slot === "first" ? "logos" : "first"]?.system.system ?? getActiveSystem();
+    return (await this.#loadTropes()).filter(t => isHalf(t)
+      && (t.side === "logos") === (slot === "logos")
+      && (game === "any" || t.system === "any" || t.system === game));
+  }
+
+  /**
+   * What the pick list is for: "any" (a trope to start with), "first" / "logos"
+   * (a half), or null when everything is chosen. A missing half with a single
+   * candidate is taken without asking.
+   */
+  async #pickSlot() {
+    if (this.#slot) return this.#slot;
+    if (this.#trope) return null;
+    if (!this.#onHalves) return "any";
+    for (const slot of ["first", "logos"]) {
+      if (this.#halves[slot]) continue;
+      const found = await this.#candidates(slot);
+      const only = found.length === 1 ? await fromUuid(found[0].uuid).catch(() => null) : null;
+      if (!only) return slot;
+      this.#setHalf(only);
+    }
+    return null;
+  }
+
   async #loadTropes() {
     if (this.#tropes) return this.#tropes;
     const list = [];
     const add = (doc, source) => list.push({
-      uuid: doc.uuid, name: doc.name, img: doc.img, system: doc.system?.system ?? "any", source,
+      uuid: doc.uuid, name: doc.name, img: doc.img, system: doc.system?.system ?? "any",
+      side: doc.system?.side ?? "", source,
     });
     for (const item of game.items) if (item.type === TROPE_TYPE && item.visible) add(item, L("MistHUD.trope.creator.world"));
     for (const pack of game.packs) {
@@ -145,25 +206,108 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    context.picking = !this.#trope;
+    const slot = await this.#pickSlot();
+    context.picking = !!slot;
     context.mode = this.#mode;
     context.busy = this.#busy;
-    if (context.picking) return Object.assign(context, await this.#pickContext());
-    return Object.assign(context, await this.#chooseContext());
+    if (context.picking) return Object.assign(context, await this.#pickContext(slot));
+    return Object.assign(context, await (this.#onHalves ? this.#halvesContext() : this.#chooseContext()));
   }
 
-  async #pickContext() {
+  async #pickContext(slot) {
     const active = getActiveSystem();
-    const all = await this.#loadTropes();
-    const tropes = all
-      .filter(t => this.#allGames || t.system === "any" || t.system === active)
+    // The first list offers whole tropes and first halves; the Logos half comes after.
+    const pool = slot === "any"
+      ? (await this.#loadTropes()).filter(t => t.side !== "logos" && (this.#allGames || t.system === "any" || t.system === active))
+      : await this.#candidates(slot);
+    // Rift or Gatekeeper: asked only when both are there
+    const kinds = ["mythos", "mist"].every(side => pool.some(t => t.side === side))
+      ? ["mythos", "mist"].map(side => ({ side, label: L(`MistHUD.trope.creator.kind.${side}`), checked: side === this.#kind }))
+      : [];
+    const tropes = pool
+      .filter(t => !kinds.length || !t.side || t.side === this.#kind)
       .map(t => ({
         ...t,
-        game: t.system === "any" ? "" : L(`MistHUD.trope.system.${t.system}`),
+        game: [
+          t.system === "any" || slot !== "any" ? "" : L(`MistHUD.trope.system.${t.system}`),
+          t.side ? L(`MistHUD.trope.side.${t.side}`) : "",
+        ].filter(Boolean).join(" · "),
         showImg: !!t.img && !PLACEHOLDER_ART.test(t.img),
         search: `${t.name} ${t.source}`.toLowerCase(),
       }));
-    return { tropes, query: this.#query, allGames: this.#allGames };
+    return {
+      tropes, kinds, query: this.#query, allGames: this.#allGames, anyTrope: slot === "any",
+      heading: L(`MistHUD.trope.creator.${{ any: "pick", first: "pickFirst", logos: "pickLogos" }[slot]}`),
+      emptyText: L(slot === "any" ? "MistHUD.trope.creator.noTropes" : "MistHUD.trope.creator.noHalf"),
+      canBack: !!this.#slot || (slot !== "any" && this.#fromPick),
+    };
+  }
+
+  /** A half as joinHalves reads it, without the missing kits of its choices. */
+  async #halfData(slot) {
+    const trope = this.#halves[slot];
+    const { side, fixed, choices } = trope.system.toObject();
+    for (const choice of choices) {
+      const infos = await Promise.all(choice.options.map(u => this.#kitInfo(u)));
+      choice.options = infos.filter(i => !i.broken).map(i => i.uuid);
+    }
+    return { name: trope.name, side, fixed, choices };
+  }
+
+  /** Two halves: their cards, the level and the four themes they give now. */
+  async #halvesContext() {
+    const TextEditor = foundry.applications.ux.TextEditor.implementation;
+    const { first, logos } = this.#halves;
+    const data = { first: await this.#halfData("first"), logos: await this.#halfData("logos") };
+    const joined = joinHalves(data.first, data.logos, this.#level, this.#picks);
+    const steps = await Promise.all(joined.steps.map(async (s, i) => {
+      const side = data[s.half].side;
+      const options = s.open ? await Promise.all(s.options.map(u => this.#kitInfo(u))) : [];
+      return {
+        number: i + 1, half: s.half, group: s.group, slot: s.slot, open: s.open, label: s.label,
+        side, sideLabel: L(`MistHUD.trope.side.${side}`),
+        kit: s.uuid ? await this.#kitInfo(s.uuid) : { broken: true },
+        options: options.map(o => ({ ...o, selected: o.uuid === s.uuid })),
+      };
+    }));
+    const halves = await Promise.all([["first", first], ["logos", logos]].map(async ([slot, t]) => ({
+      slot, name: t.name, side: t.system.side, sideLabel: L(`MistHUD.trope.side.${t.system.side}`),
+      img: this.#artOf(t),
+      description: t.system.description ? await TextEditor.enrichHTML(t.system.description, { relativeTo: t }) : "",
+      canChange: (await this.#candidates(slot)).length > 1,
+    })));
+    const kind = data.first.side;
+    const found = steps.filter(s => !s.kit.broken).length;
+    return {
+      halves, steps,
+      levels: HALF_LEVELS.map(n => ({
+        value: n, checked: n === this.#level, label: L(`MistHUD.trope.level.${kind}.${n}`),
+        split: L("MistHUD.trope.creator.split", { n, side: L(`MistHUD.trope.side.${kind}`), m: HALF_THEMES - n, logos: L("MistHUD.trope.side.logos") }),
+      })),
+      incomplete: found < HALF_THEMES ? L("MistHUD.trope.incomplete", { n: found, total: HALF_THEMES }) : "",
+      ...this.#heroContext(this.#artOf(first) || this.#artOf(logos)),
+      choicesDone: true,
+    };
+  }
+
+  #artOf(trope) {
+    return trope?.img && !PLACEHOLDER_ART.test(trope.img) ? trope.img : "";
+  }
+
+  /** The new hero's name and portrait, or the character that gets the trope. */
+  #heroContext(art) {
+    const create = this.#mode === "create";
+    const actors = create ? [] : this.#actorOptions();
+    if (!create && !actors.some(a => a.uuid === this.#actorUuid)) this.#actorUuid = actors[0]?.uuid ?? "";
+    return {
+      create, name: this.#name,
+      portrait: this.#img || art || DEFAULT_PORTRAIT,
+      canCreate: canCreateHero(),
+      actors: actors.map(a => ({ ...a, selected: a.uuid === this.#actorUuid })),
+      noActors: !create && !actors.length,
+      fromPick: this.#fromPick,
+      ready: create ? (canCreateHero() && !!this.#name.trim()) : !!this.#actorUuid,
+    };
   }
 
   async #chooseContext() {
@@ -193,24 +337,13 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!byGroup.has(e.group)) { const g = { id: groups.length, group: e.group, options: [] }; byGroup.set(e.group, g); groups.push(g); }
       byGroup.get(e.group).options.push({ ...entry(e, i), checked: this.#groups[e.group] === i });
     });
-    const art = trope.img && !PLACEHOLDER_ART.test(trope.img) ? trope.img : "";
-    const TE = TextEditor;
-    const create = this.#mode === "create";
-    const actors = create ? [] : this.#actorOptions();
-    if (!create && !actors.some(a => a.uuid === this.#actorUuid)) this.#actorUuid = actors[0]?.uuid ?? "";
     return {
       tropeName: trope.name,
-      description: sys.description ? await TE.enrichHTML(sys.description, { relativeTo: trope }) : "",
+      description: sys.description ? await TextEditor.enrichHTML(sys.description, { relativeTo: trope }) : "",
       fixed, choices, loadoutGroups: groups, loadoutPlain: plain,
       loadoutLabel: L(sys.system === "legend" ? "MistHUD.trope.read.backpack" : "MistHUD.trope.read.loadout"),
       hasLoadout: !!(groups.length || plain.length),
-      create, name: this.#name,
-      portrait: this.#img || art || DEFAULT_PORTRAIT,
-      canCreate: canCreateHero(),
-      actors: actors.map(a => ({ ...a, selected: a.uuid === this.#actorUuid })),
-      noActors: !create && !actors.length,
-      fromPick: this.#fromPick,
-      ready: create ? (canCreateHero() && !!this.#name.trim()) : !!this.#actorUuid,
+      ...this.#heroContext(this.#artOf(trope)),
       choicesDone: choices.every(c => c.count >= Math.min(c.pick, c.options.filter(o => !o.broken).length)),
     };
   }
@@ -247,6 +380,7 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     }));
     root.querySelector('[data-field="name"]')?.addEventListener("input", ev => {
       this.#name = ev.currentTarget.value;
+      this.#nameTouched = true;
       this.#syncSubmit();
     });
     root.querySelector('[data-field="actor"]')?.addEventListener("change", ev => {
@@ -263,6 +397,20 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
       else if (input.checked) list = [...list, input.value].slice(-pick);
       else list = list.filter(u => u !== input.value);
       this.#choices[i] = list;
+      refresh();
+    }));
+    // City of Mist halves: Rift / Gatekeeper, the level, and the open steps
+    root.querySelectorAll('[data-field="kind"]').forEach(el => el.addEventListener("change", ev => {
+      this.#kind = ev.currentTarget.value;
+      refresh();
+    }));
+    root.querySelectorAll('[data-field="level"]').forEach(el => el.addEventListener("change", ev => {
+      this.#level = Number(ev.currentTarget.value);
+      refresh();
+    }));
+    root.querySelectorAll("select[data-step]").forEach(el => el.addEventListener("change", ev => {
+      const { half, group, slot } = ev.currentTarget.dataset;
+      (this.#picks[half][group] ??= [])[slot] = ev.currentTarget.value;
       refresh();
     }));
     root.querySelectorAll("[data-lgroup]").forEach(el => el.addEventListener("change", ev => {
@@ -283,14 +431,33 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onPickTrope(event, target) {
     const trope = await fromUuid(target.dataset.uuid).catch(() => null);
     if (!trope) return;
-    this.#fromPick = true;
-    this.#setTrope(trope);
+    if (!this.#onHalves) this.#fromPick = true;
+    this.#query = "";
+    if (isHalf(trope.system)) this.#setHalf(trope);
+    else this.#setTrope(trope);
     this.render();
   }
 
   static #onBack() {
-    this.#trope = null;
+    if (this.#slot) this.#slot = null; // changing a half: keep the one it had
+    else {
+      this.#trope = null;
+      this.#halves = { first: null, logos: null };
+      this.#picks = { first: [], logos: [] };
+    }
+    this.#query = "";
     this.render();
+  }
+
+  static #onChangeHalf(event, target) {
+    this.#slot = target.dataset.slot;
+    this.#query = "";
+    this.render();
+  }
+
+  static async #onOpenKit(event, target) {
+    const kit = await fromUuid(target.dataset.uuid).catch(() => null);
+    kit?.sheet?.render({ force: true });
   }
 
   static #onPickPortrait() {
@@ -308,7 +475,8 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onSubmit() {
-    if (this.#busy || !this.#trope) return;
+    const { first, logos } = this.#halves;
+    if (this.#busy || !(this.#trope || (first && logos))) return;
     const create = this.#mode === "create";
     if (create && !canCreateHero()) { ui.notifications.warn(L("MistHUD.trope.creator.cannotCreate")); return; }
     this.#busy = true;
@@ -317,9 +485,9 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
     let made = false;
     try {
       if (create) {
-        const art = this.#img || (this.#trope.img && !PLACEHOLDER_ART.test(this.#trope.img) ? this.#trope.img : "");
+        const art = this.#img || this.#artOf(this.#trope) || this.#artOf(first) || this.#artOf(logos);
         const data = {
-          name: this.#name.trim() || this.#trope.name,
+          name: this.#name.trim() || (this.#trope ?? first).name,
           type: "character",
           ownership: { default: 0, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
         };
@@ -331,7 +499,11 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
         if (actor?.documentName === "Token") actor = actor.actor;
       }
       if (!actor) { ui.notifications.error(L("MistHUD.trope.creator.noActor")); return; }
-      const report = await applyTrope(this.#trope, actor, this.#selections());
+      const report = this.#trope
+        ? await applyTrope(this.#trope, actor, this.#selections())
+        : await applyHalves({
+          first: await this.#halfData("first"), logos: await this.#halfData("logos"), level: this.#level, picks: this.#picks,
+        }, actor);
       if (!report) { if (made) await actor.delete(); return; }
       made = false;
       actor.sheet?.render({ force: true });
@@ -350,10 +522,12 @@ export class TropeCreator extends HandlebarsApplicationMixin(ApplicationV2) {
 /**
  * Create a character from a trope in one step (the sheet's Create hero button):
  * named after the trope, with its art, and the picks made on the sheet applied.
- * A user who can't create actors gets the creator on "Apply to…" instead.
+ * A user who can't create actors gets the creator on "Apply to…" instead, and a
+ * half (City of Mist) the creator, which asks for the rest.
  * @returns {Promise<Actor|null>}
  */
 export async function createHeroFromTrope(trope, picks = null) {
+  if (isHalf(trope.system)) { await openTropeCreator({ trope, picks }); return null; }
   if (!canCreateHero()) { await openTropeCreator({ trope, mode: "apply", picks }); return null; }
   let actor = null;
   try {
