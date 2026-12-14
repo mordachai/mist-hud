@@ -1408,3 +1408,43 @@ color: var(--mythosOS-verylight-color);
 }
 
 /* NPC card chips: their font, colours and states are in mh-tag-palette.css. */
+
+/* Locked themebook / theme kit sheets: each power and weakness tag on a
+   highlight, so it stands out from its question. One class more than
+   mh-tag-palette.css, which is injected after this file. */
+:root[data-mh-system="otherscape"] .mh-item-read .mh-ir-row .mh-ir-tag {
+  font-weight: bold;
+  padding: 0 0.35em;
+  color: var(--mh-tag-ink);
+  background: var(--mh-tag-bg);
+}
+
+:root[data-mh-system="otherscape"] .mh-item-read .mh-ir-row .mh-ir-weakness-tag {
+  color: var(--mh-neg-ink);
+  background: var(--mh-neg-bg);
+}
+
+/* A link in a Danger's biography ("See …", to its story in the journal): a data link, bar on the left and wide caps.
+   Replaces core's dark content-link box. */
+:root[data-mh-system="otherscape"] .mh-npc-card .mh-npc-biography a.content-link {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--mh-npc-accent);
+  padding: 0 0.4em;
+  border-left: 3px solid currentColor;
+  background: color-mix(in srgb, var(--mh-npc-accent) 12%, transparent);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-mh-system="otherscape"] .mh-npc-card .mh-npc-biography a.content-link > i {
+  color: inherit;
+  margin-right: 0.25em;
+}
+
+:root[data-mh-system="otherscape"] .mh-npc-card .mh-npc-biography a.content-link:hover {
+  background: color-mix(in srgb, var(--mh-npc-accent) 26%, transparent);
+}

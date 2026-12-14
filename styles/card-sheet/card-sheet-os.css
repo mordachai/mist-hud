@@ -507,8 +507,10 @@
   font-style: italic;
 }
 
-/* ── Selected tags: a glow around the row in the type's colour (red for −1),
-   no highlighter or +1 / −1 mark (user's brief, 2026-11-20). ───────────── */
+/* ── Selected tags: a crisp white edge and a tight glow around the row in the
+   type's colour (red for −1), no highlighter or +1 / −1 mark (user's brief,
+   2026-11-20). The filter goes on the row art (::before) only: on the row
+   itself it blurs the name (user, 2026-12-12). ─────────────────────────── */
 .mh-card-sheet .mh-cs-card {
   --mh-cs-sel-pos: transparent;
   --mh-cs-sel-neg: transparent;
@@ -529,22 +531,22 @@
   content: none;
 }
 
-.mh-card-sheet .mh-cs-me-tags .mh-cs-tag:has(.mh-cs-select-name:hover),
-.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag:has(.mh-cs-select-name:hover) {
+.mh-card-sheet .mh-cs-me-tags .mh-cs-tag:not(.mh-cs-selected):has(.mh-cs-select-name:hover)::before,
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag:not(.mh-cs-selected):has(.mh-cs-select-name:hover)::before {
   filter: drop-shadow(0 0 0.8cqw color-mix(in srgb, var(--os-glow) 60%, transparent));
 }
 
-.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected-positive {
-  filter: drop-shadow(0 0 0.5cqw var(--os-glow)) drop-shadow(0 0 1.6cqw var(--os-glow)) brightness(1.15);
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected-positive::before {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.2cqw var(--os-glow)) brightness(1.15);
 }
 
-.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected-negative {
-  filter: drop-shadow(0 0 0.5cqw #ff3b30) drop-shadow(0 0 1.6cqw #ff3b30) brightness(1.1);
+.mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-selected-negative::before {
+  filter: drop-shadow(0 0 1px #ff8a80) drop-shadow(0 0 1px #ff8a80) drop-shadow(0 0 1.2cqw #ff3b30) brightness(1.1);
 }
 
 /* Unselected rows a little faded (--os-row-fade on the art and the name,
-   not the burn mark), selected ones whole, their name glowing (user,
-   2026-11-20). */
+   not the burn mark), selected ones whole, their name sharp white over a
+   dark shadow, no glow on the letters (user, 2026-12-12). */
 .mh-card-sheet .mh-cs-card .mh-cs-tag.mh-cs-title-tag {
   transition: filter 120ms ease;
 }
@@ -556,11 +558,7 @@
 .mh-card-sheet .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
   color: #fff;
   font-weight: 700;
-  text-shadow: 0 0 0.5cqw #fff, 0 0 1.4cqw var(--os-glow), 0 0 2.4cqw var(--os-glow);
-}
-
-.mh-card-sheet .mh-cs-tag.mh-cs-selected-negative .mh-cs-tag-text {
-  text-shadow: 0 0 0.5cqw #fff, 0 0 1.4cqw #ff3b30, 0 0 2.4cqw #ff3b30;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.75);
 }
 
 /* A power tag reversed to −1 takes the weakness row; a weakness taken as +1
@@ -1236,26 +1234,18 @@
   background-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Selected for the roll: the theme rows' glow, scaled to this card's cqw
-   (twice a theme card's), and the name glowing. */
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag:has(.mh-cs-select-name:hover) {
+/* Selected for the roll: the theme rows' edge and glow, scaled to this
+   card's cqw (twice a theme card's). */
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag:not(.mh-cs-selected):has(.mh-cs-select-name:hover)::before {
   filter: drop-shadow(0 0 0.4cqw color-mix(in srgb, var(--os-glow) 60%, transparent));
 }
 
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-positive {
-  filter: drop-shadow(0 0 0.25cqw #fff) drop-shadow(0 0 0.8cqw var(--os-glow)) brightness(1.15);
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-positive::before {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 0.6cqw var(--os-glow)) brightness(1.15);
 }
 
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-negative {
-  filter: drop-shadow(0 0 0.25cqw #ff3b30) drop-shadow(0 0 0.8cqw #ff3b30) brightness(1.1);
-}
-
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected .mh-cs-tag-text {
-  text-shadow: 0 0 0.25cqw #fff, 0 0 0.7cqw var(--os-glow), 0 0 1.2cqw var(--os-glow);
-}
-
-.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-negative .mh-cs-tag-text {
-  text-shadow: 0 0 0.25cqw #fff, 0 0 0.7cqw #ff3b30, 0 0 1.2cqw #ff3b30;
+.mh-card-sheet .mh-cs-type-loadout .mh-cs-tag.mh-cs-selected-negative::before {
+  filter: drop-shadow(0 0 1px #ff8a80) drop-shadow(0 0 1px #ff8a80) drop-shadow(0 0 0.6cqw #ff3b30) brightness(1.1);
 }
 
 .mh-card-sheet .mh-cs-type-loadout .mh-cs-none {
@@ -3354,13 +3344,6 @@
 
 .mh-card-sheet .mh-cs-face {
   --color-scrollbar: var(--os-accent, #5d6b7d);
-}
-
-/* On the dark neutral art, selected tags retain bright ink and a dark shadow
-   so their white selection glow does not wash out the lettering. */
-.mh-card-sheet .mh-cs-card:not(.mh-cs-type-mythos, .mh-cs-type-self, .mh-cs-type-noise, .mh-cs-type-loadout) .mh-cs-tag:not(.mh-cs-relationship-tag).mh-cs-selected-positive .mh-cs-tag-text {
-  color: #f7faff;
-  text-shadow: 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.8), 0 0 1.4cqw var(--os-glow);
 }
 
 /* Every theme's content 4 px further from the card's left edge. */

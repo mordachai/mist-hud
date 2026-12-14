@@ -878,11 +878,6 @@ hr {
 
 
 
-/*Change Numbers in Hotbar*/
-.bm-dialog-body {color: black;}
-.bm-primary-nav__element.svelte-hpna8u {color: rgb(231, 209, 177);}
-
-
 .mh-create-status:hover,
 .mh-create-story-tag:hover{
 	text-shadow: -1px -1px 4px yellow, 1px 1px 4px gold;

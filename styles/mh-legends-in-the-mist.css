@@ -1904,3 +1904,43 @@
 }
 
 /* NPC card chips: their font, colours and states are in mh-tag-palette.css. */
+
+/* Locked themebook / theme kit sheets: each power and weakness tag on a
+   highlight, so it stands out from its question. One class more than
+   mh-tag-palette.css, which is injected after this file. */
+:root[data-mh-system="legend"] .mh-item-read .mh-ir-row .mh-ir-tag {
+  font-weight: bold;
+  padding: 0 0.35em;
+  color: var(--mh-tag-ink);
+  background: var(--mh-tag-bg);
+}
+
+:root[data-mh-system="legend"] .mh-item-read .mh-ir-row .mh-ir-weakness-tag {
+  color: var(--mh-tag-ink);
+  background: color-mix(in srgb, var(--mh-sheet-weakness-bg) var(--mh-sheet-weakness-rest), transparent);
+}
+
+/* A link in a Danger's biography ("See …", to its story in the journal): underlined ink, as a cross-reference in a tome.
+   Replaces core's dark content-link box. */
+:root[data-mh-system="legend"] .mh-npc-card .mh-npc-biography a.content-link {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--mh-npc-accent);
+  font-style: italic;
+  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:root[data-mh-system="legend"] .mh-npc-card .mh-npc-biography a.content-link > i {
+  color: inherit;
+  margin-right: 0.25em;
+}
+
+:root[data-mh-system="legend"] .mh-npc-card .mh-npc-biography a.content-link:hover {
+  color: var(--mh-npc-ink);
+  text-decoration-thickness: 2px;
+}
