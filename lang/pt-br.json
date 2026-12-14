@@ -750,6 +750,7 @@
 "MistHUD.trope.applied": "{trope} aplicado a {actor}: {themes} temas, {extra} temas extras, {tags} tags de equipamento.",
 "MistHUD.trope.skipped": "Ignorados (ausentes ou não são kits de tema): {list}",
 "MistHUD.trope.otherGame": "Estes kits são de outro jogo: {list}",
+"MistHUD.trope.incomplete": "Estes dois tropes dão apenas {n} de {total} temas.",
 "MistHUD.trope.noLoadout": "Este jogo não tem equipamento: as tags de equipamento do trope foram ignoradas.",
 "MistHUD.trope.loadoutFailed": "Não foi possível criar o equipamento: {error}",
 

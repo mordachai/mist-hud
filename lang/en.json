@@ -750,6 +750,7 @@
 "MistHUD.trope.applied": "{trope} applied to {actor}: {themes} themes, {extra} extra themes, {tags} loadout tags.",
 "MistHUD.trope.skipped": "Skipped (missing or not a theme kit): {list}",
 "MistHUD.trope.otherGame": "These kits belong to another game: {list}",
+"MistHUD.trope.incomplete": "These two tropes give only {n} of {total} themes.",
 "MistHUD.trope.noLoadout": "This game has no loadout: the trope's loadout tags were skipped.",
 "MistHUD.trope.loadoutFailed": "The loadout could not be created: {error}",
 

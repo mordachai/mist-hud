@@ -10,6 +10,12 @@ export const TROPE_TYPE = "mist-hud.trope";
 /** The games a trope can belong to (as the kits' `system_compatiblity`, plus "any"). */
 export const TROPE_SYSTEMS = ["otherscape", "legend", "city-of-mist", "any"];
 
+/**
+ * What a trope covers: "" = a whole character (Otherscape, Legend); in City of Mist
+ * one half of it, joined by joinHalves (half-tropes.js, docs/trope-plan.md § 11).
+ */
+export const TROPE_SIDES = ["", "mythos", "logos", "mist"];
+
 export class TropeDataModel extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
@@ -19,6 +25,7 @@ export class TropeDataModel extends foundry.abstract.TypeDataModel {
       sourceBook: new StringField({ required: false, blank: true, initial: "" }),
       sourcePage: new StringField({ required: false, blank: true, initial: "" }),
       system: new StringField({ required: true, choices: TROPE_SYSTEMS, initial: "any" }),
+      side: new StringField({ required: true, blank: true, choices: TROPE_SIDES, initial: "" }),
       fixed: new ArrayField(new StringField({ blank: false })),
       choices: new ArrayField(new SchemaField({
         label: new StringField({ required: false, blank: true, initial: "" }),

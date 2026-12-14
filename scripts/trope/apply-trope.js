@@ -13,10 +13,12 @@
  *
  * Everything goes through the city-of-mist system's own helpers (addThemeKit,
  * addTag, createLoadoutTheme / Tag / Weakness): no module flags. In Legend and
- * Otherscape each new theme starts with its kit's first power tag active. Nothing blocks: a
+ * Otherscape, and for City of Mist's joined halves (applyHalves), each new theme
+ * starts with its kit's first power tag active. Nothing blocks: a
  * broken UUID is skipped and reported, a kit of another game only warns.
  */
 import { MODULE_ID, getActiveSystem } from "../constants.js";
+import { joinHalves, HALF_THEMES } from "./half-tropes.js";
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
 
@@ -171,6 +173,9 @@ export async function applyTrope(trope, actor, selections = {}) {
     if (!await confirmRewrite(actor, trope)) return null;
     await clearBuild(actor);
   }
+  // Joined halves are a whole new character: `finalized` (set by the first attention
+  // marked, never reset) would give each theme one upgrade instead of three.
+  if (trope.halves && kits.length && actor.system.finalized) await actor.update({ "system.finalized": false });
 
   // addThemeKit refuses a fifth main theme silently: count first, pass isExtra.
   let main = actor.getThemes().length;
@@ -180,8 +185,9 @@ export async function applyTrope(trope, actor, selections = {}) {
     if (theme) {
       (isExtra ? report.extra : report.themes).push(kit.name);
       if (!isExtra) main++;
-      // City of Mist has no first (title) tag: all its power tags are picks.
-      if (system === "legend" || system === "otherscape") await addFirstPowerTag(actor, theme, kit);
+      // City of Mist has no first (title) tag: all its power tags are picks, except
+      // in its rapid character creation (the joined halves), where each kit gives one.
+      if (trope.halves || system === "legend" || system === "otherscape") await addFirstPowerTag(actor, theme, kit);
     } else report.skipped.push(kit.name);
   }
 
@@ -196,6 +202,32 @@ export async function applyTrope(trope, actor, selections = {}) {
   return report;
 }
 
+/**
+ * City of Mist: join a Mythos or Mist half with a Logos half and apply the result.
+ * @param {object} build
+ * @param {object} build.first   the Mythos / Mist half (trope item or plain data)
+ * @param {object} build.logos   the Logos half
+ * @param {number} build.level   1–3, the number of themes from the first half
+ * @param {object} [build.picks] { first: [[uuid]], logos: [[uuid]] } per `choices` group
+ * @param {Actor} actor
+ * @returns {Promise<object|null>} the report, or null when cancelled
+ */
+export async function applyHalves({ first, logos, level, picks } = {}, actor) {
+  first = halfData(first);
+  logos = halfData(logos);
+  const { kits, complete } = joinHalves(first, logos, level, picks);
+  const report = await applyTrope({ name: `${first.name} / ${logos.name}`, fixed: kits, halves: true }, actor);
+  if (report && !complete) ui.notifications.warn(t("MistHUD.trope.incomplete", { n: kits.length, total: HALF_THEMES }));
+  return report;
+}
+
+/** A half as plain data: its name, side and kits. */
+function halfData(trope) {
+  if (trope?.documentName !== "Item") return trope;
+  const { side, fixed, choices } = trope.system.toObject();
+  return { name: trope.name, side, fixed, choices };
+}
+
 function notify(trope, actor, r) {
   const n = ui.notifications;
   n.info(t("MistHUD.trope.applied", {
@@ -207,8 +239,8 @@ function notify(trope, actor, r) {
   if (r.loadoutSkipped) n.warn(t("MistHUD.trope.noLoadout"));
 }
 
-/** Expose for the console: game.modules.get("mist-hud").api.applyTrope(...) */
+/** Expose for the console: game.modules.get("mist-hud").api.applyTrope(...) / applyHalves(...) */
 Hooks.once("init", () => {
   const mod = game.modules.get(MODULE_ID);
-  if (mod) mod.api = { ...(mod.api ?? {}), applyTrope };
+  if (mod) mod.api = { ...(mod.api ?? {}), applyTrope, applyHalves };
 });
