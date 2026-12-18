@@ -317,6 +317,15 @@ function picksLeft(theme, weaknessTags) {
 }
 
 /**
+ * The motivation as the locked card shows it: inside quotes, any quotes the
+ * player typed around it dropped first. Empty: the system's hint, unquoted.
+ */
+function motivationText(motivation, hint) {
+  const text = String(motivation ?? "").trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, "").trim();
+  return text ? `“${text}”` : hint;
+}
+
+/**
  * One theme card (front and back faces).
  * @param {Actor}  actor
  * @param {object} t      one entry of getThemesAndTags().themes
@@ -348,6 +357,7 @@ function themeCard(actor, t, flips) {
     title:           t.themeName,
     motivationLabel: info.prefix,
     motivation:      motivation || info.mysteryText,
+    motivationText:  motivationText(motivation, info.mysteryText),
     motivationRaw:   motivation,
     motivationEmpty: !motivation,
     attentionLabel:  info.attentionLabel,
@@ -399,6 +409,7 @@ function linkedThemeCard(t, flips, actor) {
     topRow:          isExtra || canOpenOwner || perms.edit,
     motivationLabel: t.prefix,
     motivation:      t.mysteryText,
+    motivationText:  motivationText(t.mystery, t.mysteryText),
     motivationRaw:   t.mystery ?? "",
     motivationEmpty: !t.mystery,
     attentionLabel:  t.attentionLabel,
