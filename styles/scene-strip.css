@@ -34,14 +34,12 @@
   --ss-turn: #00e0b0;
 }
 
-/* ── Top strip: left and max-width are set in scene-strip.js (place) ─────── */
+/* ── The strip: its corner and greatest size are set in strip-place.js ────── */
 .mh-scene-strip {
   position: fixed;
-  top: 14px;
   z-index: 31;   /* just over the interface (30), under the windows */
   box-sizing: border-box;
   display: flex;
-  max-height: 190px;
   color: var(--ss-ink);
   background: var(--ss-bg);
   border: 1px solid var(--ss-line);
@@ -51,10 +49,12 @@
 .mh-scene-strip .mh-ss-body {
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 3px 8px 4px;
+  padding: 3px 8px 4px 6px;
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -85,6 +85,105 @@
   min-width: 0;
 }
 
+/* The drag edge: dots */
+.mh-scene-strip .mh-ss-grip {
+  flex: none;
+  width: 12px;
+  background: radial-gradient(circle, var(--ss-dim) 1.2px, transparent 1.5px) center / 6px 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mh-scene-strip.is-dragging,
+.mh-scene-strip.is-dragging .mh-ss-grip {
+  cursor: grabbing;
+}
+
+/* ── Floating: one line per character, wrapping ──────────────────────────── */
+.mh-scene-strip[data-place="float"] {
+  width: 390px;
+}
+
+.mh-scene-strip[data-place="float"] :is(.mh-ss-section, .mh-ss-groups) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.mh-scene-strip[data-place="float"] .mh-ss-section {
+  gap: 2px;
+}
+
+.mh-scene-strip[data-place="float"] .mh-ss-groups {
+  gap: 5px;
+  width: 100%;
+}
+
+/* ── At a side: one item per row, the "+" beside the name ────────────────── */
+.mh-scene-strip[data-place="side"] {
+  flex-direction: column;
+  width: 172px;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-grip {
+  width: auto;
+  height: 11px;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-body {
+  padding: 1px 4px 4px;
+  overflow: hidden auto;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-section {
+  position: relative;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-groups {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 5px;
+  width: 100%;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  gap: 2px 0;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-group > * {
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-name {
+  grid-area: 1 / 1;
+}
+
+.mh-scene-strip[data-place="side"] .mh-ss-name ~ .mh-ss-add {
+  grid-area: 1 / 2;
+}
+
+/* The scene has no name: its "+" stands beside the label */
+.mh-scene-strip[data-place="side"] .mh-ss-section[data-group] .mh-ss-add {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.mh-scene-strip[data-place="side"] input.mh-ss-field {
+  width: 100%;
+}
+
+/* ── Foundry's new chat cards make way for a docked strip ────────────────── */
+#chat-notifications > .overflow {
+  max-height: calc(100% - var(--mh-ss-cards-top, 0px));
+  translate: var(--mh-ss-cards-left, 0);
+}
+
 /* ── Text ────────────────────────────────────────────────────────────────── */
 /* Foundry's button box, undone */
 .mh-scene-strip button {
@@ -94,6 +193,11 @@
   min-height: 0;
   margin: 0;
   cursor: pointer;
+}
+
+/* Foundry outlines a button clicked with the mouse, too */
+.mh-scene-strip button:not(:focus-visible) {
+  outline: none;
 }
 
 .mh-scene-strip button:focus-visible {
@@ -119,6 +223,7 @@
 }
 
 .mh-scene-strip .mh-ss-name {
+  display: block;
   padding: 0;
   font: 600 15px/19px var(--ss-font);
   color: inherit;
@@ -127,7 +232,10 @@
   border-radius: 0;
   box-shadow: none;
   letter-spacing: 0.02em;
+  text-align: left;
   text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
 }

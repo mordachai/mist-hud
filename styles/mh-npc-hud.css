@@ -149,7 +149,8 @@ list-style: none;
 color: #00000000;
 background: linear-gradient(var(--hud-bg-color), var(--hud-bg-color2));
 border: none;
-max-height: 80vh;
+/* --mh-hud-top: where it opens. Below the scene strip it is shorter. */
+max-height: min(80vh, 100vh - min(var(--mh-hud-top, 0px), 268px) - 38px);
 overflow-y: hidden;
 margin: 5px;
 }

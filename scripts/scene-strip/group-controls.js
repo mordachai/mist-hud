@@ -52,8 +52,18 @@ export class GroupControls {
         const { group, limit } = target.dataset;
         run(toggleLimit(of(this).#groups.get(group)?.actor, limit));
       },
-      centre: function (_event, target) { run(centreOn(of(this).#groups.get(target.dataset.group) ?? {})); },
+      centre: function (_event, target) { of(this).centre(target.dataset.group); },
     };
+  }
+
+  /** Whether a click on this group's name can centre: the user owns it and it has a token here. */
+  canCentre(key) {
+    const { actor, token } = this.#groups.get(key) ?? {};
+    return !!actor?.isOwner && !!token?.object;
+  }
+
+  centre(key) {
+    run(centreOn(this.#groups.get(key) ?? {}));
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────────
@@ -69,13 +79,26 @@ export class GroupControls {
     return this.#field?.group ?? null;
   }
 
+  /** The groups whose text field or menu is open. */
+  get inUse() {
+    const menuGroup = this.#menu && this.#chipEl(this.#menu.chip)?.closest("[data-group]")?.dataset.group;
+    return [this.keep, menuGroup].filter(Boolean);
+  }
+
   /** While an input method composes a character, moving the field would break it. */
   get composing() {
     return !!this.#field?.composing;
   }
 
-  /** One group as group.hbs draws it. The documents stay here. */
-  view({ actor, token, ...group }) {
+  /**
+   * One group as group.hbs draws it. The documents stay here.
+   * @param {object}  group
+   * @param {object}  [options]
+   * @param {boolean} [options.side]    on the side strip, where a click on the
+   *   name folds its rows and a double-click centres
+   * @param {boolean} [options.folded]  only its name and how much it holds
+   */
+  view({ actor, token, ...group }, { side = false, folded = false } = {}) {
     const { key, scene = false } = group;
     const gm     = game.user.isGM;
     const owned  = !scene && !!actor?.isOwner;
@@ -83,20 +106,27 @@ export class GroupControls {
     this.#groups.set(key, { key, scene, actor, token, mayAdd });
 
     const name = group.name ?? L("unnamed");
+    const canCentre = this.canCentre(key);
     const nameTip = [
+      side && name,   // it may be cut
       group.hidden ? L("hiddenRow") : group.turn && L("turn"),
-      owned && token?.object && L("centre"),
+      side && L(folded ? "unfold" : "fold"),
+      canCentre && L(side ? "centreDouble" : "centre"),
       owned && L("openSheet"),
     ].filter(Boolean).join(". ");
-    const field = mayAdd && this.#field?.group === key;
-    return {
-      ...group, owned, name, nameTip, field,
+    const field = mayAdd && !folded && this.#field?.group === key;
+    const limits = group.limits ?? [];
+    const view = {
+      ...group, owned, name, nameTip, field, folded,
+      nameAction: side ? "foldRow" : owned ? "centre" : null,
+      foldable:   side,
+      count:   limits.length + group.chips.length,
       unnamed: !scene && group.name === null,
-      add:    mayAdd && !field,
+      add:    mayAdd && !field && !folded,
       addTip: scene ? L("addToScene") : L("addTo", { name }),
-      limits: (group.limits ?? []).map(limit => ({
+      limits: limits.map(limit => ({
         ...limit, gm,
-        tip: gm ? L(limit.shown ? "limit.shown" : "limit.hidden") : L("limit.name"),
+        tip: `${limit.label}: ${gm ? L(limit.shown ? "limit.shown" : "limit.hidden") : L("limit.name")}`,
       })),
       chips: group.chips.map(({ item, ...chip }) => {
         this.#items.set(chip.key, item);
@@ -110,6 +140,8 @@ export class GroupControls {
         };
       }),
     };
+    // Their items stay known: a text field on one of them waits for its row.
+    return folded ? { ...view, limits: [], chips: [] } : view;
   }
 
   /**
@@ -142,7 +174,19 @@ export class GroupControls {
     if (!entries.length || !chip) return this.closeMenu();
     if (entries.map(e => e.id).join() !== menu.ids) this.#fillMenu(entries);
     chip.setAttribute("aria-expanded", "true");
-    this.#placeMenu();
+    this.placeMenu();
+  }
+
+  /** Scroll what is in use into view: the app's layout changed. */
+  reveal() {
+    const el = this.#field?.input ?? (this.#menu && this.#chipEl(this.#menu.chip));
+    if (el?.isConnected) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    this.placeMenu();
+  }
+
+  /** After a redraw: rows that grew above the field being typed in don't push it out of view. */
+  revealTyping() {
+    if (this.#field?.input.matches(":focus")) this.reveal();
   }
 
   #chipEl(key) {
@@ -181,7 +225,7 @@ export class GroupControls {
     root.addEventListener("pointerenter", () => {
       if (this.#menu) game.tooltip.deactivate();
     }, { capture: true });
-    root.addEventListener("scroll", () => this.#placeMenu(), { capture: true, passive: true });
+    root.addEventListener("scroll", () => this.placeMenu(), { capture: true, passive: true });
     this.#bindDrops(root);
   }
 
@@ -216,7 +260,7 @@ export class GroupControls {
     this.#menu = { chip: chipKey, el, ids: "" };
     this.#fillMenu(entries);
     this.#chipEl(chipKey)?.setAttribute("aria-expanded", "true");
-    this.#placeMenu();
+    this.placeMenu();
     (keyboard ? el.firstElementChild : el).focus({ preventScroll: true });
   }
 
@@ -236,8 +280,8 @@ export class GroupControls {
     if (focused) (el.querySelector(`[data-entry="${focused}"]`) ?? el).focus({ preventScroll: true });
   }
 
-  /** Under its chip, inside the window. */
-  #placeMenu() {
+  /** Under its chip, inside the window. The app calls it when it moves. */
+  placeMenu() {
     const chip = this.#menu && this.#chipEl(this.#menu.chip);
     if (!chip) return;
     const { el } = this.#menu;
@@ -248,9 +292,10 @@ export class GroupControls {
   }
 
   #onOutside = event => {
+    if (this.#root?.contains(event.target) && event.target.closest(".mh-ss-grip")) return;   // dragged along
     if (!this.#menu?.el.contains(event.target)) this.closeMenu();
   };
-  #onResize = () => this.#placeMenu();
+  #onResize = () => this.placeMenu();
 
   #onMenuKey(event) {
     const buttons = [...this.#menu.el.children];
@@ -298,6 +343,7 @@ export class GroupControls {
     const group = this.#groups.get(groupKey);
     if (!group?.mayAdd) return;
     const item = chipKey ? this.#items.get(chipKey) : null;
+    game.tooltip.deactivate();   // the "+" it belongs to goes away
 
     const input = document.createElement("input");
     input.type = "text";

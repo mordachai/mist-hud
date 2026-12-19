@@ -6,6 +6,7 @@ import { attachFoldBehaviour, scheduleFold, cancelFold, foldAway } from './hud-f
 import { bindDropTarget } from './drop-relay.js';
 import { HudSettingsForm } from './settings-forms.js';
 import { cycleNpcStatus, cycleNpcTag, getSelectionDirection, selectionInfluence } from './hud-state.js';
+import { clearOfStrip } from './scene-strip/strip-place.js';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 import { CityDialogs } from "/systems/city-of-mist/module/city-dialogs.js";
 
@@ -144,7 +145,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const hud = new NpcHUD({
             id: `npc-hud-${token?.id ?? actor.id}`,
-            position: { left: base.left + offset, top: base.top + offset }
+            position: clearOfStrip({ left: base.left + offset, top: base.top + offset }, { width: base.width, above: 52, overhang: 58 })
         });
         hud._cascadeSlot = slot;
         hud.setActor(actor, token);
@@ -666,6 +667,7 @@ export class NpcHUD extends HandlebarsApplicationMixin(ApplicationV2) {
 
     async _onFirstRender(context, options) {
         await super._onFirstRender(context, options);
+        this.element.style.setProperty("--mh-hud-top", `${this.position.top}px`);
         attachFoldBehaviour(this);
         // Deck cards and system draggables (chat statuses, tags) dropped on the
         // HUD go to its actor, the system's way (non-owners ask a GM).

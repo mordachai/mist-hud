@@ -487,8 +487,8 @@ Hooks.once("init", () => {
     scope: "client", config: false, type: Object, default: {},
   });
 
-  // The scene strip, as this user left it ({ hidden, folded: { scene, cast } };
-  // place, edge, x and y come with docking)
+  // The scene strip, as this user left it ({ place, edge, x, y, hidden, folded };
+  // scene-strip.js)
   game.settings.register(MODULE_ID, SETTINGS.SCENE_STRIP, {
     name: K("sceneStrip.name"),
     scope: "client", config: false, type: Object, default: {},

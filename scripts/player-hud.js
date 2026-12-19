@@ -22,6 +22,7 @@ import { BonusManager } from "./bonus-manager.js";
 import { attachFoldBehaviour, scheduleFold, cancelFold, foldAway } from "./hud-fold.js";
 import { bindDropTarget } from "./drop-relay.js";
 import { HudSettingsForm } from "./settings-forms.js";
+import { clearOfStrip } from "./scene-strip/strip-place.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -135,7 +136,11 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(actor, options = {}) {
     const key = hudKey(actor);
     // One window per character (own DOM id), reopened where the user left it.
-    super(foundry.utils.mergeObject({ id: `mist-hud-${key}`, position: startPosition(key) }, options));
+    const saved = movedPosition(key);
+    const start = saved ?? defaultPosition();
+    super(foundry.utils.mergeObject({ id: `mist-hud-${key}`, position: start }, options));
+    /** The default place it opened at; null when the user has moved it. Not saved, as it depends on the scene strip. */
+    this._defaultSpot = saved ? null : start;
     this.actor = actor;
     this.key   = key;
     playerHudRegistry.set(this.key, this);
@@ -1482,6 +1487,7 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
+    this.element.style.setProperty("--mh-hud-top", `${this.position.top}px`);
     attachFoldBehaviour(this);
     // Deck cards and system draggables (chat statuses, tags) dropped on the
     // HUD go to its actor, the system's way (non-owners ask a GM).
@@ -1492,7 +1498,12 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
   _onPosition(position) {
     super._onPosition?.(position);
     if (this._loadoutPopup) this._positionLoadoutPopup();
-    this._savePosition ??= foundry.utils.debounce(() => savePosition(this.key, this.position), 500);
+    this._savePosition ??= foundry.utils.debounce(() => {
+      const { left, top } = this.position;
+      if (left === this._defaultSpot?.left && top === this._defaultSpot.top) return;
+      this._defaultSpot = null;
+      savePosition(this.key, { left, top });
+    }, 500);
     this._savePosition();
   }
 
@@ -1587,11 +1598,21 @@ function savePosition(key, { left, top } = {}) {
     { ...all, [key]: { left: Math.round(left), top: Math.round(top) } });
 }
 
-/** Saved spot, or the default one cascaded past the HUDs already open. */
-function startPosition(key) {
-  const saved = savedPositions()[key];
-  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) return { left: saved.left, top: saved.top };
+/** The move tabs and the portrait reach this far out of a HUD's left side. */
+const HUD_OVERHANG = 60;
+
+/** Where the user left a HUD; null when it was never moved. */
+function movedPosition(key) {
+  const { left, top } = savedPositions()[key] ?? {};
+  if (!Number.isFinite(left) || !Number.isFinite(top)) return null;
+  // Earlier versions saved the default place as soon as a HUD opened.
   const base = PlayerHUD.DEFAULT_OPTIONS.position;
+  return left === base.left && top === base.top ? null : { left, top };
+}
+
+/** The default spot, cascaded past the HUDs already open and clear of the scene strip. */
+function defaultPosition() {
+  const base   = PlayerHUD.DEFAULT_OPTIONS.position;
   const offset = 32 * ([...playerHudRegistry.values()].filter(h => h.rendered).length % 10);
-  return { left: base.left + offset, top: base.top + offset };
+  return clearOfStrip({ left: base.left + offset, top: base.top + offset }, { overhang: HUD_OVERHANG });
 }

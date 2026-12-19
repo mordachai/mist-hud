@@ -112,7 +112,7 @@
   min-width: 250px;
   max-width: 300px !important;
   min-height: 500px;
-  max-height: calc(100vh - 150px);
+  max-height: calc(100vh - clamp(120px, var(--mh-hud-top, 120px), 216px) - 30px);
   overflow: visible !important;
 }
 
@@ -1299,7 +1299,8 @@ hr {
 .mh-hud {
   display: flex;
   flex-direction: column;
-  max-height: 80vh;
+  /* --mh-hud-top: where the HUD opens. Below the scene strip it is shorter. */
+  max-height: min(80vh, 100vh - min(var(--mh-hud-top, 0px), 216px) - 38px);
   overflow: visible !important;
 }
 
