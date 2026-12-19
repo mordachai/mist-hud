@@ -67,7 +67,7 @@ export class GroupControls {
     };
   }
 
-  /** Whether a click on this group's name can centre: the user owns it and it has a token here. */
+  /** Whether a click on this group's name can select its token: the user owns it and it has a token here. */
   canCentre(key) {
     const { actor, token } = this.#groups.get(key) ?? {};
     return !!actor?.isOwner && !!token?.object;
@@ -111,8 +111,8 @@ export class GroupControls {
    * One group as group.hbs draws it. The documents stay here.
    * @param {object}  group
    * @param {object}  [options]
-   * @param {boolean} [options.side]    on the side strip, where a click on the
-   *   name folds its rows and a double-click centres
+   * @param {boolean} [options.side]    on the side strip, where a double-click
+   *   on the name folds its rows
    * @param {boolean} [options.folded]  only its name and how much it holds
    * @param {boolean} [options.hot]     its token is under the pointer
    * @param {boolean} [options.card]    on the token card, which draws the name
@@ -130,8 +130,8 @@ export class GroupControls {
     const nameTip = [
       (side || card) && name,   // it may be cut
       group.hidden ? L(card ? "hiddenToken" : "hiddenRow") : group.turn && L("turn"),
-      side && L(folded ? "unfold" : "fold"),
-      canCentre && L(side ? "centreDouble" : "centre"),
+      canCentre && L("centre"),
+      side && L(`${folded ? "unfold" : "fold"}${canCentre ? "Double" : ""}`),
       owned && L("openSheet"),
     ].filter(Boolean).join(". ");
     const field = mayAdd && !folded && this.#field?.group === key;
@@ -140,7 +140,7 @@ export class GroupControls {
       ...group, owned, name, nameTip, field, folded, hot,
       prefix:     this.#prefix,
       ownHeading: card,
-      nameAction: side ? "foldRow" : owned ? "centre" : null,
+      nameAction: side ? "sideName" : owned ? "centre" : null,
       foldable:   side,
       count:   limits.length + group.chips.length,
       unnamed: !scene && group.name === null,
@@ -148,17 +148,18 @@ export class GroupControls {
       addTip: scene ? L("addToScene") : L("addTo", { name }),
       limits: limits.map(limit => ({
         ...limit, gm,
-        tip: `${limit.label}: ${gm ? L(limit.shown ? "limit.shown" : "limit.hidden") : L("limit.name")}`,
+        tip: `${limit.label}. ${gm ? L(limit.shown ? "limit.shown" : "limit.hidden") : L("limit.name")}`,
       })),
       chips: group.chips.map(({ item, ...chip }) => {
         this.#items.set(chip.key, item);
         const states = [
           chip.hidden && "hidden",
-          chip.burned ? "burned" : chip.positive ? "positive" : chip.negative ? "negative" : "neutral",
+          chip.burned ? "burned" : chip.positive ? "positive" : chip.negative ? "negative" : chip.mayPick && "neutral",
         ].filter(Boolean);
         return {
           ...chip, menu: item.isOwner,
-          tip: `${chip.label}: ${states.map(s => L(`chip.${s}`)).join(", ")}`,
+          still: chip.burned || !chip.mayPick,
+          tip: [chip.label, states.map(s => L(`chip.${s}`)).join(", ")].filter(Boolean).join(": "),
         };
       }),
     };

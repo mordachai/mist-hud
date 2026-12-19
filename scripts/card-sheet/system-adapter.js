@@ -11,6 +11,7 @@
 // reported once, the card sheet itself keeps working (the move bar does not).
 
 import { getSelectionDirection, setSelectionDirection } from "../hud-state.js";
+import { clearPicks, rollRows } from "../picks.js";
 import { getActiveSystem } from "../constants.js";
 
 const SYSTEM_FILES = {
@@ -62,8 +63,8 @@ export async function getMoves() {
  * Roll a move exactly as the system character sheet does
  * (CityCharacterSheet._executeMove, system 4.5.3):
  *   1. Stop Holding Back: SHBDialog (City of Mist) / BlazeDialog (Otherscape, Legend)
- *   2. CityRoll.execMove with the system's selection → the system roll dialog
- *   3. clear the system's selection
+ *   2. CityRoll.execMove with what is picked for the character → the system roll dialog
+ *   3. clear the character's picks
  *   4. the move's effect_classes (MONOLOGUE, SESSION_END, FLASHBACK, DOWNTIME)
  *
  * @param {Actor}  actor
@@ -74,7 +75,7 @@ export async function getMoves() {
 export async function rollMove(actor, moveId, activeSystem) {
   const sys = await systemApi();
   if (!sys) return false;
-  const { CityHelpers, CityDialogs, CityRoll, SelectedTagsAndStatus } = sys;
+  const { CityHelpers, CityDialogs, CityRoll } = sys;
 
   const move = CityHelpers.getMoves().find(m => m.id === moveId);
   if (!move) throw new Error(`Mist HUD | Card sheet: move ${moveId} not found`);
@@ -92,11 +93,10 @@ export async function rollMove(actor, moveId, activeSystem) {
     }
   }
 
-  const selected = SelectedTagsAndStatus.getPlayerActivatedTagsAndStatus();
-  const roll = await CityRoll.execMove(moveId, actor, selected, options);
+  const roll = await CityRoll.execMove(moveId, actor, rollRows(actor), options);
   if (roll == null) return false;
 
-  SelectedTagsAndStatus.clearAllActivatedItems();
+  clearPicks(actor);
   await runMoveEffects(actor, move);
   return true;
 }
@@ -533,37 +533,12 @@ export function statusBoxes(status, tierBoxes, { single = false } = {}) {
  * @returns {number|null} the item's direction now (1, -1, 0), or null if refused
  */
 export function setRollDirection(doc, direction) {
-  const sts = selectionApi();
-  if (!sts || !doc || (direction !== 1 && direction !== -1)) return null;
+  if (!doc || (direction !== 1 && direction !== -1)) return null;
   if (doc.type === "tag" && !isTagSelectable(doc)) return null;
   const target = getSelectionDirection(doc) === direction ? 0 : direction;
-  if (target !== 0 && !sts.checkValidityForSelect(doc, target)) return null;
   if (!setSelectionDirection(doc, target)) return null;
   playTagSound(target !== 0);
   return target;
-}
-
-/**
- * A selected status changed tier: the system keeps the amount it had when it
- * was selected (SelectedTagsAndStatus.toActivatedTagFormat, system 4.5.3), so
- * the totals and the roll would still count the old tier. Its entry in the
- * system's selection is set to ±(new tier), keeping its direction, and the
- * system's selection-change hook is fired so everything showing the
- * selection follows. Client-local, like the selection itself.
- * @param {Item} status
- * @returns {boolean} true when the selection changed
- */
-export function syncSelectedStatusTier(status) {
-  if (status?.type !== "status" || !status.parent) return false;
-  const tokenId = status.parent.token?.id ?? status.parent.tokenId ?? "";
-  const row = getSystemSelection().find(r => r.id === status.id && (r.tokenId || "") === (tokenId || ""));
-  if (!row) return false;
-  const sign = Number(row.amount) < 0 ? -1 : 1;
-  const amount = sign * Math.max(0, Number(status.system?.tier) || 0);
-  if (amount === Number(row.amount)) return false;
-  row.amount = amount;
-  Hooks.callAll("TagOrStatusSelectChange");
-  return true;
 }
 
 /**
@@ -657,14 +632,6 @@ export async function themeDeleteChoice(themeName) {
 
 // ── Selection ────────────────────────────────────────────────────────────────
 
-/** The system's current tag/status selection (this client only). */
-export function getSystemSelection() {
-  return globalThis.SelectedTagsAndStatus?.getPlayerActivatedTagsAndStatus?.() ?? [];
-}
-
-/** The system's selection class: the loaded module, or the global it also sets. */
-const selectionApi = () => api.SelectedTagsAndStatus ?? globalThis.SelectedTagsAndStatus ?? null;
-
 /**
  * Whether the system lets this tag be selected at all: the system sheet binds
  * selection on `.name:not(.burned-tag)`, and `burned-tag` is any burn_state
@@ -686,16 +653,16 @@ export function isTagSelectable(tag) {
  * @param {Item}    tag
  * @param {Actor}   owner     the tag's actor (the character, a crew, a danger)
  * @param {boolean} invert    right click
+ * @param {Actor}   forActor  whose card shows it: a crew's tag is picked for that character
  * @returns {number|null} the tag's direction now (1, -1, 0), or null if refused
  */
-export function toggleTagSelection(tag, owner, invert = false) {
-  const sts = selectionApi();
+export function toggleTagSelection(tag, owner, invert = false, forActor = owner) {
+  const sts = api.SelectedTagsAndStatus;
   if (!sts || !isTagSelectable(tag)) return null;
   let direction = sts.getDefaultTagDirection(tag, owner) || -1;
   if (invert) direction *= -1;
-  const target = getSelectionDirection(tag) === direction ? 0 : direction;
-  if (target !== 0 && !sts.checkValidityForSelect(tag, target)) return null;
-  if (!setSelectionDirection(tag, target)) return null;
+  const target = getSelectionDirection(tag, forActor) === direction ? 0 : direction;
+  if (!setSelectionDirection(tag, target, forActor)) return null;
   playTagSound(target !== 0);
   return target;
 }

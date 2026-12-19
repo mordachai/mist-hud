@@ -6,8 +6,9 @@
 // hidden tokens and combatants, and the names of dangers whose token doesn't
 // show one.
 
-import { FLAG_KEYS, MODULE_ID } from "../constants.js";
+import { FLAG_KEYS, MODULE_ID, SCENE_LISTS, sceneList } from "../constants.js";
 import { getSelectionDirection } from "../hud-state.js";
+import { canPick } from "../picks.js";
 import { isTagSelectable } from "../card-sheet/system-adapter.js";
 
 /** The system's SceneTags class (not a global), or null if it can't be loaded. */
@@ -24,8 +25,9 @@ export const sceneTagsReady = import(foundry.utils.getRoute("systems/city-of-mis
  */
 function chipView(item, ownerKey) {
   const status    = item.type === "status";
-  const burned    = !status && !isTagSelectable(item);
-  const direction = burned ? 0 : getSelectionDirection(item);
+  const direction = getSelectionDirection(item);
+  // One to be burned by the roll it is picked for is still on.
+  const burned    = !status && !direction && !isTagSelectable(item);
   const name      = item.displayedName ?? item.name;
   return {
     key: `${ownerKey}-${item.id}`,
@@ -33,6 +35,7 @@ function chipView(item, ownerKey) {
     label: status ? `${name}-${item.system.tier}` : name,
     status,
     burned,
+    mayPick: canPick(item),
     positive: direction > 0,
     negative: direction < 0,
     hidden: !!item.system.hidden,
@@ -57,9 +60,9 @@ function limitViews(actor) {
   return [...actor.getSpectrums()]
     .filter(limit => game.user.isGM || shown.has(limit.id))
     .map(limit => {
-      // No maximum is 999, written as the NPC HUD writes it (parseMaxTier).
+      // As the books write it, "hurt:3". No maximum is 999, written "-" as on the NPC HUD (parseMaxTier).
       const max = limit.system.maxTier;
-      return { id: limit.id, label: `${limit.name} ${Number(max) === 999 ? "-" : max}`, shown: shown.has(limit.id) };
+      return { id: limit.id, label: `${limit.name}:${Number(max) === 999 ? "-" : max}`, shown: shown.has(limit.id) };
     });
 }
 
@@ -174,9 +177,14 @@ export function castGroups({ scene = game.scenes.current, keep = null } = {}) {
     }
   }
 
+  // With no encounter, only who has a tag or status; in one, as the user's
+  // system setting says.
   let groups = [...rows.values()];
+  if (!encounter || sceneList() === SCENE_LISTS.FILLED) {
+    groups = groups.filter(g => g.chips.length || g.key === keep);
+  }
   if (!encounter) {
-    groups = groups.filter(g => g.chips.length || g.key === keep).sort((a, b) =>
+    groups.sort((a, b) =>
       a.threat - b.threat
       || (a.name === null) - (b.name === null)   // a nameless one's place must not hint at its name
       || (a.name ?? a.key).localeCompare(b.name ?? b.key));

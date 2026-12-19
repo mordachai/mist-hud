@@ -46,9 +46,10 @@ import { getDeckItems } from "../getters.js";
 import { isEditMode, selectionView } from "./card-sheet-context.js";
 import {
   logModification, statusBoxes, setStatusBoxes, setRollDirection,
-  getSystemSelection, addDragFunctionality,
+  addDragFunctionality,
 } from "./system-adapter.js";
 import { bindDropTarget } from "../drop-relay.js";
+import { rollRows } from "../picks.js";
 import { once } from "./edit-actions.js";
 import { writeUiState, deckState } from "./ui-state.js";
 import { watchFit } from "./card-fit.js";
@@ -480,7 +481,7 @@ const signed = n => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
  * @returns {{label: string, value: string, sign: string}[]}
  */
 export function selectionTotals(actor) {
-  const rows = getSystemSelection();
+  const rows = rollRows(actor);
   const others = rows.filter(r => !isDeckRow(actor, r));
   const entry = (label, n) => ({ label: L(label), value: signed(n), sign: n > 0 ? "positive" : n < 0 ? "negative" : "zero" });
   const sum = rollValue(rows);

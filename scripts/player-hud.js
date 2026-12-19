@@ -2,16 +2,17 @@
 //
 // Responsibilities:
 //   1. Display actor data (themes, tags, statuses, improvements)
-//   2. Manage tag/status selection in-memory via HUDState
+//   2. Pick tags and statuses for the next roll (shared, picks.js)
 //   3. Trigger system API calls (CityRoll, actor mutations, dialogs)
 //
 // The system (CityRoll.execRoll) handles all rolling, power calc, post-roll.
 
 import { MODULE_ID, SETTINGS, FLAG_KEYS, getActiveSystem } from "./constants.js";
 import {
-  getOrCreateState, playerHudRegistry, isOtherscapeBurn, clearSystemSelection,
+  getOrCreateState, playerHudRegistry, isOtherscapeBurn, cycleNpcStatus, getSelectionDirection,
   hudKey, isTagBurned, bonusActorFor,
 } from "./hud-state.js";
+import { clearPicks } from "./picks.js";
 import { organizeMoves, getMoveAbbreviation, getMoveImageSrc } from "./move-layout.js";
 import {
   getMysteryFromTheme, getCrewThemes, getExtraThemes, getThemesAndTags,
@@ -25,6 +26,15 @@ import { HudSettingsForm } from "./settings-forms.js";
 import { clearOfStrip } from "./scene-strip/strip-place.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+
+// ── Picked tags and statuses ─────────────────────────────────────────────────
+const TAG_ELEMENTS = ".mh-power-tag, .mh-story-tag, .mh-loadout-tag, .mh-weakness-tag";
+
+const directionName = direction => (direction > 0 ? "positive" : direction < 0 ? "negative" : "neutral");
+
+/** The arrows on a tag that can count either way: up helps, down hinders. */
+const directionIcon = (tag, { inverted }) =>
+  `<i class="fa-light fa-angles-${(tag?.system.subtype === "weakness") === inverted ? "up" : "down"}"></i>`;
 
 // ── System internals (guarded) ───────────────────────────────────────────────
 // These classes are not a public API: the system has renamed/removed such files
@@ -216,6 +226,11 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     const isLegend     = activeSystem === "legend";
 
     const state = getOrCreateState(this.key);
+    /** A tag's marks: picked, inverted, and the arrows saying which way it counts. */
+    const marks = (tag, owner = this.actor) => {
+      const item = owner?.items.get(tag.id);
+      return { ...state.tagState(item, this.actor), inversionIcon: directionIcon(item, state.tagState(item, this.actor)) };
+    };
 
     // ── Themes + Tags ─────────────────────────────────────────────────────────
     const themesAndTags = getThemesAndTags(this.actor);
@@ -228,26 +243,18 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
         unspent_upgrades: themeItem?.system?.unspent_upgrades || 0,
         powerTags: (theme.powerTags ?? []).map(tag => ({
           ...tag,
-          selected: state.selectedTags.has(tag.id),
+          ...marks(tag),
         })),
         weaknessTags: (theme.weaknessTags ?? []).map(tag => ({
           ...tag,
-          selected:      state.selectedTags.has(tag.id),
-          inverted:      state.invertedTags.has(tag.id),
-          inversionIcon: state.invertedTags.has(tag.id)
-            ? '<i class="fa-light fa-angles-up"></i>'
-            : '<i class="fa-light fa-angles-down"></i>',
+          ...marks(tag),
         })),
       };
     });
 
     const storyTags = (themesAndTags.storyTags ?? []).map(tag => ({
       ...tag,
-      selected:      state.selectedTags.has(tag.id),
-      inverted:      state.invertedTags.has(tag.id),
-      inversionIcon: state.invertedTags.has(tag.id)
-        ? '<i class="fa-light fa-angles-down"></i>'
-        : '<i class="fa-light fa-angles-up"></i>',
+      ...marks(tag),
     }));
 
     // Loadout weaknesses, nested under their loadout tag as on the sheet: shown
@@ -256,16 +263,12 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     const allLoadoutWeaknesses = (isOtherscape || isLegend)
       ? getLoadoutWeaknessTags(this.actor).map(tag => ({
           ...tag,
-          selected:      state.selectedTags.has(tag.id),
-          inverted:      state.invertedTags.has(tag.id),
-          inversionIcon: state.invertedTags.has(tag.id)
-            ? '<i class="fa-light fa-angles-up"></i>'
-            : '<i class="fa-light fa-angles-down"></i>',
+          ...marks(tag),
         }))
       : [];
     const loadoutTags = getLoadoutTags(this.actor).map(tag => ({
       ...tag,
-      selected:   state.selectedTags.has(tag.id),
+      ...marks(tag),
       weaknesses: allLoadoutWeaknesses.filter(w => w.parentId === tag.id),
     }));
     const loadoutTagIds = new Set(this.actor.items.contents
@@ -279,11 +282,7 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
       ? getRelationshipTags(this.actor) : { tags: [], openSlots: [] };
     const relationshipTags = relationships.tags.map(tag => ({
       ...tag,
-      selected:      state.selectedTags.has(tag.id),
-      inverted:      state.invertedTags.has(tag.id),
-      inversionIcon: state.invertedTags.has(tag.id)
-        ? '<i class="fa-light fa-angles-down"></i>'
-        : '<i class="fa-light fa-angles-up"></i>',
+      ...marks(tag),
     }));
 
     // Themes lent by other actors: crew themes, then the active extra (danger)
@@ -300,22 +299,18 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
         unspent_upgrades: crewThemeItem?.system?.unspent_upgrades || 0,
         powerTags: (ct.powerTags ?? []).map(tag => ({
           ...tag,
-          selected: state.selectedTags.has(tag.id),
+          ...marks(tag, crewActor),
         })),
         weaknessTags: (ct.weaknessTags ?? []).map(tag => ({
           ...tag,
-          selected:      state.selectedTags.has(tag.id),
-          inverted:      state.invertedTags.has(tag.id),
-          inversionIcon: state.invertedTags.has(tag.id)
-            ? '<i class="fa-light fa-angles-up"></i>'
-            : '<i class="fa-light fa-angles-down"></i>',
+          ...marks(tag, crewActor),
         })),
       };
     });
 
     // ── Statuses ──────────────────────────────────────────────────────────────
     const statuses = getActorStatuses(this.actor).map(st => {
-      const stateVal = state.statusStates.get(st.id) ?? "neutral";
+      const stateVal = directionName(getSelectionDirection(this.actor.items.get(st.id)));
       return { ...st, statusType: stateVal, selected: stateVal !== "neutral" };
     });
 
@@ -480,69 +475,60 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // ── Tag listeners ─────────────────────────────────────────────────────────
 
+  /** The tag an element of the HUD shows: the character's, or the crew's or danger's that lends it. */
+  _tagOf(el) {
+    const { id, actorId } = el?.dataset ?? {};
+    const lender = actorId && actorId !== this.actor?.id ? game.actors.get(actorId) : null;
+    return lender?.items.get(id) ?? this.actor?.items.get(id) ?? null;
+  }
+
   _bindTagListeners(html) {
-    // Power / story / loadout tags: click to toggle selection
-    html.find(".mh-power-tag, .mh-story-tag, .mh-loadout-tag").on("click", ev => {
+    // Any tag: click to pick it. Its marks follow in refreshPicks().
+    html.find(TAG_ELEMENTS).on("click", ev => {
+      if (ev.target.closest(".mh-weakness-toggle, .mh-story-toggle")) return;
       ev.stopPropagation(); ev.preventDefault();
       const el = ev.currentTarget;
-      if (el.classList.contains("burned")) return;
-      const id = el.dataset.id;
-      if (!id) return;
+      const tag = this._tagOf(el);
+      if (!tag || el.classList.contains("burned")) return;
       const state = getOrCreateState(this.key);
-      state.toggleTag(id);
-      el.classList.toggle("selected", state.selectedTags.has(id));
-      this._updatePowerDisplay(html);
+      state.setTag(tag, !state.tagState(tag, this.actor).selected, this.actor);
     });
 
-    // Weakness tag body: select/deselect (but not on the inversion toggle)
-    html.find(".mh-weakness-tag").on("click", ev => {
-      if ($(ev.target).closest(".mh-weakness-toggle").length) return;
+    // The arrows: whether it helps or hinders
+    html.find(".mh-weakness-toggle, .mh-story-toggle").on("click", ev => {
       ev.stopPropagation(); ev.preventDefault();
-      const el = ev.currentTarget;
-      if (el.classList.contains("burned")) return;
-      const id = el.dataset.id;
-      if (!id) return;
-      const state = getOrCreateState(this.key);
-      state.toggleTag(id);
-      el.classList.toggle("selected", state.selectedTags.has(id));
-      this._updatePowerDisplay(html);
+      const el = ev.currentTarget.closest(TAG_ELEMENTS);
+      const tag = this._tagOf(el);
+      if (!tag || el.classList.contains("burned")) return;
+      getOrCreateState(this.key).toggleInverted(tag, this.actor);
+      this.refreshPicks();
     });
+  }
 
-    // Weakness inversion toggle (the arrows)
-    html.find(".mh-weakness-toggle").on("click", ev => {
-      ev.stopPropagation(); ev.preventDefault();
-      const id    = ev.currentTarget.dataset.id;
-      if (!id) return;
-      const tagEl = ev.currentTarget.closest(".mh-weakness-tag");
-      if (tagEl?.classList.contains("burned")) return;
-      const state = getOrCreateState(this.key);
-      state.toggleInverted(id);
-      const inv = state.invertedTags.has(id);
-      tagEl?.classList.toggle("inverted", inv);
-      $(ev.currentTarget).html(inv
-        ? '<i class="fa-light fa-angles-up"></i>'
-        : '<i class="fa-light fa-angles-down"></i>'
-      );
-      this._updatePowerDisplay(html);
-    });
-
-    // Story tag inversion toggle
-    html.find(".mh-story-toggle").on("click", ev => {
-      ev.stopPropagation(); ev.preventDefault();
-      const id    = ev.currentTarget.dataset.id;
-      if (!id) return;
-      const tagEl = ev.currentTarget.closest(".mh-story-tag");
-      if (tagEl?.classList.contains("burned")) return;
-      const state = getOrCreateState(this.key);
-      state.toggleInverted(id);
-      const inv = state.invertedTags.has(id);
-      tagEl?.classList.toggle("inverted", inv);
-      $(ev.currentTarget).html(inv
-        ? '<i class="fa-light fa-angles-down"></i>'
-        : '<i class="fa-light fa-angles-up"></i>'
-      );
-      this._updatePowerDisplay(html);
-    });
+  /**
+   * Draw what is picked, by anyone, without a render: one would replace the
+   * element between the two clicks of a double-click.
+   */
+  refreshPicks() {
+    if (!this.element || !this.actor) return;
+    const state = getOrCreateState(this.key);
+    for (const el of this.element.querySelectorAll(TAG_ELEMENTS)) {
+      const tag = this._tagOf(el);
+      if (!tag) continue;
+      const marks = state.tagState(tag, this.actor);
+      el.classList.toggle("selected", marks.selected);
+      const arrows = el.querySelector(".mh-weakness-toggle, .mh-story-toggle");
+      if (!arrows) continue;
+      el.classList.toggle("inverted", marks.inverted);
+      arrows.innerHTML = directionIcon(tag, marks);
+    }
+    for (const el of this.element.querySelectorAll(".mh-status")) {
+      const name = directionName(getSelectionDirection(this.actor.items.get(el.dataset.statusId)));
+      el.classList.remove("neutral", "negative", "positive");
+      el.classList.add(name);
+      el.classList.toggle("selected", name !== "neutral");
+    }
+    this._updatePowerDisplay();
   }
 
   // ── Status listeners ──────────────────────────────────────────────────────
@@ -550,15 +536,7 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
   _bindStatusListeners(html) {
     html.find(".mh-status").on("click", ev => {
       ev.stopPropagation(); ev.preventDefault();
-      const el = ev.currentTarget;
-      const id = el.dataset.statusId;
-      if (!id) return;
-      const state    = getOrCreateState(this.key);
-      const newState = state.cycleStatus(id);
-      el.classList.remove("neutral", "negative", "positive", "selected");
-      el.classList.add(newState);
-      if (newState !== "neutral") el.classList.add("selected");
-      this._updatePowerDisplay(html);
+      cycleNpcStatus(this.actor.items.get(ev.currentTarget.dataset.statusId));
     });
 
     html.find(".mh-status").on("contextmenu", async ev => {
@@ -623,13 +601,8 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
       tagEl.classList.add(next);
 
       // Auto-select on toBurn, deselect on burned
-      const state = getOrCreateState(this.key);
-      if (next === "toBurn") {
-        tagEl.classList.add("selected");
-        state.selectedTags.add(tagId);
-      } else if (next === "burned") {
-        tagEl.classList.remove("selected");
-        state.selectedTags.delete(tagId);
+      if (tagItem && next !== "unburned") {
+        getOrCreateState(this.key).setTag(tagItem, next === "toBurn", this.actor);
       }
 
       // Persist burn state to actor DB. "Burned" must satisfy the system's
@@ -866,12 +839,7 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
         content: `<p>${content}</p>`,
       });
       if (!ok) return;
-      const selected = getOrCreateState(this.key).selectedTags;
-      for (const w of weaknesses) {
-        selected.delete(w.id);
-        await this.actor.deleteTag(w.id);
-      }
-      selected.delete(id);
+      for (const w of weaknesses) await this.actor.deleteTag(w.id);
       await this.actor.deleteTag(id);
     } finally {
       this._loadoutBusy = false;
@@ -881,14 +849,12 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
   async _setLoadoutActive(id, active) {
     const tag = id && this.actor.items.get(id);
     if (!tag) return;
-    // A deactivated tag leaves the HUD, so it must not stay selected for a roll.
-    // Its weakness is hidden with it, so drop that from the selection too.
+    // A deactivated tag leaves the HUD, so it must not stay picked for a roll.
+    // Its weakness is hidden with it, so it goes off too.
     if (!active) {
-      const selected = getOrCreateState(this.key).selectedTags;
-      selected.delete(id);
-      this.actor.items.contents
-        .filter(i => i.type === "tag" && i.system.parentId === id)
-        .forEach(w => selected.delete(w.id));
+      const state = getOrCreateState(this.key);
+      const own = this.actor.items.filter(i => i.type === "tag" && (i.id === id || i.system.parentId === id));
+      for (const item of own) state.setTag(item, false, this.actor);
     }
     if (!!tag.system.activated_loadout === active) return;
     if (typeof tag.toggleLoadoutActivation === "function") await tag.toggleLoadoutActivation();
@@ -1067,7 +1033,7 @@ export class PlayerHUD extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     state.clear();
-    clearSystemSelection();
+    clearPicks(this.actor);
     if (clearBonuses) BonusManager.clearBonuses(this.actor.id);
 
     if (game.settings.get(MODULE_ID, SETTINGS.ROLL_IS_DYNAMITE)) {

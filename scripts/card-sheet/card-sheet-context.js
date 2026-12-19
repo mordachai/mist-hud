@@ -17,6 +17,7 @@ import {
 } from "../getters.js";
 import { gameTerms, isTagSelectable } from "./system-adapter.js";
 import { getSelectionDirection } from "../hud-state.js";
+import { canPick } from "../picks.js";
 import { kitChoices } from "../theme-kit.js";
 
 /** Layer 1 always shows four slots, like the system sheet (mainFourThemes). */
@@ -109,7 +110,7 @@ export const isEditMode = actor => !actor?.system?.locked;
  */
 function permissions(actor, owner) {
   const own = !!owner?.isOwner;
-  return { own, edit: own && isEditMode(actor) };
+  return { own, edit: own && isEditMode(actor), forActor: actor };
 }
 
 /**
@@ -140,7 +141,7 @@ function tagView(t, owner, perms) {
     edit:      perms.edit,
     // The tag's kit letter (the system's question_letter); "_" for bonus tags.
     letter:    doc?.system?.custom_tag ? "_" : doc?.system?.question_letter ?? "_",
-    ...selectionView(doc, perms.edit),
+    ...selectionView(doc, perms.edit, perms.forActor),
   };
 }
 
@@ -212,18 +213,17 @@ function kitView(owner, theme, perms, powerTags, weaknessTags, improvements) {
 }
 
 /**
- * How a tag is selected for the next roll (play mode, plan § 6.1): the
- * system's selection, in this client. Anyone who sees the card may select
- * (as on the system sheet: a crew theme's tags belong to the crew actor).
+ * How a tag is picked for the next roll (play mode, plan § 6.1; picks.js),
+ * by anyone. A crew's or a danger's tag: for the character `forActor`.
  * Burned tags (any burn_state) can't be selected, as on the system sheet.
  * Also used for the deck's statuses and story tags (tags-deck.js).
  */
-export function selectionView(doc, edit) {
-  const selectable = !edit && isTagSelectable(doc);
-  const direction = doc ? getSelectionDirection(doc) : 0;
+export function selectionView(doc, edit, forActor = null) {
+  const selectable = !edit && isTagSelectable(doc) && canPick(doc, forActor);
+  const direction = doc ? getSelectionDirection(doc, forActor) : 0;
   return {
     selectable,
-    noSelect:  !edit && !!doc && !selectable,
+    noSelect:  !edit && !!doc && !isTagSelectable(doc),
     selection: direction > 0 ? "positive" : direction < 0 ? "negative" : "",
     selectionLabel: direction > 0 ? game.i18n.localize("MistHUD.cardSheet.selectedPositive")
       : direction < 0 ? game.i18n.localize("MistHUD.cardSheet.selectedNegative") : "",

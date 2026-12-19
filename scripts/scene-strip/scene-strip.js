@@ -10,7 +10,7 @@ import { MODULE_ID, SETTINGS } from "../constants.js";
 import { castGroups, sceneChips } from "./strip-data.js";
 import { GroupControls } from "./group-controls.js";
 import { PLACES, floatHold, placeStrip, releaseCards, spotAt } from "./strip-place.js";
-import { closeSystemWindow, openSystemWindow, sceneTagsOurs } from "./system-override.js";
+import { closeSystemWindow, openSystemWindow, sceneTagsOurs, stripAvailable } from "./system-override.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -18,7 +18,6 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export const GROUP_TEMPLATES = ["group", "name"].map(name => `modules/mist-hud/templates/scene-strip/${name}.hbs`);
 const REDRAW_MS   = 50;    // one action fires several hooks
 const DRAG_FROM   = 4;     // px a press moves before it is a drag
-const DOUBLE_MS   = 250;   // a second click within this centres and doesn't fold
 
 const L = (key, data) => game.i18n.format(`MistHUD.sceneStrip.${key}`, data);
 
@@ -47,7 +46,7 @@ export function loadStyles() {
 }
 
 // ── This user's state (client setting sceneStrip, plan § 7) ──────────────────
-// { place, edge, x, y, hidden, folded: { scene, cast, rows: { [group key]: true } } }
+// { place, edge, x, y, hidden, cast, folded: { scene, rows: { [group key]: true } } }
 
 const state = () => game.settings.get(MODULE_ID, SETTINGS.SCENE_STRIP) ?? {};
 const saveState = change => game.settings.set(MODULE_ID, SETTINGS.SCENE_STRIP, { ...state(), ...change });
@@ -80,7 +79,7 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
     tag: "section",
     classes: ["mh-ss", "mh-scene-strip"],
     window: { frame: false, positioned: false },
-    actions: { ...GroupControls.actions(app => app.controls), fold: SceneStrip.#onFold, foldRow: SceneStrip.#onFoldRow },
+    actions: { ...GroupControls.actions(app => app.controls), fold: SceneStrip.#onFold, cast: SceneStrip.#onCast, sideName: SceneStrip.#onSideName },
   };
 
   static PARTS = {
@@ -98,8 +97,8 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
   #spot = savedSpot();
   /** The drag in hand: { id, fromX, fromY, hold: { x, y }, moved }. */
   #drag = null;
-  /** The last click on a name, which a second may follow: { key, timer, done }. */
-  #click = null;
+  /** The name clicked last at a side, which a second click may follow. */
+  #clicked = null;
 
   /** Follows what it stands beside as that opens and folds, and its own height. */
   #observer = new ResizeObserver(() => this.place());
@@ -109,22 +108,22 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const folded  = state().folded ?? {};
+    const { folded = {}, cast = false } = state();
     const side    = this.#spot.place === PLACES.SIDE;
     const { encounter, groups } = castGroups({ keep: this.controls.keep });
     const sceneGroup = { key: "scene", scene: true, chips: await sceneChips() };
 
     this.controls.reset();
-    const section = (id, label, list) => ({
-      id, label,
-      open:   !folded[id],
+    const section = (id, label, open, list) => ({
+      id, label, open,
       count:  list.reduce((n, g) => n + g.chips.length, 0),
       groups: list.map(g => this.controls.view(g, { side, folded: side && !!folded.rows?.[g.key], hot: g.key === hotRow })),
     });
-    context.sections = [
-      section("scene", L("scene"), [sceneGroup]),
-      section("cast", L(encounter ? "encounter" : "characters"), groups),
-    ];
+    context.scene = section("scene", L("scene"), !folded.scene, [sceneGroup]);
+    // Built even while this user keeps it hidden: a text field in it waits.
+    const castRow = section("cast", L(encounter ? "encounter" : "characters"), cast, groups);
+    context.cast    = cast ? castRow : null;
+    context.castTip = L(cast ? "hideCast" : "showCast");
     return context;
   }
 
@@ -160,8 +159,7 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
   _onClose(options) {
     super._onClose(options);
     this.controls.close();
-    clearTimeout(this.#click?.timer);
-    this.#click = this.#drag = null;
+    this.#drag = null;
     this.#spot = savedSpot();   // a drag cut short leaves nothing
     this.#observer.disconnect();
     window.removeEventListener("resize", this.#onMoved);
@@ -243,37 +241,28 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // ── Folding ────────────────────────────────────────────────────────────────
 
-  static async #onFold(_event, target) {
-    const { section } = target.dataset;
-    const folded = { ...state().folded };
-    folded[section] = !folded[section];
-    await saveState({ folded });
-    this.render();
+  static async #onFold() {
+    const { folded } = state();
+    await saveState({ folded: { ...folded, scene: !folded?.scene } });
+    await this.render();
+  }
+
+  /** Show or hide the characters; hidden until the user asks for them. */
+  static async #onCast() {
+    await saveState({ cast: !state().cast });
+    await this.render();
   }
 
   /**
-   * A name on the side strip: click folds its rows, double-click centres on its
-   * token. The fold waits for a second click: the rows below would move under
-   * the pointer.
+   * A name on the side strip: a click selects its token, the second click of a
+   * double-click folds its rows. A name with no token to select folds at once.
    */
-  static #onFoldRow(event, target) {
-    const key   = target.dataset.group;
-    const flip  = name => void this.#foldRow(name, !state().folded?.rows?.[name]);
-    const first = this.#click;
-    this.#click = null;
-    clearTimeout(first?.timer);
-    if (event.detail === 2 && first?.key === key) {
-      if (first.done) flip(key);   // a slow double-click: undo the fold
-      return this.controls.centre(key);
-    }
-    if (first && !first.done) flip(first.key);   // another name: its click still counts
-    // From the keyboard, or with no token to centre on: no second click to wait for.
-    if (!event.detail || !this.controls.canCentre(key)) return flip(key);
-    const click = this.#click = { key, done: false };
-    click.timer = setTimeout(() => {
-      click.done = true;
-      flip(key);
-    }, DOUBLE_MS);
+  static #onSideName(event, target) {
+    const key    = target.dataset.group;
+    const second = event.detail === 2 && this.#clicked === key;
+    this.#clicked = key;
+    if (this.controls.canCentre(key) && !second) return this.controls.centre(key);
+    return this.#foldRow(key, !state().folded?.rows?.[key]);
   }
 
   async #foldRow(key, fold) {
@@ -302,7 +291,7 @@ export function highlightRow(key) {
 export const stripShown = () => !state().hidden;
 
 async function drawStrip() {
-  if (sceneTagsOurs() && stripShown()) {
+  if (stripAvailable() && stripShown()) {
     await loadStyles();
     strip ??= new SceneStrip();
     await strip.render({ force: true });
@@ -331,7 +320,7 @@ export function syncSceneTagsSource() {
     if (!sceneTagsOurs()) openSystemWindow();
     // The scene control is there only with the strip.
     const tools = ui.controls?.controls?.tokens?.tools;
-    if (ui.controls?.rendered && tools && ("sceneStrip" in tools) !== sceneTagsOurs()) {
+    if (ui.controls?.rendered && tools && ("sceneStrip" in tools) !== stripAvailable()) {
       await ui.controls.render({ reset: true });
     }
   }).catch(error => console.error("Mist HUD | Could not switch the scene tags:", error));
@@ -348,4 +337,5 @@ export async function setStripShown(shown) {
   await drawStrip();
 }
 
-export const toggleStrip = () => setStripShown(!stripShown());
+/** Alt+S. Nothing to show or hide for a user without the strip. */
+export const toggleStrip = () => (stripAvailable() ? setStripShown(!stripShown()) : undefined);

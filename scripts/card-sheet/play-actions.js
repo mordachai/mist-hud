@@ -4,8 +4,8 @@
 // the next roll in the system's SelectedTagsAndStatus, as the system sheet's
 // `.item-selection-context .tag .name` handler does: left click = the tag's
 // default direction, right click = reversed, the same click again clears it.
-// The selection is the system's (client-local), so the token tooltip, the
-// influence viewer and the roll dialog show it too. The sheet re-renders from
+// The selection is shared (picks.js), so every user's windows and the roll
+// dialog show it too. The sheet re-renders from
 // the TagOrStatusSelected / TagOrStatusSelectChange hooks (init.js).
 //
 // Every handler is an ApplicationV2 action (`this` is the MistCardSheet).
@@ -27,7 +27,7 @@ function selectTag(event, target) {
   const { owner, tag } = tagAt(this, target);
   if (!tag || !isTagSelectable(tag)) return;
   event.preventDefault();
-  toggleTagSelection(tag, owner, event.button === 2);
+  toggleTagSelection(tag, owner, event.button === 2, this.actor);
 }
 
 /**
@@ -47,7 +47,7 @@ export function selectTagReversedByKey(sheet, event) {
   event.preventDefault();
   event.stopPropagation();
   const { owner, tag } = tagAt(sheet, target);
-  if (tag && isTagSelectable(tag)) toggleTagSelection(tag, owner, true);
+  if (tag && isTagSelectable(tag)) toggleTagSelection(tag, owner, true, sheet.actor);
   return true;
 }
 

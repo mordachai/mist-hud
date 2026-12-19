@@ -34,7 +34,8 @@ ui/              Button/icon images
 - `hud-fold.js` — auto-fold timer and click-to-unfold header shared by the player and NPC HUDs
 - `settings.js` — registers game settings, applies system CSS
 - `move-layout.js` — move/slot configuration per system
-- `hud-state.js` — per-HUD state (`HUDState`), `hudKey()`/`resolveActorByKey()`, HUD registry, `isTagBurned()`, builds the `CityRoll` selection
+- `picks.js` — which tags and statuses are on for the next roll, shared by every client (see "Picked tags" below)
+- `hud-state.js` — per-HUD state (`HUDState`), `hudKey()`/`resolveActorByKey()`, HUD registry, `isTagBurned()`, `getSelectionDirection()`/`setSelectionDirection()`, builds the `CityRoll` selection
 - `getters.js` — canonical source for extracting actor/item data (themes, tags, statuses, improvements)
 - `notifications.js` — drop/status notifications
 - `bonus-manager.js` — GM-mediated Help/Hurt bonuses
@@ -62,16 +63,21 @@ actor.getFlag('mist-hud', 'received-bonuses')
 
 **Socket Communication** — GM-mediated bonuses and drops from non-owners use `game.socket.on("module.mist-hud", ...)` so players can't spoof values.
 
-**System is the source of truth** — Tag/status selection, burning and item data belong to the city-of-mist system. Read and write them through its helpers (`SelectedTagsAndStatus`, `tag.burnTag()`, …) instead of keeping module flags; the NPC HUD, the influence viewer, the token tooltip and the sheets all show `SelectedTagsAndStatus` (client-local, like the system's own selection).
+**System is the source of truth** — Burning and item data belong to the city-of-mist system. Read and write them through its helpers (`tag.burnTag()`, …) instead of keeping module flags.
+
+**Picked tags are shared** (`picks.js`, user decision 2026-12-20) — The system keeps its selection (`SelectedTagsAndStatus`) in each client; here a pick is a flag (`flags.mist-hud.picks`) on the actor it belongs to, so every user sees it, and `installPicks()` makes the system's class read and write the same picks. Use `getSelectionDirection(item, forActor)` / `setSelectionDirection(item, direction, forActor)`, never the class's own list.
+- A character's picks (its owner or the GM) count only in its rolls and go off after its roll. A crew's or an extra theme's tag is picked *for* a character: pass it as `forActor`.
+- The scene's and the dangers' picks are the GM's alone, count in every character's roll, and stay until the GM turns them off. Only what the roller can see on the viewed scene counts (`rollPicks()`).
+- Every change, anyone's, fires `TagOrStatusSelectChange`. Draw from that hook; the flag's update is sent with `render: false`.
 
 **Multi-System Support** — Three systems (city-of-mist, otherscape, legend) share one codebase. System-specific behavior lives in `move-layout.js` (move config) and `settings.js` (CSS injection). Use `game.system.id` to branch when needed.
 
 **Data Flow on Roll:**
 ```
-User selects tags/statuses in HUD → stored in DOM + flags →
-User clicks move → HUDState builds the selected list →
+User picks tags/statuses in any window → picks.js (flags) → every client redraws →
+User clicks move → HUDState builds the selected list (rollRows) →
 the system's CityRoll executes the roll →
-post-roll cleanup resets leftover state → HUD re-renders from actor data
+post-roll cleanup clears the character's picks → HUD re-renders from actor data
 ```
 
 ### Adding Scene Control Buttons

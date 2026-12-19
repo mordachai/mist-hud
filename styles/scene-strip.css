@@ -70,6 +70,15 @@
   border-top: 1px solid var(--ss-line);
 }
 
+/* A row's label, and beside the scene's the characters' switch */
+.mh-scene-strip .mh-ss-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 66px;
+}
+
 .mh-scene-strip .mh-ss-groups {
   display: flex;
   flex-wrap: wrap;
@@ -85,6 +94,16 @@
   min-width: 0;
 }
 
+/* The "+" never wraps to a line of its own: it takes no room in its line, and
+   stands in the space kept at the group's right (its 18px and the gap). */
+.mh-ss .mh-ss-group:has(> .mh-ss-add) {
+  padding-right: 23px;
+}
+
+.mh-ss .mh-ss-group > .mh-ss-add {
+  margin-right: -23px;
+}
+
 /* The drag edge: dots */
 .mh-scene-strip .mh-ss-grip {
   flex: none;
@@ -97,6 +116,25 @@
 .mh-scene-strip.is-dragging,
 .mh-scene-strip.is-dragging .mh-ss-grip {
   cursor: grabbing;
+}
+
+/* ── At the top: both rows start at the same point, whatever the labels' length ── */
+.mh-scene-strip[data-place="top"] .mh-ss-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+}
+
+.mh-scene-strip[data-place="top"] .mh-ss-section {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/* Folded, its label carries a count and must not push the other row */
+.mh-scene-strip[data-place="top"] .mh-ss-head:has(> [aria-expanded="false"]) {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 /* ── Floating: one line per character, wrapping ──────────────────────────── */
@@ -151,12 +189,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18px;
   gap: 2px 0;
+  padding-right: 0;
 }
 
 .mh-scene-strip[data-place="side"] .mh-ss-group > * {
   grid-column: 1 / -1;
   justify-self: start;
   max-width: 100%;
+  margin-right: 0;
 }
 
 .mh-scene-strip[data-place="side"] .mh-ss-name {
@@ -230,7 +270,13 @@
 }
 
 /* ── Text ────────────────────────────────────────────────────────────────── */
-/* Foundry's button box and Otherscape's glow, undone */
+/* Some games space the interface's letters; a limit players see is no button */
+.mh-ss {
+  letter-spacing: normal;
+}
+
+/* Foundry's button box and fade, and Otherscape's glow, undone. With the fade
+   the chips outlive the card they are on for a moment, as it goes away. */
 .mh-ss button {
   flex: none;
   width: auto;
@@ -238,6 +284,7 @@
   min-height: 0;
   margin: 0;
   text-shadow: none;
+  transition: none;
   cursor: pointer;
 }
 
@@ -252,9 +299,9 @@
 }
 
 .mh-ss .mh-ss-label {
-  min-width: 66px;
   padding: 0;
   font: 500 13px/21px var(--ss-font);
+  text-transform: none;
   text-align: left;
   justify-content: flex-start;
   white-space: nowrap;
@@ -264,8 +311,30 @@
   box-shadow: none;
 }
 
-.mh-ss .mh-ss-label:hover {
+.mh-ss button.mh-ss-label:hover {
   color: var(--ss-ink);
+}
+
+/* Dim while the characters are hidden */
+.mh-ss .mh-ss-cast {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 21px;
+  color: var(--ss-dim);
+  background: none;
+  border: none;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+.mh-ss .mh-ss-cast:is(:hover, [aria-pressed="true"]) {
+  color: var(--ss-ink);
+  opacity: 1;
+}
+
+.mh-ss .mh-ss-cast > i {
+  margin: 0;
+  font-size: inherit;
 }
 
 .mh-ss .mh-ss-name {
@@ -329,7 +398,7 @@
   white-space: nowrap;
 }
 
-.mh-ss .mh-mark.is-burned {
+.mh-ss .mh-mark.is-still {
   cursor: default;
 }
 

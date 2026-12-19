@@ -7,7 +7,8 @@ import { MODULE_ID, SETTINGS, SHEET_MODES, SOCKET_NAME, SYSTEM_TOOLTIP, getActiv
 import { sheetMode, styleSystemSheet } from "./settings.js";
 import { playerHudRegistry, openHud, toggleHud, sys, systemReady, applyWideLayoutAll } from "./player-hud.js";
 import { NpcHUD } from "./npc-hud.js";
-import { hudKey } from "./hud-state.js";
+import { getSelectionDirection, hudKey } from "./hud-state.js";
+import { dropBurned, installPicks, onlyPicks, onPicksUpdate } from "./picks.js";
 import { BonusManager }              from "./bonus-manager.js";
 import { StatusScreen }              from "./status-screen.js";
 import { openNPCInfluenceManager }   from "./npc-influence.js";
@@ -16,10 +17,9 @@ import { MistCardSheet, CARD_SHEET_TEMPLATES, refreshCardSheets, refreshCardShee
 import { MistCrewCardSheet } from "./card-sheet/crew-card-sheet.js";
 import { MistNpcCardSheet, NPC_CARD_TEMPLATES, refreshNpcCardSelection, refreshNpcCardsForTemplate } from "./npc-card/npc-card-sheet.js";
 import { refreshDeckWindow } from "./card-sheet/tags-deck.js";
-import { syncSelectedStatusTier } from "./card-sheet/system-adapter.js";
 import { bindCanvasRelay } from "./drop-relay.js";
 import { refreshCharacterNotes, refreshNotesForItem } from "./card-sheet/notes.js";
-import { installOverrides, sceneTagsOurs } from "./scene-strip/system-override.js";
+import { installOverrides, stripAvailable } from "./scene-strip/system-override.js";
 import { refreshSceneStrip, setStripShown, stripShown, syncSceneTagsSource, toggleStrip } from "./scene-strip/scene-strip.js";
 import { forgetToken, hoverToken, refreshTokenCard, syncTokenTooltipSource } from "./scene-strip/token-card.js";
 import "./move-terms.js"; // Otherscape / Legend names for the threat sheet's GM moves
@@ -220,14 +220,30 @@ Hooks.once("movesLoaded",  _rerenderAllHUDs);
 Hooks.on("mistHudTextButtons", _rerenderAllHUDs);
 Hooks.on("mistHudWideLayout",  applyWideLayoutAll);
 
-// ── System selection (scene tags window, sheets) feeds the power preview ─────
-function _refreshPowerPreviews() {
+// ── Picked tags and statuses (picks.js) ──────────────────────────────────────
+// Kept on the actors and shared by every client, with the system's selection
+// reading and writing them. "TagOrStatusSelectChange" announces every change,
+// this user's or another's.
+Hooks.once("init", installPicks);
+Hooks.on("updateActor", (actor, change) => onPicksUpdate(actor, change.flags));
+
+function _refreshHudPicks() {
   for (const hud of playerHudRegistry.values()) {
-    if (hud.rendered) hud._updatePowerDisplay();
+    if (hud.rendered) hud.refreshPicks();
   }
 }
-Hooks.on("TagOrStatusSelected",     _refreshPowerPreviews);
-Hooks.on("TagOrStatusSelectChange", _refreshPowerPreviews);
+Hooks.on("TagOrStatusSelected",     _refreshHudPicks);
+Hooks.on("TagOrStatusSelectChange", _refreshHudPicks);
+
+// What else changes which picks count, or by how much.
+Hooks.on("canvasReady", _refreshHudPicks);
+Hooks.on("deleteToken", _refreshHudPicks);
+Hooks.on("updateToken", (_token, change) => { if ("hidden" in change) _refreshHudPicks(); });
+Hooks.on("updateItem", (item, _change, _options, userId) => {
+  if (item.type !== "tag" && item.type !== "status") return;
+  if (userId === game.user.id) dropBurned(item);
+  if (getSelectionDirection(item)) Hooks.callAll("TagOrStatusSelectChange");
+});
 
 // ── Card sheet (docs/card-sheet-plan.md) ─────────────────────────────────────
 // The card sheets for characters and for threats (docs/npc-card-plan.md),
@@ -354,34 +370,12 @@ for (const hook of ["createItem", "updateItem", "deleteItem"]) {
 for (const hook of ["createItem", "updateItem", "deleteItem"]) {
   Hooks.on(hook, item => refreshDeckWindow(item.parent));
 }
-// A selected status changed tier (its card's boxes, − / +, the system
-// sheet…): the selection counts the new tier (fixes 2026-11-19), so the
-// totals by the move bar and the roll follow.
-Hooks.on("updateItem", (item, change) => {
-  if (item.type === "status" && foundry.utils.hasProperty(change, "system.tier")) syncSelectedStatusTier(item);
-});
 // The roll modifier total by the move bar, and its text move buttons (client
 // settings): the move bar re-renders.
 Hooks.on("mistHudCardSheetTotals", refreshCardSheetTotals);
 Hooks.on("mistHudCardSheetMoves",  refreshCardSheetTotals);
 // The card tilt, the Hero Shot mask and the tag line experiments (client settings).
 Hooks.on("mistHudCardSheetLook", refreshCardSheetLook);
-
-// The system flips an already selected item (invert-click on a selected tag)
-// without firing any hook. Announce it, so the NPC HUD, the influence viewer
-// and the power preview follow every selection change.
-Hooks.once("init", () => {
-  const sts = globalThis.SelectedTagsAndStatus;
-  if (!sts?.toggleSelectedItem || sts._mhToggleWrapped) return;
-  const original = sts.toggleSelectedItem;
-  sts.toggleSelectedItem = function (tagOrStatus, direction = 1) {
-    const wasSelected = this.getActivatedDirection(tagOrStatus?.id, tagOrStatus?.parent?.tokenId ?? "") !== 0;
-    const result = original.call(this, tagOrStatus, direction);
-    if (wasSelected && result) Hooks.callAll("TagOrStatusSelectChange");
-    return result;
-  };
-  sts._mhToggleWrapped = true;
-});
 
 // ── Scene strip (docs/scene-strip-plan.md) ───────────────────────────────────
 // It replaces the system's Scene Tags window while the world setting
@@ -610,7 +604,7 @@ function _rerenderForActor(actor) {
   }
 }
 
-Hooks.on("updateActor", (actor) => _rerenderForActor(actor));
+Hooks.on("updateActor", (actor, change) => { if (!onlyPicks(change)) _rerenderForActor(actor); });
 
 Hooks.on("createItem", (item) => {
   if (item.isEmbedded) _rerenderForActor(item.parent);
@@ -638,7 +632,7 @@ Hooks.on("getSceneControlButtons", controls => {
     onChange: () => StatusScreen.open(),
   };
 
-  if (sceneTagsOurs()) {
+  if (stripAvailable()) {
     tokenControls.tools["sceneStrip"] = {
       name:    "sceneStrip",
       title:   "MistHUD.sceneStrip.title",

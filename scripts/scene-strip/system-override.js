@@ -6,7 +6,7 @@
 // If the system renames what is wrapped here, nothing is wrapped and the
 // system's version stays: never both, never neither.
 
-import { MODULE_ID, SETTINGS, SOURCES, tokenTooltipOn } from "../constants.js";
+import { MODULE_ID, SCENE_LISTS, SETTINGS, SOURCES, sceneList, tokenTooltipOn } from "../constants.js";
 import { sceneTagsReady } from "./strip-data.js";
 
 /** What could be wrapped. */
@@ -19,6 +19,9 @@ const sourceIsOurs = key => {
 
 /** The scene strip stands in for the system's Scene Tags window. */
 export const sceneTagsOurs = () => wrapped.sceneTags && sourceIsOurs(SETTINGS.SCENE_TAGS_SOURCE);
+
+/** …and this user has it: their own system setting can turn it off ("No Scene Tag Window"). */
+export const stripAvailable = () => sceneTagsOurs() && sceneList() !== SCENE_LISTS.NONE;
 
 /** The token card stands in for the system's token tooltip. */
 export const tokenTooltipOurs = () => wrapped.tokenTooltip && sourceIsOurs(SETTINGS.TOKEN_TOOLTIP_SOURCE);

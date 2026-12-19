@@ -3,6 +3,8 @@
 export const MODULE_ID = "mist-hud";
 
 export const FLAG_KEYS = {
+  // Which tags and statuses are on for the next roll (picks.js): { [item]: 1 | -1 }.
+  PICKS:               "picks",
   SELECTED_TAGS:       "selected-tags",
   SELECTED_CREW_TAGS:  "selected-crew-tags",
   INVERTED_TAGS:       "inverted-tags",
@@ -81,6 +83,22 @@ export const SYSTEM_TOOLTIP = "city-of-mist.tokenToolTip";
 export function tokenTooltipOn() {
   try { return !!game.settings.get(...SYSTEM_TOOLTIP.split(".")); }
   catch { return true; }
+}
+
+/**
+ * The system's own "Scene Tags" setting (sceneTagWindow), each user's own. The
+ * scene strip follows it (user, 2026-12-19):
+ *  full      — every combatant;
+ *  omitEmpty — only combatants with a tag or status;
+ *  none      — no strip.
+ * The system reloads the page when it changes.
+ */
+export const SCENE_LISTS = Object.freeze({ FULL: "full", FILLED: "omitEmpty", NONE: "none" });
+
+/** This user's choice. Full, the system's default, if the system drops the setting. */
+export function sceneList() {
+  try { return game.settings.get("city-of-mist", "sceneTagWindow"); }
+  catch { return SCENE_LISTS.FULL; }
 }
 
 export const SOCKET_NAME = "module.mist-hud";

@@ -804,7 +804,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
     if (!item) return;
     if (item.type === "status") cycleNpcStatus(item);
     else await cycleNpcTag(item);
-    // The selection is client-local and the hooks may not fire for every
+    // The selection is another write and the hooks may not fire for every
     // change: the NPC HUD's rule, re-render after it.
     refreshNpcCardSelection();
   }
@@ -971,7 +971,7 @@ export class MistNpcCardSheet extends CompactSheetPositionMixin(HandlebarsApplic
 // ── Re-render hooks (init.js) ─────────────────────────────────────────────────
 // The card's own actor and items re-render it through the core. These add
 // what the core doesn't: the danger templates it uses, and the system's
-// selection (influence, chip states), which is client-local.
+// selection (influence, chip states), shared by every client (picks.js).
 
 /** Every open NPC card. */
 function openNpcCards() {

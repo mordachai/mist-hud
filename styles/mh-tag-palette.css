@@ -448,14 +448,17 @@
     left 0 bottom 0.06em / 100% var(--mark-h) no-repeat;
 }
 
-/* Only the GM sees it: an outline, no fill, until it is picked */
+/* Only the GM sees it: an outline, and no fill until it is picked or burned */
 :root[data-mh-system] .mh-mark.is-hidden {
-  --mark-ink: var(--mh-mark-tag-hidden-ink);
-  background: none;
   border: 1px dashed currentColor;
 }
 
-:root[data-mh-system] .mh-mark.is-hidden.is-status {
+:root[data-mh-system] .mh-mark.is-hidden:not(.is-positive, .is-negative, .is-burned) {
+  --mark-ink: var(--mh-mark-tag-hidden-ink);
+  background: none;
+}
+
+:root[data-mh-system] .mh-mark.is-hidden.is-status:not(.is-positive, .is-negative, .is-burned) {
   --mark-ink: var(--mh-mark-status-hidden-ink);
 }
 

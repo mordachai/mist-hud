@@ -14,6 +14,7 @@ For **City of Mist**, **Otherscape** and **Legend in the Mist**, on the [City of
 - **NPC Cards.** Dangers and threats as two-sided cards: play on the front, story on the back.
 - **Portraits and tokens.** Frame any portrait, paste images from the clipboard, make pop-out tokens.
 - **HUDs.** Select tags, click a move, roll. No menus, no questions.
+- **Scene strip and token card.** The scene's and every character's tags and statuses, always at hand and shared by the whole table.
 - **MC tools.** A status browser, drag-and-drop tags and statuses, and an influence viewer.
 - **One look.** The system's sheets, chat cards and dialogs dressed for the active game.
 - **Dice.** Custom Dice So Nice sets for each game, including the Acorn die.
@@ -29,12 +30,13 @@ For **City of Mist**, **Otherscape** and **Legend in the Mist**, on the [City of
 5. [Portraits and tokens](#portraits-and-tokens)
 6. [Player HUD](#player-hud)
 7. [NPC HUD](#npc-hud)
-8. [Writing NPC moves](#writing-npc-moves)
-9. [MC tools](#mc-tools)
-10. [The Mist Engine look](#the-mist-engine-look)
-11. [Dice](#dice)
-12. [Settings](#settings)
-13. [Credits and license](#credits-and-license)
+8. [Scene strip and token card](#scene-strip-and-token-card)
+9. [Writing NPC moves](#writing-npc-moves)
+10. [MC tools](#mc-tools)
+11. [The Mist Engine look](#the-mist-engine-look)
+12. [Dice](#dice)
+13. [Settings](#settings)
+14. [Credits and license](#credits-and-license)
 
 ---
 
@@ -167,7 +169,7 @@ An always-open panel for rolling fast. **Select tags and statuses, click a move,
 
 ### Statuses
 
-Click a status to cycle it: **positive** adds its tier, **negative** subtracts it, **neutral** is left out of the roll.
+Click a status to cycle it: **positive** adds its tier, **negative** subtracts it, **neutral** is left out of the roll. Everyone at the table sees your choice.
 
 ### Moves
 
@@ -192,11 +194,67 @@ A compact HUD for dangers and threats. Open it with **H** or **Mist HUD** in the
 
 <img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/hud-npcs.png" alt="NPC HUDs in the three games" width="900">
 
-- **Click** a tag or status to cycle it. **Positive and negative states change the players' rolls.**
+- **Click** a tag or status to cycle it. **Positive and negative states change every player's rolls**, until you turn them off.
 - **+** creates a tag or status, **double-click** edits it, **right-click** deletes it.
 - Set **Collective Size / Scale** on its bar: it's added to every status this NPC inflicts.
 - Drag tags and statuses from the moves onto tokens.
 - Sections remember whether you left them open.
+
+---
+
+## Scene strip and token card
+
+The tags and statuses of the scene, and of everyone in it, in one slim strip. It replaces the system's Scene Tags window, and the token card replaces its token tooltip.
+
+<img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/scene-strip.png" alt="The scene strip along the top of the screen, and the token card beside a token" width="900">
+
+### What it shows
+
+- **Scene.** The scene's tags and statuses. Click **Scene** to fold them.
+- **Characters.** Click the **users icon** beside Scene to show or hide them. They are hidden until you do, and each user has their own switch.
+- **Who is listed.** Everyone on the scene with a tag or a status. During an encounter, the combatants in turn order, with the current turn underlined.
+- **Limits.** The GM sees a danger's limits beside its name, like `hurt:4`. A dashed limit is only for the GM: click it to show it to the players, click again to hide it.
+- **Dangers' names.** Players read a danger's name only if its token's **Display Name** is "Hovered by Anyone" or "Always for Everyone". Otherwise it says "Unknown".
+
+### Helping or hindering
+
+Click a tag or a status to pick it for the rolls: one color helps, the other hinders. **Everyone sees every pick at once**, on the strip, the HUDs and the sheets.
+
+| Tags and statuses of | Who picks | Count in | Until |
+|---|---|---|---|
+| The scene, NPCs and dangers | The GM | Every character's roll | The GM turns them off |
+| A character | Its player or the GM | That character's rolls | After its roll |
+
+What players can't see doesn't count in their rolls.
+
+### Changing things
+
+- **+** adds a tag or a status: type `broken window`, or `wounded-2` for a status, and press Enter.
+- **Right-click** a tag or status for its menu: change the tier, burn, hide from players, edit or delete.
+- **Drop** a tag or a status on a name's row to add it there.
+- **Click a name** to select its token and pan to it. **Right-click** it to open the sheet.
+
+Players can change what belongs to their own characters. The scene is the GM's.
+
+### Where it stands
+
+Drag the strip by its dotted edge. It docks at the **top**, at the **left** or at the **right**, and floats anywhere else. Docked at a side, double-click a name to fold its rows. Each user's place is remembered.
+
+<img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/scene-strip-places.png" alt="The strip docked at a side, with a status menu open, and floating" width="879">
+
+Show or hide it with the **tags** button in the Token Controls, or with **Alt+S**.
+
+### The token card
+
+Point at a token to see its name, limits, tags and statuses, and change them right there. Move onto the card to use it; it closes shortly after you leave. The GM can also make the token **join** or **leave** the encounter from the card.
+
+<img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/token-card.png" alt="The token card" width="392">
+
+### Choosing the system's version
+
+In **World Settings**, the GM picks Mist HUD or the City of Mist system for **Scene tags** and for **Token tooltip**. The token tooltip can also be **Off**. Changes apply at once, for everyone.
+
+Each user's own **Scene Tags** setting in the system still counts for the strip: it can turn the strip off for that user, or leave out combatants with no tags or statuses.
 
 ---
 
@@ -310,9 +368,9 @@ Open them from **Module Settings**, or from the HUD's menu.
 |--------|-----|--------|
 | **Personal Settings** | Everyone | When the HUD opens, idle fold or close, layout, move buttons, dice |
 | **Sheet Settings** | Everyone | Card tilt, header bar position, reading size, tag tints, roll total, Hero Shot mask |
-| **World Settings** | GM | Sheets for players / crews and for NPCs / dangers, token drop animation |
+| **World Settings** | GM | Sheets for players / crews and for NPCs / dangers, scene tags, token tooltip, token drop animation |
 
-Rebind **H** in Foundry's **Configure Controls**.
+Rebind **H** and **Alt+S** in Foundry's **Configure Controls**.
 
 ---
 

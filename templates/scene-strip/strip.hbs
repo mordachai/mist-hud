@@ -1,14 +1,24 @@
 <div class="mh-ss-body">
-  {{#each sections}}
-  <div class="mh-ss-section"{{#if (eq id "scene")}} data-group="scene"{{/if}}>
-    <button type="button" class="mh-ss-label" id="mh-ss-fold-{{id}}" data-action="fold" data-section="{{id}}"
-            aria-expanded="{{#if open}}true{{else}}false{{/if}}"
-            data-tooltip-text="{{localize (ifThen open 'MistHUD.sceneStrip.fold' 'MistHUD.sceneStrip.unfold')}}">{{label}}{{#unless open}} {{count}}{{/unless}}</button>
-    {{#if open}}
+  <div class="mh-ss-section" data-group="scene">
+    <div class="mh-ss-head">
+      <button type="button" class="mh-ss-label" id="mh-ss-fold-scene" data-action="fold"
+              aria-expanded="{{#if scene.open}}true{{else}}false{{/if}}"
+              data-tooltip-text="{{localize (ifThen scene.open 'MistHUD.sceneStrip.fold' 'MistHUD.sceneStrip.unfold')}}">{{scene.label}}{{#unless scene.open}} {{scene.count}}{{/unless}}</button>
+      <button type="button" class="mh-ss-cast" id="mh-ss-cast" data-action="cast"
+              aria-pressed="{{#if cast}}true{{else}}false{{/if}}" aria-label="{{castTip}}" data-tooltip-text="{{castTip}}"><i class="fa-solid fa-users" inert></i></button>
+    </div>
+    {{#if scene.open}}
     <div class="mh-ss-groups">
-      {{#each groups}}{{> "modules/mist-hud/templates/scene-strip/group.hbs"}}{{/each}}
+      {{#each scene.groups}}{{> "modules/mist-hud/templates/scene-strip/group.hbs"}}{{/each}}
     </div>
     {{/if}}
   </div>
-  {{/each}}
+  {{#if cast}}
+  <div class="mh-ss-section">
+    <div class="mh-ss-head"><span class="mh-ss-label">{{cast.label}}</span></div>
+    <div class="mh-ss-groups">
+      {{#each cast.groups}}{{> "modules/mist-hud/templates/scene-strip/group.hbs"}}{{/each}}
+    </div>
+  </div>
+  {{/if}}
 </div>

@@ -22,6 +22,7 @@ const L = (key, data) => game.i18n.format(`MistHUD.sceneStrip.${key}`, data);
 
 /**
  * Click on a chip: characters and the scene go +, −, off; threats −, +, off.
+ * Who may, and whose rolls it counts in: picks.js.
  * When the system refuses a direction (linked tags), a picked chip is cleared
  * instead of staying stuck halfway.
  * @param {Item} item  a tag or a status
@@ -209,10 +210,14 @@ export function toggleLimit(actor, limitId) {
 
 // ── Names ────────────────────────────────────────────────────────────────────
 
-/** Pan to a group's token, if it is on the scene in view (owners, as in the system's window). */
+/** Select a group's token and pan to it, if it is on the scene in view (owners, as in the system's window). */
 export async function centreOn({ actor, token }) {
   const object = token?.object;
-  if (actor?.isOwner && object?.center) await canvas.animatePan(object.center);
+  if (!actor?.isOwner || !object?.center) return;
+  // Foundry only selects tokens while a tool that can is in use.
+  if (!canvas.tokens.active || !ui.controls.tool?.control) canvas.tokens.activate({ tool: "select" });
+  object.control({ releaseOthers: true });
+  await canvas.animatePan(object.center);
 }
 
 export async function openSheet({ actor }) {

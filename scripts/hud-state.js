@@ -1,8 +1,9 @@
-// hud-state.js — In-memory selection state for the player HUD
-// Does NOT persist to actor flags (ephemeral within a session).
-// When a re-render happens, the HUD restores visual state from this registry.
+// hud-state.js — What the HUDs know about a roll in preparation: the picked tags
+// and statuses (shared, picks.js), received help / hurt, and what only this
+// client holds (the flat modifier).
 
 import { MODULE_ID, FLAG_KEYS } from "./constants.js";
+import { pickDirection, picksHeldBy, rollPicks, rollRows, setPick } from "./picks.js";
 
 // ── HUD keys ─────────────────────────────────────────────────────────────────
 // A HUD (and its selection state) belongs to one token's actor. Linked tokens
@@ -51,29 +52,6 @@ export function isOtherscapeBurn() {
     return game.settings.get("city-of-mist", "tagBurn") === "mist-engine";
   } catch {
     return false;
-  }
-}
-
-/**
- * Tags/statuses the player selected through the system's own UI (scene tags
- * window, sheets). The system exposes the class as window.SelectedTagsAndStatus.
- * @returns {object[]} copies, safe to mutate
- */
-export function getSystemSelection() {
-  try {
-    const rows = globalThis.SelectedTagsAndStatus?.getPlayerActivatedTagsAndStatus?.() ?? [];
-    return rows.map(r => ({ ...r }));
-  } catch (e) {
-    console.warn("Mist HUD | Could not read the system's tag selection:", e);
-    return [];
-  }
-}
-
-export function clearSystemSelection() {
-  try {
-    globalThis.SelectedTagsAndStatus?.clearAllActivatedItems?.();
-  } catch (e) {
-    console.warn("Mist HUD | Could not clear the system's tag selection:", e);
   }
 }
 
@@ -163,36 +141,26 @@ export function getReceivedBonusRows(actor) {
   return rows;
 }
 
-// ── Threat tags/statuses: the system's selection is the only state ───────────
-// The NPC HUD, the influence viewer, the system's token tooltip and the sheets
-// all read and write SelectedTagsAndStatus. It lives in this client only (not
-// saved, not shared), exactly like the system's own selection.
+// ── Picked tags and statuses ─────────────────────────────────────────────────
+// Every window reads and sets them here; the system's selection is the same
+// picks (picks.js). `forActor`: the character using a crew's or an extra
+// theme's tag.
 
-/** -1, 0 or 1: how `item` (tag or status) is selected in this client. */
-export function getSelectionDirection(item) {
-  const sts = globalThis.SelectedTagsAndStatus;
-  if (!sts || !item?.parent) return 0;
-  try {
-    return sts.getActivatedDirection(item.id, item.parent.tokenId ?? "") ?? 0;
-  } catch (e) {
-    return 0;
-  }
-}
+/** -1, 0 or 1: how `item` (tag or status) is picked. */
+export const getSelectionDirection = (item, forActor = null) => pickDirection(item, forActor);
 
 /**
- * Select `item` in `direction` (1 or -1), or clear it (0), through the system.
- * @returns {boolean} true when the selection now has that direction (false if
- *   the system refused it, or an open roll/review dialog took the item instead)
+ * Pick `item` in `direction` (1 or -1), or clear it (0), under the system's rules.
+ * @returns {boolean} true when it now has that direction (false if the system
+ *   refused it, this user may not decide it, or an open roll / review dialog
+ *   took the item instead)
  */
-export function setSelectionDirection(item, direction) {
+export function setSelectionDirection(item, direction, forActor = null) {
+  if (!item?.parent) return false;
   const sts = globalThis.SelectedTagsAndStatus;
-  if (!sts || !item?.parent) return false;
-  const current = getSelectionDirection(item);
-  if (current === direction) return true;
-  if (current !== 0) sts.removeSelectedItem(item.id, item.parent.tokenId ?? "");
-  if (direction === 0) return true;
-  if (!sts.checkValidityForSelect(item, direction)) return false;
-  return sts.activateSelectedItem(item, direction) && getSelectionDirection(item) === direction;
+  if (direction && pickDirection(item, forActor) !== direction
+      && sts && !sts.checkValidityForSelect(item, direction)) return false;
+  return setPick(item, direction, forActor);
 }
 
 /**
@@ -230,132 +198,61 @@ export function cycleNpcStatus(status) {
 }
 
 /**
- * Influence of one threat in this client: the sum of its selected tags (±1)
- * and statuses (±tier), as the system will put them in the roll.
+ * Influence of one threat: the sum of its picked tags (±1) and statuses
+ * (±tier), as the system will put them in the roll.
  * @returns {{tagInfluence: number, statusInfluence: number, totalInfluence: number}}
  */
 export function selectionInfluence(actor) {
   const out = { tagInfluence: 0, statusInfluence: 0, totalInfluence: 0 };
   if (!actor) return out;
-  const tokenId = actor.tokenId ?? "";
-  for (const row of getSystemSelection()) {
-    if (row.ownerId !== actor.id || (row.tokenId || "") !== tokenId) continue;
-    const amount = Number(row.amount) || 0;
-    if (row.type === "tag") out.tagInfluence += amount;
-    else out.statusInfluence += amount;
+  for (const { item, direction } of picksHeldBy(actor)) {
+    if (item.type === "tag") out.tagInfluence += direction;
+    else out.statusInfluence += direction * (Number(item.system.tier) || 0);
   }
   out.totalInfluence = out.tagInfluence + out.statusInfluence;
   return out;
 }
 
+/** A weakness hinders, any other tag helps, unless the player inverted it. */
+const defaultDirection = tag => (tag.system.subtype === "weakness" ? -1 : 1);
+
 export class HUDState {
-  /** @type {Set<string>} tag item IDs selected for the next roll */
-  selectedTags   = new Set();
-
-  /** @type {Set<string>} tag IDs the player has inverted (weakness ↔ power) */
+  /** @type {Set<string>} tags to pick the other way round (weakness ↔ power); kept here while they are off */
   invertedTags   = new Set();
-
-  /** @type {Map<string, 'positive'|'negative'|'neutral'>} statusId → state */
-  statusStates   = new Map();
 
   /** @type {number} flat modifier (+/-) */
   modifier       = 0;
 
-  // ─── Build ActivatedTagFormat[] for CityRoll.execRoll() ──────────────────
+  // ─── Tags ─────────────────────────────────────────────────────────────────
+  // `actor` is the HUD's character: crew and extra themes' tags are picked for it.
 
-  /**
-   * Build the selectedList array that CityRoll.execRoll() expects.
-   *
-   * @param {CityActor} actor  The player's character actor
-   * @returns {object[]}
-   */
-  toActivatedTagFormat(actor) {
-    const list = [];
-
-    // Tags
-    for (const id of this.selectedTags) {
-      const tag = this._resolveTag(id, actor);
-      if (!tag) continue;
-      if (isTagBurned(tag)) continue; // skip already-burned tags
-
-      const tagOwner = tag.parent;
-      const isInverted = this.invertedTags.has(id);
-      const amount = this._tagAmount(tag, isInverted);
-
-      list.push({
-        name:        tag.name,
-        id,
-        amount,
-        ownerId:     tagOwner?.id ?? undefined,
-        tagId:       id,
-        type:        "tag",
-        description: tag.system.description || "",
-        subtype:     tag.system.subtype || "",
-        strikeout:   false,
-        tokenId:     tagOwner?.token?.id ?? "",
-        crispy:      !!(tag.system.crispy || tag.system.temporary),
-      });
-    }
-
-    // Statuses
-    for (const [id, state] of this.statusStates) {
-      if (state === "neutral") continue;
-
-      const status = actor.items.get(id)
-        ?? this._findStatusInAnyOwnedActor(id, actor);
-      if (!status) continue;
-
-      const tier   = status.system.tier ?? 1;
-      const amount = state === "positive" ? tier : -tier;
-
-      list.push({
-        name:      status.name,
-        id,
-        amount,
-        ownerId:   status.parent?.id ?? actor.id,
-        tagId:     undefined,
-        type:      "status",
-        subtype:   state,
-        strikeout: false,
-        tokenId:   status.parent?.token?.id ?? "",
-        crispy:    !!(status.system.temporary),
-      });
-    }
-
-    return list;
+  /** How the HUD draws a tag. */
+  tagState(tag, actor) {
+    const direction = tag ? getSelectionDirection(tag, actor) : 0;
+    return {
+      selected: direction !== 0,
+      inverted: direction ? direction !== defaultDirection(tag) : this.invertedTags.has(tag?.id),
+    };
   }
 
-  /**
-   * IDs of every selected tag marked for burning (burn_state === 1, not yet burned).
-   *
-   * @param {CityActor} actor
-   * @returns {string[]}
-   */
-  getBurnTagIds(actor) {
-    const ids = [];
-    for (const id of this.selectedTags) {
-      const tag = this._resolveTag(id, actor);
-      if (tag && tag.system.burn_state === 1 && !isTagBurned(tag)) ids.push(id);
-    }
-    return ids;
+  setTag(tag, on, actor) {
+    const { inverted } = this.tagState(tag, actor);
+    setSelectionDirection(tag, on ? defaultDirection(tag) * (inverted ? -1 : 1) : 0, actor);
   }
 
-  /**
-   * ID of the first "toBurn" tag, or null. This is CityRoll's `burnTag` option.
-   *
-   * @param {CityActor} actor
-   * @returns {string|null}
-   */
-  getBurnTagId(actor) {
-    return this.getBurnTagIds(actor)[0] ?? null;
+  toggleInverted(tag, actor) {
+    const { selected, inverted } = this.tagState(tag, actor);
+    if (inverted) this.invertedTags.delete(tag.id);
+    else this.invertedTags.add(tag.id);
+    if (selected) setSelectionDirection(tag, -getSelectionDirection(tag, actor), actor);
   }
 
   // ─── Full roll list ───────────────────────────────────────────────────────
 
   /**
-   * Everything a roll uses, in CityRoll's selectedList format: the HUD
-   * selection, the system's own selection (scene tags etc.) and, when
-   * `modifiers` is true, received help/hurt and NPC influence.
+   * Everything a roll uses, in CityRoll's selectedList format: what is picked
+   * for this character, for the scene and for the dangers in it and, when
+   * `modifiers` is true, received help/hurt.
    *
    * Burn: the first to-burn tag is CityRoll's `burnTag` (it gives it +3 and
    * burns it). Under Otherscape/LitM burn rules several tags can be burned at
@@ -367,8 +264,11 @@ export class HUDState {
    * @returns {{list: object[], burnIds: string[], extraBurn: string[], usedBonuses: boolean}}
    */
   buildRollList(actor, { modifiers = true } = {}) {
-    const list    = this.toActivatedTagFormat(actor);
-    const burnIds = this.getBurnTagIds(actor);
+    const list    = rollRows(actor);
+    // "To burn": the HUD's mark on a tag of the character (burn_state 1, not yet burned).
+    const burnIds = rollPicks(actor)
+      .filter(({ item, holder }) => holder?.type === "character" && item.type === "tag" && item.system.burn_state === 1)
+      .map(({ item }) => item.id);
     const multi   = isOtherscapeBurn();
 
     burnIds.forEach((id, i) => {
@@ -377,15 +277,6 @@ export class HUDState {
       if (row) row.amount = 3;
     });
     const extraBurn = multi ? burnIds.slice(1) : [];
-
-    // System selection, minus anything already picked in the HUD
-    const seen = new Set(list.map(x => `${x.id}|${x.tokenId || ""}`));
-    for (const row of getSystemSelection()) {
-      const key = `${row.id}|${row.tokenId || ""}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      list.push(row);
-    }
 
     let usedBonuses = false;
     if (modifiers) {
@@ -427,37 +318,8 @@ export class HUDState {
     return sum(tags) + best + worst + sum(others) + this.modifier;
   }
 
-  // ─── State management ─────────────────────────────────────────────────────
-
-  toggleTag(id) {
-    if (this.selectedTags.has(id)) {
-      this.selectedTags.delete(id);
-    } else {
-      this.selectedTags.add(id);
-    }
-  }
-
-  toggleInverted(id) {
-    if (this.invertedTags.has(id)) {
-      this.invertedTags.delete(id);
-    } else {
-      this.invertedTags.add(id);
-    }
-  }
-
-  cycleStatus(id) {
-    const current = this.statusStates.get(id) ?? "neutral";
-    const next = current === "neutral" ? "negative"
-               : current === "negative" ? "positive"
-               : "neutral";
-    this.statusStates.set(id, next);
-    return next;
-  }
-
   clear() {
-    this.selectedTags.clear();
     this.invertedTags.clear();
-    this.statusStates.clear();
     this.modifier = 0;
   }
 
@@ -489,37 +351,6 @@ export class HUDState {
     const extraTag = actor.activeExtra?.parent?.items.get(id);
     if (extraTag) return extraTag;
     return null;
-  }
-
-  /**
-   * Find a status by ID in any actor owned by the same users (e.g. crew actor).
-   */
-  _findStatusInAnyOwnedActor(id, actor) {
-    const nonGMOwners = game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER"));
-    for (const other of game.actors) {
-      if (nonGMOwners.some(u => other.testUserPermission(u, "OWNER"))) {
-        const s = other.items.get(id);
-        if (s) return s;
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Determine the modifier amount for a tag.
-   * Power / loadout / story (positive) → +1
-   * Weakness (not inverted) → -1; inverted → +1
-   * Story / relationship (inverted) → -1
-   *
-   * @param {CityItem}  tag
-   * @param {boolean}   isInverted
-   * @returns {number}
-   */
-  _tagAmount(tag, isInverted) {
-    const subtype = tag.system.subtype || "";
-    if (subtype === "weakness") return isInverted ? 1 : -1;
-    if (subtype === "story" || subtype === "relationship") return isInverted ? -1 : 1;
-    return 1; // power, loadout, crew-power
   }
 }
 
