@@ -42,6 +42,14 @@
      --mh-neg-* .............. picked against the roll (−)
      --mh-burned-* ........... a burned tag (or one picked to burn)
      --mh-limit-* ............ a limit written inside a move's text [name:#]
+     --mh-mark-* ............. the look tags and statuses have in chat: the
+                               background hugs the text. The scene strip:
+                               -font / -style / -weight / -size / -case,
+                               -radius, -tag-* and -status-* at rest, and
+                               -*-hidden-ink, the text and dashes of one only
+                               the GM sees (on the strip's own background).
+                               Picked and burned ones use --mh-pos-*,
+                               --mh-neg-* and --mh-burned-*
      -bg = background, -ink = text, -edge = outline (a border value, or
      none), -weight = normal / bold, --mh-burned-strike = the line through
      (a text-decoration value, or none).
@@ -101,6 +109,20 @@
   --mh-limit-bg:        #f9d0c4;
   --mh-limit-ink:       #000000;
   --mh-limit-weight:    normal;
+
+  /* Mark (the chat look) */
+  --mh-mark-font:       "Courier Prime", "Courier New", monospace;
+  --mh-mark-style:      italic;
+  --mh-mark-weight:     normal;
+  --mh-mark-size:       14px;
+  --mh-mark-case:       none;
+  --mh-mark-radius:     1px;
+  --mh-mark-tag-bg:     var(--mh-tag-bg);
+  --mh-mark-tag-ink:    var(--mh-tag-ink);
+  --mh-mark-status-bg:  var(--mh-status-bg);
+  --mh-mark-status-ink: var(--mh-status-ink);
+  --mh-mark-tag-hidden-ink:    #fff2ab;
+  --mh-mark-status-hidden-ink: #e2e9b4;
 }
 
 /* ── Legend in the Mist ───────────────────────────────────────────────── */
@@ -160,6 +182,20 @@
   --mh-limit-bg:        #d1a28e;
   --mh-limit-ink:       #000000;
   --mh-limit-weight:    normal;
+
+  /* Mark (the chat look) */
+  --mh-mark-font:       "MH LitM Caveat", "Caveat", cursive;
+  --mh-mark-style:      normal;
+  --mh-mark-weight:     bold;
+  --mh-mark-size:       17px;
+  --mh-mark-case:       lowercase;
+  --mh-mark-radius:     0.25em 0.55em 0.3em 0.6em / 0.55em 0.3em 0.6em 0.35em;
+  --mh-mark-tag-bg:     var(--mh-tag-bg);
+  --mh-mark-tag-ink:    var(--mh-tag-ink);
+  --mh-mark-status-bg:  var(--mh-status-bg);
+  --mh-mark-status-ink: var(--mh-status-ink);
+  --mh-mark-tag-hidden-ink:    #5a4310;
+  --mh-mark-status-hidden-ink: #33502a;
 }
 
 /* ── Otherscape ───────────────────────────────────────────────────────── */
@@ -217,6 +253,20 @@
   --mh-limit-bg:        #af2a5b;
   --mh-limit-ink:       #ffffff;
   --mh-limit-weight:    normal;
+
+  /* Mark (the chat look) */
+  --mh-mark-font:       "Roboto Condensed", sans-serif;
+  --mh-mark-style:      italic;
+  --mh-mark-weight:     normal;
+  --mh-mark-size:       15px;
+  --mh-mark-case:       lowercase;
+  --mh-mark-radius:     2px;
+  --mh-mark-tag-bg:     var(--mh-tag-move-bg);
+  --mh-mark-tag-ink:    var(--mh-tag-move-ink);
+  --mh-mark-status-bg:  var(--mh-status-move-bg);
+  --mh-mark-status-ink: var(--mh-status-move-ink);
+  --mh-mark-tag-hidden-ink:    #fff3a6;
+  --mh-mark-status-hidden-ink: #d2f7bd;
 }
 
 /* ── Part 2: the chips of this module's windows ──────────────────────────
@@ -355,6 +405,75 @@
   text-decoration: var(--mh-burned-strike);
   text-decoration-color: var(--mh-burned-ink);
   opacity: 1;
+}
+
+/* Marks: tags and statuses as in chat, the background only behind the text
+   (scene strip). --mark-bg is the colour; Legend draws it as a marker stroke
+   --mark-h high. */
+:root[data-mh-system] .mh-mark {
+  --mark-bg: var(--mh-mark-tag-bg);
+  --mark-ink: var(--mh-mark-tag-ink);
+  --mark-h: 72%;
+  font-family: var(--mh-mark-font);
+  font-style: var(--mh-mark-style);
+  font-weight: var(--mh-mark-weight);
+  font-size: var(--mh-mark-size);
+  text-transform: var(--mh-mark-case);
+  text-decoration: none;
+  text-shadow: none;
+  color: var(--mark-ink);
+  background: var(--mark-bg);
+  border: 1px solid transparent;
+  border-radius: var(--mh-mark-radius);
+  box-shadow: none;
+}
+
+:root[data-mh-system] .mh-mark.is-status {
+  --mark-bg: var(--mh-mark-status-bg);
+  --mark-ink: var(--mh-mark-status-ink);
+}
+
+:root[data-mh-system="legend"] .mh-mark {
+  background:
+    linear-gradient(97deg,
+      color-mix(in srgb, var(--mark-bg) 40%, transparent) 0,
+      var(--mark-bg) 0.3em,
+      color-mix(in srgb, var(--mark-bg) 86%, transparent) 55%,
+      var(--mark-bg) calc(100% - 0.35em),
+      color-mix(in srgb, var(--mark-bg) 35%, transparent) 100%)
+    left 0 bottom 0.06em / 100% var(--mark-h) no-repeat;
+}
+
+/* Only the GM sees it: an outline, no fill, until it is picked */
+:root[data-mh-system] .mh-mark.is-hidden {
+  --mark-ink: var(--mh-mark-tag-hidden-ink);
+  background: none;
+  border: 1px dashed currentColor;
+}
+
+:root[data-mh-system] .mh-mark.is-hidden.is-status {
+  --mark-ink: var(--mh-mark-status-hidden-ink);
+}
+
+:root[data-mh-system] .mh-mark.is-positive {
+  --mark-bg: var(--mh-pos-bg);
+  --mark-ink: var(--mh-pos-ink);
+  --mark-h: 100%;
+  font-weight: var(--mh-pos-weight);
+}
+
+:root[data-mh-system] .mh-mark.is-negative {
+  --mark-bg: var(--mh-neg-bg);
+  --mark-ink: var(--mh-neg-ink);
+  --mark-h: 100%;
+  font-weight: var(--mh-neg-weight);
+}
+
+:root[data-mh-system] .mh-mark.is-burned {
+  --mark-bg: var(--mh-burned-bg);
+  --mark-ink: var(--mh-burned-ink);
+  --mark-h: 100%;
+  text-decoration: var(--mh-burned-strike);
 }
 
 /* Power / weakness tags written out: the locked themebook / theme kit

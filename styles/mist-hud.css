@@ -32,6 +32,40 @@
   font-style: normal;
 }
 
+/* City of Mist's typewriter: tags and statuses in chat and on the scene strip
+   (SIL Open Font License, ui/fonts/CourierPrime-OFL.txt) */
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('../ui/fonts/CourierPrime-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('../ui/fonts/CourierPrime-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('../ui/fonts/CourierPrime-Bold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('../ui/fonts/CourierPrime-BoldItalic.ttf') format('truetype');
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   /* Global Colors */
   --mythos-dark-color:#b90ded;

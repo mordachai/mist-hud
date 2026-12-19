@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - CSS is auto-applied by Foundry via the `styles` array in `module.json`. No compilation needed; edits to `.css` files take effect on browser refresh.
 - System-specific CSS (`mh-city-of-mist.css`, `mh-otherscape.css`, `mh-legends-in-the-mist.css`) is injected dynamically at runtime by `settings.js` (`applySystemCSS`) — these are NOT in `module.json`.
-- Story tags, statuses and limits take their font and colours from one file, `styles/mh-tag-palette.css` (a block per game, `:root[data-mh-system]`, injected after the game's CSS by `applySystemCSS`). It also holds the chip rules of the HUDs and the NPC card; the External Style windows and the card sheet read its variables. Never hard-code a tag / status colour or font anywhere else.
+- Story tags, statuses and limits take their font and colours from one file, `styles/mh-tag-palette.css` (a block per game, `:root[data-mh-system]`, injected after the game's CSS by `applySystemCSS`). It also holds the chip rules of the HUDs, the NPC card and the scene strip (`.mh-mark`); the External Style windows and the card sheet read its variables. Never hard-code a tag / status colour or font anywhere else.
 - Templates (`.hbs`) are loaded at runtime by Foundry. Use `foundry.applications.handlebars.loadTemplates()` (not the deprecated global `loadTemplates()`).
 - To test: install/reload the module in Foundry VTT.
 
@@ -43,6 +43,7 @@ ui/              Button/icon images
 - `player-hud.js` — player HUD (`PlayerHUD`, ApplicationV2 + Handlebars mixin), `getOrCreateHud(actor)`
 - `npc-hud.js` — NPC/threat HUD, `syncSceneInfluences()`
 - `mh-dice.js` — Dice So Nice integration
+- `scene-strip/` — the scene strip, which replaces the system's Scene Tags window (world setting `sceneTagsSource`); plan and phase notes in `docs/scene-strip-plan.md`
 - `init.js` — hooks, sockets, scene controls, canvas drops (loaded last)
 
 ### Key Patterns

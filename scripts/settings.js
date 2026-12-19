@@ -1,7 +1,7 @@
 // settings.js — Module settings registration and system CSS injection
 // (accordion logic is now inlined where needed; useHotbarForRolls removed)
 
-import { MODULE_ID, SETTINGS, SHEET_MODES, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
+import { MODULE_ID, SETTINGS, SHEET_MODES, SOURCES, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
 import { rescheduleAllFolds } from "./hud-fold.js";
 import { HudSettingsForm, SheetSettingsForm, WorldSettingsForm } from "./settings-forms.js";
 
@@ -379,6 +379,27 @@ Hooks.once("init", () => {
     });
   }
 
+  // The scene strip or the system's Scene Tags window, the token card or the
+  // system's tooltip (docs/scene-strip-plan.md § 3). They switch live on every
+  // client (init.js); no system setting is written.
+  const sourceChoices = {
+    [SOURCES.MIST_HUD]: K("source.mistHud"),
+    [SOURCES.SYSTEM]:   K("source.system"),
+  };
+  for (const [key, hook] of [
+    [SETTINGS.SCENE_TAGS_SOURCE,    "mistHudSceneTagsSource"],
+    [SETTINGS.TOKEN_TOOLTIP_SOURCE, "mistHudTokenTooltipSource"],
+  ]) {
+    game.settings.register(MODULE_ID, key, {
+      name: K(`${key}.name`),
+      hint: K(`${key}.hint`),
+      scope: "world", config: false, type: String,
+      choices: sourceChoices,
+      default: SOURCES.MIST_HUD,
+      onChange: () => Hooks.callAll(hook),
+    });
+  }
+
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_STATUS_NOTIFICATIONS, {
     name: K("statusNotifications.name"),
     hint: K("statusNotifications.hint"),
@@ -463,6 +484,13 @@ Hooks.once("init", () => {
   // Where each character's HUD was left ({ [hudKey]: { left, top } })
   game.settings.register(MODULE_ID, SETTINGS.HUD_POSITIONS, {
     name: K("hudPositions.name"),
+    scope: "client", config: false, type: Object, default: {},
+  });
+
+  // The scene strip, as this user left it ({ hidden, folded: { scene, cast } };
+  // place, edge, x and y come with docking)
+  game.settings.register(MODULE_ID, SETTINGS.SCENE_STRIP, {
+    name: K("sceneStrip.name"),
     scope: "client", config: false, type: Object, default: {},
   });
 

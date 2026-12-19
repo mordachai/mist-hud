@@ -19,6 +19,8 @@ import { refreshDeckWindow } from "./card-sheet/tags-deck.js";
 import { syncSelectedStatusTier } from "./card-sheet/system-adapter.js";
 import { bindCanvasRelay } from "./drop-relay.js";
 import { refreshCharacterNotes, refreshNotesForItem } from "./card-sheet/notes.js";
+import { installOverrides, sceneTagsOurs } from "./scene-strip/system-override.js";
+import { refreshSceneStrip, setStripShown, stripShown, syncSceneTagsSource, toggleStrip } from "./scene-strip/scene-strip.js";
 import "./move-terms.js"; // Otherscape / Legend names for the threat sheet's GM moves
 
 // ── Initial load guard ────────────────────────────────────────────────────────
@@ -380,6 +382,28 @@ Hooks.once("init", () => {
   sts._mhToggleWrapped = true;
 });
 
+// ── Scene strip (docs/scene-strip-plan.md) ───────────────────────────────────
+// It replaces the system's Scene Tags window while the world setting
+// sceneTagsSource says so; the switch is live, on every client.
+Hooks.once("init", () => installOverrides({ toggleStrip }));
+Hooks.once("ready", syncSceneTagsSource);
+Hooks.on("mistHudSceneTagsSource", syncSceneTagsSource);
+
+// Everything the strip shows, or picks its rows by.
+for (const hook of [
+  "TagOrStatusSelected", "TagOrStatusSelectChange", "updateSceneTags", "canvasReady",
+  "createActor", "updateActor", "deleteActor", "createItem", "updateItem", "deleteItem",
+  "createToken", "deleteToken", "createCombat", "updateCombat", "deleteCombat",
+  "createCombatant", "updateCombatant", "deleteCombatant",
+]) {
+  Hooks.on(hook, () => { refreshSceneStrip(); });
+}
+// Not for a token that only moved.
+const STRIP_TOKEN_KEYS = ["name", "displayName", "hidden", "actorId", "actorLink", "delta"];
+Hooks.on("updateToken", (_token, change) => {
+  if (STRIP_TOKEN_KEYS.some(key => key in change)) refreshSceneStrip();
+});
+
 // ── External Style: Scene Tags window fits its content ───────────────────────
 // The system opens it at a fixed 400×500. Under our External Style it opens
 // 300px wide and its height follows what it holds (V1 "auto" height refits on
@@ -598,6 +622,18 @@ Hooks.on("getSceneControlButtons", controls => {
     visible: true,
     onChange: () => StatusScreen.open(),
   };
+
+  if (sceneTagsOurs()) {
+    tokenControls.tools["sceneStrip"] = {
+      name:    "sceneStrip",
+      title:   "MistHUD.sceneStrip.title",
+      icon:    "fa-solid fa-tags",
+      toggle:  true,
+      active:  stripShown(),
+      visible: true,
+      onChange: (_event, active) => setStripShown(active),
+    };
+  }
 
   if (game.user.isGM) {
     tokenControls.tools["npcInfluenceManager"] = {

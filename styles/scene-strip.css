@@ -1,0 +1,151 @@
+/* scene-strip.css — the scene strip's layout and surface, per game
+   (docs/scene-strip-plan.md § 5). The chips' colours and fonts are in
+   mh-tag-palette.css (.mh-mark, --mh-mark-*). */
+
+/* ── Surface ─────────────────────────────────────────────────────────────── */
+.mh-scene-strip {
+  --ss-font: "Barlow Condensed", sans-serif;
+  --ss-bg:   rgba(22, 21, 20, 0.93);
+  --ss-ink:  #f1ede4;
+  --ss-dim:  #b9b2a4;
+  --ss-line: rgba(255, 255, 255, 0.16);
+  --ss-turn: #ffe345;
+}
+
+:root[data-mh-system="legend"] .mh-scene-strip {
+  --ss-font: "MH LitM Labrada", "Labrada", serif;
+  --ss-bg:   rgba(239, 231, 214, 0.97);
+  --ss-ink:  #2a1d10;
+  --ss-dim:  #65533c;
+  --ss-line: rgba(60, 40, 15, 0.28);
+  --ss-turn: #8a3b1c;
+}
+
+:root[data-mh-system="otherscape"] .mh-scene-strip {
+  --ss-font: "Roboto Condensed", sans-serif;
+  --ss-bg:   rgba(9, 18, 32, 0.94);
+  --ss-ink:  #e8f6ff;
+  --ss-dim:  #9db4c8;
+  --ss-line: rgba(120, 200, 255, 0.24);
+  --ss-turn: #00e0b0;
+}
+
+/* ── Top strip: left and max-width are set in scene-strip.js (place) ─────── */
+.mh-scene-strip {
+  position: fixed;
+  top: 14px;
+  z-index: 31;   /* just over the interface (30), under the windows */
+  box-sizing: border-box;
+  display: flex;
+  max-height: 190px;
+  color: var(--ss-ink);
+  background: var(--ss-bg);
+  border: 1px solid var(--ss-line);
+  pointer-events: auto;
+}
+
+.mh-scene-strip .mh-ss-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 8px 4px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.mh-scene-strip .mh-ss-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mh-scene-strip .mh-ss-section + .mh-ss-section {
+  padding-top: 3px;
+  border-top: 1px solid var(--ss-line);
+}
+
+.mh-scene-strip .mh-ss-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-width: 0;
+}
+
+.mh-scene-strip .mh-ss-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  min-width: 0;
+}
+
+/* ── Text ────────────────────────────────────────────────────────────────── */
+/* Foundry's button box, undone */
+.mh-scene-strip button {
+  flex: none;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mh-scene-strip button:focus-visible {
+  outline: 2px solid #4aa3ff;
+  outline-offset: 1px;
+}
+
+.mh-scene-strip .mh-ss-label {
+  min-width: 66px;
+  padding: 0;
+  font: 500 13px/21px var(--ss-font);
+  text-align: left;
+  justify-content: flex-start;
+  white-space: nowrap;
+  color: var(--ss-dim);
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.mh-scene-strip .mh-ss-label:hover {
+  color: var(--ss-ink);
+}
+
+.mh-scene-strip .mh-ss-name {
+  font: 600 15px/19px var(--ss-font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+
+.mh-scene-strip .mh-ss-name.is-turn {
+  color: var(--ss-turn);
+  border-color: var(--ss-turn);
+}
+
+.mh-scene-strip .mh-ss-name:is(.is-hidden, .is-unnamed) {
+  color: var(--ss-dim);
+}
+
+.mh-scene-strip .mh-ss-name.is-hidden {
+  font-style: italic;
+}
+
+.mh-scene-strip .mh-mark {
+  box-sizing: border-box;
+  display: block;
+  max-width: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mh-scene-strip .mh-mark.is-burned {
+  cursor: default;
+}

@@ -157,6 +157,7 @@ export class WorldSettingsForm extends MistSettingsForm {
     const tags = get(S.ENABLE_TAG_NOTIFICATIONS);
     return [
       registeredChoice(S.PC_SHEET_MODE), registeredChoice(S.NPC_SHEET_MODE),
+      registeredChoice(S.SCENE_TAGS_SOURCE, true), registeredChoice(S.TOKEN_TOOLTIP_SOURCE, true),
       choice("animations", label("animations"), status !== tags ? "mixed" : tags ? "on" : "off",
         {on: label("on"), off: label("off")}, v => ({
           [S.ENABLE_STATUS_NOTIFICATIONS]: v === "on", [S.ENABLE_TAG_NOTIFICATIONS]: v === "on",

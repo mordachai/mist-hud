@@ -1,0 +1,8 @@
+{{!-- One character's chips, or the scene's. Shared by the scene strip and the token card. --}}
+<div class="mh-ss-group">
+  {{#unless scene}}<span class="mh-ss-name{{#if hidden}} is-hidden{{/if}}{{#if turn}} is-turn{{/if}}{{#if unnamed}} is-unnamed{{/if}}"
+    {{#if hidden}}data-tooltip-text="{{localize 'MistHUD.sceneStrip.hiddenRow'}}"{{else if turn}}data-tooltip-text="{{localize 'MistHUD.sceneStrip.turn'}}"{{/if}}>{{name}}</span>{{/unless}}
+  {{#each chips}}<button type="button" id="mh-ss-chip-{{key}}" data-action="pick" data-chip="{{key}}"
+    class="mh-mark{{#if status}} is-status{{/if}}{{#if hidden}} is-hidden{{/if}}{{#if burned}} is-burned{{/if}}{{#if positive}} is-positive{{/if}}{{#if negative}} is-negative{{/if}}"
+    {{#if burned}}aria-disabled="true"{{/if}} aria-label="{{tip}}" data-tooltip-text="{{tip}}">{{label}}</button>{{/each}}
+</div>

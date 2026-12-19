@@ -49,6 +49,9 @@ export const SETTINGS = {
   CARD_SHEET_LARGE:            "cardSheetLarge",
   HUD_FOR_PCS:                 "hudForPCs",
   HUD_FOR_NPCS:                "hudForNPCs",
+  SCENE_TAGS_SOURCE:           "sceneTagsSource",
+  TOKEN_TOOLTIP_SOURCE:        "tokenTooltipSource",
+  SCENE_STRIP:                 "sceneStrip",
 };
 
 /**
@@ -58,6 +61,12 @@ export const SETTINGS = {
  *  system — the system sheet and the system's own style.
  */
 export const SHEET_MODES = Object.freeze({ CARDS: "cards", SKIN: "skin", SYSTEM: "system" });
+
+/**
+ * Whose version is shown (world settings SCENE_TAGS_SOURCE and
+ * TOKEN_TOOLTIP_SOURCE, docs/scene-strip-plan.md § 3).
+ */
+export const SOURCES = Object.freeze({ MIST_HUD: "mist-hud", SYSTEM: "system" });
 
 export const SOCKET_NAME = "module.mist-hud";
 

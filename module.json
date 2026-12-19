@@ -57,6 +57,10 @@
     "scripts/theme-kit.js",
     "scripts/trope/apply-trope.js",
     "scripts/trope/trope-init.js",
+    "scripts/scene-strip/strip-data.js",
+    "scripts/scene-strip/strip-actions.js",
+    "scripts/scene-strip/system-override.js",
+    "scripts/scene-strip/scene-strip.js",
     "scripts/init.js"
   ],
   "styles": [
@@ -67,7 +71,8 @@
     "styles/card-sheet/card-sheet.css",
     "styles/portrait-frame.css",
     "styles/npc-card/npc-card.css",
-    "styles/trope/trope-sheet.css"
+    "styles/trope/trope-sheet.css",
+    "styles/scene-strip.css"
   ],
   "documentTypes": {
     "Item": {

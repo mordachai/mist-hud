@@ -1,0 +1,14 @@
+<div class="mh-ss-body">
+  {{#each sections}}
+  <div class="mh-ss-section">
+    <button type="button" class="mh-ss-label" id="mh-ss-fold-{{id}}" data-action="fold" data-section="{{id}}"
+            aria-expanded="{{#if open}}true{{else}}false{{/if}}"
+            data-tooltip-text="{{localize (ifThen open 'MistHUD.sceneStrip.fold' 'MistHUD.sceneStrip.unfold')}}">{{label}}{{#unless open}} {{count}}{{/unless}}</button>
+    {{#if open}}
+    <div class="mh-ss-groups">
+      {{#each groups}}{{> "modules/mist-hud/templates/scene-strip/group.hbs"}}{{/each}}
+    </div>
+    {{/if}}
+  </div>
+  {{/each}}
+</div>
