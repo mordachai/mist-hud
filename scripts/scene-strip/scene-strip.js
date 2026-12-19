@@ -18,6 +18,29 @@ const REDRAW_MS = 50;    // one action fires several hooks
 
 const L = (key, data) => game.i18n.format(`MistHUD.sceneStrip.${key}`, data);
 
+// ── Stylesheet ───────────────────────────────────────────────────────────────
+// Loaded here, not from module.json: without it the strip is a plain block in
+// the page that pushes the whole interface aside, and the server keeps serving
+// an old module.json until it reads it again. The strip waits for it.
+
+const STRIP_CSS = "/modules/mist-hud/styles/scene-strip.css";
+let styles = null;
+
+function loadStyles() {
+  return styles ??= new Promise((resolve, reject) => {
+    const link = document.createElement("link");
+    link.rel  = "stylesheet";
+    link.href = foundry.utils.getRoute(STRIP_CSS);
+    link.onload  = resolve;
+    link.onerror = () => {
+      styles = null;
+      link.remove();
+      reject(new Error(`${STRIP_CSS} could not be loaded`));
+    };
+    document.head.append(link);
+  });
+}
+
 // ── This user's state (client setting sceneStrip, plan § 7) ──────────────────
 
 const state = () => game.settings.get(MODULE_ID, SETTINGS.SCENE_STRIP) ?? {};
@@ -134,6 +157,7 @@ export const stripShown = () => !state().hidden;
 
 async function drawStrip() {
   if (sceneTagsOurs() && stripShown()) {
+    await loadStyles();
     strip ??= new SceneStrip();
     await strip.render({ force: true });
   } else if (strip?.rendered) {

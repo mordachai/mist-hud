@@ -71,8 +71,7 @@
     "styles/card-sheet/card-sheet.css",
     "styles/portrait-frame.css",
     "styles/npc-card/npc-card.css",
-    "styles/trope/trope-sheet.css",
-    "styles/scene-strip.css"
+    "styles/trope/trope-sheet.css"
   ],
   "documentTypes": {
     "Item": {
