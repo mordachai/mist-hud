@@ -1,8 +1,14 @@
-{{!-- One character's chips, or the scene's. Shared by the scene strip and the token card. --}}
-<div class="mh-ss-group">
-  {{#unless scene}}<span class="mh-ss-name{{#if hidden}} is-hidden{{/if}}{{#if turn}} is-turn{{/if}}{{#if unnamed}} is-unnamed{{/if}}"
-    {{#if hidden}}data-tooltip-text="{{localize 'MistHUD.sceneStrip.hiddenRow'}}"{{else if turn}}data-tooltip-text="{{localize 'MistHUD.sceneStrip.turn'}}"{{/if}}>{{name}}</span>{{/unless}}
+{{!-- One character's chips, or the scene's. Shared by the scene strip and the token card; its controls are group-controls.js. --}}
+<div class="mh-ss-group" data-group="{{key}}">
+  {{#unless scene}}{{#if owned}}<button type="button" id="mh-ss-name-{{key}}" data-action="centre" data-group="{{key}}"
+    class="mh-ss-name{{#if hidden}} is-hidden{{/if}}{{#if turn}} is-turn{{/if}}{{#if unnamed}} is-unnamed{{/if}}" data-tooltip-text="{{nameTip}}">{{name}}</button>{{else}}<span
+    class="mh-ss-name{{#if hidden}} is-hidden{{/if}}{{#if turn}} is-turn{{/if}}{{#if unnamed}} is-unnamed{{/if}}" {{#if nameTip}}data-tooltip-text="{{nameTip}}"{{/if}}>{{name}}</span>{{/if}}{{/unless}}
+  {{#each limits}}{{#if gm}}<button type="button" id="mh-ss-limit-{{../key}}-{{id}}" data-action="limit" data-group="{{../key}}" data-limit="{{id}}"
+    class="mh-mark-limit{{#unless shown}} is-hidden{{/unless}}" aria-label="{{label}}: {{tip}}" data-tooltip-text="{{tip}}">{{label}}</button>{{else}}<span
+    class="mh-mark-limit" data-tooltip-text="{{tip}}">{{label}}</span>{{/if}}{{/each}}
   {{#each chips}}<button type="button" id="mh-ss-chip-{{key}}" data-action="pick" data-chip="{{key}}"
     class="mh-mark{{#if status}} is-status{{/if}}{{#if hidden}} is-hidden{{/if}}{{#if burned}} is-burned{{/if}}{{#if positive}} is-positive{{/if}}{{#if negative}} is-negative{{/if}}"
-    {{#if burned}}aria-disabled="true"{{/if}} aria-label="{{tip}}" data-tooltip-text="{{tip}}">{{label}}</button>{{/each}}
+    {{#if menu}}aria-haspopup="menu"{{else if burned}}aria-disabled="true"{{/if}} aria-label="{{tip}}" data-tooltip-text="{{tip}}">{{label}}</button>{{/each}}
+  {{#if field}}<span class="mh-ss-slot"></span>{{else if add}}<button type="button" id="mh-ss-add-{{key}}" data-action="add" data-group="{{key}}"
+    class="mh-ss-add" aria-label="{{addTip}}" data-tooltip-text="{{addTip}}">+</button>{{/if}}
 </div>

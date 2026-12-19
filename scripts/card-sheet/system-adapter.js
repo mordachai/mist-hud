@@ -436,6 +436,47 @@ export async function setStatusBoxes(status, box, tierBoxes, { single = false } 
   return true;
 }
 
+/** The highest tier a status card has a box for. */
+export const MAX_STATUS_TIER = 6;
+
+/**
+ * Set a status to a tier and keep its boxes right, in the system's status
+ * model (scene strip, docs/scene-strip-plan.md § 6). A bare setTier would
+ * clear the lower boxes.
+ *  - mist-engine: the boxes above the tier are cleared, its own is marked,
+ *    the lower ones stay as they are;
+ *  - classic: the boxes up to that tier's number.
+ * @param {Item}   status
+ * @param {number} tier  1 to MAX_STATUS_TIER
+ */
+export async function setStatusTier(status, tier) {
+  await systemApi();
+  const math = globalThis.StatusMath;
+  if (!(api.CitySettings?.isOtherscapeStatuses?.() && math?.binaryToggle)) {
+    await status.setBoxesChecked(1 + (tier * (tier - 1)) / 2);
+    return;
+  }
+  let boxes = { tier: Number(status.system.tier) || 0, pips: Number(status.system.pips) || 0 };
+  while (boxes.tier > tier) boxes = math.binaryToggle(boxes, boxes.tier - 1);
+  if (boxes.tier < tier) boxes = math.binaryToggle(boxes, tier - 1);
+  await status.update({ "system.tier": boxes.tier, "system.pips": boxes.pips });
+}
+
+/**
+ * What a typed "wounded-2", "wounded 2" or "torch" means, by the system's own
+ * rule (CityHelpers.isStatusParseable): a status has a tier, a tag none. The
+ * rule also takes an X for a tier; typed here, that is part of a tag's name.
+ * A status gets hyphens for its spaces, as the system's dialog and texts write it.
+ * @returns {Promise<{name: string, tier: number|null}>}
+ */
+export async function parseTagOrStatus(text) {
+  const typed = String(text ?? "").trim();
+  const sys = await systemApi();
+  const name = typed.slice(0, -2).trim();
+  if (!name || !/\d$/.test(typed) || !sys?.CityHelpers.isStatusParseable(typed)) return { name: typed, tier: null };
+  return { name: sys.CityHelpers.replaceSpaces(name), tier: Math.min(Math.max(Number(typed.at(-1)), 1), MAX_STATUS_TIER) };
+}
+
 /**
  * Which tier boxes of a status are checked, in the system's status model:
  *  - classic (City of Mist): the boxes fill in a row, `status.boxesChecked`

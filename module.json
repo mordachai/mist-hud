@@ -59,6 +59,7 @@
     "scripts/trope/trope-init.js",
     "scripts/scene-strip/strip-data.js",
     "scripts/scene-strip/strip-actions.js",
+    "scripts/scene-strip/group-controls.js",
     "scripts/scene-strip/system-override.js",
     "scripts/scene-strip/scene-strip.js",
     "scripts/init.js"

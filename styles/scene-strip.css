@@ -3,27 +3,31 @@
    mh-tag-palette.css (.mh-mark, --mh-mark-*). */
 
 /* ── Surface ─────────────────────────────────────────────────────────────── */
-.mh-scene-strip {
+.mh-scene-strip,
+.mh-ss-menu {
   --ss-font: "Barlow Condensed", sans-serif;
   --ss-bg:   rgba(22, 21, 20, 0.93);
+  --ss-menu: #24211e;
   --ss-ink:  #f1ede4;
   --ss-dim:  #b9b2a4;
   --ss-line: rgba(255, 255, 255, 0.16);
   --ss-turn: #ffe345;
 }
 
-:root[data-mh-system="legend"] .mh-scene-strip {
+:root[data-mh-system="legend"] :is(.mh-scene-strip, .mh-ss-menu) {
   --ss-font: "MH LitM Labrada", "Labrada", serif;
   --ss-bg:   rgba(239, 231, 214, 0.97);
+  --ss-menu: #f7f0e0;
   --ss-ink:  #2a1d10;
   --ss-dim:  #65533c;
   --ss-line: rgba(60, 40, 15, 0.28);
   --ss-turn: #8a3b1c;
 }
 
-:root[data-mh-system="otherscape"] .mh-scene-strip {
+:root[data-mh-system="otherscape"] :is(.mh-scene-strip, .mh-ss-menu) {
   --ss-font: "Roboto Condensed", sans-serif;
   --ss-bg:   rgba(9, 18, 32, 0.94);
+  --ss-menu: #12233a;
   --ss-ink:  #e8f6ff;
   --ss-dim:  #9db4c8;
   --ss-line: rgba(120, 200, 255, 0.24);
@@ -115,7 +119,13 @@
 }
 
 .mh-scene-strip .mh-ss-name {
+  padding: 0;
   font: 600 15px/19px var(--ss-font);
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -135,7 +145,26 @@
   font-style: italic;
 }
 
-.mh-scene-strip .mh-mark {
+.mh-scene-strip button.mh-ss-name:hover {
+  background: var(--ss-line);
+}
+
+.mh-scene-strip .mh-ss-add {
+  width: 18px;
+  padding: 0;
+  justify-content: center;
+  font: 500 18px/19px var(--ss-font);
+  color: var(--ss-dim);
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.mh-scene-strip .mh-ss-add:hover {
+  color: var(--ss-ink);
+}
+
+.mh-scene-strip :is(.mh-mark, .mh-mark-limit) {
   box-sizing: border-box;
   display: block;
   max-width: 100%;
@@ -148,4 +177,75 @@
 
 .mh-scene-strip .mh-mark.is-burned {
   cursor: default;
+}
+
+.mh-scene-strip .mh-mark-limit {
+  padding: 0 5px;
+}
+
+/* ── The "+" text field ──────────────────────────────────────────────────── */
+.mh-scene-strip input.mh-ss-field {
+  box-sizing: border-box;
+  width: 150px;
+  height: 21px;
+  margin: 0;
+  padding: 0 4px;
+  line-height: 19px;
+  color: var(--ss-ink);
+  background: transparent;
+  border: 1px solid var(--ss-dim);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mh-scene-strip input.mh-ss-field::placeholder {
+  color: var(--ss-dim);
+}
+
+.mh-scene-strip input.mh-ss-field:focus-visible {
+  outline: 2px solid #4aa3ff;
+  outline-offset: 1px;
+}
+
+/* ── A group taking a drop ───────────────────────────────────────────────── */
+.mh-scene-strip .is-drop {
+  outline: 1px dashed var(--ss-ink);
+  outline-offset: 2px;
+}
+
+/* ── A chip's menu: on the page's body, over everything ──────────────────── */
+.mh-ss-menu {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  min-width: 128px;
+  padding: 3px 0;
+  color: var(--ss-ink);
+  background: var(--ss-menu);
+  border: 1px solid var(--ss-line);
+  outline: none;
+}
+
+.mh-ss-menu button {
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px;
+  font: 500 15px/24px var(--ss-font);
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.mh-ss-menu button:is(:hover, :focus-visible) {
+  color: inherit;
+  background: var(--ss-line);
+  outline: none;
 }

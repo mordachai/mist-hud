@@ -16,6 +16,8 @@ export const FLAG_KEYS = {
   PORTRAIT_FRAME:      "portrait-frame",
   // Token maker (docs/portrait-framing-plan.md § 3.3): { src, box: { x, y, size }, mask, ring, fit }.
   TOKEN_MAKER:         "token-maker",
+  // On a threat: ids of the limits the GM shows to players (docs/scene-strip-plan.md § 4.3).
+  SHOWN_LIMITS:        "shown-limits",
 };
 
 export const SETTINGS = {

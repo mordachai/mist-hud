@@ -2,9 +2,11 @@
 // the scene's tags and statuses, and each character's (plan § 4). No DOM.
 //
 // Everything is read from the system on each call; nothing is kept here.
-// What this user may not see never leaves this file: hidden tags, hidden
-// tokens and combatants, and the names of dangers whose token doesn't show one.
+// What this user may not see never leaves this file: hidden tags and limits,
+// hidden tokens and combatants, and the names of dangers whose token doesn't
+// show one.
 
+import { FLAG_KEYS, MODULE_ID } from "../constants.js";
 import { getSelectionDirection } from "../hud-state.js";
 import { isTagSelectable } from "../card-sheet/system-adapter.js";
 
@@ -44,6 +46,22 @@ const byKind = items => [
 
 /** An actor's story tags, then its statuses, that this user may see. */
 const visibleItems = actor => byKind(actor.visibleStoryTagsAndStatuses ?? []);
+
+/**
+ * A danger's limits (its templates' too) that this user may see: the GM all of
+ * them, a player those the GM shows (plan § 4.3).
+ */
+function limitViews(actor) {
+  if (actor.type !== "threat" || typeof actor.getSpectrums !== "function") return [];
+  const shown = new Set(actor.getFlag(MODULE_ID, FLAG_KEYS.SHOWN_LIMITS) ?? []);
+  return [...actor.getSpectrums()]
+    .filter(limit => game.user.isGM || shown.has(limit.id))
+    .map(limit => {
+      // No maximum is 999, written as the NPC HUD writes it (parseMaxTier).
+      const max = limit.system.maxTier;
+      return { id: limit.id, label: `${limit.name} ${Number(max) === 999 ? "-" : max}`, shown: shown.has(limit.id) };
+    });
+}
 
 // ── Scene ────────────────────────────────────────────────────────────────────
 
@@ -90,10 +108,14 @@ function encounterOf(scene) {
 
 /**
  * The characters' groups.
- * @returns {{ encounter: boolean, groups: object[] }} each group: key, name
- *   (null when this user may not read it), hidden, turn, chips
+ * @param {object} [options]
+ * @param {string|null} [options.keep]  key of a row to keep even when nothing
+ *   else lists it: the one whose text field is in use
+ * @returns {{ encounter: boolean, groups: object[] }} each group: key, actor,
+ *   token (null for a showcased actor), showcased, name (null when this user
+ *   may not read it), hidden, turn, limits, chips
  */
-export function castGroups(scene = game.scenes.current) {
+export function castGroups({ scene = game.scenes.current, keep = null } = {}) {
   if (!scene) return { encounter: false, groups: [] };
   const gm         = game.user.isGM;
   const combat     = encounterOf(scene);
@@ -125,9 +147,11 @@ export function castGroups(scene = game.scenes.current) {
       return;
     }
     rows.set(key, {
-      key, actorId: token.actorId, hidden, turn,
+      key, actor, token, hidden, turn,
+      actorId: token.actorId,
       threat: actor.type === "threat",
       name:   nameShown(token, actor) ? token.name : null,
+      limits: limitViews(actor),
       chips:  visibleItems(actor).map(item => chipView(item, key)),
     });
   };
@@ -135,6 +159,8 @@ export function castGroups(scene = game.scenes.current) {
   if (encounter) {
     const current = combat.started ? combat.combatant?.id : null;
     for (const c of seen) add(c.token, { hidden: isHidden(c), turn: c.id === current });
+    const kept = keep && !rows.has(keep) && scene.tokens.find(t => rowKey(t) === keep);
+    if (kept && isCast(kept.actor) && !secretTokens.has(keep)) add(kept, { hidden: kept.hidden });
   } else {
     for (const token of scene.tokens) {
       if (isCast(token.actor) && !secretTokens.has(rowKey(token))) add(token, { hidden: token.hidden });
@@ -143,7 +169,7 @@ export function castGroups(scene = game.scenes.current) {
 
   let groups = [...rows.values()];
   if (!encounter) {
-    groups = groups.filter(g => g.chips.length).sort((a, b) =>
+    groups = groups.filter(g => g.chips.length || g.key === keep).sort((a, b) =>
       a.threat - b.threat
       || (a.name === null) - (b.name === null)   // a nameless one's place must not hint at its name
       || (a.name ?? a.key).localeCompare(b.name ?? b.key));
@@ -156,7 +182,8 @@ export function castGroups(scene = game.scenes.current) {
     const items = visibleItems(actor).filter(i => i.isShowcased);
     if (!items.length) continue;
     groups.push({
-      key: actor.id, actorId: actor.id, hidden: false, turn: false,
+      key: actor.id, actorId: actor.id, actor, token: null, showcased: true,
+      hidden: false, turn: false, limits: [],
       threat: actor.type === "threat",
       name:   nameShown(actor.prototypeToken, actor) ? actor.displayedName : null,
       chips:  items.map(item => chipView(item, actor.id)),

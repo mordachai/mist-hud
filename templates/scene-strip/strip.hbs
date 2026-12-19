@@ -1,6 +1,6 @@
 <div class="mh-ss-body">
   {{#each sections}}
-  <div class="mh-ss-section">
+  <div class="mh-ss-section"{{#if (eq id "scene")}} data-group="scene"{{/if}}>
     <button type="button" class="mh-ss-label" id="mh-ss-fold-{{id}}" data-action="fold" data-section="{{id}}"
             aria-expanded="{{#if open}}true{{else}}false{{/if}}"
             data-tooltip-text="{{localize (ifThen open 'MistHUD.sceneStrip.fold' 'MistHUD.sceneStrip.unfold')}}">{{label}}{{#unless open}} {{count}}{{/unless}}</button>

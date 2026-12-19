@@ -47,7 +47,8 @@
                                -font / -style / -weight / -size / -case,
                                -radius, -tag-* and -status-* at rest, and
                                -*-hidden-ink, the text and dashes of one only
-                               the GM sees (on the strip's own background).
+                               the GM sees (on the strip's own background;
+                               -limit-hidden-ink: a limit's).
                                Picked and burned ones use --mh-pos-*,
                                --mh-neg-* and --mh-burned-*
      -bg = background, -ink = text, -edge = outline (a border value, or
@@ -123,6 +124,7 @@
   --mh-mark-status-ink: var(--mh-status-ink);
   --mh-mark-tag-hidden-ink:    #fff2ab;
   --mh-mark-status-hidden-ink: #e2e9b4;
+  --mh-mark-limit-hidden-ink:  #f9d0c4;
 }
 
 /* ── Legend in the Mist ───────────────────────────────────────────────── */
@@ -196,6 +198,7 @@
   --mh-mark-status-ink: var(--mh-status-ink);
   --mh-mark-tag-hidden-ink:    #5a4310;
   --mh-mark-status-hidden-ink: #33502a;
+  --mh-mark-limit-hidden-ink:  #7a3520;
 }
 
 /* ── Otherscape ───────────────────────────────────────────────────────── */
@@ -267,6 +270,7 @@
   --mh-mark-status-ink: var(--mh-status-move-ink);
   --mh-mark-tag-hidden-ink:    #fff3a6;
   --mh-mark-status-hidden-ink: #d2f7bd;
+  --mh-mark-limit-hidden-ink:  #ff9dbd;
 }
 
 /* ── Part 2: the chips of this module's windows ──────────────────────────
@@ -474,6 +478,34 @@
   --mark-ink: var(--mh-burned-ink);
   --mark-h: 100%;
   text-decoration: var(--mh-burned-strike);
+}
+
+/* A limit beside a danger's name: solid when the players see it */
+:root[data-mh-system] .mh-mark-limit {
+  font-family: var(--mh-limit-font);
+  font-weight: 500;
+  font-size: 14px;
+  text-transform: lowercase;
+  text-shadow: none;
+  color: var(--mh-limit-ink);
+  background: var(--mh-limit-bg);
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-mh-system] .mh-mark-limit.is-hidden {
+  color: var(--mh-mark-limit-hidden-ink);
+  background: none;
+  border: 1px dashed currentColor;
+}
+
+/* The text field a mark is typed in: the marks' font, no fill */
+:root[data-mh-system] .mh-mark-field {
+  font-family: var(--mh-mark-font);
+  font-style: var(--mh-mark-style);
+  font-weight: var(--mh-mark-weight);
+  font-size: var(--mh-mark-size);
 }
 
 /* Power / weakness tags written out: the locked themebook / theme kit
