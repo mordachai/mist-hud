@@ -70,6 +70,19 @@ export const SHEET_MODES = Object.freeze({ CARDS: "cards", SKIN: "skin", SYSTEM:
  */
 export const SOURCES = Object.freeze({ MIST_HUD: "mist-hud", SYSTEM: "system" });
 
+/**
+ * The system's own on / off setting for what shows beside a hovered token. It
+ * counts for our token card too, and World Settings writes it (user,
+ * 2026-12-19): the one place where that is on or off.
+ */
+export const SYSTEM_TOOLTIP = "city-of-mist.tokenToolTip";
+
+/** Whether the world shows anything beside a hovered token. On, if the system drops the setting. */
+export function tokenTooltipOn() {
+  try { return !!game.settings.get(...SYSTEM_TOOLTIP.split(".")); }
+  catch { return true; }
+}
+
 export const SOCKET_NAME = "module.mist-hud";
 
 /**

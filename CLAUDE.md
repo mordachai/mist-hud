@@ -43,7 +43,7 @@ ui/              Button/icon images
 - `player-hud.js` — player HUD (`PlayerHUD`, ApplicationV2 + Handlebars mixin), `getOrCreateHud(actor)`
 - `npc-hud.js` — NPC/threat HUD, `syncSceneInfluences()`
 - `mh-dice.js` — Dice So Nice integration
-- `scene-strip/` — the scene strip, which replaces the system's Scene Tags window (world setting `sceneTagsSource`); plan and phase notes in `docs/scene-strip-plan.md`
+- `scene-strip/` — the scene strip, which replaces the system's Scene Tags window (world setting `sceneTagsSource`), and the token card, which replaces its token tooltip (`tokenTooltipSource`); plan and phase notes in `docs/scene-strip-plan.md`
 - `init.js` — hooks, sockets, scene controls, canvas drops (loaded last)
 
 ### Key Patterns

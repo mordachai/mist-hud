@@ -142,6 +142,20 @@ export async function logModification(actor, message, object = null, after) {
   }
 }
 
+// ── The encounter ────────────────────────────────────────────────────────────
+
+/**
+ * Put a token in the encounter, or take it out, as the system's token tooltip
+ * does (CityHelpers.toggleCombat). The system makes an encounter when there is none.
+ * @param {Token} token
+ */
+export async function toggleEncounter(token) {
+  const sys = await systemApi();
+  if (!sys) return;
+  await sys.CityHelpers.toggleTokensCombatState([token]);
+  await (token.document.inCombat ? sys.CityHelpers.playTagOn() : sys.CityHelpers.playTagOff());
+}
+
 // ── Dialogs (edit mode, phase 3) ─────────────────────────────────────────────
 
 /**

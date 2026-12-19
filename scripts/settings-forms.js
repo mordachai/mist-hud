@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTINGS, getActiveSystem, portraitMaskKey } from "./constants.js";
+import { MODULE_ID, SETTINGS, SYSTEM_TOOLTIP, getActiveSystem, tokenTooltipOn, portraitMaskKey } from "./constants.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const TEMPLATE = "modules/mist-hud/templates/settings-form.hbs";
@@ -29,6 +29,19 @@ function registeredToggle(key) {
   if (!setting) return null;
   return choice(key, L(setting.name), get(key) ? "on" : "off", {on: label("on"), off: label("off")},
     v => ({[key]: v === "on"}), L(setting.hint));
+}
+
+/**
+ * What shows beside a hovered token: our card, the system's tooltip or nothing.
+ * On / off is the system's own setting, so changing it there shows here too.
+ */
+function tokenTooltipField() {
+  const key = SETTINGS.TOKEN_TOOLTIP_SOURCE;
+  const field = registeredChoice(key, true);
+  if (!field || !game.settings.settings.has(SYSTEM_TOOLTIP)) return field;
+  const sources = Object.fromEntries(field.options.map(o => [o.value, o.label]));
+  return choice(key, field.name, tokenTooltipOn() ? get(key) : "off", {...sources, off: label("off")},
+    v => (v === "off" ? {[SYSTEM_TOOLTIP]: false} : {[key]: v, [SYSTEM_TOOLTIP]: true}), field.hint);
 }
 
 function personalFields() {
@@ -126,7 +139,9 @@ class MistSettingsForm extends HandlebarsApplicationMixin(ApplicationV2) {
       const value = data[field.key];
       if (value === field.value || !field.options.some(o => o.value === value)) continue;
       for (const [key, next] of Object.entries(field.updates(value))) {
-        if (get(key) !== next) await game.settings.set(MODULE_ID, key, next);
+        // "namespace.key" is another package's setting.
+        const path = key.includes(".") ? key.split(".") : [MODULE_ID, key];
+        if (game.settings.get(...path) !== next) await game.settings.set(...path, next);
       }
     }
   }
@@ -157,7 +172,7 @@ export class WorldSettingsForm extends MistSettingsForm {
     const tags = get(S.ENABLE_TAG_NOTIFICATIONS);
     return [
       registeredChoice(S.PC_SHEET_MODE), registeredChoice(S.NPC_SHEET_MODE),
-      registeredChoice(S.SCENE_TAGS_SOURCE, true), registeredChoice(S.TOKEN_TOOLTIP_SOURCE, true),
+      registeredChoice(S.SCENE_TAGS_SOURCE, true), tokenTooltipField(),
       choice("animations", label("animations"), status !== tags ? "mixed" : tags ? "on" : "off",
         {on: label("on"), off: label("off")}, v => ({
           [S.ENABLE_STATUS_NOTIFICATIONS]: v === "on", [S.ENABLE_TAG_NOTIFICATIONS]: v === "on",

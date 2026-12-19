@@ -1,4 +1,4 @@
-// strip-data.js — what the scene strip (and, later, the token card) shows:
+// strip-data.js — what the scene strip and the token card show:
 // the scene's tags and statuses, and each character's (plan § 4). No DOM.
 //
 // Everything is read from the system on each call; nothing is kept here.
@@ -86,7 +86,7 @@ export async function sceneChips(scene = game.scenes.current) {
 const isCast = actor => actor?.type === "character" || actor?.type === "threat";
 
 /** One row per linked actor, however many tokens it has; one per unlinked token. */
-const rowKey = token => (token.actorLink ? token.actorId : token.id);
+export const rowKey = token => (token.actorLink ? token.actorId : token.id);
 
 /**
  * Whether this user reads the token's name. Characters always; a danger as its
@@ -96,6 +96,20 @@ function nameShown(token, actor) {
   if (actor.type !== "threat" || actor.isOwner) return true;
   const { HOVER, ALWAYS } = CONST.TOKEN_DISPLAY_MODES;
   return [HOVER, ALWAYS].includes(token.displayName);
+}
+
+/** One token's group, as castGroups lists it. */
+function groupOf(token, { hidden, turn = false }) {
+  const { actor } = token;
+  const key = rowKey(token);
+  return {
+    key, actor, token, hidden, turn,
+    actorId: token.actorId,
+    threat: actor.type === "threat",
+    name:   nameShown(token, actor) ? token.name : null,
+    limits: limitViews(actor),
+    chips:  visibleItems(actor).map(item => chipView(item, key)),
+  };
 }
 
 /** The encounter of the viewed scene, or the viewed one tied to no scene. */
@@ -146,14 +160,7 @@ export function castGroups({ scene = game.scenes.current, keep = null } = {}) {
       if (nameShown(token, actor)) row.name ??= token.name;
       return;
     }
-    rows.set(key, {
-      key, actor, token, hidden, turn,
-      actorId: token.actorId,
-      threat: actor.type === "threat",
-      name:   nameShown(token, actor) ? token.name : null,
-      limits: limitViews(actor),
-      chips:  visibleItems(actor).map(item => chipView(item, key)),
-    });
+    rows.set(key, groupOf(token, { hidden, turn }));
   };
 
   if (encounter) {
@@ -190,4 +197,24 @@ export function castGroups({ scene = game.scenes.current, keep = null } = {}) {
     });
   }
   return { encounter, groups };
+}
+
+/**
+ * One token's group, for the token card: in or out of the encounter, with or
+ * without tags (plan § 8). Its name, tags and limits follow the same rules as
+ * the strip's.
+ * @param {TokenDocument} token
+ * @returns {object|null} null when there is nothing this user may read
+ */
+export function tokenGroup(token) {
+  if (!token?.actor || (token.hidden && !game.user.isGM)) return null;
+  const combat  = encounterOf(token.parent);
+  const current = combat?.started ? combat.combatant : null;
+  const group   = groupOf(token, {
+    hidden: token.hidden,
+    // A hidden combatant's turn stays between the GM and the tracker.
+    turn: current?.tokenId === token.id && (game.user.isGM || !current.hidden),
+  });
+  // "Unknown" and nothing else says nothing.
+  return group.name === null && !group.limits.length && !group.chips.length ? null : group;
 }

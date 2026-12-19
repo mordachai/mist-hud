@@ -62,6 +62,7 @@
     "scripts/scene-strip/group-controls.js",
     "scripts/scene-strip/system-override.js",
     "scripts/scene-strip/scene-strip.js",
+    "scripts/scene-strip/token-card.js",
     "scripts/init.js"
   ],
   "styles": [

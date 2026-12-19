@@ -1,0 +1,9 @@
+<div class="mh-tc-body">
+  {{#if group}}
+  <div class="mh-tc-head">
+    {{> "modules/mist-hud/templates/scene-strip/name.hbs" group}}
+    {{#if encounterLabel}}<button type="button" class="mh-ss-label" id="mh-tc-encounter" data-action="encounter">{{encounterLabel}}</button>{{/if}}
+  </div>
+  {{> "modules/mist-hud/templates/scene-strip/group.hbs" group}}
+  {{/if}}
+</div>

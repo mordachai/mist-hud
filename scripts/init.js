@@ -3,7 +3,7 @@
 // All Hooks.on / Hooks.once calls live here.
 // Other files export classes/functions; this file wires them to Foundry events.
 
-import { MODULE_ID, SETTINGS, SHEET_MODES, SOCKET_NAME, getActiveSystem } from "./constants.js";
+import { MODULE_ID, SETTINGS, SHEET_MODES, SOCKET_NAME, SYSTEM_TOOLTIP, getActiveSystem } from "./constants.js";
 import { sheetMode, styleSystemSheet } from "./settings.js";
 import { playerHudRegistry, openHud, toggleHud, sys, systemReady, applyWideLayoutAll } from "./player-hud.js";
 import { NpcHUD } from "./npc-hud.js";
@@ -21,6 +21,7 @@ import { bindCanvasRelay } from "./drop-relay.js";
 import { refreshCharacterNotes, refreshNotesForItem } from "./card-sheet/notes.js";
 import { installOverrides, sceneTagsOurs } from "./scene-strip/system-override.js";
 import { refreshSceneStrip, setStripShown, stripShown, syncSceneTagsSource, toggleStrip } from "./scene-strip/scene-strip.js";
+import { forgetToken, hoverToken, refreshTokenCard, syncTokenTooltipSource } from "./scene-strip/token-card.js";
 import "./move-terms.js"; // Otherscape / Legend names for the threat sheet's GM moves
 
 // ── Initial load guard ────────────────────────────────────────────────────────
@@ -389,19 +390,33 @@ Hooks.once("init", () => installOverrides({ toggleStrip }));
 Hooks.once("ready", syncSceneTagsSource);
 Hooks.on("mistHudSceneTagsSource", syncSceneTagsSource);
 
-// Everything the strip shows, or picks its rows by.
+// The token card does the same for the system's token tooltip
+// (tokenTooltipSource). Hovering also highlights the token's row on the strip.
+Hooks.on("mistHudTokenTooltipSource", syncTokenTooltipSource);
+for (const hook of ["createSetting", "updateSetting"]) {
+  Hooks.on(hook, ({ key }) => { if (key === SYSTEM_TOOLTIP) syncTokenTooltipSource(); });
+}
+Hooks.on("hoverToken", hoverToken);
+Hooks.on("deleteToken", token => forgetToken(token));
+Hooks.on("canvasTearDown", () => forgetToken());
+
+// Everything the strip and the card show, or the strip picks its rows by.
+const refreshStripAndCard = () => {
+  refreshSceneStrip();
+  refreshTokenCard();
+};
 for (const hook of [
   "TagOrStatusSelected", "TagOrStatusSelectChange", "updateSceneTags", "canvasReady",
   "createActor", "updateActor", "deleteActor", "createItem", "updateItem", "deleteItem",
   "createToken", "deleteToken", "createCombat", "updateCombat", "deleteCombat",
   "createCombatant", "updateCombatant", "deleteCombatant",
 ]) {
-  Hooks.on(hook, () => { refreshSceneStrip(); });
+  Hooks.on(hook, refreshStripAndCard);
 }
 // Not for a token that only moved.
 const STRIP_TOKEN_KEYS = ["name", "displayName", "hidden", "actorId", "actorLink", "delta"];
 Hooks.on("updateToken", (_token, change) => {
-  if (STRIP_TOKEN_KEYS.some(key => key in change)) refreshSceneStrip();
+  if (STRIP_TOKEN_KEYS.some(key => key in change)) refreshStripAndCard();
 });
 
 // ── External Style: Scene Tags window fits its content ───────────────────────

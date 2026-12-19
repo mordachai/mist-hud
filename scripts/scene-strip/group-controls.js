@@ -1,7 +1,7 @@
 // group-controls.js — the controls on the groups of tags and statuses that
 // group.hbs draws (plan § 6): the chips' menu, the "+" text field, names,
-// limits and drops. One instance per app showing groups: the scene strip and,
-// in phase 4, the token card.
+// limits and drops. One instance per app showing groups: the scene strip and
+// the token card.
 //
 // The app redraws often, whatever the user is doing. The menu stands outside
 // the app's HTML and follows its chip; the text field is one live element,
@@ -25,6 +25,10 @@ const run = promise => void Promise.resolve(promise)
 export class GroupControls {
   /** Redraws the app. */
   #redraw;
+  /** Starts the ids of what is drawn: two apps may show the same group. */
+  #prefix;
+  /** Told when the menu closes or the text field loses the focus: `busy` may have changed. */
+  #onIdle;
   /** The app's element, which outlives its redraws. @type {HTMLElement|null} */
   #root = null;
 
@@ -33,14 +37,21 @@ export class GroupControls {
   /** @type {Map<string, object>} */
   #groups = new Map();
 
-  /** The text field in use: { group, chip (the one edited, or null), input }. */
+  /** The text field in use: { group, chip (the one edited, or null), input, start (its first text) }. */
   #field = null;
   /** The open menu: { chip, el, ids }. */
   #menu = null;
 
-  /** @param {() => void} redraw */
-  constructor(redraw) {
+  /**
+   * @param {() => void} redraw
+   * @param {object}     [options]
+   * @param {string}     [options.prefix]  this app's own start of every id
+   * @param {() => void} [options.onIdle]
+   */
+  constructor(redraw, { prefix = "mh-ss", onIdle = () => {} } = {}) {
     this.#redraw = redraw;
+    this.#prefix = prefix;
+    this.#onIdle = onIdle;
   }
 
   /** The app's click actions (DEFAULT_OPTIONS.actions); `of` gets an app's GroupControls. */
@@ -85,6 +96,12 @@ export class GroupControls {
     return [this.keep, menuGroup].filter(Boolean);
   }
 
+  /** The menu is open, or the text field has the focus or text of the user's in it. */
+  get busy() {
+    const { input, start } = this.#field ?? {};
+    return !!this.#menu || (!!input && (document.activeElement === input || input.value !== start));
+  }
+
   /** While an input method composes a character, moving the field would break it. */
   get composing() {
     return !!this.#field?.composing;
@@ -97,8 +114,11 @@ export class GroupControls {
    * @param {boolean} [options.side]    on the side strip, where a click on the
    *   name folds its rows and a double-click centres
    * @param {boolean} [options.folded]  only its name and how much it holds
+   * @param {boolean} [options.hot]     its token is under the pointer
+   * @param {boolean} [options.card]    on the token card, which draws the name
+   *   in its own heading
    */
-  view({ actor, token, ...group }, { side = false, folded = false } = {}) {
+  view({ actor, token, ...group }, { side = false, folded = false, hot = false, card = false } = {}) {
     const { key, scene = false } = group;
     const gm     = game.user.isGM;
     const owned  = !scene && !!actor?.isOwner;
@@ -108,8 +128,8 @@ export class GroupControls {
     const name = group.name ?? L("unnamed");
     const canCentre = this.canCentre(key);
     const nameTip = [
-      side && name,   // it may be cut
-      group.hidden ? L("hiddenRow") : group.turn && L("turn"),
+      (side || card) && name,   // it may be cut
+      group.hidden ? L(card ? "hiddenToken" : "hiddenRow") : group.turn && L("turn"),
       side && L(folded ? "unfold" : "fold"),
       canCentre && L(side ? "centreDouble" : "centre"),
       owned && L("openSheet"),
@@ -117,7 +137,9 @@ export class GroupControls {
     const field = mayAdd && !folded && this.#field?.group === key;
     const limits = group.limits ?? [];
     const view = {
-      ...group, owned, name, nameTip, field, folded,
+      ...group, owned, name, nameTip, field, folded, hot,
+      prefix:     this.#prefix,
+      ownHeading: card,
       nameAction: side ? "foldRow" : owned ? "centre" : null,
       foldable:   side,
       count:   limits.length + group.chips.length,
@@ -229,10 +251,15 @@ export class GroupControls {
     this.#bindDrops(root);
   }
 
-  /** The app closes: so do the menu and the field. */
-  close() {
+  /** Close the menu and the field, with what was typed. */
+  dismiss() {
     this.closeMenu();
     this.#field = null;
+  }
+
+  /** The app closes: so do the menu and the field. */
+  close() {
+    this.dismiss();
     this.#root = null;
   }
 
@@ -334,6 +361,7 @@ export class GroupControls {
     const chipEl = this.#chipEl(chip);
     chipEl?.removeAttribute("aria-expanded");
     if (focusChip) chipEl?.focus({ preventScroll: true });
+    this.#onIdle();
   }
 
   // ── The text field ─────────────────────────────────────────────────────────
@@ -347,7 +375,7 @@ export class GroupControls {
 
     const input = document.createElement("input");
     input.type = "text";
-    input.id = "mh-ss-field";
+    input.id = `${this.#prefix}-field`;
     input.className = "mh-ss-field mh-mark-field";
     input.autocomplete = "off";
     input.spellcheck = false;
@@ -361,7 +389,9 @@ export class GroupControls {
       this.#redraw();
     });
 
-    this.#field = { group: groupKey, chip: chipKey, input, composing: false };
+    input.addEventListener("blur", () => this.#onIdle());
+
+    this.#field = { group: groupKey, chip: chipKey, input, start: input.value, composing: false };
     const row = this.#groupEl(groupKey);
     row?.ownerDocument.getElementById(input.id)?.remove();   // one field at a time
     const plus = row?.querySelector(".mh-ss-add");
@@ -411,7 +441,7 @@ export class GroupControls {
     this.#field = null;
     const plus = document.createElement("button");
     plus.type = "button";
-    plus.id = `mh-ss-add-${group}`;
+    plus.id = `${this.#prefix}-add-${group}`;
     plus.className = "mh-ss-add";
     plus.textContent = "+";
     input.replaceWith(plus);   // until the redraw brings the real one

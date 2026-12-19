@@ -210,7 +210,7 @@
 "MistHUD.settings.sceneTagsSource.name": "Tags da cena",
 "MistHUD.settings.sceneTagsSource.hint": "A faixa de cena do Mist HUD ou a janela de tags de cena do sistema. A troca é imediata para todos.",
 "MistHUD.settings.tokenTooltipSource.name": "Dica do token",
-"MistHUD.settings.tokenTooltipSource.hint": "O cartão de token do Mist HUD ainda não existe: até lá, a dica do sistema é usada com qualquer opção.",
+"MistHUD.settings.tokenTooltipSource.hint": "O cartão de token do Mist HUD ou a dica do sistema, ao passar o mouse por um token. A troca é imediata para todos e liga ou desliga junto com a configuração \"Resumo do Token\" do sistema.",
 "MistHUD.settings.sceneStrip.name": "Estado da faixa de cena",
 
 "MistHUD.sceneStrip.title": "Faixa de cena",
@@ -222,6 +222,7 @@
 "MistHUD.sceneStrip.unfold": "Clique para expandir",
 "MistHUD.sceneStrip.drag": "Arraste para mover. As bordas de cima, esquerda e direita encaixam a faixa",
 "MistHUD.sceneStrip.hiddenRow": "Oculto: os jogadores não veem esta linha",
+"MistHUD.sceneStrip.hiddenToken": "Oculto: os jogadores não veem este token",
 "MistHUD.sceneStrip.turn": "Turno atual",
 "MistHUD.sceneStrip.chip.neutral": "clique para escolher",
 "MistHUD.sceneStrip.chip.positive": "ajuda a rolagem",
@@ -248,6 +249,9 @@
 "MistHUD.sceneStrip.menu.show": "Mostrar aos jogadores",
 "MistHUD.sceneStrip.menu.edit": "Editar",
 "MistHUD.sceneStrip.menu.delete": "Excluir",
+"MistHUD.tokenCard.title": "Cartão do token",
+"MistHUD.tokenCard.join": "entrar no encontro",
+"MistHUD.tokenCard.leave": "sair do encontro",
 
 "MistHUD.settings.dockSide.left": "Esquerda",
 

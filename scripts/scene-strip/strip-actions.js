@@ -1,5 +1,5 @@
 // strip-actions.js — what can be done to a tag, a status, a limit or a group
-// on the scene strip (plan § 6; the token card, phase 4, uses the same). The
+// on the scene strip (plan § 6) and the token card. The
 // state is the system's own, written through its helpers; nothing is kept
 // here, and no DOM: the menu and the text field are in group-controls.js.
 //

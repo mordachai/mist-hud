@@ -381,7 +381,8 @@ Hooks.once("init", () => {
 
   // The scene strip or the system's Scene Tags window, the token card or the
   // system's tooltip (docs/scene-strip-plan.md § 3). They switch live on every
-  // client (init.js); no system setting is written.
+  // client (init.js). On / off of the token's is the system's own setting
+  // (tokenTooltipOn in constants.js).
   const sourceChoices = {
     [SOURCES.MIST_HUD]: K("source.mistHud"),
     [SOURCES.SYSTEM]:   K("source.system"),

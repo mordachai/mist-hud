@@ -185,6 +185,52 @@ export function spotAt(spot, pointerX, x, y) {
 /** Where a panel that has just come loose is held: by its grip, near its top. */
 export const floatHold = hold => ({ x: GRIP / 2, y: Math.min(hold.y, 40) });
 
+// ── The token card ───────────────────────────────────────────────────────────
+
+/** px between a token and its card, and round the card. */
+const CARD_GAP = 4;
+
+/** A docked strip, { place, edge, box }; null when it floats or isn't there. */
+export function dockedStrip() {
+  const el  = document.getElementById("mh-scene-strip");
+  const box = boxOf(el);
+  return box && el.dataset.place !== PLACES.FLOAT ? { place: el.dataset.place, edge: el.dataset.edge, box } : null;
+}
+
+/**
+ * Put the token card beside its token: at its right, or at its left when there
+ * is no room; clear of the sidebar, the scene controls and a docked strip, and
+ * always inside the window.
+ * @param {HTMLElement} el
+ * @param {{ left: number, top: number, right: number }} token  its box on the screen
+ * @param {object|null} strip  dockedStrip(), as it was when the card opened: a
+ *   strip that grows goes under the card rather than push it off the pointer
+ */
+export function placeCard(el, token, strip) {
+  const { offsetWidth: width, offsetHeight: height } = el;
+  const floor = window.innerHeight - CARD_GAP - height;
+  let { left, right } = edges();
+  let top = Math.min(token.top, floor);
+
+  if (strip?.place === PLACES.SIDE && top < strip.box.bottom && top + height > strip.box.top) {
+    if (strip.edge === "left") left = Math.max(left, strip.box.right);
+    else right = Math.min(right, strip.box.left);
+  }
+
+  const after  = token.right + CARD_GAP;
+  const before = token.left - CARD_GAP - width;
+  const fits   = x => x >= left + CARD_GAP && x + width <= right - CARD_GAP;
+  const x = [after, before].find(fits)
+    // A token as wide as the screen: over it, on the roomier side.
+    ?? Math.max(left + CARD_GAP, Math.min(right - token.right >= token.left - left ? after : before, right - CARD_GAP - width));
+  if (strip?.place === PLACES.TOP && x < strip.box.right && x + width > strip.box.left) {
+    top = Math.min(Math.max(top, strip.box.bottom + CARD_GAP), floor);
+  }
+
+  el.style.left = `${Math.round(Math.max(CARD_GAP, Math.min(x, window.innerWidth - CARD_GAP - width)))}px`;
+  el.style.top  = `${Math.round(Math.max(CARD_GAP, top))}px`;
+}
+
 // ── Other windows ────────────────────────────────────────────────────────────
 
 /**

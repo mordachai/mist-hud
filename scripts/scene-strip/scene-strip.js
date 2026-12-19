@@ -14,7 +14,8 @@ import { closeSystemWindow, openSystemWindow, sceneTagsOurs } from "./system-ove
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-const GROUP_TEMPLATE = "modules/mist-hud/templates/scene-strip/group.hbs";
+/** What draws a group; the token card uses them too. */
+export const GROUP_TEMPLATES = ["group", "name"].map(name => `modules/mist-hud/templates/scene-strip/${name}.hbs`);
 const REDRAW_MS   = 50;    // one action fires several hooks
 const DRAG_FROM   = 4;     // px a press moves before it is a drag
 const DOUBLE_MS   = 250;   // a second click within this centres and doesn't fold
@@ -24,12 +25,13 @@ const L = (key, data) => game.i18n.format(`MistHUD.sceneStrip.${key}`, data);
 // ── Stylesheet ───────────────────────────────────────────────────────────────
 // Loaded here, not from module.json: without it the strip is a plain block in
 // the page that pushes the whole interface aside, and the server keeps serving
-// an old module.json until it reads it again. The strip waits for it.
+// an old module.json until it reads it again. The strip waits for it, and so
+// does the token card, whose layout is in the same file.
 
 const STRIP_CSS = "/modules/mist-hud/styles/scene-strip.css";
 let styles = null;
 
-function loadStyles() {
+export function loadStyles() {
   return styles ??= new Promise((resolve, reject) => {
     const link = document.createElement("link");
     link.rel  = "stylesheet";
@@ -76,7 +78,7 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "mh-scene-strip",
     tag: "section",
-    classes: ["mh-scene-strip"],
+    classes: ["mh-ss", "mh-scene-strip"],
     window: { frame: false, positioned: false },
     actions: { ...GroupControls.actions(app => app.controls), fold: SceneStrip.#onFold, foldRow: SceneStrip.#onFoldRow },
   };
@@ -84,7 +86,7 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
   static PARTS = {
     body: {
       template: "modules/mist-hud/templates/scene-strip/strip.hbs",
-      templates: [GROUP_TEMPLATE],
+      templates: GROUP_TEMPLATES,
       scrollable: [""],
     },
   };
@@ -117,7 +119,7 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
       id, label,
       open:   !folded[id],
       count:  list.reduce((n, g) => n + g.chips.length, 0),
-      groups: list.map(g => this.controls.view(g, { side, folded: side && !!folded.rows?.[g.key] })),
+      groups: list.map(g => this.controls.view(g, { side, folded: side && !!folded.rows?.[g.key], hot: g.key === hotRow })),
     });
     context.sections = [
       section("scene", L("scene"), [sceneGroup]),
@@ -283,6 +285,18 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
 // ── On, off and redraws ──────────────────────────────────────────────────────
 
 let strip = null;
+
+/** The row whose token is under the pointer. */
+let hotRow = null;
+
+/** Highlight a row's name, or none (plan § 8). The strip needs no redraw for it. */
+export function highlightRow(key) {
+  if (key === hotRow) return;
+  hotRow = key;
+  for (const name of strip?.element?.querySelectorAll(".mh-ss-name") ?? []) {
+    name.classList.toggle("is-hot", name.closest(".mh-ss-group").dataset.group === key);
+  }
+}
 
 /** Whether this user shows the strip (while it is the world's choice). */
 export const stripShown = () => !state().hidden;

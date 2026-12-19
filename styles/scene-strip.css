@@ -1,9 +1,9 @@
-/* scene-strip.css — the scene strip's layout and surface, per game
-   (docs/scene-strip-plan.md § 5). The chips' colours and fonts are in
-   mh-tag-palette.css (.mh-mark, --mh-mark-*). */
+/* scene-strip.css — the scene strip's and the token card's layout and surface,
+   per game (docs/scene-strip-plan.md § 5 and § 8). Both are .mh-ss. The chips'
+   colours and fonts are in mh-tag-palette.css (.mh-mark, --mh-mark-*). */
 
 /* ── Surface ─────────────────────────────────────────────────────────────── */
-.mh-scene-strip,
+.mh-ss,
 .mh-ss-menu {
   --ss-font: "Barlow Condensed", sans-serif;
   --ss-bg:   rgba(22, 21, 20, 0.93);
@@ -14,7 +14,7 @@
   --ss-turn: #ffe345;
 }
 
-:root[data-mh-system="legend"] :is(.mh-scene-strip, .mh-ss-menu) {
+:root[data-mh-system="legend"] :is(.mh-ss, .mh-ss-menu) {
   --ss-font: "MH LitM Labrada", "Labrada", serif;
   --ss-bg:   rgba(239, 231, 214, 0.97);
   --ss-menu: #f7f0e0;
@@ -24,7 +24,7 @@
   --ss-turn: #8a3b1c;
 }
 
-:root[data-mh-system="otherscape"] :is(.mh-scene-strip, .mh-ss-menu) {
+:root[data-mh-system="otherscape"] :is(.mh-ss, .mh-ss-menu) {
   --ss-font: "Roboto Condensed", sans-serif;
   --ss-bg:   rgba(9, 18, 32, 0.94);
   --ss-menu: #12233a;
@@ -77,7 +77,7 @@
   min-width: 0;
 }
 
-.mh-scene-strip .mh-ss-group {
+.mh-ss .mh-ss-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -178,6 +178,51 @@
   width: 100%;
 }
 
+/* ── The token card: its corner is set in strip-place.js ─────────────────── */
+.mh-token-card {
+  position: fixed;
+  z-index: 32;   /* over the strip */
+  box-sizing: border-box;
+  width: 268px;
+  color: var(--ss-ink);
+  background: var(--ss-bg);
+  border: 1px solid var(--ss-line);
+  pointer-events: auto;
+}
+
+/* Out of use, and while its token is being dragged */
+.mh-token-card.is-away {
+  visibility: hidden;
+}
+
+.mh-token-card .mh-tc-body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100vh - 10px);
+  padding: 3px 8px 6px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.mh-token-card .mh-tc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Nothing in it, and no "+" */
+.mh-token-card .mh-ss-group:not(:has(> *)) {
+  display: none;
+}
+
+/* A long name gives way to the encounter button */
+.mh-token-card .mh-ss-name {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 /* ── Foundry's new chat cards make way for a docked strip ────────────────── */
 #chat-notifications > .overflow {
   max-height: calc(100% - var(--mh-ss-cards-top, 0px));
@@ -185,27 +230,28 @@
 }
 
 /* ── Text ────────────────────────────────────────────────────────────────── */
-/* Foundry's button box, undone */
-.mh-scene-strip button {
+/* Foundry's button box and Otherscape's glow, undone */
+.mh-ss button {
   flex: none;
   width: auto;
   height: auto;
   min-height: 0;
   margin: 0;
+  text-shadow: none;
   cursor: pointer;
 }
 
 /* Foundry outlines a button clicked with the mouse, too */
-.mh-scene-strip button:not(:focus-visible) {
+.mh-ss button:not(:focus-visible) {
   outline: none;
 }
 
-.mh-scene-strip button:focus-visible {
+.mh-ss button:focus-visible {
   outline: 2px solid #4aa3ff;
   outline-offset: 1px;
 }
 
-.mh-scene-strip .mh-ss-label {
+.mh-ss .mh-ss-label {
   min-width: 66px;
   padding: 0;
   font: 500 13px/21px var(--ss-font);
@@ -218,11 +264,11 @@
   box-shadow: none;
 }
 
-.mh-scene-strip .mh-ss-label:hover {
+.mh-ss .mh-ss-label:hover {
   color: var(--ss-ink);
 }
 
-.mh-scene-strip .mh-ss-name {
+.mh-ss .mh-ss-name {
   display: block;
   padding: 0;
   font: 600 15px/19px var(--ss-font);
@@ -240,24 +286,24 @@
   border-bottom: 2px solid transparent;
 }
 
-.mh-scene-strip .mh-ss-name.is-turn {
+.mh-ss .mh-ss-name.is-turn {
   color: var(--ss-turn);
   border-color: var(--ss-turn);
 }
 
-.mh-scene-strip .mh-ss-name:is(.is-hidden, .is-unnamed) {
+.mh-ss .mh-ss-name:is(.is-hidden, .is-unnamed) {
   color: var(--ss-dim);
 }
 
-.mh-scene-strip .mh-ss-name.is-hidden {
+.mh-ss .mh-ss-name.is-hidden {
   font-style: italic;
 }
 
-.mh-scene-strip button.mh-ss-name:hover {
+.mh-ss .mh-ss-name:is(button:hover, .is-hot) {
   background: var(--ss-line);
 }
 
-.mh-scene-strip .mh-ss-add {
+.mh-ss .mh-ss-add {
   width: 18px;
   padding: 0;
   justify-content: center;
@@ -268,11 +314,11 @@
   box-shadow: none;
 }
 
-.mh-scene-strip .mh-ss-add:hover {
+.mh-ss .mh-ss-add:hover {
   color: var(--ss-ink);
 }
 
-.mh-scene-strip :is(.mh-mark, .mh-mark-limit) {
+.mh-ss :is(.mh-mark, .mh-mark-limit) {
   box-sizing: border-box;
   display: block;
   max-width: 100%;
@@ -283,16 +329,16 @@
   white-space: nowrap;
 }
 
-.mh-scene-strip .mh-mark.is-burned {
+.mh-ss .mh-mark.is-burned {
   cursor: default;
 }
 
-.mh-scene-strip .mh-mark-limit {
+.mh-ss .mh-mark-limit {
   padding: 0 5px;
 }
 
 /* ── The "+" text field ──────────────────────────────────────────────────── */
-.mh-scene-strip input.mh-ss-field {
+.mh-ss input.mh-ss-field {
   box-sizing: border-box;
   width: 150px;
   height: 21px;
@@ -306,17 +352,17 @@
   box-shadow: none;
 }
 
-.mh-scene-strip input.mh-ss-field::placeholder {
+.mh-ss input.mh-ss-field::placeholder {
   color: var(--ss-dim);
 }
 
-.mh-scene-strip input.mh-ss-field:focus-visible {
+.mh-ss input.mh-ss-field:focus-visible {
   outline: 2px solid #4aa3ff;
   outline-offset: 1px;
 }
 
 /* ── A group taking a drop ───────────────────────────────────────────────── */
-.mh-scene-strip .is-drop {
+.mh-ss .is-drop {
   outline: 1px dashed var(--ss-ink);
   outline-offset: 2px;
 }
@@ -344,6 +390,7 @@
   padding: 0 10px;
   font: 500 15px/24px var(--ss-font);
   text-align: left;
+  text-shadow: none;
   color: inherit;
   background: none;
   border: none;

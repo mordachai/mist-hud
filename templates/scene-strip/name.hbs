@@ -1,0 +1,4 @@
+{{!-- A group's name: in its row on the scene strip (group.hbs), in the heading of the token card (token-card.hbs). --}}
+{{#if nameAction}}<button type="button" id="{{prefix}}-name-{{key}}" data-action="{{nameAction}}" data-group="{{key}}"{{#if foldable}} aria-expanded="{{#if folded}}false{{else}}true{{/if}}"{{/if}}
+    class="mh-ss-name{{#if hidden}} is-hidden{{/if}}{{#if turn}} is-turn{{/if}}{{#if unnamed}} is-unnamed{{/if}}{{#if hot}} is-hot{{/if}}" data-tooltip-text="{{nameTip}}">{{name}}{{#if folded}} {{count}}{{/if}}</button>{{else}}<span
+    class="mh-ss-name{{#if hidden}} is-hidden{{/if}}{{#if turn}} is-turn{{/if}}{{#if unnamed}} is-unnamed{{/if}}{{#if hot}} is-hot{{/if}}"{{#if nameTip}} data-tooltip-text="{{nameTip}}"{{/if}}>{{name}}</span>{{/if}}

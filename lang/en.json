@@ -210,7 +210,7 @@
 "MistHUD.settings.sceneTagsSource.name": "Scene tags",
 "MistHUD.settings.sceneTagsSource.hint": "Mist HUD's scene strip, or the system's Scene Tags window. Switches at once for everyone.",
 "MistHUD.settings.tokenTooltipSource.name": "Token tooltip",
-"MistHUD.settings.tokenTooltipSource.hint": "Mist HUD's token card is still to come: until then the system's tooltip is used with either choice.",
+"MistHUD.settings.tokenTooltipSource.hint": "Mist HUD's token card, or the system's tooltip, beside a hovered token. Switches at once for everyone, on or off together with the system's own Token Tooltips setting.",
 "MistHUD.settings.sceneStrip.name": "Scene strip state",
 
 "MistHUD.sceneStrip.title": "Scene strip",
@@ -222,6 +222,7 @@
 "MistHUD.sceneStrip.unfold": "Click to unfold",
 "MistHUD.sceneStrip.drag": "Drag to move. The top, left and right edges dock it",
 "MistHUD.sceneStrip.hiddenRow": "Hidden: players don't see this row",
+"MistHUD.sceneStrip.hiddenToken": "Hidden: players don't see this token",
 "MistHUD.sceneStrip.turn": "Current turn",
 "MistHUD.sceneStrip.chip.neutral": "click to pick",
 "MistHUD.sceneStrip.chip.positive": "helps the roll",
@@ -248,6 +249,9 @@
 "MistHUD.sceneStrip.menu.show": "Show to players",
 "MistHUD.sceneStrip.menu.edit": "Edit",
 "MistHUD.sceneStrip.menu.delete": "Delete",
+"MistHUD.tokenCard.title": "Token card",
+"MistHUD.tokenCard.join": "join encounter",
+"MistHUD.tokenCard.leave": "leave encounter",
 
 "MistHUD.settings.dockSide.left": "Left",
 

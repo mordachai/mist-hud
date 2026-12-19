@@ -2,16 +2,12 @@
 // tooltip off while ours replace them (docs/scene-strip-plan.md § 3).
 //
 // The system's methods are wrapped once, at init. Each wrapper asks the world
-// setting on every call, so switching works live and no system setting is
-// written. If the system renames what is wrapped here, nothing is wrapped and
-// the system's version stays: never both, never neither.
+// setting on every call, so switching works live and writes no system setting.
+// If the system renames what is wrapped here, nothing is wrapped and the
+// system's version stays: never both, never neither.
 
-import { MODULE_ID, SETTINGS, SOURCES } from "../constants.js";
+import { MODULE_ID, SETTINGS, SOURCES, tokenTooltipOn } from "../constants.js";
 import { sceneTagsReady } from "./strip-data.js";
-
-/** The token card comes in phase 4; until then the system's tooltip stays,
- *  whatever tokenTooltipSource says. */
-const TOKEN_CARD_BUILT = false;
 
 /** What could be wrapped. */
 const wrapped = { sceneTags: false, tokenTooltip: false };
@@ -25,8 +21,10 @@ const sourceIsOurs = key => {
 export const sceneTagsOurs = () => wrapped.sceneTags && sourceIsOurs(SETTINGS.SCENE_TAGS_SOURCE);
 
 /** The token card stands in for the system's token tooltip. */
-export const tokenTooltipOurs = () =>
-  TOKEN_CARD_BUILT && wrapped.tokenTooltip && sourceIsOurs(SETTINGS.TOKEN_TOOLTIP_SOURCE);
+export const tokenTooltipOurs = () => wrapped.tokenTooltip && sourceIsOurs(SETTINGS.TOKEN_TOOLTIP_SOURCE);
+
+/** …and shows: the system's own setting turns either version on and off. */
+export const tokenCardOn = () => tokenTooltipOurs() && tokenTooltipOn();
 
 function warnMissing(what) {
   console.warn(`Mist HUD | The system's ${what} has changed, so the system's own version stays in use.`);
@@ -69,6 +67,9 @@ function wrapSceneTagsWindow(toggleStrip) {
   });
 }
 
+/** The system's one tooltip, once a token has been hovered. */
+let systemTooltip = null;
+
 // Not a global: imported from the URL the system serves it from, so it is the
 // system's own class.
 async function wrapTokenTooltip() {
@@ -77,12 +78,24 @@ async function wrapTokenTooltip() {
     const url = foundry.utils.getRoute("systems/city-of-mist/module/token-tooltip/token-tooltip.js");
     proto = (await import(url)).TokenTooltip?.prototype;
   } catch { /* reported below */ }
-  const onHover = proto?.onHover;
-  if (typeof onHover !== "function") return warnMissing("token tooltip");
+  const { onHover, show } = proto ?? {};
+  if (![onHover, show].every(fn => typeof fn === "function")) return warnMissing("token tooltip");
   proto.onHover = function (...args) {
+    systemTooltip = this;
     return tokenTooltipOurs() ? true : onHover.apply(this, args);
   };
+  // It shows a moment after the hover: the source may have changed by then.
+  proto.show = function (...args) {
+    return tokenTooltipOurs() ? undefined : show.apply(this, args);
+  };
   wrapped.tokenTooltip = true;
+}
+
+/** Hide the system's token tooltip, if it is open, and what it thinks is under the pointer. */
+export function closeSystemTooltip() {
+  if (!systemTooltip) return;
+  Object.assign(systemTooltip, { _tokenHover: false, _boxHover: false, currentToken: null });
+  systemTooltip.hide?.();
 }
 
 /** Close the system's Scene Tags window, if it is open. */
