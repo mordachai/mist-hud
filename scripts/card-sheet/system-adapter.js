@@ -395,9 +395,10 @@ export async function statusDrop(actor, name, options) {
  *    box unchecks it, but a status keeps at least one box (delete removes it);
  *  - mist-engine: only the boxes holding a tier number count; that tier's
  *    box is toggled (StatusMath.binaryToggle), unless it was the last one.
- *  - single (Legend, user 2026-11-20): only the current tier is marked;
- *    a click sets the status to that box's tier (no lower boxes), a click
- *    on the current tier lowers it by one (not below 1).
+ *  - single (Legend, user 2026-11-20; Otherscape): the card shows only the
+ *    current tier; a click sets the status to that box's tier, a click on the
+ *    current tier lowers it by one (not below 1). The lower boxes, not shown,
+ *    stay marked: they count when the next status stacks (user, 2026-12-19).
  * @param {Item}     status
  * @param {number}   box        1-based
  * @param {number[]} tierBoxes  the box holding each tier's number
@@ -412,13 +413,8 @@ export async function setStatusBoxes(status, box, tierBoxes, { single = false } 
     if (tier < 1) return false;
     const current = Number(status.system.tier) || 0;
     const target = Math.max(1, tier === current ? tier - 1 : tier);
-    if (mistEngine) {
-      if (target === current && !Number(status.system.pips)) return false;
-      await status.update({ "system.tier": target, "system.pips": 0 });
-    } else {
-      if (target === current) return false;
-      await status.setBoxesChecked(tierBoxes[target - 1]);
-    }
+    if (target === current) return false;
+    await setStatusTier(status, target);
     return true;
   }
   if (mistEngine && math?.binaryToggle) {
@@ -441,24 +437,23 @@ export const MAX_STATUS_TIER = 6;
 
 /**
  * Set a status to a tier and keep its boxes right, in the system's status
- * model (scene strip, docs/scene-strip-plan.md § 6). A bare setTier would
- * clear the lower boxes.
- *  - mist-engine: the boxes above the tier are cleared, its own is marked,
- *    the lower ones stay as they are;
- *  - classic: the boxes up to that tier's number.
+ * model. A bare setTier would clear the lower boxes. The scene strip
+ * (docs/scene-strip-plan.md § 6) and the one-box status cards use it.
+ *  - down: the system's own subtraction (mist-engine: every mark moves down);
+ *  - up, mist-engine: the tier's box is marked, the lower ones stay;
+ *  - up, classic: the boxes up to that tier's number.
  * @param {Item}   status
  * @param {number} tier  1 to MAX_STATUS_TIER
  */
 export async function setStatusTier(status, tier) {
   await systemApi();
   const math = globalThis.StatusMath;
-  if (!(api.CitySettings?.isOtherscapeStatuses?.() && math?.binaryToggle)) {
-    await status.setBoxesChecked(1 + (tier * (tier - 1)) / 2);
-    return;
-  }
-  let boxes = { tier: Number(status.system.tier) || 0, pips: Number(status.system.pips) || 0 };
-  while (boxes.tier > tier) boxes = math.binaryToggle(boxes, boxes.tier - 1);
-  if (boxes.tier < tier) boxes = math.binaryToggle(boxes, tier - 1);
+  const current = Number(status.system.tier) || 0;
+  if (tier === current) return;
+  let boxes;
+  if (tier < current) boxes = math.subtract(status.system, current - tier);
+  else if (api.CitySettings?.isOtherscapeStatuses?.()) boxes = math.binaryToggle(status.system, tier - 1);
+  else return status.setBoxesChecked(1 + (tier * (tier - 1)) / 2);
   await status.update({ "system.tier": boxes.tier, "system.pips": boxes.pips });
 }
 
