@@ -6,7 +6,7 @@
 // hidden tokens and combatants, and the names of dangers whose token doesn't
 // show one.
 
-import { FLAG_KEYS, MODULE_ID, SCENE_LISTS, sceneList } from "../constants.js";
+import { FLAG_KEYS, MODULE_ID, SCENE_LISTS, SETTINGS, sceneList } from "../constants.js";
 import { HUDState, getSelectionDirection } from "../hud-state.js";
 import { canPick } from "../picks.js";
 import { isTagSelectable } from "../card-sheet/system-adapter.js";
@@ -52,10 +52,12 @@ const visibleItems = actor => byKind(actor.visibleStoryTagsAndStatuses ?? []);
 
 /**
  * A danger's limits (its templates' too) that this user may see: the GM all of
- * them, a player those the GM shows (plan § 4.3).
+ * them, a player those the GM shows (plan § 4.3). None, when the GM turned them
+ * off for the world.
  */
 function limitViews(actor) {
   if (actor.type !== "threat" || typeof actor.getSpectrums !== "function") return [];
+  if (!game.settings.get(MODULE_ID, SETTINGS.SCENE_LIMITS)) return [];
   const shown = new Set(actor.getFlag(MODULE_ID, FLAG_KEYS.SHOWN_LIMITS) ?? []);
   return [...actor.getSpectrums()]
     .filter(limit => game.user.isGM || shown.has(limit.id))

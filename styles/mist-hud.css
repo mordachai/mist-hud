@@ -1740,3 +1740,129 @@ hr {
 .mh-kit-theme li.mh-kit-choice .mh-kit-name { opacity: var(--mh-kit-off-opacity, 0.5); }
 .mh-kit-theme li.mh-kit-choice:hover .mh-kit-name { opacity: 0.85; }
 .mh-kit-theme .improvement-block .mh-kit-cell { margin-right: 0.3em; }
+
+/* ── Switches in the settings windows (settings-form.hbs) ──────────────────
+   On / Off: filled when on. Between two names there is no "off": the track
+   never fills, and the name in use stands out. The box itself is only for the
+   keyboard and screen readers. */
+.mh-settings-form {
+  --mh-switch-on: #1f1a17;
+  --mh-switch-knob: #fffdf6;
+}
+:root[data-mh-system="legend"] .mh-settings-form { --mh-switch-on: #8a5a47; }
+:root[data-mh-system="otherscape"] .mh-settings-form {
+  --mh-switch-on: #00def6;
+  --mh-switch-knob: #04101c;
+}
+.mh-settings-form .mh-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 30px;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.mh-settings-form .mh-switch input {
+  position: absolute;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.mh-settings-form .mh-switch-track {
+  flex: none;
+  box-sizing: border-box;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 11px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.mh-settings-form .mh-switch-track::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 65%, transparent);
+  transition: translate 0.15s, background-color 0.15s;
+}
+.mh-settings-form .mh-switch :checked + .mh-switch-track::before { translate: 18px 0; }
+.mh-settings-form .mh-switch:not(.has-names) :checked + .mh-switch-track {
+  background: var(--mh-switch-on);
+  border-color: var(--mh-switch-on);
+}
+.mh-settings-form .mh-switch:not(.has-names) :checked + .mh-switch-track::before { background: var(--mh-switch-knob); }
+.mh-settings-form .mh-switch.has-names .mh-switch-track::before { background: var(--mh-switch-on); }
+.mh-settings-form .mh-switch :focus-visible + .mh-switch-track {
+  outline: 2px solid #4aa3ff;
+  outline-offset: 2px;
+}
+.mh-settings-form .mh-switch-name:first-child { text-align: right; }
+.mh-settings-form .mh-switch:has(:checked) .mh-switch-name:first-child,
+.mh-settings-form .mh-switch:not(:has(:checked)) .mh-switch-name:last-child { opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-settings-form :is(.mh-switch-track, .mh-switch-track::before) { transition: none; }
+}
+
+/* ── The settings windows ────────────────────────────────────────────────── */
+/* On a low screen the fields scroll, and the Save button stays in view */
+.mh-settings-form .window-content {
+  min-height: 0;
+}
+
+.mh-settings-form .mh-settings-form-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+/* Room for the last line's letters, which reach out of their line: without it
+   they alone would bring up the scrollbar. (Not a padding: the games' dialog
+   styles set that, unlayered, and win over this file.) */
+.mh-settings-form .mh-settings-form-body::after {
+  content: "";
+  display: block;
+  flex: none;
+  height: 6px;
+}
+
+.mh-settings-form .form-footer {
+  flex: none;
+}
+
+/* One setting: its label with the hint right under it, and at the right the
+   control, only as wide as it needs. A line parts it from the next one. */
+.mh-settings-form .form-group {
+  display: grid;
+  grid-template-columns: minmax(35%, 1fr) auto;
+  align-items: center;
+  gap: 0 20px;
+  margin: 0;
+  padding: 7px 0 8px;
+}
+.mh-settings-form .form-group + .form-group {
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.mh-settings-form .form-group > label { grid-area: 1 / 1; }
+.mh-settings-form .form-group > .hint { grid-area: 2 / 1; }
+.mh-settings-form .form-group > .form-fields {
+  grid-area: 1 / 2 / span 2;
+  flex-wrap: nowrap;
+  width: auto;
+}
+.mh-settings-form .form-group:not(:has(> .hint)) > .form-fields { grid-row: 1; }
+.mh-settings-form .form-fields:has(> range-picker) { width: 250px; }
+.mh-settings-form .form-group > .mh-ss-preview { grid-area: 3 / 1 / auto / span 2; }
+/* The system sets these wide and in capitals in Otherscape */
+.mh-settings-form :is(.hint, .mh-switch-name) {
+  letter-spacing: normal;
+  text-transform: none;
+}

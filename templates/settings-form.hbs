@@ -1,9 +1,22 @@
 {{#*inline "preference"}}
 <div class="form-group">
   <label for="{{id}}">{{name}}</label>
-  <div class="form-fields"><select id="{{id}}" name="{{key}}">
+  <div class="form-fields">{{#if range}}<range-picker id="{{id}}" name="{{key}}" value="{{value}}" min="{{range.min}}" max="{{range.max}}" step="{{range.step}}"></range-picker><span class="units">%</span>{{else if toggle}}<label class="mh-switch{{#if toggle.names}} has-names{{/if}}">
+    {{#if toggle.names}}<span class="mh-switch-name">{{toggle.names.off}}</span>{{/if}}
+    <input type="checkbox" role="switch" id="{{id}}" name="{{key}}"{{#if toggle.names}} aria-label="{{toggle.names.title}}"{{/if}} {{checked toggle.checked}}>
+    <span class="mh-switch-track"></span>
+    {{#if toggle.names}}<span class="mh-switch-name">{{toggle.names.on}}</span>{{/if}}
+  </label>{{else}}<select id="{{id}}" name="{{key}}">
     {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-  </select></div>
+  </select>{{/if}}</div>
+  {{#if samples}}<div class="mh-ss-preview" style="--mh-ss-scale: {{scale}}; --mh-ss-picked-line: {{line}}">
+    {{#each samples}}<div class="mh-ss mh-ss-sample" data-mh-system="{{system}}">
+      <span class="mh-ss-name">{{name}}</span>
+      <span class="mh-mark-limit">{{localize "MistHUD.settings.sceneTextSize.sample.limit"}}</span>
+      <span class="mh-mark">{{localize "MistHUD.settings.sceneTextSize.sample.tag"}}</span>
+      <span class="mh-mark is-status is-negative">{{localize "MistHUD.settings.sceneTextSize.sample.status"}}</span>
+    </div>{{/each}}
+  </div>{{/if}}
   {{#if hint}}<p class="hint">{{hint}}</p>{{/if}}
 </div>
 {{/inline}}

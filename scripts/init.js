@@ -21,6 +21,7 @@ import { bindCanvasRelay } from "./drop-relay.js";
 import { refreshCharacterNotes, refreshNotesForItem } from "./card-sheet/notes.js";
 import { installOverrides, stripAvailable } from "./scene-strip/system-override.js";
 import { refreshSceneStrip, setStripShown, stripShown, syncSceneTagsSource, toggleStrip } from "./scene-strip/scene-strip.js";
+import { applyLook } from "./scene-strip/strip-style.js";
 import { forgetToken, hoverToken, refreshTokenCard, syncTokenTooltipSource } from "./scene-strip/token-card.js";
 import "./move-terms.js"; // Otherscape / Legend names for the threat sheet's GM moves
 
@@ -381,7 +382,10 @@ Hooks.on("mistHudCardSheetLook", refreshCardSheetLook);
 // It replaces the system's Scene Tags window while the world setting
 // sceneTagsSource says so; the switch is live, on every client.
 Hooks.once("init", () => installOverrides({ toggleStrip }));
-Hooks.once("ready", syncSceneTagsSource);
+Hooks.once("ready", () => {
+  applyLook();
+  void syncSceneTagsSource();
+});
 Hooks.on("mistHudSceneTagsSource", syncSceneTagsSource);
 
 // The token card does the same for the system's token tooltip
@@ -399,6 +403,11 @@ const refreshStripAndCard = () => {
   refreshSceneStrip();
   refreshTokenCard();
 };
+// The limits, the text size or the underline changed (Scene Tags Settings).
+Hooks.on("mistHudSceneTagsLook", () => {
+  applyLook();
+  refreshStripAndCard();
+});
 for (const hook of [
   "TagOrStatusSelected", "TagOrStatusSelectChange", "updateSceneTags", "canvasReady",
   "createActor", "updateActor", "deleteActor", "createItem", "updateItem", "deleteItem",

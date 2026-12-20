@@ -214,7 +214,7 @@ The tags and statuses of the scene, and of everyone in it, in one slim strip. It
 - **Characters.** Click the **users icon** beside Scene to show or hide them. They are hidden until you do, and each user has their own switch.
 - **Total.** The number in the box adds up the picked tags and statuses for your character's next roll, or for the character whose token you select. With neither, it counts only the scene's and the dangers'. As in the roll, only the best helping status and the worst hindering one count.
 - **Who is listed.** Everyone on the scene with a tag or a status. During an encounter, the combatants in turn order, with the current turn underlined.
-- **Limits.** The GM sees a danger's limits beside its name, like `hurt:4`. A dashed limit is only for the GM: click it to show it to the players, click again to hide it.
+- **Limits.** The GM sees a danger's limits beside its name, like `hurt:4`. A dashed limit is only for the GM: click it to show it to the players, click again to hide it. If you never reveal them, turn off **Show limits on scene tags** in **Scene Tags Settings**: they then take no room on the strip and the token card.
 - **Dangers' names.** Players read a danger's name only if its token's **Display Name** is "Hovered by Anyone" or "Always for Everyone". Otherwise it says "Unknown".
 
 ### Helping or hindering
@@ -227,6 +227,8 @@ Click a tag or a status to pick it for the rolls: one color helps, the other hin
 | A character | Its player or the GM | That character's rolls | After its roll |
 
 What players can't see doesn't count in their rolls.
+
+Picked ones are underlined. Each user can turn that off with **Underline active tags** in **Scene Tags Settings**.
 
 ### Changing things
 
@@ -247,13 +249,17 @@ Show or hide it with the **tags** button in the Token Controls, or with **Alt+S*
 
 ### The token card
 
-Point at a token to see its name, limits, tags and statuses, and change them right there. Move onto the card to use it; it closes shortly after you leave. The GM can also make the token **join** or **leave** the encounter from the card.
+The GM turns it on in **Scene Tags Settings**, under **Token tooltip**. Point at a token to see its name, limits, tags and statuses, and change them right there. Move onto the card to use it; it closes shortly after you leave. The GM can also make the token **join** or **leave** the encounter from the card.
 
 <img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/token-card.png" alt="The token card" width="392">
 
+### Text size
+
+In **Scene Tags Settings**, everyone has a **Text size** slider for the strip and the token card, with a preview in each game's fonts. Players start with the GM's size until they choose their own.
+
 ### Choosing the system's version
 
-In **World Settings**, the GM picks Mist HUD or the City of Mist system for **Scene tags** and for **Token tooltip**. The token tooltip can also be **Off**. Changes apply at once, for everyone.
+In **Scene Tags Settings**, the GM picks Mist HUD or the City of Mist system for **Scene tags** and for **Token tooltip**. The token tooltip is **Off** until the GM turns it on. Changes apply at once, for everyone.
 
 Each user's own **Scene Tags** setting in the system still counts for the strip: it can turn the strip off for that user, or leave out combatants with no tags or statuses.
 
@@ -369,7 +375,8 @@ Open them from **Module Settings**, or from the HUD's menu.
 |--------|-----|--------|
 | **Personal Settings** | Everyone | When the HUD opens, idle fold or close, layout, move buttons, dice |
 | **Sheet Settings** | Everyone | Card tilt, header bar position, reading size, tag tints, roll total, Hero Shot mask |
-| **World Settings** | GM | Sheets for players / crews and for NPCs / dangers, scene tags, token tooltip, token drop animation |
+| **Scene Tags Settings** | Everyone | Underline active tags, text size. For the GM also: scene tags, token tooltip, limits |
+| **World Settings** | GM | Sheets for players / crews and for NPCs / dangers, token drop animation |
 
 Rebind **H** and **Alt+S** in Foundry's **Configure Controls**.
 

@@ -1,4 +1,5 @@
 import { MODULE_ID, SETTINGS, SYSTEM_TOOLTIP, getActiveSystem, tokenTooltipOn, portraitMaskKey } from "./constants.js";
+import { TEXT_SIZE, loadStyles, pickedLine, textSize, textSizeKey } from "./scene-strip/strip-style.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const TEMPLATE = "modules/mist-hud/templates/settings-form.hbs";
@@ -15,7 +16,21 @@ function choice(key, title, value, options, updates, hint = "") {
     .map(([v, text]) => ({value: v, label: text, selected: v === value}))};
 }
 
-/** A registered setting with choices, as one select (null if not registered). */
+/**
+ * Two choices are a switch, not a list (user, 2026-12-20). On / Off is a plain
+ * one; two named choices stand at its sides, the second one being "on".
+ * @returns {object|null} null for a field of any other kind
+ */
+function switchOf({ name, value, options }) {
+  if (options?.length !== 2) return null;
+  const plain = options.findIndex(o => o.label === label("on"));
+  const on    = options[plain < 0 ? 1 : plain];
+  const off   = options.find(o => o !== on);
+  const names = plain < 0 ? { off: off.label, on: on.label, title: `${name}: ${on.label}` } : null;
+  return { on: on.value, off: off.value, checked: value === on.value, names };
+}
+
+/** A registered setting with choices, as one field (null if not registered). */
 function registeredChoice(key, showHint = false) {
   const setting = game.settings.settings.get(`${MODULE_ID}.${key}`);
   if (!setting?.choices) return null;
@@ -23,7 +38,7 @@ function registeredChoice(key, showHint = false) {
   return choice(key, L(setting.name), get(key), options, v => ({[key]: v}), showHint ? L(setting.hint) : "");
 }
 
-/** A registered Boolean setting, as an On / Off select (null if not registered). */
+/** A registered Boolean setting, as an On / Off switch (null if not registered). */
 function registeredToggle(key) {
   const setting = game.settings.settings.get(`${MODULE_ID}.${key}`);
   if (!setting) return null;
@@ -42,6 +57,23 @@ function tokenTooltipField() {
   const sources = Object.fromEntries(field.options.map(o => [o.value, o.label]));
   return choice(key, field.name, tokenTooltipOn() ? get(key) : "off", {...sources, off: label("off")},
     v => (v === "off" ? {[SYSTEM_TOOLTIP]: false} : {[key]: v, [SYSTEM_TOOLTIP]: true}), field.hint);
+}
+
+/**
+ * The scene strip's and the token card's text size: a slider, with a line in
+ * each game's fonts under it. A GM's is also the one players start with.
+ */
+function textSizeField() {
+  const key  = textSizeKey();
+  const size = textSize();
+  const name = "MistHUD.settings.sceneTextSize";
+  return {
+    key, name: L(`${name}.name`), value: size,
+    hint: L(`${name}.${key === SETTINGS.SCENE_TEXT_SIZE ? "hintGM" : "hintPlayer"}`),
+    range: TEXT_SIZE, scale: size / 100, line: pickedLine(get(SETTINGS.SCENE_UNDERLINE)),
+    samples: ["city-of-mist", "legend", "otherscape"].map(system => ({system, name: L(`${name}.games.${system}`)})),
+    updates: v => ({[key]: v}),
+  };
 }
 
 function personalFields() {
@@ -97,7 +129,7 @@ class MistSettingsForm extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static DEFAULT_OPTIONS = {
     tag: "form",
-    // The card sheet's dialog look of the active game (card-sheet-*.css), for all three forms.
+    // The card sheet's dialog look of the active game (card-sheet-*.css), for all the forms.
     classes: ["mh-settings-form", "mh-cs-dialog", "mh-cs-settings"],
     window: { icon: "fa-solid fa-gear", contentClasses: ["standard-form"] },
     position: { width: 540, height: "auto" },
@@ -125,6 +157,7 @@ class MistSettingsForm extends HandlebarsApplicationMixin(ApplicationV2) {
     const context = await super._prepareContext(options);
     context.intro = L(this.constructor.INTRO);
     this.fields = this.constructor.fields().filter(Boolean);
+    for (const field of this.fields) field.toggle = switchOf(field);
     context.fields = this.fields.map(field => ({...field, id: `${this.id}-${field.key}`}));
     context.buttons = [
       { type: "submit", icon: "fa-solid fa-floppy-disk", label: "MistHUD.settingsForm.save" },
@@ -136,8 +169,9 @@ class MistSettingsForm extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSubmit(event, form, formData) {
     const data = formData.object;
     for (const field of this.fields) {
-      const value = data[field.key];
-      if (value === field.value || !field.options.some(o => o.value === value)) continue;
+      const { toggle } = field;
+      const value = toggle ? (form.elements[field.key].checked ? toggle.on : toggle.off) : data[field.key];
+      if (value === field.value || (field.options && !field.options.some(o => o.value === value))) continue;
       for (const [key, next] of Object.entries(field.updates(value))) {
         // "namespace.key" is another package's setting.
         const path = key.includes(".") ? key.split(".") : [MODULE_ID, key];
@@ -172,12 +206,56 @@ export class WorldSettingsForm extends MistSettingsForm {
     const tags = get(S.ENABLE_TAG_NOTIFICATIONS);
     return [
       registeredChoice(S.PC_SHEET_MODE), registeredChoice(S.NPC_SHEET_MODE),
-      registeredChoice(S.SCENE_TAGS_SOURCE, true), tokenTooltipField(),
       choice("animations", label("animations"), status !== tags ? "mixed" : tags ? "on" : "off",
         {on: label("on"), off: label("off")}, v => ({
           [S.ENABLE_STATUS_NOTIFICATIONS]: v === "on", [S.ENABLE_TAG_NOTIFICATIONS]: v === "on",
         })),
     ];
+  }
+}
+
+/**
+ * Scene Tags Settings: the scene strip and the token card. What is the world's
+ * is for who may change the world's settings; the underline and the text size
+ * are each user's.
+ */
+export class SceneTagsSettingsForm extends MistSettingsForm {
+  static DEFAULT_OPTIONS = {
+    id: "mist-hud-scene-tags-settings",
+    window: { title: "MistHUD.settingsForm.sceneTags.title", icon: "fa-solid fa-tags" },
+  };
+
+  static INTRO = "MistHUD.settingsForm.sceneTags.hint";
+
+  static fields() {
+    const S = SETTINGS;
+    const world = game.user.can("SETTINGS_MODIFY")
+      ? [registeredChoice(S.SCENE_TAGS_SOURCE, true), tokenTooltipField(), registeredToggle(S.SCENE_LIMITS)]
+      : [];
+    return [...world, registeredToggle(S.SCENE_UNDERLINE), textSizeField()];
+  }
+
+  async _preFirstRender(context, options) {
+    await super._preFirstRender(context, options);
+    await loadStyles();   // the samples'
+  }
+
+  /** The samples follow the underline's choice, the slider and the number beside it. */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    const preview = this.element.querySelector(".mh-ss-preview");
+    const picker  = this.element.querySelector("range-picker");
+    for (const type of ["input", "change"]) {
+      picker?.addEventListener(type, ({ target }) => {
+        const size = Math.clamp(Number(target.value) || TEXT_SIZE.min, TEXT_SIZE.min, TEXT_SIZE.max);
+        preview.style.setProperty("--mh-ss-scale", size / 100);
+      });
+    }
+    this.element.elements[SETTINGS.SCENE_UNDERLINE]?.addEventListener("change", ({ target }) => {
+      preview.style.setProperty("--mh-ss-picked-line", pickedLine(target.checked));
+    });
+    // Grown with them, the form may reach out of the window; not while the slider is dragged.
+    picker?.addEventListener("change", () => this.setPosition());
   }
 }
 

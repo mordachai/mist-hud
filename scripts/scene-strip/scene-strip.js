@@ -10,6 +10,7 @@ import { MODULE_ID, SETTINGS } from "../constants.js";
 import { castGroups, pickedTotal, sceneChips } from "./strip-data.js";
 import { GroupControls } from "./group-controls.js";
 import { PLACES, floatHold, placeStrip, releaseCards, spotAt } from "./strip-place.js";
+import { loadStyles } from "./strip-style.js";
 import { closeSystemWindow, openSystemWindow, sceneTagsOurs, stripAvailable } from "./system-override.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -20,30 +21,6 @@ const REDRAW_MS   = 50;    // one action fires several hooks
 const DRAG_FROM   = 4;     // px a press moves before it is a drag
 
 const L = (key, data) => game.i18n.format(`MistHUD.sceneStrip.${key}`, data);
-
-// ── Stylesheet ───────────────────────────────────────────────────────────────
-// Loaded here, not from module.json: without it the strip is a plain block in
-// the page that pushes the whole interface aside, and the server keeps serving
-// an old module.json until it reads it again. The strip waits for it, and so
-// does the token card, whose layout is in the same file.
-
-const STRIP_CSS = "/modules/mist-hud/styles/scene-strip.css";
-let styles = null;
-
-export function loadStyles() {
-  return styles ??= new Promise((resolve, reject) => {
-    const link = document.createElement("link");
-    link.rel  = "stylesheet";
-    link.href = foundry.utils.getRoute(STRIP_CSS);
-    link.onload  = resolve;
-    link.onerror = () => {
-      styles = null;
-      link.remove();
-      reject(new Error(`${STRIP_CSS} could not be loaded`));
-    };
-    document.head.append(link);
-  });
-}
 
 // ── This user's state (client setting sceneStrip, plan § 7) ──────────────────
 // { place, edge, x, y, hidden, cast, folded: { scene, rows: { [group key]: true } } }

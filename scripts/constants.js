@@ -56,6 +56,11 @@ export const SETTINGS = {
   SCENE_TAGS_SOURCE:           "sceneTagsSource",
   TOKEN_TOOLTIP_SOURCE:        "tokenTooltipSource",
   SCENE_STRIP:                 "sceneStrip",
+  SCENE_LIMITS:                "sceneLimits",
+  // The strip's and the token card's text size: the GM's, and a player's own (strip-style.js).
+  SCENE_TEXT_SIZE:             "sceneTextSize",
+  SCENE_TEXT_SIZE_OWN:         "sceneTextSizeOwn",
+  SCENE_UNDERLINE:             "sceneUnderline",
 };
 
 /**
@@ -74,7 +79,7 @@ export const SOURCES = Object.freeze({ MIST_HUD: "mist-hud", SYSTEM: "system" })
 
 /**
  * The system's own on / off setting for what shows beside a hovered token. It
- * counts for our token card too, and World Settings writes it (user,
+ * counts for our token card too, and Scene Tags Settings writes it (user,
  * 2026-12-19): the one place where that is on or off.
  */
 export const SYSTEM_TOOLTIP = "city-of-mist.tokenToolTip";

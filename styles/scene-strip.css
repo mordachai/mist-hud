@@ -4,33 +4,48 @@
 
 /* ── Surface ─────────────────────────────────────────────────────────────── */
 /* City of Mist, and what is used before a game's own block below.
-   The art is in ui/scene-strip, cut from each game's style guide. */
+   The art is in ui/scene-strip, cut from each game's style guide.
+   A sample in Scene Tags Settings has a game of its own. */
+:root,
+.mh-ss-sample {
+  --mh-ss-font: "Barlow Condensed", sans-serif;
+  --mh-ss-menu: #f6f3e8;
+  --mh-ss-ink:  #1d1a16;
+  --mh-ss-dim:  #675f52;
+  --mh-ss-line: rgba(45, 36, 24, 0.26);
+  --mh-ss-turn: #a3241c;
+}
+
+:is(:root, .mh-ss-sample)[data-mh-system="legend"] {
+  --mh-ss-font: "MH LitM Labrada", "Labrada", serif;
+  --mh-ss-menu: #f2ece2;
+  --mh-ss-ink:  #2a1d10;
+  --mh-ss-dim:  #65533c;
+  --mh-ss-line: rgba(60, 40, 15, 0.28);
+  --mh-ss-turn: #8a3b1c;
+}
+
+:is(:root, .mh-ss-sample)[data-mh-system="otherscape"] {
+  --mh-ss-font: "Roboto Condensed", sans-serif;
+  --mh-ss-menu: #0b1e30;
+  --mh-ss-ink:  #e8f6ff;
+  --mh-ss-dim:  #9db4c8;
+  --mh-ss-line: rgba(120, 200, 255, 0.24);
+  --mh-ss-turn: #00e0b0;
+}
+
+/* A pixel of the text, at this user's text size (strip-style.js sets
+   --mh-ss-scale); what holds text grows with it. */
 .mh-ss,
 .mh-ss-menu {
-  --ss-font: "Barlow Condensed", sans-serif;
-  --ss-menu: #f6f3e8;
-  --ss-ink:  #1d1a16;
-  --ss-dim:  #675f52;
-  --ss-line: rgba(45, 36, 24, 0.26);
-  --ss-turn: #a3241c;
+  --ss-px: calc(1px * var(--mh-ss-scale, 1));
 }
 
-:root[data-mh-system="legend"] :is(.mh-ss, .mh-ss-menu) {
-  --ss-font: "MH LitM Labrada", "Labrada", serif;
-  --ss-menu: #f2ece2;
-  --ss-ink:  #2a1d10;
-  --ss-dim:  #65533c;
-  --ss-line: rgba(60, 40, 15, 0.28);
-  --ss-turn: #8a3b1c;
-}
-
-:root[data-mh-system="otherscape"] :is(.mh-ss, .mh-ss-menu) {
-  --ss-font: "Roboto Condensed", sans-serif;
-  --ss-menu: #0b1e30;
-  --ss-ink:  #e8f6ff;
-  --ss-dim:  #9db4c8;
-  --ss-line: rgba(120, 200, 255, 0.24);
-  --ss-turn: #00e0b0;
+@font-face {
+  font-family: "MH LitM Caveat";   /* also card-sheet-litm.css, only in Legend */
+  src: url("../ui/fonts/Caveat-Var.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
 }
 
 /* City of Mist and Legend: a sheet of paper (::before) and, over its rim, the
@@ -95,7 +110,7 @@
 /* Otherscape: the grid, and the style guide's details */
 :root[data-mh-system="otherscape"] .mh-ss {
   background: #04101c url("../ui/scene-strip/os-grid.webp") 50% 42% / 760px auto;
-  border-color: var(--ss-line);
+  border-color: var(--mh-ss-line);
 }
 
 :root[data-mh-system="otherscape"] .mh-ss::after {
@@ -136,7 +151,7 @@
   box-sizing: border-box;
   display: flex;
   padding: 7px;
-  color: var(--ss-ink);
+  color: var(--mh-ss-ink);
   border: 1px solid transparent;
   pointer-events: auto;
 }
@@ -152,7 +167,7 @@
   padding: 3px 8px 4px 6px;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--ss-dim) transparent;
+  scrollbar-color: var(--mh-ss-dim) transparent;
 }
 
 .mh-scene-strip .mh-ss-section {
@@ -163,7 +178,7 @@
 
 .mh-scene-strip .mh-ss-section + .mh-ss-section {
   padding-top: 3px;
-  border-top: 1px solid var(--ss-line);
+  border-top: 1px solid var(--mh-ss-line);
 }
 
 /* A row's label, and beside the scene's the characters' switch */
@@ -172,7 +187,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  min-width: 66px;
+  min-width: calc(66 * var(--ss-px));
 }
 
 .mh-scene-strip .mh-ss-groups {
@@ -191,20 +206,20 @@
 }
 
 /* The "+" never wraps to a line of its own: it takes no room in its line, and
-   stands in the space kept at the group's right (its 18px and the gap). */
+   stands in the space kept at the group's right (its width and the gap). */
 .mh-ss .mh-ss-group:has(> .mh-ss-add) {
-  padding-right: 23px;
+  padding-right: calc(18 * var(--ss-px) + 5px);
 }
 
 .mh-ss .mh-ss-group > .mh-ss-add {
-  margin-right: -23px;
+  margin-right: calc(-18 * var(--ss-px) - 5px);
 }
 
 /* The drag edge: dots */
 .mh-scene-strip .mh-ss-grip {
   flex: none;
   width: 12px;
-  background: radial-gradient(circle, var(--ss-dim) 1.2px, transparent 1.5px) center / 6px 6px;
+  background: radial-gradient(circle, var(--mh-ss-dim) 1.2px, transparent 1.5px) center / 6px 6px;
   cursor: grab;
   touch-action: none;
 }
@@ -235,7 +250,7 @@
 
 /* ── Floating: one line per character, wrapping ──────────────────────────── */
 .mh-scene-strip[data-place="float"] {
-  width: 404px;
+  width: calc(404 * var(--ss-px));
 }
 
 .mh-scene-strip[data-place="float"] :is(.mh-ss-section, .mh-ss-groups) {
@@ -255,7 +270,7 @@
 /* ── At a side: one item per row, the "+" beside the name ────────────────── */
 .mh-scene-strip[data-place="side"] {
   flex-direction: column;
-  width: 192px;
+  width: calc(192 * var(--ss-px));
   padding: 8px 10px;
 }
 
@@ -284,7 +299,7 @@
 
 .mh-scene-strip[data-place="side"] .mh-ss-group {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18px;
+  grid-template-columns: minmax(0, 1fr) calc(18 * var(--ss-px));
   gap: 2px 0;
   padding-right: 0;
 }
@@ -335,7 +350,7 @@
 }
 
 :root:not([data-mh-system="otherscape"]) .mh-token-card {
-  width: 276px;
+  width: calc(276 * var(--ss-px));
 }
 
 :root:not([data-mh-system="otherscape"]) .mh-token-card .mh-tc-body {
@@ -347,8 +362,8 @@
   position: fixed;
   z-index: 32;   /* over the strip */
   box-sizing: border-box;
-  width: 268px;
-  color: var(--ss-ink);
+  width: calc(268 * var(--ss-px));
+  color: var(--mh-ss-ink);
   border: 1px solid transparent;
   pointer-events: auto;
 }
@@ -367,7 +382,7 @@
   padding: 3px 8px 6px;
   overflow: hidden auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--ss-dim) transparent;
+  scrollbar-color: var(--mh-ss-dim) transparent;
 }
 
 .mh-token-card .mh-tc-head {
@@ -424,27 +439,27 @@
 
 .mh-ss .mh-ss-label {
   padding: 0;
-  font: 500 13px/21px var(--ss-font);
+  font: 500 calc(13 * var(--ss-px))/calc(21 * var(--ss-px)) var(--mh-ss-font);
   text-transform: none;
   text-align: left;
   justify-content: flex-start;
   white-space: nowrap;
-  color: var(--ss-dim);
+  color: var(--mh-ss-dim);
   background: none;
   border: none;
   box-shadow: none;
 }
 
 .mh-ss button.mh-ss-label:hover {
-  color: var(--ss-ink);
+  color: var(--mh-ss-ink);
 }
 
 /* Dim while the characters are hidden */
 .mh-ss .mh-ss-cast {
   padding: 0 2px;
-  font-size: 12px;
-  line-height: 21px;
-  color: var(--ss-dim);
+  font-size: calc(12 * var(--ss-px));
+  line-height: calc(21 * var(--ss-px));
+  color: var(--mh-ss-dim);
   background: none;
   border: none;
   box-shadow: none;
@@ -452,7 +467,7 @@
 }
 
 .mh-ss .mh-ss-cast:is(:hover, [aria-pressed="true"]) {
-  color: var(--ss-ink);
+  color: var(--mh-ss-ink);
   opacity: 1;
 }
 
@@ -464,13 +479,13 @@
 /* What the picked tags and statuses add up to */
 .mh-ss .mh-ss-total {
   box-sizing: border-box;
-  min-width: 22px;
+  min-width: calc(22 * var(--ss-px));
   padding: 0 4px;
-  font: 600 14px/17px var(--ss-font);
+  font: 600 calc(14 * var(--ss-px))/calc(17 * var(--ss-px)) var(--mh-ss-font);
   font-variant-numeric: tabular-nums;
   text-align: center;
-  color: var(--ss-ink);
-  border: 1px solid var(--ss-dim);
+  color: var(--mh-ss-ink);
+  border: 1px solid var(--mh-ss-dim);
   border-radius: 3px;
   cursor: default;
 }
@@ -478,7 +493,7 @@
 .mh-ss .mh-ss-name {
   display: block;
   padding: 0;
-  font: 600 15px/19px var(--ss-font);
+  font: 600 calc(15 * var(--ss-px))/calc(19 * var(--ss-px)) var(--mh-ss-font);
   color: inherit;
   background: none;
   border: none;
@@ -494,12 +509,12 @@
 }
 
 .mh-ss .mh-ss-name.is-turn {
-  color: var(--ss-turn);
-  border-color: var(--ss-turn);
+  color: var(--mh-ss-turn);
+  border-color: var(--mh-ss-turn);
 }
 
 .mh-ss .mh-ss-name:is(.is-hidden, .is-unnamed) {
-  color: var(--ss-dim);
+  color: var(--mh-ss-dim);
 }
 
 .mh-ss .mh-ss-name.is-hidden {
@@ -507,22 +522,22 @@
 }
 
 .mh-ss .mh-ss-name:is(button:hover, .is-hot) {
-  background: var(--ss-line);
+  background: var(--mh-ss-line);
 }
 
 .mh-ss .mh-ss-add {
-  width: 18px;
+  width: calc(18 * var(--ss-px));
   padding: 0;
   justify-content: center;
-  font: 500 18px/19px var(--ss-font);
-  color: var(--ss-dim);
+  font: 500 calc(18 * var(--ss-px))/calc(19 * var(--ss-px)) var(--mh-ss-font);
+  color: var(--mh-ss-dim);
   background: none;
   border: none;
   box-shadow: none;
 }
 
 .mh-ss .mh-ss-add:hover {
-  color: var(--ss-ink);
+  color: var(--mh-ss-ink);
 }
 
 .mh-ss :is(.mh-mark, .mh-mark-limit) {
@@ -531,7 +546,7 @@
   max-width: 100%;
   padding: 0 4px;
   overflow: hidden;
-  line-height: 19px;
+  line-height: calc(19 * var(--ss-px));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -547,20 +562,20 @@
 /* ── The "+" text field ──────────────────────────────────────────────────── */
 .mh-ss input.mh-ss-field {
   box-sizing: border-box;
-  width: 150px;
-  height: 21px;
+  width: calc(150 * var(--ss-px));
+  height: calc(21 * var(--ss-px));
   margin: 0;
   padding: 0 4px;
-  line-height: 19px;
-  color: var(--ss-ink);
+  line-height: calc(19 * var(--ss-px));
+  color: var(--mh-ss-ink);
   background: transparent;
-  border: 1px solid var(--ss-dim);
+  border: 1px solid var(--mh-ss-dim);
   border-radius: 0;
   box-shadow: none;
 }
 
 .mh-ss input.mh-ss-field::placeholder {
-  color: var(--ss-dim);
+  color: var(--mh-ss-dim);
 }
 
 .mh-ss input.mh-ss-field:focus-visible {
@@ -570,7 +585,7 @@
 
 /* ── A group taking a drop ───────────────────────────────────────────────── */
 .mh-ss .is-drop {
-  outline: 1px dashed var(--ss-ink);
+  outline: 1px dashed var(--mh-ss-ink);
   outline-offset: 2px;
 }
 
@@ -580,11 +595,11 @@
   z-index: 10000;
   display: flex;
   flex-direction: column;
-  min-width: 128px;
+  min-width: calc(128 * var(--ss-px));
   padding: 3px 0;
-  color: var(--ss-ink);
-  background: var(--ss-menu);
-  border: 1px solid var(--ss-line);
+  color: var(--mh-ss-ink);
+  background: var(--mh-ss-menu);
+  border: 1px solid var(--mh-ss-line);
   outline: none;
 }
 
@@ -595,7 +610,7 @@
   min-height: 0;
   margin: 0;
   padding: 0 10px;
-  font: 500 15px/24px var(--ss-font);
+  font: 500 calc(15 * var(--ss-px))/calc(24 * var(--ss-px)) var(--mh-ss-font);
   text-align: left;
   text-shadow: none;
   color: inherit;
@@ -608,6 +623,53 @@
 
 .mh-ss-menu button:is(:hover, :focus-visible) {
   color: inherit;
-  background: var(--ss-line);
+  background: var(--mh-ss-line);
   outline: none;
+}
+
+/* ── Scene Tags Settings: the text size, in each game's fonts ────────────── */
+/* Foundry shares the row evenly; the slider takes what the "%" leaves */
+.mh-settings-form range-picker + .units {
+  flex: none;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-settings-form-body range-picker input[type="number"] {
+  flex: 0 0 44px;
+  padding-inline: 2px;
+  text-align: center;
+}
+
+/* The dialogs' look gives every field in use a light box, and the system every
+   field a dark one in Otherscape; not the slider's track */
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-settings-form-body range-picker input[type="range"]:is(*, :focus) {
+  background: none;
+  border: none;
+}
+
+.application.mh-cs-settings:not(#mh-cs-dlg):not(#mh-cs-dlg-b) .mh-settings-form-body range-picker input[type="range"]:focus-visible {
+  outline: 2px solid #4aa3ff;
+  outline-offset: 1px;
+}
+
+.mh-ss-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 2px;
+}
+
+.mh-ss-preview .mh-ss.mh-ss-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  padding: 5px 9px;
+  color: var(--mh-ss-ink);
+  background: var(--mh-ss-menu);
+  border: 1px solid var(--mh-ss-line);
+}
+
+.mh-ss-preview .mh-ss.mh-ss-sample::before,
+.mh-ss-preview .mh-ss.mh-ss-sample::after {
+  content: none;
 }

@@ -732,7 +732,7 @@
 }
 
 /* Fields: the cards' inline inputs (light field, dashed rule). */
-.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input[type="text"], input:not([type]), select, textarea) {
+.application.mh-cs-dialog:not(#mh-cs-dlg):not(#mh-cs-dlg-b) :is(.dialog-content, .mh-settings-form-body) :is(input[type="text"], input:not([type]), input[type="number"], select, textarea) {
   width: 100%;
   height: auto;
   min-height: 30px;

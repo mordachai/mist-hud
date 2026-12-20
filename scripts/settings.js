@@ -1,9 +1,10 @@
 // settings.js — Module settings registration and system CSS injection
 // (accordion logic is now inlined where needed; useHotbarForRolls removed)
 
-import { MODULE_ID, SETTINGS, SHEET_MODES, SOURCES, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
+import { MODULE_ID, SETTINGS, SHEET_MODES, SOURCES, SYSTEM_TOOLTIP, getActiveSystem, PORTRAIT_MASK_DEFAULTS } from "./constants.js";
 import { rescheduleAllFolds } from "./hud-fold.js";
-import { HudSettingsForm, SheetSettingsForm, WorldSettingsForm } from "./settings-forms.js";
+import { HudSettingsForm, SceneTagsSettingsForm, SheetSettingsForm, WorldSettingsForm } from "./settings-forms.js";
+import { TEXT_SIZE } from "./scene-strip/strip-style.js";
 
 export { MODULE_ID };
 
@@ -195,6 +196,16 @@ Hooks.once("init", () => {
     restricted: false,
   });
 
+  // Players have their text size in it.
+  game.settings.registerMenu(MODULE_ID, "sceneTagsSettings", {
+    name:  "MistHUD.settingsForm.sceneTags.title",
+    label: "MistHUD.settingsForm.sceneTags.button",
+    hint:  "MistHUD.settingsForm.sceneTags.hint",
+    icon:  "fa-solid fa-tags",
+    type:  SceneTagsSettingsForm,
+    restricted: false,
+  });
+
   game.settings.registerMenu(MODULE_ID, "worldSettings", {
     name:  "MistHUD.settingsForm.world.title",
     label: "MistHUD.settingsForm.world.button",
@@ -246,7 +257,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, SETTINGS.AUTO_FOLD_CLOSE, {
     name: K("autoFoldClose.name"),
     hint: K("autoFoldClose.hint"),
-    scope: "client", config: false, type: Boolean, default: false,
+    scope: "client", config: false, type: Boolean, default: true,
   });
 
   // Player HUD two-column ("wide") layout; also toggled from the HUD header
@@ -273,7 +284,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, SETTINGS.CARD_SHEET_TILT, {
     name: K("cardSheetTilt.name"),
     hint: K("cardSheetTilt.hint"),
-    scope: "client", config: false, type: Boolean, default: false,
+    scope: "client", config: false, type: Boolean, default: true,
     onChange: () => Hooks.callAll("mistHudCardSheetLook"),
   });
 
@@ -337,7 +348,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, SETTINGS.CARD_SHEET_TAG_TINTS, {
     name: K("cardSheetTagTints.name"),
     hint: K("cardSheetTagTints.hint"),
-    scope: "client", config: false, type: Boolean, default: true,
+    scope: "client", config: false, type: Boolean, default: false,
     onChange: () => Hooks.callAll("mistHudCardSheetLook"),
   });
 
@@ -400,6 +411,37 @@ Hooks.once("init", () => {
       onChange: () => Hooks.callAll(hook),
     });
   }
+
+  // Dangers' limits on the scene strip and the token card. Off, nobody sees
+  // them there, the GM included: no room is spent on them (user, 2026-12-20).
+  game.settings.register(MODULE_ID, SETTINGS.SCENE_LIMITS, {
+    name: K("sceneLimits.name"),
+    hint: K("sceneLimits.hint"),
+    scope: "world", config: false, type: Boolean, default: true,
+    onChange: () => Hooks.callAll("mistHudSceneTagsLook"),
+  });
+
+  // The text size of both, in percent: the GM's, which players start with, and
+  // a player's own (0: none chosen; strip-style.js).
+  for (const [key, scope, fallback] of [
+    [SETTINGS.SCENE_TEXT_SIZE,     "world", TEXT_SIZE.min],
+    [SETTINGS.SCENE_TEXT_SIZE_OWN, "user",  0],
+  ]) {
+    game.settings.register(MODULE_ID, key, {
+      name: K("sceneTextSize.name"),
+      scope, config: false, type: Number, default: fallback,
+      onChange: () => Hooks.callAll("mistHudSceneTagsLook"),
+    });
+  }
+
+  // A line under the picked tags and statuses on both: in some games their
+  // colours are hard to tell from the unpicked ones' (user, 2026-12-20).
+  game.settings.register(MODULE_ID, SETTINGS.SCENE_UNDERLINE, {
+    name: K("sceneUnderline.name"),
+    hint: K("sceneUnderline.hint"),
+    scope: "user", config: false, type: Boolean, default: true,
+    onChange: () => Hooks.callAll("mistHudSceneTagsLook"),
+  });
 
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_STATUS_NOTIFICATIONS, {
     name: K("statusNotifications.name"),
@@ -506,6 +548,14 @@ Hooks.once("init", () => {
     name: K("importedStatusCollection.name"),
     scope: "world", config: false, type: Array, default: [],
   });
+});
+
+// With Mist HUD, nothing shows beside a hovered token until the GM asks for it
+// (user, 2026-12-20). On / off is the system's own setting: only its default
+// changes, here and while the module is on, so a GM's choice stays.
+Hooks.once("setup", () => {
+  const tooltip = game.settings.settings.get(SYSTEM_TOOLTIP);
+  if (tooltip) tooltip.default = false;
 });
 
 Hooks.once("ready", async () => {

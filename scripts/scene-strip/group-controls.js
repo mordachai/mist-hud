@@ -133,7 +133,7 @@ export class GroupControls {
       canCentre && L("centre"),
       side && L(`${folded ? "unfold" : "fold"}${canCentre ? "Double" : ""}`),
       owned && L("openSheet"),
-    ].filter(Boolean).join(". ");
+    ].filter(Boolean).join(" · ");
     const field = mayAdd && !folded && this.#field?.group === key;
     const limits = group.limits ?? [];
     const view = {

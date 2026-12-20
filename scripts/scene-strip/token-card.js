@@ -11,9 +11,10 @@
 import { once } from "../card-sheet/edit-actions.js";
 import { toggleEncounter } from "../card-sheet/system-adapter.js";
 import { GroupControls } from "./group-controls.js";
-import { GROUP_TEMPLATES, highlightRow, loadStyles } from "./scene-strip.js";
+import { GROUP_TEMPLATES, highlightRow } from "./scene-strip.js";
 import { rowKey, tokenGroup } from "./strip-data.js";
 import { dockedStrip, placeCard } from "./strip-place.js";
+import { loadStyles } from "./strip-style.js";
 import { closeSystemTooltip, tokenCardOn, tokenTooltipOurs } from "./system-override.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;

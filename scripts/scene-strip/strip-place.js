@@ -6,15 +6,20 @@
 // A "spot" is { place: "top" | "side" | "float", edge: "left" | "right", x, y };
 // x and y are the floating panel's, edge the side strip's.
 
+import { textScale } from "./strip-style.js";
+
 export const PLACES = Object.freeze({ TOP: "top", SIDE: "side", FLOAT: "float" });
 
 const GAP = 12;    // px, to the interface
 const TOP = 14;    // px, from the top of the window
+/** The greatest sizes, at the smallest text size (scene-strip.css has the widths, too). */
 const SIZES = {
   top:   { height: 204 },
   side:  { width: 192 },
   float: { width: 404, height: 434 },
 };
+/** …and at this user's. */
+const sizeOf = (place, side) => Math.round(SIZES[place][side] * textScale());
 const MIN_HEIGHT = 74;
 /** The side strip stands beside the scene list when that leaves it less than this. */
 const MIN_SIDE   = 220;
@@ -78,13 +83,13 @@ function topBox() {
   return {
     left, top: TOP,
     maxWidth:  Math.max(0, right - left),
-    maxHeight: Math.min(SIZES.top.height, floorBetween(left, right) - TOP),
+    maxHeight: Math.min(sizeOf("top", "height"), floorBetween(left, right) - TOP),
   };
 }
 
 /** A side strip: beside the scene controls, under the scene list; or beside the sidebar. */
 function sideBox(edge) {
-  const { width } = SIZES.side;
+  const width = sizeOf("side", "width");
   const { left, right } = edges();
   const at = (x, top) => ({ left: x, top, maxWidth: width, maxHeight: floorBetween(x, x + width) - top });
   if (edge === "right") return at(right - GAP - width, TOP);
@@ -97,13 +102,14 @@ function sideBox(edge) {
 /** The floating panel, where it was left; moved as far as it takes to show it whole. */
 function floatBox({ x, y }, height) {
   const { left, right } = edges();
-  const maxWidth = Math.min(SIZES.float.width, right - left - 2 * GAP);
+  const maxHeight = sizeOf("float", "height");
+  const maxWidth = Math.min(sizeOf("float", "width"), right - left - 2 * GAP);
   const at    = Math.max(left + GAP, Math.min(x ?? Infinity, right - GAP - maxWidth));
   const nav   = navigation({ unfolded: false });
   const ceil  = nav && at < nav.right && at + maxWidth > nav.left ? nav.bottom + GAP : TOP;
   const floor = floorBetween(at, at + maxWidth);
-  const top   = Math.max(ceil, Math.min(y ?? ceil, floor - Math.min(height, SIZES.float.height)));
-  return { left: at, top, maxWidth, maxHeight: Math.min(SIZES.float.height, floor - top) };
+  const top   = Math.max(ceil, Math.min(y ?? ceil, floor - Math.min(height, maxHeight)));
+  return { left: at, top, maxWidth, maxHeight: Math.min(maxHeight, floor - top) };
 }
 
 /**
@@ -173,7 +179,7 @@ const NEAR_TOP = 40;
  */
 export function spotAt(spot, pointerX, x, y) {
   const { left, right } = edges();
-  const hold = GAP + SIZES.side.width;
+  const hold = GAP + sizeOf("side", "width");
   const at   = (edge) => spot.place === PLACES.SIDE && spot.edge === edge;
   const side = edge => ({ ...spot, place: PLACES.SIDE, edge });
   if (pointerX < left + (at("left") ? hold : NEAR_CONTROLS)) return side("left");

@@ -57,10 +57,13 @@
 
    The game is :root[data-mh-system], set by settings.js (applySystemCSS),
    which also loads this file (unlayered, after the game's CSS).
+   A sample in Scene Tags Settings (.mh-ss-sample) has a game of its own.
+   --mh-ss-scale is each user's text size of the marks, and
+   --mh-ss-picked-line the line under the picked ones (strip-style.js).
    ──────────────────────────────────────────────────────────────────────── */
 
 /* ── City of Mist ─────────────────────────────────────────────────────── */
-:root[data-mh-system="city-of-mist"] {
+:is(:root, .mh-ss-sample)[data-mh-system="city-of-mist"] {
   --mh-tag-font:        "Averia Serif Libre", "PT Serif", serif;
   --mh-tag-font-style:  italic;
   --mh-limit-font:      "Barlow Condensed", sans-serif;
@@ -128,7 +131,7 @@
 }
 
 /* ── Legend in the Mist ───────────────────────────────────────────────── */
-:root[data-mh-system="legend"] {
+:is(:root, .mh-ss-sample)[data-mh-system="legend"] {
   --mh-tag-font:        "MH LitM Labrada", "Labrada", serif;
   --mh-tag-font-style:  italic;
   --mh-limit-font:      "MH LitM Labrada", "Labrada", serif;
@@ -202,7 +205,7 @@
 }
 
 /* ── Otherscape ───────────────────────────────────────────────────────── */
-:root[data-mh-system="otherscape"] {
+:is(:root, .mh-ss-sample)[data-mh-system="otherscape"] {
   --mh-tag-font:        "Roboto Condensed", sans-serif;
   --mh-tag-font-style:  italic;
   --mh-limit-font:      "Roboto Condensed", sans-serif;
@@ -421,7 +424,7 @@
   font-family: var(--mh-mark-font);
   font-style: var(--mh-mark-style);
   font-weight: var(--mh-mark-weight);
-  font-size: var(--mh-mark-size);
+  font-size: calc(var(--mh-mark-size) * var(--mh-ss-scale, 1));
   text-transform: var(--mh-mark-case);
   text-decoration: none;
   text-shadow: none;
@@ -437,7 +440,7 @@
   --mark-ink: var(--mh-mark-status-ink);
 }
 
-:root[data-mh-system="legend"] .mh-mark {
+:is(:root, .mh-ss-sample)[data-mh-system="legend"] .mh-mark {
   background:
     linear-gradient(97deg,
       color-mix(in srgb, var(--mark-bg) 40%, transparent) 0,
@@ -446,6 +449,11 @@
       var(--mark-bg) calc(100% - 0.35em),
       color-mix(in srgb, var(--mark-bg) 35%, transparent) 100%)
     left 0 bottom 0.06em / 100% var(--mark-h) no-repeat;
+}
+
+/* Another game's sample, in a Legend world */
+.mh-ss-sample:not([data-mh-system="legend"]) .mh-mark {
+  background: var(--mark-bg);
 }
 
 /* Only the GM sees it: an outline, and no fill until it is picked or burned */
@@ -476,6 +484,13 @@
   font-weight: var(--mh-neg-weight);
 }
 
+/* Picked: a line under it, for the users who ask for one (Scene Tags Settings) */
+:root[data-mh-system] .mh-mark:is(.is-positive, .is-negative) {
+  text-decoration: var(--mh-ss-picked-line, none) 0.11em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.12em;
+}
+
 :root[data-mh-system] .mh-mark.is-burned {
   --mark-bg: var(--mh-burned-bg);
   --mark-ink: var(--mh-burned-ink);
@@ -487,7 +502,7 @@
 :root[data-mh-system] .mh-mark-limit {
   font-family: var(--mh-limit-font);
   font-weight: 500;
-  font-size: 14px;
+  font-size: calc(14px * var(--mh-ss-scale, 1));
   text-transform: lowercase;
   text-shadow: none;
   color: var(--mh-limit-ink);
@@ -508,7 +523,7 @@
   font-family: var(--mh-mark-font);
   font-style: var(--mh-mark-style);
   font-weight: var(--mh-mark-weight);
-  font-size: var(--mh-mark-size);
+  font-size: calc(var(--mh-mark-size) * var(--mh-ss-scale, 1));
 }
 
 /* Power / weakness tags written out: the locked themebook / theme kit
