@@ -407,6 +407,9 @@ for (const hook of [
 ]) {
   Hooks.on(hook, refreshStripAndCard);
 }
+// The strip's total is the selected character's, or the user's own one's.
+Hooks.on("controlToken", refreshSceneStrip);
+Hooks.on("updateUser", (user, change) => { if (user.isSelf && "character" in change) refreshSceneStrip(); });
 // Not for a token that only moved.
 const STRIP_TOKEN_KEYS = ["name", "displayName", "hidden", "actorId", "actorLink", "delta"];
 Hooks.on("updateToken", (_token, change) => {

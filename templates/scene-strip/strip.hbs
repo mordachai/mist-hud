@@ -6,6 +6,7 @@
               data-tooltip-text="{{localize (ifThen scene.open 'MistHUD.sceneStrip.fold' 'MistHUD.sceneStrip.unfold')}}">{{scene.label}}{{#unless scene.open}} {{scene.count}}{{/unless}}</button>
       <button type="button" class="mh-ss-cast" id="mh-ss-cast" data-action="cast"
               aria-pressed="{{#if cast}}true{{else}}false{{/if}}" aria-label="{{castTip}}" data-tooltip-text="{{castTip}}"><i class="fa-solid fa-users" inert></i></button>
+      <span class="mh-ss-total" role="img" aria-label="{{totalTip}}: {{total}}" data-tooltip-text="{{totalTip}}">{{total}}</span>
     </div>
     {{#if scene.open}}
     <div class="mh-ss-groups">

@@ -122,9 +122,9 @@
   --mh-mark-tag-ink:    var(--mh-tag-ink);
   --mh-mark-status-bg:  var(--mh-status-bg);
   --mh-mark-status-ink: var(--mh-status-ink);
-  --mh-mark-tag-hidden-ink:    #fff2ab;
-  --mh-mark-status-hidden-ink: #e2e9b4;
-  --mh-mark-limit-hidden-ink:  #f9d0c4;
+  --mh-mark-tag-hidden-ink:    #6a5200;
+  --mh-mark-status-hidden-ink: #47560f;
+  --mh-mark-limit-hidden-ink:  #8c2f1a;
 }
 
 /* ── Legend in the Mist ───────────────────────────────────────────────── */

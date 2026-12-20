@@ -303,8 +303,19 @@ export class HUDState {
    */
   previewPower(actor) {
     if (!actor) return this.modifier;
-    const { list, burnIds } = this.buildRollList(actor);
+    return HUDState.#sum(this.buildRollList(actor)) + this.modifier;
+  }
 
+  /**
+   * The same for the picked tags and statuses alone.
+   * @param {CityActor|null} actor  null: only what counts in everyone's roll,
+   *   the scene's and the dangers'
+   */
+  static pickedPower(actor) {
+    return HUDState.#sum(new HUDState().buildRollList(actor, { modifiers: false }));
+  }
+
+  static #sum({ list, burnIds }) {
     let tags = list.filter(x => x.type === "tag");
     if (burnIds.length && !isOtherscapeBurn()) tags = tags.filter(x => x.tagId === burnIds[0]);
 
@@ -315,7 +326,7 @@ export class HUDState {
     const others = list.filter(x => x.type !== "tag" && x.type !== "status");
     const sum    = rows => rows.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
 
-    return sum(tags) + best + worst + sum(others) + this.modifier;
+    return sum(tags) + best + worst + sum(others);
   }
 
   clear() {

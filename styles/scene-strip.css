@@ -3,21 +3,21 @@
    colours and fonts are in mh-tag-palette.css (.mh-mark, --mh-mark-*). */
 
 /* ── Surface ─────────────────────────────────────────────────────────────── */
+/* City of Mist, and what is used before a game's own block below.
+   The art is in ui/scene-strip, cut from each game's style guide. */
 .mh-ss,
 .mh-ss-menu {
   --ss-font: "Barlow Condensed", sans-serif;
-  --ss-bg:   rgba(22, 21, 20, 0.93);
-  --ss-menu: #24211e;
-  --ss-ink:  #f1ede4;
-  --ss-dim:  #b9b2a4;
-  --ss-line: rgba(255, 255, 255, 0.16);
-  --ss-turn: #ffe345;
+  --ss-menu: #f6f3e8;
+  --ss-ink:  #1d1a16;
+  --ss-dim:  #675f52;
+  --ss-line: rgba(45, 36, 24, 0.26);
+  --ss-turn: #a3241c;
 }
 
 :root[data-mh-system="legend"] :is(.mh-ss, .mh-ss-menu) {
   --ss-font: "MH LitM Labrada", "Labrada", serif;
-  --ss-bg:   rgba(239, 231, 214, 0.97);
-  --ss-menu: #f7f0e0;
+  --ss-menu: #f2ece2;
   --ss-ink:  #2a1d10;
   --ss-dim:  #65533c;
   --ss-line: rgba(60, 40, 15, 0.28);
@@ -26,12 +26,107 @@
 
 :root[data-mh-system="otherscape"] :is(.mh-ss, .mh-ss-menu) {
   --ss-font: "Roboto Condensed", sans-serif;
-  --ss-bg:   rgba(9, 18, 32, 0.94);
-  --ss-menu: #12233a;
+  --ss-menu: #0b1e30;
   --ss-ink:  #e8f6ff;
   --ss-dim:  #9db4c8;
   --ss-line: rgba(120, 200, 255, 0.24);
   --ss-turn: #00e0b0;
+}
+
+/* City of Mist and Legend: a sheet of paper (::before) and, over its rim, the
+   torn edge all round (::after). The edge is tiled, so it fits any size.
+   --ss-out-* is how far it reaches out of the panel's box; the paper
+   ends under it, --ss-in from the rim. */
+.mh-ss {
+  --ss-paper:      url("../ui/scene-strip/com-paper.webp") 0 0 / 138px 550px;
+  --ss-frame:      url("../ui/scene-strip/com-frame.webp");
+  --ss-frame-cut:  30 48;
+  --ss-frame-size: 15px 24px;
+  --ss-out-y:      6px;
+  --ss-out-x:      9px;
+  --ss-in:         2px 4px;
+  --ss-frame-fit:  repeat;   /* round squashes the tears on a short side */
+}
+
+.mh-scene-strip[data-place="top"] {
+  --ss-paper: url("../ui/scene-strip/com-paper.webp") 0 -210px / 138px 550px;
+}
+
+:root[data-mh-system="legend"] .mh-ss {
+  --ss-paper:      url("../ui/scene-strip/litm-paper.webp") 0 0 / 161px 562px;
+  --ss-frame:      url("../ui/scene-strip/litm-frame.webp");
+  --ss-frame-cut:  30 36;
+  --ss-frame-size: 15px 18px;
+  --ss-out-y:      6px;
+  --ss-out-x:      6px;
+  --ss-in:         2px;
+  --ss-frame-fit:  round;
+}
+
+/* The same card turned on its side, and larger */
+:root[data-mh-system="legend"] .mh-scene-strip[data-place="top"] {
+  --ss-paper: url("../ui/scene-strip/litm-paper-wide.webp") 0 -40px / 780px 223px;
+}
+
+:root[data-mh-system="legend"] .mh-scene-strip[data-place="float"] {
+  --ss-paper: url("../ui/scene-strip/litm-paper-wide.webp") -90px -20px / 1125px 322px;
+}
+
+.mh-ss::before,
+.mh-ss::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.mh-ss::before {
+  inset: var(--ss-in);
+  background: var(--ss-paper);
+}
+
+.mh-ss::after {
+  inset: calc(-1 * var(--ss-out-y)) calc(-1 * var(--ss-out-x));
+  border: 0 solid transparent;
+  border-width: var(--ss-frame-size);
+  border-image: var(--ss-frame) var(--ss-frame-cut) / var(--ss-frame-size) var(--ss-frame-fit);
+}
+
+/* Otherscape: the grid, and the style guide's details */
+:root[data-mh-system="otherscape"] .mh-ss {
+  background: #04101c url("../ui/scene-strip/os-grid.webp") 50% 42% / 760px auto;
+  border-color: var(--ss-line);
+}
+
+:root[data-mh-system="otherscape"] .mh-ss::after {
+  content: none;
+}
+
+:root[data-mh-system="otherscape"] .mh-ss::before {
+  inset: 0;
+  background: url("../ui/scene-strip/os-hatch.webp") right 8px bottom 5px / 136px auto no-repeat;
+  opacity: 0.45;
+}
+
+:root[data-mh-system="otherscape"] .mh-scene-strip[data-place="side"]::before {
+  background: url("../ui/scene-strip/os-hatch-side.webp") right 3px bottom 6px / auto min(100% - 24px, 226px) no-repeat;
+}
+
+/* At the top the readout has a place of its own, after the chips: the first
+   thing to give way when they need the room */
+:root[data-mh-system="otherscape"] .mh-scene-strip[data-place="top"]::before {
+  position: static;
+  order: 1;
+  flex: 0 1000 auto;
+  width: 150px;
+  min-width: 0;
+  margin: 3px 0;
+  background: url("../ui/scene-strip/os-readout.webp") left center / auto min(100%, 33px) no-repeat;
+  opacity: 0.8;
+}
+
+:root[data-mh-system="otherscape"] .mh-scene-strip[data-place="top"] .mh-ss-body {
+  flex: 1 1 auto;
 }
 
 /* ── The strip: its corner and greatest size are set in strip-place.js ────── */
@@ -40,9 +135,9 @@
   z-index: 31;   /* just over the interface (30), under the windows */
   box-sizing: border-box;
   display: flex;
+  padding: 7px;
   color: var(--ss-ink);
-  background: var(--ss-bg);
-  border: 1px solid var(--ss-line);
+  border: 1px solid transparent;
   pointer-events: auto;
 }
 
@@ -57,6 +152,7 @@
   padding: 3px 8px 4px 6px;
   overflow: auto;
   scrollbar-width: thin;
+  scrollbar-color: var(--ss-dim) transparent;
 }
 
 .mh-scene-strip .mh-ss-section {
@@ -139,7 +235,7 @@
 
 /* ── Floating: one line per character, wrapping ──────────────────────────── */
 .mh-scene-strip[data-place="float"] {
-  width: 390px;
+  width: 404px;
 }
 
 .mh-scene-strip[data-place="float"] :is(.mh-ss-section, .mh-ss-groups) {
@@ -159,7 +255,8 @@
 /* ── At a side: one item per row, the "+" beside the name ────────────────── */
 .mh-scene-strip[data-place="side"] {
   flex-direction: column;
-  width: 172px;
+  width: 192px;
+  padding: 8px 10px;
 }
 
 .mh-scene-strip[data-place="side"] .mh-ss-grip {
@@ -218,6 +315,33 @@
   width: 100%;
 }
 
+/* ── Paper: what is on it keeps clear of the torn edge ───────────────────── */
+:root:not([data-mh-system="otherscape"]) .mh-scene-strip .mh-ss-grip {
+  margin: 2px 0 2px 4px;
+}
+
+:root:not([data-mh-system="otherscape"]) .mh-scene-strip .mh-ss-body {
+  margin-right: 5px;
+  padding: 5px 7px 6px 7px;
+}
+
+:root:not([data-mh-system="otherscape"]) .mh-scene-strip[data-place="side"] .mh-ss-grip {
+  margin: 3px 6px 0;
+}
+
+:root:not([data-mh-system="otherscape"]) .mh-scene-strip[data-place="side"] .mh-ss-body {
+  margin-right: 3px;
+  padding: 1px 3px 6px 6px;
+}
+
+:root:not([data-mh-system="otherscape"]) .mh-token-card {
+  width: 276px;
+}
+
+:root:not([data-mh-system="otherscape"]) .mh-token-card .mh-tc-body {
+  padding: 4px 11px 7px;
+}
+
 /* ── The token card: its corner is set in strip-place.js ─────────────────── */
 .mh-token-card {
   position: fixed;
@@ -225,8 +349,7 @@
   box-sizing: border-box;
   width: 268px;
   color: var(--ss-ink);
-  background: var(--ss-bg);
-  border: 1px solid var(--ss-line);
+  border: 1px solid transparent;
   pointer-events: auto;
 }
 
@@ -244,6 +367,7 @@
   padding: 3px 8px 6px;
   overflow: hidden auto;
   scrollbar-width: thin;
+  scrollbar-color: var(--ss-dim) transparent;
 }
 
 .mh-token-card .mh-tc-head {
@@ -335,6 +459,20 @@
 .mh-ss .mh-ss-cast > i {
   margin: 0;
   font-size: inherit;
+}
+
+/* What the picked tags and statuses add up to */
+.mh-ss .mh-ss-total {
+  box-sizing: border-box;
+  min-width: 22px;
+  padding: 0 4px;
+  font: 600 14px/17px var(--ss-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ss-ink);
+  border: 1px solid var(--ss-dim);
+  border-radius: 3px;
+  cursor: default;
 }
 
 .mh-ss .mh-ss-name {

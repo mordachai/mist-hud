@@ -269,12 +269,6 @@ export function installPicks() {
     acting = ui.windows[appId]?.actor ?? null;
     try { return original.call(this, event, invert); } finally { acting = null; }
   });
-  // Locking or unlocking a sheet clears the selection: that actor's.
-  wrapMethod(CONFIG.Actor.documentClass.prototype, "toggleLockState", original => function (...args) {
-    lastRoller = this;
-    return original.apply(this, args);
-  });
-
   const load = async (file, name) => (await import(foundry.utils.getRoute(`systems/city-of-mist/module/${file}`)))[name];
   // The dialog lists the selection as it opens.
   load("roll-dialog.js", "RollDialog").then(RollDialog => {
@@ -283,6 +277,14 @@ export function installPicks() {
       return withScope(actor, () => original.call(this, roll, moveId, actor));
     });
   }).catch(error => console.error("Mist HUD | Roll dialog:", error));
+  // Locking or unlocking a sheet clears the selection: that actor's. Not from
+  // CONFIG.Actor.documentClass: the system sets that later, in its own init.
+  load("city-actor.js", "CityActor").then(CityActor => {
+    wrapMethod(CityActor.prototype, "toggleLockState", original => function (...args) {
+      lastRoller = this;
+      return original.apply(this, args);
+    });
+  }).catch(error => console.error("Mist HUD | Sheet lock:", error));
   load("city-roll.js", "CityRoll").then(CityRoll => {
     wrapMethod(CityRoll, "execMove", original => async function (moveId, actor, ...rest) {
       const roll = await original.call(this, moveId, actor, ...rest);

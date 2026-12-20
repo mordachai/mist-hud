@@ -7,7 +7,7 @@
 // show one.
 
 import { FLAG_KEYS, MODULE_ID, SCENE_LISTS, sceneList } from "../constants.js";
-import { getSelectionDirection } from "../hud-state.js";
+import { HUDState, getSelectionDirection } from "../hud-state.js";
 import { canPick } from "../picks.js";
 import { isTagSelectable } from "../card-sheet/system-adapter.js";
 
@@ -82,6 +82,20 @@ export async function sceneChips(scene = game.scenes.current) {
   if (!exists) return [];
   const items = await SceneTags.getVisibleTagsAndStatuses(scene);
   return byKind(items).map(item => chipView(item, "scene"));
+}
+
+// ── The total ────────────────────────────────────────────────────────────────
+
+/**
+ * What the picked tags and statuses add up to in this user's next roll: that of
+ * the one character they have selected, else of their own. With neither, what
+ * the scene and the dangers add to anyone's.
+ * @returns {{ value: number, name: string|null }} name: whose roll
+ */
+export function pickedTotal() {
+  const selected = (canvas.tokens?.controlled ?? []).map(t => t.actor).filter(a => a?.type === "character");
+  const actor    = (selected.length === 1 ? selected[0] : game.user.character) ?? null;
+  return { value: HUDState.pickedPower(actor), name: actor ? actor.displayedName ?? actor.name : null };
 }
 
 // ── Characters ───────────────────────────────────────────────────────────────

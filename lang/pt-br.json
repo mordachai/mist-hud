@@ -222,6 +222,8 @@
 "MistHUD.sceneStrip.unfold": "Clique para expandir",
 "MistHUD.sceneStrip.showCast": "Mostrar as tags e status dos personagens",
 "MistHUD.sceneStrip.hideCast": "Ocultar as tags e status dos personagens",
+"MistHUD.sceneStrip.total": "Tags e status escolhidos, para a rolagem de {name}",
+"MistHUD.sceneStrip.totalScene": "Tags e status escolhidos da cena e dos perigos, para todas as rolagens",
 "MistHUD.sceneStrip.drag": "Arraste para mover. Nas bordas superior, esquerda e direita, a faixa se encaixa",
 "MistHUD.sceneStrip.hiddenRow": "Oculto: os jogadores não veem esta linha",
 "MistHUD.sceneStrip.hiddenToken": "Oculto: os jogadores não veem este token",

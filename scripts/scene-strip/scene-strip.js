@@ -7,7 +7,7 @@
 // are in group-controls.js, the measuring in strip-place.js.
 
 import { MODULE_ID, SETTINGS } from "../constants.js";
-import { castGroups, sceneChips } from "./strip-data.js";
+import { castGroups, pickedTotal, sceneChips } from "./strip-data.js";
 import { GroupControls } from "./group-controls.js";
 import { PLACES, floatHold, placeStrip, releaseCards, spotAt } from "./strip-place.js";
 import { closeSystemWindow, openSystemWindow, sceneTagsOurs, stripAvailable } from "./system-override.js";
@@ -124,6 +124,9 @@ class SceneStrip extends HandlebarsApplicationMixin(ApplicationV2) {
     const castRow = section("cast", L(encounter ? "encounter" : "characters"), cast, groups);
     context.cast    = cast ? castRow : null;
     context.castTip = L(cast ? "hideCast" : "showCast");
+    const { value, name } = pickedTotal();
+    context.total    = String(value).replace("-", "\u2212");
+    context.totalTip = name ? L("total", { name }) : L("totalScene");
     return context;
   }
 

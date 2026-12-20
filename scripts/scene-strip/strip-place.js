@@ -11,11 +11,11 @@ export const PLACES = Object.freeze({ TOP: "top", SIDE: "side", FLOAT: "float" }
 const GAP = 12;    // px, to the interface
 const TOP = 14;    // px, from the top of the window
 const SIZES = {
-  top:   { height: 190 },
-  side:  { width: 172 },
-  float: { width: 390, height: 420 },
+  top:   { height: 204 },
+  side:  { width: 192 },
+  float: { width: 404, height: 434 },
 };
-const MIN_HEIGHT = 60;
+const MIN_HEIGHT = 74;
 /** The side strip stands beside the scene list when that leaves it less than this. */
 const MIN_SIDE   = 220;
 
@@ -117,8 +117,9 @@ export function placeStrip(el, spot) {
   // At a side, tooltips open away from the edge, not over the next row.
   if (spot.place === PLACES.SIDE) el.dataset.tooltipDirection = spot.edge === "left" ? "RIGHT" : "LEFT";
   else delete el.dataset.tooltipDirection;
-  // What it would take with nothing scrolled away, and its border.
-  const height = (el.querySelector(".mh-ss-body")?.scrollHeight ?? 0) + 2;
+  // What it would take with nothing scrolled away.
+  const body   = el.querySelector(".mh-ss-body");
+  const height = body ? el.offsetHeight - body.offsetHeight + body.scrollHeight : 0;
   const box = spot.place === PLACES.SIDE ? sideBox(spot.edge)
     : spot.place === PLACES.FLOAT ? floatBox(spot, height)
     : topBox();

@@ -212,6 +212,7 @@ The tags and statuses of the scene, and of everyone in it, in one slim strip. It
 
 - **Scene.** The scene's tags and statuses. Click **Scene** to fold them.
 - **Characters.** Click the **users icon** beside Scene to show or hide them. They are hidden until you do, and each user has their own switch.
+- **Total.** The number in the box adds up the picked tags and statuses for your character's next roll, or for the character whose token you select. With neither, it counts only the scene's and the dangers'. As in the roll, only the best helping status and the worst hindering one count.
 - **Who is listed.** Everyone on the scene with a tag or a status. During an encounter, the combatants in turn order, with the current turn underlined.
 - **Limits.** The GM sees a danger's limits beside its name, like `hurt:4`. A dashed limit is only for the GM: click it to show it to the players, click again to hide it.
 - **Dangers' names.** Players read a danger's name only if its token's **Display Name** is "Hovered by Anyone" or "Always for Everyone". Otherwise it says "Unknown".

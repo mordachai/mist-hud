@@ -222,6 +222,8 @@
 "MistHUD.sceneStrip.unfold": "Click to unfold",
 "MistHUD.sceneStrip.showCast": "Show the characters' tags and statuses",
 "MistHUD.sceneStrip.hideCast": "Hide the characters' tags and statuses",
+"MistHUD.sceneStrip.total": "Picked tags and statuses, for {name}'s roll",
+"MistHUD.sceneStrip.totalScene": "Picked tags and statuses of the scene and the dangers, for every roll",
 "MistHUD.sceneStrip.drag": "Drag to move. The top, left and right edges dock it",
 "MistHUD.sceneStrip.hiddenRow": "Hidden: players don't see this row",
 "MistHUD.sceneStrip.hiddenToken": "Hidden: players don't see this token",
