@@ -45,7 +45,7 @@ import { MODULE_ID, getActiveSystem } from "../constants.js";
 import { getDeckItems } from "../getters.js";
 import { isEditMode, selectionView } from "./card-sheet-context.js";
 import {
-  logModification, statusBoxes, setStatusBoxes, setRollDirection,
+  logModification, statusBoxes, setStatusBoxes, setRollDirection, usesMistEngineStatuses,
   addDragFunctionality,
 } from "./system-adapter.js";
 import { bindDropTarget } from "../drop-relay.js";
@@ -113,10 +113,6 @@ const TIER_BOXES_BY_SYSTEM = {
 /** Legend and Otherscape (mist-engine statuses): one box per tier, 6 boxes. */
 const DEFAULT_TIER_BOXES = [1, 2, 3, 4, 5, 6];
 const tierBoxes = () => TIER_BOXES_BY_SYSTEM[getActiveSystem()] ?? DEFAULT_TIER_BOXES;
-/** Games whose status cards mark only the current tier's box (user: Legend
- *  2026-11-20, Otherscape 2026-11-21). */
-const SINGLE_BOX_SYSTEMS = new Set(["legend", "otherscape"]);
-const singleBox = () => ({ single: SINGLE_BOX_SYSTEMS.has(getActiveSystem()) });
 
 /**
  * The boxes a clue or juice amount fills: the same mapping as a status
@@ -278,7 +274,7 @@ function deckCard(actor, kind, row, { own, edit, newId, armedKey }) {
       const sel = selectionView(row.item, edit);
       Object.assign(card, sel, {
         suffix: `-${row.tier}`,
-        boxes: statusBoxes(row.item, tierBoxes(), singleBox()),
+        boxes: statusBoxes(row.item, tierBoxes()),
         flags: [flag("temporary", row.temporary), flag("permanent", row.permanent)],
       });
       break;
@@ -334,7 +330,8 @@ function deckCard(actor, kind, row, { own, edit, newId, armedKey }) {
   }
   card.focusLabel = L("MistHUD.cardSheet.deck.bringForward", { name: card.name });
   card.namePlaceholder = L("MistHUD.cardSheet.deck.namePlaceholder");
-  card.boxLabel = L(kind === "status" ? "MistHUD.cardSheet.deck.boxStatus" : "MistHUD.cardSheet.deck.boxAmount");
+  card.boxLabel = L(kind !== "status" ? "MistHUD.cardSheet.deck.boxAmount"
+    : usesMistEngineStatuses() ? "MistHUD.cardSheet.deck.boxToggle" : "MistHUD.cardSheet.deck.boxStatus");
   card.drag = dragData(actor, kind, row, isNew);
   return card;
 }
@@ -719,8 +716,8 @@ async function createDeckItem(event, target) {
 
 /**
  * Click on a box: a status is set to that many boxes checked (the system's
- * setBoxesChecked; one box per tier in the mist-engine model; clicking the
- * last checked box unchecks it), a clue or juice to the highest number
+ * setBoxesChecked; clicking the last checked box unchecks it), or in the
+ * mist-engine model that one box is marked or unmarked; a clue or juice to the highest number
  * printed at or before the box (amountForBox).
  */
 async function setDeckBoxes(event, target) {
@@ -732,7 +729,7 @@ async function setDeckBoxes(event, target) {
   await once(this, async () => {
     if (item.type === "status") {
       const before = statusString(item);
-      if (await setStatusBoxes(item, box, tierBoxes(), singleBox())) {
+      if (await setStatusBoxes(item, box, tierBoxes())) {
         await logModification(actor, "Edited", item, `${before} edited --> ${statusString(item)})`);
       }
     } else if (item.type === "clue" || item.type === "juice") {

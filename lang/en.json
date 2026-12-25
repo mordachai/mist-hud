@@ -781,6 +781,7 @@
 "MistHUD.cardSheet.deck.sureHint": "{action}: click again",
 "MistHUD.cardSheet.deck.namePlaceholder": "Name",
 "MistHUD.cardSheet.deck.boxStatus": "Check the boxes up to this one",
+"MistHUD.cardSheet.deck.boxToggle": "Mark or unmark this box",
 "MistHUD.cardSheet.deck.boxAmount": "Set the amount to this box",
 "MistHUD.cardSheet.deck.crispy": "Crispy",
 "MistHUD.cardSheet.deck.flagOn": "on (click to turn off)",

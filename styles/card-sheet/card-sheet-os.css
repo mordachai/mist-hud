@@ -2614,6 +2614,11 @@
 .mh-card-sheet button.mh-cs-deck-pip.filled {
   background-color: transparent;
   mix-blend-mode: normal;
+}
+
+/* Every tier taken keeps its X; the lime ring is on the status's tier, the
+   highest marked box. */
+.mh-card-sheet .mh-cs-deck-pip.filled:not(:has(~ .filled)) {
   box-shadow: inset 0 0 0 0.7cqw var(--os-deck-pos), 0 0 1.4cqw rgba(171, 255, 0, 0.75);
 }
 

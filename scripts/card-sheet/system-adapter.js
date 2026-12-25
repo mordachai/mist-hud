@@ -402,6 +402,17 @@ export async function statusDrop(actor, name, options) {
 // ── tags-deck (phase 5) ──────────────────────────────────────────────────────
 
 /**
+ * Do statuses stack the mist-engine way: every tier taken marks its own box,
+ * the highest marked box is the tier? Read from the setting, so it is right
+ * before the system's files are in.
+ */
+export const usesMistEngineStatuses = () =>
+  game.settings.get("city-of-mist", "statusAdditionSystem") === "mist-engine";
+
+/** Has the card one box per tier (Legend, Otherscape), not City of Mist's 16? */
+const oneBoxPerTier = tierBoxes => tierBoxes.at(-1) === tierBoxes.length;
+
+/**
  * A click on box `box` (1-based) of a status card, in the system's status
  * model:
  *  - classic: the status gets that many boxes checked (the system's
@@ -409,20 +420,18 @@ export async function statusDrop(actor, name, options) {
  *    box unchecks it, but a status keeps at least one box (delete removes it);
  *  - mist-engine: only the boxes holding a tier number count; that tier's
  *    box is toggled (StatusMath.binaryToggle), unless it was the last one.
- *  - single (Legend, user 2026-11-20; Otherscape): the card shows only the
- *    current tier; a click sets the status to that box's tier, a click on the
- *    current tier lowers it by one (not below 1). The lower boxes, not shown,
- *    stay marked: they count when the next status stacks (user, 2026-12-19).
+ *  - a card with one box per tier, but classic statuses (a custom setup):
+ *    only the current tier shows; a click sets the status to that box's tier,
+ *    a click on the current tier lowers it by one (not below 1).
  * @param {Item}     status
  * @param {number}   box        1-based
  * @param {number[]} tierBoxes  the box holding each tier's number
- * @param {{single?: boolean}} [options]
  * @returns {Promise<boolean>} true when the status changed
  */
-export async function setStatusBoxes(status, box, tierBoxes, { single = false } = {}) {
-  const mistEngine = api.CitySettings?.isOtherscapeStatuses?.() ?? false;
+export async function setStatusBoxes(status, box, tierBoxes) {
+  const mistEngine = usesMistEngineStatuses();
   const math = globalThis.StatusMath;
-  if (single) {
+  if (!mistEngine && oneBoxPerTier(tierBoxes)) {
     const tier = tierBoxes.indexOf(box) + 1;
     if (tier < 1) return false;
     const current = Number(status.system.tier) || 0;
@@ -466,7 +475,7 @@ export async function setStatusTier(status, tier) {
   if (tier === current) return;
   let boxes;
   if (tier < current) boxes = math.subtract(status.system, current - tier);
-  else if (api.CitySettings?.isOtherscapeStatuses?.()) boxes = math.binaryToggle(status.system, tier - 1);
+  else if (usesMistEngineStatuses()) boxes = math.binaryToggle(status.system, tier - 1);
   else return status.setBoxesChecked(1 + (tier * (tier - 1)) / 2);
   await status.update({ "system.tier": boxes.tier, "system.pips": boxes.pips });
 }
@@ -492,23 +501,23 @@ export async function parseTagOrStatus(text) {
  *    of them (tier t = 1, 2, 4, 7, 11, 16 boxes, plus its pips);
  *  - mist-engine (the statusAdditionSystem setting): one box per tier, each
  *    on or off (StatusMath.statusBoxesME), shown in the box of that tier's
- *    number.
- *  - single (Legend): only the box of the current tier.
+ *    number;
+ *  - classic statuses on a card with one box per tier: only the current
+ *    tier's box.
  * @param {Item}     status
  * @param {number[]} tierBoxes  the box (1-based) holding each tier's number, e.g. [1, 2, 4, 7, 11, 16]
- * @param {{single?: boolean}} [options]
  * @returns {boolean[]} one entry per box (tierBoxes.at(-1) boxes)
  */
-export function statusBoxes(status, tierBoxes, { single = false } = {}) {
+export function statusBoxes(status, tierBoxes) {
   const total = tierBoxes.at(-1) ?? 0;
   const boxes = new Array(total).fill(false);
   if (!status) return boxes;
-  if (single) {
+  const mistEngine = usesMistEngineStatuses();
+  if (!mistEngine && oneBoxPerTier(tierBoxes)) {
     const tier = Number(status.system?.tier) || 0;
     if (tier >= 1 && tierBoxes[tier - 1]) boxes[tierBoxes[tier - 1] - 1] = true;
     return boxes;
   }
-  const mistEngine = api.CitySettings?.isOtherscapeStatuses?.() ?? false;
   const math = globalThis.StatusMath;
   if (mistEngine && math?.statusBoxesME) {
     math.statusBoxesME(status.system).forEach((on, i) => {
