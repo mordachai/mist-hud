@@ -2029,8 +2029,24 @@
 }
 
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total {
-  background: rgba(92, 58, 30, 0.12);
+  gap: 5px;
+  padding: 0 5px;
+  background: none;
   color: var(--mh-cs-leather-ink);
+}
+
+/* Big, in Labrada with lining figures: Texturina's 3, 4, 5, 7 and 9 hang
+   below the line, onto the label (user, 2026-12-26). */
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-value {
+  font-family: "MH LitM Labrada", serif;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  line-height: 0.8;
+}
+
+.application.mh-card-sheet:not(#mh-cs-min):not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-label {
+  font-size: 11px;
 }
 
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-total-positive .mh-cs-total-value { color: #2f6b2a; }
@@ -2243,11 +2259,11 @@
 .mh-card-sheet .mh-cs-card[data-decor="sprig"] > .mh-cs-card-inner::after {
   --art: url("../../ui/card-sheet/litm/decor/sprig.webp");
   --ratio: 228 / 300;
-  --width: 20cqw;
-  --rotate: 0deg;
-  --left: -2.5cqw;
-  --bottom-min: 101cqw;
-  --bottom-max: 114cqw;
+  --width: 30cqw;
+  --rotate: 30deg;
+  --left: -6.5cqw;
+  --top-min: -9cqw;
+  --top-max: -9cqw;
   --may-flip: 1;
 }
 
@@ -2256,10 +2272,10 @@
   --art: url("../../ui/card-sheet/litm/decor/acorns.webp");
   --ratio: 147 / 520;
   --width: 22cqw;
-  --rotate: 0deg;
-  --left: -12cqw;
-  --bottom-min: 10cqw;
-  --bottom-max: 105cqw;
+  --rotate: -18deg;
+  --left: -5cqw;
+  --bottom-min: -10cqw;
+  --bottom-max: -5cqw;
   --may-flip: 1;
 }
 
@@ -2267,10 +2283,10 @@
   --art: url("../../ui/card-sheet/litm/decor/leaves.webp");
   --ratio: 244 / 274;
   --width: 20cqw;
-  --rotate: 0deg;
-  --left: 82cqw;
-  --bottom-min: -2cqw;
-  --bottom-max: -2cqw;
+  --rotate: 110deg;
+  --right: 0cqw;
+  --bottom-min: 95cqw;
+  --bottom-max: 100cqw;
   --may-flip: 0;
 }
 
