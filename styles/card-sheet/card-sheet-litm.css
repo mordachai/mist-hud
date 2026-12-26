@@ -995,7 +995,7 @@
    the light name patch x 136-410, y 39-128; the six boxes y 141-211 at
    x 90-126, 140-178, 194-239, 251-294, 308-348, 367-403. The leaf's colour
    says the type: no type marker (the blank card picks its type on two small
-   leaves at the stem). The tier numbers are drawn on the boxes, a checked
+   leaves at the stem). The tier numbers are part of the art, a checked
    box is crossed with the marker X (docs/litm-status.png). */
 .mh-card-sheet {
   --mh-cs-deck-aspect: 500 / 270;
@@ -1230,20 +1230,18 @@
 .mh-card-sheet .mh-cs-deck-flag:nth-child(2) { left: 15%; top: 36%; }
 .mh-card-sheet .mh-cs-deck-flag:nth-child(3) { left: 21%; top: 22%; }
 
-/* The six boxes, each on its painted box; the tier number on it; a checked
-   box crossed with the marker X. */
+/* The six boxes, each on its painted box (the tier number is in the leaf art);
+   a checked box crossed with the marker X under the number. */
 .mh-card-sheet .mh-cs-deck-pips {
   display: block;
   left: 0;
   right: 0;
-  counter-reset: mh-cs-box;
 }
 
 .mh-card-sheet .mh-cs-deck-pip {
   position: absolute;
   top: 0;
   bottom: 0;
-  counter-increment: mh-cs-box;
 }
 
 .mh-card-sheet .mh-cs-deck-pip:nth-child(1) { left: 18%;   width: 7.2%; }
@@ -1253,26 +1251,13 @@
 .mh-card-sheet .mh-cs-deck-pip:nth-child(5) { left: 61.6%; width: 8%; }
 .mh-card-sheet .mh-cs-deck-pip:nth-child(6) { left: 73.4%; width: 7.2%; }
 
-.mh-card-sheet .mh-cs-deck-pip::before {
-  content: counter(mh-cs-box);
-  position: absolute;
-  top: 6%;
-  left: 0;
-  right: 0;
-  color: rgba(40, 46, 26, 0.7);
-  font-family: "MH LitM Fell", "IM Fell English", serif;
-  font-size: 6cqw;
-  line-height: 1;
-  text-align: center;
-}
-
 .mh-card-sheet .mh-cs-deck-pip.filled::after {
   content: "";
   position: absolute;
   left: 8%;
   right: 8%;
-  top: 38%;
-  bottom: 8%;
+  top: 52%;
+  bottom: 0;
   background: url("../../ui/card-sheet/com/marker-x.svg") center / contain no-repeat;
 }
 
