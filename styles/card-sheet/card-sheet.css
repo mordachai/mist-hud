@@ -1578,7 +1578,9 @@
     0 0.8cqw 3cqw rgba(0, 0, 0, 0.55);
 }
 
-.mh-card-sheet .mh-cs-extra-card:not(.mh-cs-active-extra) .mh-cs-card-inner {
+/* On the card, not on its inside: a filter there flattens the 3D flip, and
+   the turned card showed its front mirrored (2026-12-25). */
+.mh-card-sheet .mh-cs-extra-card:not(.mh-cs-active-extra) {
   filter: saturate(0.7) brightness(0.93);
 }
 

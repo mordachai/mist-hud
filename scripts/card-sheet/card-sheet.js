@@ -39,7 +39,7 @@ import { OTHERSCAPE_ACTIONS } from "./otherscape-actions.js";
 import { readUiState, writeUiState, cleanFlips, deckState, portraitMode, largeSheet, toggleLargeSheet } from "./ui-state.js";
 import {
   PORTRAIT_COLUMN, PORTRAIT_FRAME, REF_CARD_W, nextPortraitMode, portraitContext, portraitBiography, applyPortraitMask,
-  clearMaskChecks, portraitMaskPicker, setPortraitMask, applyLookFlags, applyCardTilts, barPosition,
+  clearMaskChecks, portraitMaskPicker, setPortraitMask, applyLookFlags, applyCardTilts, applyCardDecor, barPosition,
 } from "./portrait.js";
 import { PortraitFrameEditor, frameStyle } from "../portrait-frame.js";
 import { PORTRAIT_TOOL_ACTIONS, bindPortraitPaste, portraitToolsContext } from "../portrait-tools.js";
@@ -622,7 +622,10 @@ export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicati
     this.element.dataset.tooltipClass = "mh-cs-tooltip";
     applyLookFlags(this.element);
     this.#syncLockControl();
-    if (!options.parts || options.parts.some(p => LAYER_PARTS.includes(p))) applyCardTilts(this.element);
+    if (!options.parts || options.parts.some(p => LAYER_PARTS.includes(p))) {
+      applyCardTilts(this.element);
+      applyCardDecor(this.element, this.document.id);
+    }
     if (!options.parts || options.parts.includes("portrait")) {
       void applyPortraitMask(this.element);
       // Frame mode survives a re-render: the draft is drawn again, with its ghost.

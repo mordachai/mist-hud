@@ -81,6 +81,12 @@
     }
   },
   "socket": true,
+  "flags": {
+    "hotReload": {
+      "extensions": ["css"],
+      "paths": ["styles"]
+    }
+  },
 
   "url": "https://github.com/mordachai/mist-hud",
   "manifest": "https://github.com/mordachai/mist-hud/raw/main/module.json",

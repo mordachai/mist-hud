@@ -1701,7 +1701,7 @@
    at the bottom. Moves and the feather (Notes) are in the move bar, laid
    over the parchment. As in Otherscape (user, 2026-11-26): a top line
    with the page tabs (Rolls, Sacrifice) at the left and the header
-   controls in one row at the right, in leather brown, over a faint rule;
+   controls in one row at the right, in leather brown, over a pen rule;
    below it the portrait, the totals, the moves as words and the feather.
    Minimised, the window is the plain band again. */
 .mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) :is(.mh-cs-layer, .mh-cs-deck, .mh-cs-deck-overlay, .mh-cs-move-bar, .mh-cs-portrait-part, .mh-cs-backpack-part),
@@ -1714,7 +1714,6 @@
   --litm-hdr-line: 34px;
   --mh-cs-leather: #5c3a1e;
   --mh-cs-leather-ink: #3d2512;
-  --litm-hdr-rule: rgba(92, 58, 30, 0.35);
 }
 
 .application.mh-card-sheet.mh-card-sheet:not(.mh-cs-deck-window):not([data-bar="bottom"]):not(.minimized) > .window-header {
@@ -1727,7 +1726,7 @@
   gap: 2px;
   border-radius: 0;
   background:
-    linear-gradient(var(--litm-hdr-rule), var(--litm-hdr-rule)) 16px var(--litm-hdr-line) / calc(100% - 32px) 1px no-repeat,
+    var(--line-art) var(--line-side) var(--line-top) / calc(100% - 2 * var(--line-side)) var(--line-height) no-repeat,
     url("../../ui/card-sheet/litm/header_bg.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 0.25rem 0.35rem rgba(0, 0, 0, 0.5));
   color: var(--mh-cs-leather);
@@ -1781,8 +1780,8 @@
 
 /* ── The page tabs and the moves as words (user, 2026-11-26) ─────────────────
    In Fell capitals, spaced, like the theme cards' "QUEST" label; leather
-   ink on the parchment, no buttons drawn: the active tab underlined in
-   leather, a word hovered gets a brown wash. The Sacrifices in a deep red.
+   ink on the parchment, no buttons drawn: the active tab circled in
+   red ink (underlined in leather without the parchment), a word hovered gets a brown wash. The Sacrifices in a deep red.
    Shared by both bar positions; the colours for the dark bottom strip are
    further down. */
 .mh-card-sheet .mh-cs-move-tabs {
@@ -2193,4 +2192,247 @@
   font-weight: 700;
   font-size: 1.3em;
   line-height: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DECORATIONS: branches, flowers, leaves (user, 2026-12-25)
+   EDIT HERE. Every value is in this part; the rules that use them are below,
+   under "Decorations: the rules". Save, then refresh Foundry.
+
+   --art        the picture (ui/card-sheet/litm/decor), or none to remove it
+   --ratio      the picture's width / height in px: change it with the picture
+   --width      its size; the height follows
+   --rotate     degrees, clockwise, around its centre (-20deg turns it left)
+   --left  --right  --top  --bottom
+                distance from that edge; negative goes past the edge
+   --may-flip   1: upside down on some cards, 0: never
+
+   On the cards, cqw = 1% of the card's width: a card is 100cqw wide and about 237cqw high. On the bar, px.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Theme cards ──
+   Each card has one piece, at a random height between --bottom-min and
+   --bottom-max, or --top-min and --top-max to measure from the top: one pair
+   per piece, not both (the same number in both: always there). High and low
+   pieces take turns along the row. The tracks' circles are 84 to 99cqw from
+   the bottom, about 138 to 153cqw from the top: keep the pieces off them. */
+
+/* High pieces */
+.mh-card-sheet .mh-cs-card[data-decor="garland"] > .mh-cs-card-inner::after {
+  --art: url("../../ui/card-sheet/litm/decor/garland.webp");
+  --ratio: 129 / 560;
+  --width: 17cqw;
+  --rotate: 0deg;
+  --right: -8cqw;
+  --top-min: 5cqw;
+  --top-max: 20cqw;
+  --may-flip: 1;
+}
+
+.mh-card-sheet .mh-cs-card[data-decor="peony"] > .mh-cs-card-inner::after {
+  --art: url("../../ui/card-sheet/litm/decor/peony.webp");
+  --ratio: 138 / 300;
+  --width: 15cqw;
+  --rotate: 0deg;
+  --left: -5cqw;
+  --top-min: 0cqw;
+  --top-max: 10cqw;
+  --may-flip: 0;
+}
+
+.mh-card-sheet .mh-cs-card[data-decor="sprig"] > .mh-cs-card-inner::after {
+  --art: url("../../ui/card-sheet/litm/decor/sprig.webp");
+  --ratio: 228 / 300;
+  --width: 20cqw;
+  --rotate: 0deg;
+  --left: -2.5cqw;
+  --bottom-min: 101cqw;
+  --bottom-max: 114cqw;
+  --may-flip: 1;
+}
+
+/* Low pieces */
+.mh-card-sheet .mh-cs-card[data-decor="acorns"] > .mh-cs-card-inner::after {
+  --art: url("../../ui/card-sheet/litm/decor/acorns.webp");
+  --ratio: 147 / 520;
+  --width: 22cqw;
+  --rotate: 0deg;
+  --left: -12cqw;
+  --bottom-min: 10cqw;
+  --bottom-max: 105cqw;
+  --may-flip: 1;
+}
+
+.mh-card-sheet .mh-cs-card[data-decor="leaves"] > .mh-cs-card-inner::after {
+  --art: url("../../ui/card-sheet/litm/decor/leaves.webp");
+  --ratio: 244 / 274;
+  --width: 20cqw;
+  --rotate: 0deg;
+  --left: 82cqw;
+  --bottom-min: -2cqw;
+  --bottom-max: -2cqw;
+  --may-flip: 0;
+}
+
+/* ── The back of every card ── */
+.mh-card-sheet .mh-cs-layer .mh-cs-card > .mh-cs-card-inner::before {
+  --art: url("../../ui/card-sheet/litm/decor/leaves.webp");
+  --ratio: 244 / 274;
+  --width: 20cqw;
+  --rotate: 0deg;
+  --right: -2cqw;
+  --bottom: -2cqw;
+}
+
+/* ── Hero card, left of the name ── */
+.mh-card-sheet .mh-cs-card[data-decor="hero"] > .mh-cs-card-inner::after {
+  --art: url("../../ui/card-sheet/litm/decor/sprig.webp");
+  --ratio: 228 / 300;
+  --width: 21.3cqw;
+  --rotate: -60deg;
+  --left: -2cqw;
+  --bottom: -9cqw;
+}
+
+/* ── Hero card, right of the name ── */
+.mh-card-sheet .mh-cs-card[data-decor="hero"] .mh-cs-decor-right {
+  --art: url("../../ui/card-sheet/litm/decor/peony-right.webp");
+  --ratio: 138 / 300;
+  --width: 12.9cqw;
+  --rotate: -20deg;
+  --right: -5cqw;
+  --top: 10cqw;
+}
+
+/* Room kept free at each side of the name; a long name shrinks to fit. */
+.mh-card-sheet .mh-cs-card[data-decor="hero"] {
+  --name-margin: 9cqw;
+}
+
+/* ── Parchment bar: branch on the top edge ── */
+.mh-card-sheet .mh-cs-move-bar::before {
+  --art: url("../../ui/card-sheet/litm/decor/branch-flat.webp");
+  --ratio: 460 / 110;
+  --width: 140px;
+  --rotate: 180deg;
+  --left: -1%;
+  --bottom: -12px;
+}
+
+/* ── Parchment bar: acorns on the left edge ── */
+.mh-card-sheet .mh-cs-move-bar::after {
+  --art: url("../../ui/card-sheet/litm/decor/acorns.webp");
+  --ratio: 147 / 520;
+  --width: 26px;
+  --rotate: deg;
+  --left: -3px;
+  --top: -15px;
+}
+
+/* The crew sheet's bar is short: only what differs. */
+.mh-card-sheet.mh-cs-crew-sheet .mh-cs-move-bar::before {
+  --left: 25%;
+}
+
+.mh-card-sheet.mh-cs-crew-sheet .mh-cs-move-bar::after {
+  --art: none;
+}
+
+/* ── Parchment bar: pen strokes ──
+   --line: under the tabs, across the bar. --stroke: the red one under a
+   hovered move. --ring: the red ink circle around the active tab; it
+   stretches to the word, --ring-x / --ring-y is how far it goes past the
+   tab at the sides / above and below, --ring-up moves it up. */
+.mh-card-sheet {
+  --line-art: url("../../ui/card-sheet/litm/decor/rule.webp");
+  --line-top: 27px;
+  --line-side: 16px;
+  --line-height: 15px;
+  --stroke-art: url("../../ui/card-sheet/litm/decor/rule-red.webp");
+  --stroke-height: 11px;
+  --ring-art: url("../../ui/card-sheet/litm/decor/ring-red.webp");
+  --ring-x: 8px;
+  --ring-y: 4px;
+  --ring-up: 3px;
+  --ring-rotate: -2deg;
+}
+
+/* ── Decorations: the rules (nothing to edit for a position) ──────────────────
+   The front piece is the ::after of the card's inside, the back one its
+   ::before, so they turn over with the card. Never clickable.
+   portrait.js (applyCardDecor) gives each card its piece (data-decor), its
+   place between min and max (--mh-cs-decor-roll, 0 to 1) and its flip
+   (--mh-cs-decor-flip, 1 or -1): random, but always the same for the same
+   hero, no repeats side by side (user). It also adds .mh-cs-decor-right.
+   The art has no shadow of its own: the one here falls the same way on all,
+   whatever the rotation. No feather: it is the Notes button (user). */
+.mh-card-sheet .mh-cs-layer :is(.mh-cs-theme-card, .mh-cs-character-card) > .mh-cs-card-inner::before,
+.mh-card-sheet .mh-cs-layer .mh-cs-card[data-decor] > .mh-cs-card-inner::after,
+.mh-card-sheet .mh-cs-layer .mh-cs-decor-right,
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar::before,
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar::after {
+  --flip: calc(1 + var(--may-flip, 0) * (var(--mh-cs-decor-flip, 1) - 1));
+  --unit: 1cqw;
+  content: "";
+  position: absolute;
+  inset: var(--top, auto) var(--right, auto) var(--bottom, auto) var(--left, auto);
+  z-index: 1;
+  width: var(--width);
+  aspect-ratio: var(--ratio);
+  background: var(--art) center / contain no-repeat;
+  /* The shadow's offset (0.5, 0.9), turned back by the rotation and the flip. */
+  filter: drop-shadow(
+    calc(var(--unit) * (0.5 * cos(var(--rotate)) + 0.9 * sin(var(--rotate))))
+    calc(var(--unit) * var(--flip) * (0.9 * cos(var(--rotate)) - 0.5 * sin(var(--rotate))))
+    calc(var(--unit) * 0.8) rgba(40, 22, 8, 0.45));
+  pointer-events: none;
+  backface-visibility: hidden;
+  /* Over its face in the card's 3D space. */
+  transform: translateZ(1px) rotate(var(--rotate)) scaleY(var(--flip));
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-card[data-decor]:not([data-decor="hero"]) > .mh-cs-card-inner::after {
+  /* The pair a piece doesn't have makes its line invalid, which means auto. */
+  top: calc(var(--top-min) + (var(--top-max) - var(--top-min)) * var(--mh-cs-decor-roll, 0));
+  bottom: calc(var(--bottom-min) + (var(--bottom-max) - var(--bottom-min)) * var(--mh-cs-decor-roll, 0));
+}
+
+/* The back is seen from behind: its right is the inside's left. */
+.mh-card-sheet .mh-cs-layer :is(.mh-cs-theme-card, .mh-cs-character-card) > .mh-cs-card-inner::before {
+  right: var(--left, auto);
+  left: var(--right, auto);
+  transform: rotateY(180deg) translateZ(1px) rotate(var(--rotate));
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar::before,
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-bar::after {
+  --unit: 2px;
+  z-index: auto;
+  transform: rotate(var(--rotate));
+}
+
+.mh-card-sheet .mh-cs-layer .mh-cs-card[data-decor="hero"] .mh-cs-front :is(.mh-cs-character-name, input.mh-cs-character-name) {
+  margin-inline: var(--name-margin);
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tab.active {
+  position: relative;
+  /* Keeps the circle behind the word but over the parchment. */
+  isolation: isolate;
+  border-bottom-color: transparent;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move-tab.active::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* The tab's 2px bottom border is not part of the inset's box. */
+  inset: calc(-1 * var(--ring-y)) calc(-1 * var(--ring-x));
+  background: var(--ring-art) center / 100% 100% no-repeat;
+  transform: translateY(calc(-1 * var(--ring-up))) rotate(var(--ring-rotate));
+  pointer-events: none;
+}
+
+.mh-card-sheet:not([data-bar="bottom"]):not(.mh-cs-deck-window) .mh-cs-move.mh-cs-move-chip:is(:hover, :focus-visible) {
+  background: var(--stroke-art) center bottom / calc(100% - 10px) var(--stroke-height) no-repeat;
 }

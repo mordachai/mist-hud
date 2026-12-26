@@ -33,6 +33,25 @@ export function applySystemCSS(system) {
   applyTagPaletteCSS();
 }
 
+// ── CSS hot reload (module.json, flags.hotReload) ─────────────────────────────
+// Foundry reloads the stylesheets of module.json by itself, but not the ones
+// injected here: it compares its relative path with the link's full address.
+// The old stylesheet stays until the new one has loaded, so nothing flashes.
+
+function hotReloadInjectedCSS({ extension, packageId, path }) {
+  if (extension !== "css" || packageId !== MODULE_ID) return;
+  const old = [...document.querySelectorAll('link[rel="stylesheet"]')]
+    .filter(link => new URL(link.href).pathname.endsWith(`/${path}`));
+  if (!old.length) return;
+  const fresh = old[0].cloneNode();
+  fresh.href = `${old[0].href.split("?")[0]}?${Date.now()}`;
+  fresh.addEventListener("load", () => old.forEach(link => link.remove()), { once: true });
+  fresh.addEventListener("error", () => fresh.remove(), { once: true });
+  old.at(-1).after(fresh);
+  return false;   // done: Foundry need not reload the module's other stylesheets
+}
+Hooks.on("hotReload", hotReloadInjectedCSS);
+
 // ── Tag palette ───────────────────────────────────────────────────────────────
 // Story tags, statuses and limits: their font and colours for every game, and
 // the chip rules of the HUDs and the NPC card (mh-tag-palette.css). Unlayered,

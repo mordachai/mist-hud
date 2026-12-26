@@ -19,7 +19,7 @@
 // Tilt: every sheet card gets an angle in −2°…+2° from its id, so it keeps
 // the same angle across renders and reloads (client setting to turn it off).
 
-import { MODULE_ID, SETTINGS, portraitMaskKey } from "../constants.js";
+import { MODULE_ID, SETTINGS, getActiveSystem, portraitMaskKey } from "../constants.js";
 import { PORTRAIT_MODES, portraitMode } from "./ui-state.js";
 import { htmlToText } from "./card-sheet-context.js";
 
@@ -180,17 +180,67 @@ export function barPosition() {
 
 /** A card's angle in degrees, −2…+2, always the same for the same id (FNV-1a hash). */
 export function cardTilt(id) {
+  return Math.round((hashOf(id) % 401) - 200) / 100;
+}
+
+/** FNV-1a hash of a text, as an unsigned 32-bit number. */
+function hashOf(text) {
   let h = 0x811c9dc5;
-  for (const ch of String(id)) {
+  for (const ch of String(text)) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193);
   }
-  return Math.round(((h >>> 0) % 401) - 200) / 100;
+  return h >>> 0;
 }
 
 /** Give every sheet card under root its angle (--mh-cs-tilt; the CSS uses it while data-tilt="on"). */
 export function applyCardTilts(root) {
   for (const card of root?.querySelectorAll(".mh-cs-layer .mh-cs-card[data-card-id]") ?? []) {
     card.style.setProperty("--mh-cs-tilt", `${cardTilt(card.dataset.cardId)}deg`);
+  }
+}
+
+// ── Decorations (Legend; user, 2026-12-25) ──────────────────────────────────
+// Which piece a card has. The art, places, sizes and rotations are all in
+// card-sheet-litm.css ("DECORATIONS"). High pieces sit over the tracks'
+// circles, low ones under them.
+const DECOR_HIGH = ["garland", "peony", "sprig"];
+const DECOR_LOW = ["acorns", "leaves"];
+
+/**
+ * Give every sheet card under root its decoration: high and low ones in
+ * turn, so a row never lines up, each group shuffled by the actor's id, so a
+ * hero always has the same ones and no two cards side by side share a piece.
+ * The Hero card has its own two, beside the name.
+ * @param {HTMLElement} root
+ * @param {string} seed  the actor's id
+ */
+export function applyCardDecor(root, seed) {
+  if (getActiveSystem() !== "legend") return;
+  const shuffled = (group) => [...group]
+    .sort((a, b) => hashOf(`${a}.${seed}`) - hashOf(`${b}.${seed}`));
+  const groups = [shuffled(DECOR_HIGH), shuffled(DECOR_LOW)];
+  if (hashOf(seed) & 16) groups.reverse();
+  for (const [layer, first] of [[".mh-cs-layer1", 0], [".mh-cs-layer2", 3]]) {
+    root?.querySelectorAll(`${layer} .mh-cs-card[data-card-id]`).forEach((card, n) => {
+      if (card.classList.contains("mh-cs-character-card")) {
+        card.dataset.decor = "hero";
+        const inner = card.querySelector(".mh-cs-card-inner");
+        if (inner && !inner.querySelector(".mh-cs-decor-right")) {
+          const right = document.createElement("span");
+          right.className = "mh-cs-decor-right";
+          right.setAttribute("aria-hidden", "true");
+          inner.append(right);
+        }
+        return;
+      }
+      const i = first + n;
+      const group = groups[i % 2];
+      const name = group[Math.floor(i / 2) % group.length];
+      const roll = hashOf(`${seed}.${i}`);
+      card.dataset.decor = name;
+      card.style.setProperty("--mh-cs-decor-roll", String((roll % 101) / 100));
+      card.style.setProperty("--mh-cs-decor-flip", roll & 1024 ? "-1" : "1");
+    });
   }
 }
