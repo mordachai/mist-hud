@@ -87,10 +87,6 @@
   --mh-cs-deck-hw: calc(398 / 643);
 }
 
-.mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="portrait"] {
-  --mh-cs-portrait-k: calc(256 / 204 * var(--mh-cs-wide-f));
-}
-
 .mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="hero"] {
   --mh-cs-portrait-k: calc(340 / 204 * var(--mh-cs-wide-f));
 }
@@ -1742,7 +1738,7 @@
 /* Closer to the first theme (user, 2026-11-20): the masked art fades out
    at its edges, so the column tucks under the back layer's offset
    (--mh-cs-back-shift) instead of a 12 px gap. */
-.mh-card-sheet:not(.mh-cs-deck-window):is([data-portrait="portrait"], [data-portrait="hero"]) {
+.mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="hero"] {
   --mh-cs-portrait-gap: -16px;
 }
 

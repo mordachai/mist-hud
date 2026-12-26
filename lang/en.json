@@ -686,7 +686,6 @@
 "MistHUD.cardSheet.showLayer": "Bring to front: {name}",
 "MistHUD.cardSheet.portraitButton": "Portrait: {mode}. Click: {next}",
 "MistHUD.cardSheet.portraitHide": "Hidden",
-"MistHUD.cardSheet.portraitPortrait": "Portrait",
 "MistHUD.cardSheet.portraitHero": "Hero Shot",
 "MistHUD.cardSheet.portraitPick": "Change the portrait",
 "MistHUD.cardSheet.notes.button": "Description and clue journal",

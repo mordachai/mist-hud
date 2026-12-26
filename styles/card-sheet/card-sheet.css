@@ -99,7 +99,7 @@
 
 /* The Portrait button (fixes phase 4; user, 2026-11-26): the square-user
    icon, like a header control, the same size and look in every mode (Hide,
-   Portrait, Hero Shot); the tooltip says which. Each game colours it. */
+   Hero Shot); the tooltip says which. Each game colours it. */
 .mh-card-sheet .mh-cs-portrait-toggle {
   flex: 0 0 auto;
   position: relative;
@@ -534,11 +534,6 @@
 
 /* The portrait column's width, by mode (portrait.js PORTRAIT_COLUMN): the
    nominal sizes at the reference card (204 px), scaled with the cards. */
-.mh-card-sheet[data-portrait="portrait"] {
-  --mh-cs-portrait-k: calc(256 / 204);
-  --mh-cs-portrait-gap: 12px;
-}
-
 .mh-card-sheet[data-portrait="hero"] {
   --mh-cs-portrait-k: calc(340 / 204);
   --mh-cs-portrait-gap: 12px;
@@ -601,10 +596,10 @@
   rotate: var(--mh-cs-tilt, 0deg);
 }
 
-/* ── Portrait / Hero Shot (fixes phase 4) ────────────────────────────────────
+/* ── Hero Shot (fixes phase 4) ────────────────────────────────────
    At the left of the layers, from the top of the window, behind them. The
    column is an inline-size container: inside it, cqw is the portrait's
-   width (340 px Hero Shot, 256 px Portrait at the reference card size).
+   width (340 px at the reference card size).
    The image fills its frame (cover), anchored top centre so heads stay in;
    the Hero Shot frame may be masked (portrait.js adds .mh-cs-masked once
    the mask image is known to load). Click-through, like the empty window. */
@@ -635,17 +630,8 @@
 .mh-card-sheet .mh-cs-portrait-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-}
-
-.mh-card-sheet .mh-cs-portrait-portrait .mh-cs-portrait-frame {
-  border-radius: 4cqw;
-  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.6);
-}
-
-.mh-card-sheet .mh-cs-portrait-hero .mh-cs-portrait-frame {
   aspect-ratio: 340 / 500;
+  overflow: hidden;
 }
 
 /* The image is framed (portrait-frame.css, .mh-pf-img): top centre at cover
@@ -669,24 +655,16 @@
 /* ── The portrait tools (templates/portrait-tools.hbs, portrait-frame.css;
    docs/portrait-framing-plan.md § 2.3, phase 4): in edit mode the outline
    and the buttons sit on the frame; frame mode drags the image there. The
-   column is click-through, the tools are not. Sized in the column's cqw:
-   the Portrait is narrower than the Hero Shot, its buttons a bit larger. */
+   column is click-through, the tools are not. Sized in the column's cqw. */
 .mh-card-sheet .mh-cs-portrait > .mh-pf-tools {
-  --mh-pf-btn: 9cqw;
-  --mh-pf-gap: 1.8cqw;
+  --mh-pf-btn: 7cqw;
+  --mh-pf-gap: 1.4cqw;
   top: 0;
   left: 0;
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 4cqw;
-  pointer-events: auto;
-}
-
-.mh-card-sheet .mh-cs-portrait-hero > .mh-pf-tools {
-  --mh-pf-btn: 7cqw;
-  --mh-pf-gap: 1.4cqw;
   aspect-ratio: 340 / 500;
   border-radius: 2.4cqw;
+  pointer-events: auto;
 }
 
 .mh-card-sheet .mh-cs-portrait-hero .mh-cs-mask-select {

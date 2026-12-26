@@ -144,10 +144,6 @@
   --mh-cs-top-k: calc(0.62 * var(--mh-cs-wide-f));
 }
 
-.mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="portrait"] {
-  --mh-cs-portrait-k: calc(256 / 204 * var(--mh-cs-wide-f));
-}
-
 .mh-card-sheet:not(.mh-cs-deck-window)[data-portrait="hero"] {
   --mh-cs-portrait-k: calc(340 / 204 * var(--mh-cs-wide-f));
 }
@@ -972,7 +968,10 @@
   /* As tall as its lines (two at most), so the underline sits right under
      a one-line name (user, 2026-11-20). card-fit.js still sees the cap. */
   height: auto;
-  max-height: calc(24cqw * 2 + 2cqw);
+  /* Room for the font's descent, taller than its line: without it card-fit.js
+     sees an overflow at any size and clamps every name to the smallest. */
+  padding-bottom: 0.2em;
+  max-height: calc(24cqw * 2.2 + 2cqw);
   --mh-cs-portrait-name-ink: #fbf3e2;
   --mh-cs-portrait-name-glow: 0 0 0.05em rgba(255, 240, 210, 0.6), 0 0.04em 0.16em rgba(0, 0, 0, 0.95);
 }
@@ -981,7 +980,7 @@
   display: block;
   width: 78%;
   aspect-ratio: 3241 / 244;
-  margin: 0 auto;
+  margin: -4cqw auto 0;
   background: url("../../ui/card-sheet/litm/underline-1.webp") center / contain no-repeat;
   filter: drop-shadow(0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.8));
 }

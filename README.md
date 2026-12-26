@@ -78,7 +78,7 @@ A character sheet made of **flip cards**. It works for player characters and for
 - **Theme cards.** One per theme. The front has the theme's title, Attention and Crack / Fade, the Identity or Mystery, and the power and weakness tags. **Click the header band to flip the card**: the back holds the improvements.
 - **Two layers.** The front layer holds your four main themes. The layer behind holds the character card, the crew themes and every extra theme. Click a header band to bring that layer forward.
 - **Character card.** Name, player, Mythos and Logos (or the game's own fields), the crew's Help and Hurt, and story tags. Flip it for the short description and the biography.
-- **Portrait or Hero Shot.** A portrait, or a tall Hero Shot cut by the game's mask.
+- **Hero Shot.** A tall portrait cut by the game's mask, shown or hidden with one click.
 
 <img src="https://raw.githubusercontent.com/mordachai/mist-hud/main/external_files/readme/card-sheet-layers.png" alt="The second layer: character card and crew themes" width="900">
 

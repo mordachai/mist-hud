@@ -17,7 +17,7 @@
 // tracking cards at the right of the layers, which can be detached into its
 // own window.
 // Fixes phase 4 (portrait.js): the header bar spans the theme cards only,
-// the Portrait button cycles a portrait / Hero Shot at the left (part
+// the Portrait button shows or hides the Hero Shot at the left (part
 // "portrait"), the sheet cards are tilted a little, and the back layer is
 // offset sideways from the front one (CSS).
 // Polish (phase 8): the keyboard focus kept across re-renders
@@ -258,13 +258,13 @@ export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicati
     return cleanFlips(readUiState(this.actor).flipped);
   }
 
-  /** The portrait at the left: "hide", "portrait" or "hero" (client UI state, per actor). */
+  /** The portrait at the left: "hide" or "hero" (client UI state, per actor). */
   get portraitMode() {
     return portraitMode(this.actor);
   }
 
   /**
-   * Frame mode on the Portrait / Hero Shot, in place (portrait-frame.js,
+   * Frame mode on the Hero Shot, in place (portrait-frame.js,
    * docs/portrait-framing-plan.md § 2.3): the portrait tools sit on the
    * frame in edit mode; the framing is shared by both modes.
    */
@@ -915,7 +915,7 @@ export class MistCardSheet extends CompactSheetPositionMixin(HandlebarsApplicati
   }
 
   /**
-   * The header bar's Portrait button: Hide → Portrait → Hero Shot → Hide.
+   * The header bar's Portrait button: shows or hides the Hero Shot.
    * The cards keep their size (user, 2026-11-26: "the sheet" is the cards,
    * not the window): the window grows or shrinks by the column's room,
    * to the left, so the cards stay where they are on screen. At the

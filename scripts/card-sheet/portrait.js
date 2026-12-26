@@ -1,16 +1,16 @@
 // portrait.js — the card sheet's portrait at its left, and the sheet cards'
 // tilt (docs/fixes-and-improvements.md, phase 4).
 //
-// Portrait: the header bar's Portrait button cycles Hide / Portrait (256 ×
-// 256) / Hero Shot (340 wide × 500 tall), per actor in the client UI state
-// (ui-state.js). The sizes are those of the reference card (204 px wide):
+// Portrait: the header bar's Portrait button shows or hides the Hero Shot
+// (340 wide × 500 tall), per actor in the client UI state (ui-state.js).
+// The sizes are those of the reference card (204 px wide):
 // the portrait scales with the cards when the window does. The Hero Shot can
 // be masked (client setting): a luminance mask image from
 // ui/card-sheet/portrait-masks/, used only once it is known to load (a
 // missing mask image would hide the whole portrait).
 //
-// Framing (docs/portrait-framing-plan.md § 2, phase 4): the Portrait and the
-// Hero Shot show the actor's shared framing (portrait-frame.js), top centre
+// Framing (docs/portrait-framing-plan.md § 2, phase 4): the Hero
+// Shot shows the actor's shared framing (portrait-frame.js), top centre
 // by default; in edit mode the portrait tools sit on the frame (card-sheet.js
 // wires them, portrait-tools.js holds the actions). While framing a masked
 // Hero Shot, the mask is lifted and its hidden areas are tinted red
@@ -31,16 +31,15 @@ export const REF_CARD_W = 204;
  * the gap to the layers (px). Mirrors --mh-cs-portrait-k / -gap in card-sheet.css.
  */
 export const PORTRAIT_COLUMN = {
-  hide:     { k: 0,                gap: 0 },
-  portrait: { k: 256 / REF_CARD_W, gap: 12 },
-  hero:     { k: 340 / REF_CARD_W, gap: 12 },
+  hide: { k: 0,                gap: 0 },
+  hero: { k: 340 / REF_CARD_W, gap: 12 },
 };
 
-const LABELS = { hide: "portraitHide", portrait: "portraitPortrait", hero: "portraitHero" };
+const LABELS = { hide: "portraitHide", hero: "portraitHero" };
 
 const MASK_DIR = "modules/mist-hud/ui/card-sheet/portrait-masks";
 
-/** The framing defaults of the Portrait and the Hero Shot: top centre, at cover size (plan § 2.1). */
+/** The framing defaults of the Hero Shot: top centre, at cover size (plan § 2.1). */
 export const PORTRAIT_FRAME = Object.freeze({ x: 50, y: 0, z: 1 });
 
 /** The next mode the Portrait button goes to. */

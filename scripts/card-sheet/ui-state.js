@@ -6,7 +6,7 @@
 //       deck:    { detached: bool, position: { left, top, width, height },
 //                  hidden: bool (tucked behind the layers), top: itemId (the
 //                  card last brought forward, in front of the stack) },
-//       portrait: "hide" | "portrait" | "hero",   the portrait at the left
+//       portrait: "hide" | "hero",   the portrait at the left
 //       open:    { [key]: true },      the NPC card's Themes tab (showing)
 //   } }
 // Shared by MistCardSheet and the detached TagsDeck window.
@@ -87,10 +87,12 @@ export function deckState(actor) {
 }
 
 /** The portrait modes, in the order the header bar's Portrait button cycles them. */
-export const PORTRAIT_MODES = ["hide", "portrait", "hero"];
+export const PORTRAIT_MODES = ["hide", "hero"];
 
-/** This actor's portrait mode at the left of the sheet: "hide" (default), "portrait" or "hero". */
+/** This actor's portrait mode at the left of the sheet: "hide" (default) or "hero". A saved
+ *  "portrait" (the square one, removed 2026-12-26) shows the Hero Shot. */
 export function portraitMode(actor) {
   const mode = readUiState(actor).portrait;
+  if (mode === "portrait") return "hero";
   return PORTRAIT_MODES.includes(mode) ? mode : "hide";
 }
